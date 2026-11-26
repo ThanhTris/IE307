@@ -134,7 +134,7 @@ describe('LiveDishResultScreen & DishResultEntry Component Tests', () => {
     jest.useRealTimers();
   });
 
-  test('renders DECIDED result with Top 3 podium, winner and price', async () => {
+  test('renders DECIDED result with Top 3 podium and winner, without a price line', async () => {
     const repo = createMockResultRepository({
       initialResult: decidedResult,
     });
@@ -158,6 +158,8 @@ describe('LiveDishResultScreen & DishResultEntry Component Tests', () => {
     expect(screen.getByText('Cơm tấm sườn bì')).toBeOnTheScreen();
     expect(screen.getAllByText('6 điểm').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText('5 điểm')).toBeOnTheScreen();
+    // The fixture winner carries a price reference; the result screen must not print it or its source id.
+    expect(screen.queryByText(/VND|Menu/)).toBeNull();
   });
 
   test('renders NO_CONSENSUS round 1 (EMPTY_INTERSECTION)', async () => {
