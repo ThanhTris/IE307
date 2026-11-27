@@ -13,7 +13,6 @@ export type PodiumDish = {
   imageSource?: ImageSourcePropType;
   imageScale?: number;
   imageUri?: string;
-  imageAttribution?: string | null;
 };
 
 export function ResultPodium({ dishes, colors, presentation = 'cards' }: ComponentThemeProps & { dishes: PodiumDish[]; presentation?: 'cards' | 'podium' }) {

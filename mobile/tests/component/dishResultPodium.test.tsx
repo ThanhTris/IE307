@@ -51,3 +51,12 @@ test.each(['tie-first', 'tie-last', 'tie-all'] as const)('podium %s reserves equ
     expect(screen.getByText(entry.dish.name).props.numberOfLines).toBeUndefined();
   }
 });
+
+test('the podium prints no image credit under the dishes', async () => {
+  const base = scoredResultFixture('top3');
+  const credit = 'Ảnh: Tác giả mẫu / Wikimedia Commons, CC BY-SA 4.0 (đã cắt và nén).';
+  const result = { ...base, topDishes: base.topDishes.map(entry => ({ ...entry, dish: { ...entry.dish, artwork: { uri: 'https://example.test/mon.webp', altText: entry.dish.name, attribution: credit } } })) };
+  await render(<DishResultScreen result={result} onHome={jest.fn()} onNewSession={jest.fn()} />);
+  expect(screen.getByText(result.topDishes[0]!.dish.name)).toBeOnTheScreen();
+  expect(screen.queryByText(/Wikimedia/)).toBeNull();
+});

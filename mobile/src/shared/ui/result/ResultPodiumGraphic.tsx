@@ -22,14 +22,14 @@ const rankArt = {
 /** One dish per pedestal: the rank is the dish's position in the server's order (ties are already broken there). */
 export function ResultPodiumGraphic({ dishes, colors = lightColors }: ComponentThemeProps & { dishes: PodiumDish[] }) {
   const { width, fontScale } = useWindowDimensions();
-  const layoutKey = JSON.stringify([width, fontScale, dishes.map(item => [item.id, item.rank, item.name, item.imageAttribution])]);
-  const [measured, setMeasured] = useState({ key: layoutKey, name: 0, attribution: 0 });
-  const heights = measured.key === layoutKey ? measured : { name: 0, attribution: 0 };
-  const measure = (slot: 'name' | 'attribution', height: number) => {
+  const layoutKey = JSON.stringify([width, fontScale, dishes.map(item => [item.id, item.rank, item.name])]);
+  const [measured, setMeasured] = useState({ key: layoutKey, name: 0 });
+  const nameHeight = measured.key === layoutKey ? measured.name : 0;
+  const measureName = (height: number) => {
     const rounded = Math.ceil(height);
     setMeasured(previous => {
-      const current = previous.key === layoutKey ? previous : { key: layoutKey, name: 0, attribution: 0 };
-      return rounded > current[slot] ? { ...current, [slot]: rounded } : current;
+      const current = previous.key === layoutKey ? previous : { key: layoutKey, name: 0 };
+      return rounded > current.name ? { key: layoutKey, name: rounded } : current;
     });
   };
   const bySlot = new Map<PodiumDish['rank'], PodiumDish>();
@@ -40,7 +40,6 @@ export function ResultPodiumGraphic({ dishes, colors = lightColors }: ComponentT
   const columnWidth = Math.min(artworkWidth, contentWidth / 3);
   const columnScale = columnWidth / artworkWidth;
   const heightScale = Math.max(columnScale, fontScale * 0.8);
-  const hasAttribution = dishes.some(dish => dish.imageAttribution);
   return <View style={styles.group}>
     <View accessibilityLabel="Bảng xếp hạng món ăn" style={[styles.row, { borderBottomColor: colors?.line }]}>
       {podiumOrder.map(rank => {
@@ -52,12 +51,9 @@ export function ResultPodiumGraphic({ dishes, colors = lightColors }: ComponentT
               {item ? <View testID={`podium-dishes-${rank}`} style={styles.dishStack}>
                 <View testID={`podium-${item.id}`} style={[styles.column, { width: columnWidth }]}>
                   <ResultDishArtwork source={item.imageSource} uri={item.imageUri} imageScale={item.imageScale} label={item.name} size={imageSize} winner={item.winner} colors={colors} />
-                  <View testID={`podium-name-${item.id}`} style={[styles.textSlot, { minHeight: heights.name }]}>
-                    <Text textBreakStrategy="balanced" onLayout={event => measure('name', event.nativeEvent.layout.height)} style={[styles.name, { color: colors.text }]}>{item.name}</Text>
+                  <View testID={`podium-name-${item.id}`} style={[styles.textSlot, { minHeight: nameHeight }]}>
+                    <Text textBreakStrategy="balanced" onLayout={event => measureName(event.nativeEvent.layout.height)} style={[styles.name, { color: colors.text }]}>{item.name}</Text>
                   </View>
-                  {hasAttribution ? <View style={[styles.textSlot, { minHeight: heights.attribution }]}>
-                    {item.imageAttribution ? <Text onLayout={event => measure('attribution', event.nativeEvent.layout.height)} style={[styles.attribution, { color: colors.muted }]}>{item.imageAttribution}</Text> : null}
-                  </View> : null}
                 </View>
               </View> : null}
               <RankPedestal rank={rank} scoreLabel={item?.scoreLabel} heightScale={heightScale} />
@@ -112,5 +108,4 @@ const styles = StyleSheet.create({
   rank: { fontFamily: 'InterBold', fontSize: 52, lineHeight: 64 },
   score: { ...typography.bodyBold, color: lightColors.text, textAlign: 'center', paddingHorizontal: spacing.xs, marginBottom: spacing.xs },
   vector: { position: 'absolute', top: 0, left: 0 },
-  attribution: { ...typography.caption, textAlign: 'center' },
 });

@@ -15,7 +15,7 @@ export function DishResultScreen({ result, members = [], artworkSources, childre
   const ordered = podiumOrder(result.topDishes);
   const tied = ordered.some((entry, index) => index > 0 && entry.score === ordered[index - 1]!.score);
   return <DishResultFrame {...frame}>
-    <ResultPodium presentation="podium" colors={colors} dishes={ordered.map((entry, index) => ({ id: entry.dish.roundDishId, name: entry.dish.name, rank: (index + 1) as 1 | 2 | 3, winner: entry.isWinner, scoreLabel: `${entry.score} điểm`, imageSource: artworkSources?.[entry.dish.dishId], imageScale: 1, imageUri: entry.dish.artwork?.uri, imageAttribution: entry.dish.artwork?.attribution }))} />
+    <ResultPodium presentation="podium" colors={colors} dishes={ordered.map((entry, index) => ({ id: entry.dish.roundDishId, name: entry.dish.name, rank: (index + 1) as 1 | 2 | 3, winner: entry.isWinner, scoreLabel: `${entry.score} điểm`, imageSource: artworkSources?.[entry.dish.dishId], imageScale: 1, imageUri: entry.dish.artwork?.uri }))} />
     {tied ? <Text style={[styles.note, { color: colors.muted }, textStyle(400)]}>Đồng điểm: xếp theo số lượt Muốn ăn, rồi tốc độ chọn.</Text> : null}
     <ResultCompanions members={members} />
     {children}
