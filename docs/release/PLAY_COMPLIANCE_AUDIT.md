@@ -52,7 +52,7 @@ Chạy ngày 28/11 trên nhánh này (xếp trên commit `8813fb20` của PR #22
 | --- | --- |
 | Xóa tài khoản trong app và liên kết chính sách trong app (chưa có trên main) | GM-53, PR #223 |
 | version, `eas.json`, `permissions` | GM-54, PR #224 (nhánh này xếp trên #224) |
-| `STORE_PRIVACY_ANSWERS.md`: URL xóa đã hoạt động; push tắt ở v1; câu IARC "người dùng có tương tác" (kết bạn, tên hiển thị, lời rủ ăn). Chốt Diagnostics sau GM-62 | GM-50 |
+| `STORE_PRIVACY_ANSWERS.md`: URL xóa đã hoạt động; dòng push khớp code sau khi nhánh này merge (câu IARC "người dùng có tương tác" đã có sẵn). Chốt Diagnostics sau GM-62 | GM-50 |
 | Trang Hỗ trợ ghi cách báo cáo người dùng qua email | GM-50 |
 | versionCode; build `production` là AAB release, không phải dev client; kiểm manifest của đúng file nộp | GM-59 |
 | R8: Trí hoãn ngày 28/11 (cần thêm `expo-build-properties`). Theo repo trên, từ 02/2027 thiếu R8 ảnh hưởng hiển thị | Đợt cập nhật sau |
