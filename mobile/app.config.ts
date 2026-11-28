@@ -32,10 +32,16 @@ const config: ExpoConfig = {
       'android.permission.POST_NOTIFICATIONS',
     ],
     // Camera is needed for QR scanning and location for nearby dining; audio recording and background location are never used.
+    // Overlay and shared-storage permissions come from the Expo template and expo-file-system; the app uses neither.
     blockedPermissions: [
       'android.permission.RECORD_AUDIO',
       'android.permission.ACCESS_BACKGROUND_LOCATION',
+      'android.permission.SYSTEM_ALERT_WINDOW',
+      'android.permission.READ_EXTERNAL_STORAGE',
+      'android.permission.WRITE_EXTERNAL_STORAGE',
     ],
+    // The local outbox database can hold unsent ballot drafts, so it must not be copied into device backups.
+    allowBackup: false,
   },
   plugins: [
     'expo-router',
@@ -67,6 +73,8 @@ const config: ExpoConfig = {
       'expo-location',
       {
         locationWhenInUsePermission: 'Cho phép Gì Cũng Được dùng vị trí khi bạn đang dùng ứng dụng để tìm quán ăn gần bạn.',
+        isAndroidBackgroundLocationEnabled: false,
+        isAndroidForegroundServiceEnabled: false,
       },
     ],
   ],

@@ -70,14 +70,23 @@ export function hasEasProjectId(): boolean {
   return Boolean(projectId());
 }
 
-/** True when remote push is configured for this build (EAS Project ID set, or QA push in dev). */
-export function isPushFeatureConfigured(): boolean {
-  return hasEasProjectId() || isGm29QaPushEnabled();
+/**
+ * Remote push is off unless a build opts in. The v1 store build ships without it, so no push token leaves the phone
+ * and the Play Data safety answers stay true. In-app notices use Realtime and do not depend on this.
+ */
+function isRemotePushEnabled(): boolean {
+  return process.env.EXPO_PUBLIC_REMOTE_PUSH === '1';
 }
 
-export function pushSetupIssue(): 'android-build-required' | 'eas-project-id-required' | undefined {
+/** True when remote push is configured for this build (opted in with an EAS Project ID, or QA push in dev). */
+export function isPushFeatureConfigured(): boolean {
+  return (isRemotePushEnabled() && hasEasProjectId()) || isGm29QaPushEnabled();
+}
+
+export function pushSetupIssue(): 'android-build-required' | 'remote-push-disabled' | 'eas-project-id-required' | undefined {
   if (!available()) return 'android-build-required';
   if (isGm29QaPushEnabled()) return undefined;
+  if (!isRemotePushEnabled()) return 'remote-push-disabled';
   if (!projectId()) return 'eas-project-id-required';
   return undefined;
 }

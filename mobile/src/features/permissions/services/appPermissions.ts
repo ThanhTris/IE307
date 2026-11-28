@@ -82,5 +82,5 @@ function defaultDrivers(): PermissionDrivers {
 export const permissionCopy: Record<PermissionKind, { title: string; reason: string }> = {
   notifications: { title: 'Thông báo', reason: 'Biết ngay khi có lời mời kết bạn, lời rủ ăn hoặc kết quả phòng.' },
   camera: { title: 'Camera', reason: 'Quét mã QR để vào phòng nhanh.' },
-  location: { title: 'Vị trí', reason: 'Tìm quán gần bạn cho món được chọn. Tọa độ không gửi lên máy chủ.' },
+  location: { title: 'Vị trí', reason: 'Tìm quán gần bạn cho món được chọn. Tọa độ chỉ gửi tới Google để tìm quán, không lưu trên máy chủ của nhóm.' },
 };
