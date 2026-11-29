@@ -3,10 +3,13 @@ import { Image, StyleSheet, View, type ImageSourcePropType } from 'react-native'
 import type { ComponentThemeProps } from '../types';
 import { ChoiceIconView } from '../icons/ChoiceIcon';
 
+const LOCAL_IMAGE = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//;
+
 export function ResultDishArtwork({ source, uri, label, size = 88, winner, imageScale = 1, compact = false, colors }: ComponentThemeProps & { source?: ImageSourcePropType; uri?: string; label: string; size?: number; winner?: boolean; imageScale?: number; compact?: boolean }) {
   const [failed, setFailed] = useState<string>();
   const identity = uri ?? String(source);
-  const remote = uri?.startsWith('https://') ? { uri } : undefined;
+  // Release builds accept https only. A development build may also read the local QA image server.
+  const remote = uri && (uri.startsWith('https://') || (__DEV__ && LOCAL_IMAGE.test(uri))) ? { uri } : undefined;
   const actual = source ?? remote;
   const artworkLabel = actual && failed !== identity ? label : `${label} · Chưa có ảnh`;
   return <View accessible accessibilityLabel={winner ? `${artworkLabel} · Món chiến thắng` : artworkLabel} style={[styles.frame, { width: size, height: size, borderRadius: size / 2, borderColor: winner ? colors?.primary : colors?.line, backgroundColor: colors?.warm }]}>
