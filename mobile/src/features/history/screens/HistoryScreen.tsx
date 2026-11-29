@@ -208,7 +208,7 @@ export function HistoryScreen({ repository, onNavigate, onHome, onAuthExpired }:
 
         {stale && fetchedAt ? <ToastNotice
           title="Đang ngoại tuyến"
-          message={`Dữ liệu lưu lúc ${new Date(fetchedAt).toLocaleString()} · có thể đã cũ`}
+          message={`Dữ liệu lưu lúc ${formatHistoryDate(fetchedAt)} · có thể đã cũ`}
           tone="warning"
           actionLabel={refreshing || busy ? undefined : 'Thử lại'}
           onAction={() => { void load(true); }}
@@ -263,7 +263,7 @@ function FilterButton({ title, value, selected, onSelect, largeText, colors }: {
 }) {
   const active = selected === value;
   return <Pressable accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={() => onSelect(value)} style={[styles.filterButton, largeText && styles.filterButtonLarge, active && { backgroundColor: colors.surface }]}>
-    <Text style={[styles.filterText, { color: active ? colors.text : colors.muted }]}>{title}</Text>
+    <Text style={[styles.filterText, largeText && styles.filterTextLarge, { color: active ? colors.text : colors.muted }]}>{title}</Text>
   </Pressable>;
 }
 
@@ -331,7 +331,9 @@ function InfoRow({ icon, label, value, colors, last }: { icon: Parameters<typeof
 
 function formatHistoryDate(value: string): string {
   const timestamp = Date.parse(value);
-  return Number.isFinite(timestamp) ? new Date(timestamp).toLocaleString() : 'Không rõ';
+  return Number.isFinite(timestamp)
+    ? new Date(timestamp).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false })
+    : 'Không rõ';
 }
 
 function rowDate(item: HistoryRow): string {
@@ -410,7 +412,9 @@ const styles = StyleSheet.create({
   filtersLarge: { flexDirection: 'column', alignItems: 'stretch' },
   filterButton: { flex: 1, minHeight: 38, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   filterButtonLarge: { flex: 0, alignItems: 'flex-start', paddingHorizontal: 12, paddingVertical: 6 },
-  filterText: { fontFamily: 'InterMedium', fontSize: 13, lineHeight: 20 },
+  // Full width: Android measures the custom font too narrow and would wrap "Đã chốt" onto a hidden second line.
+  filterText: { alignSelf: 'stretch', textAlign: 'center', fontFamily: 'InterMedium', fontSize: 13, lineHeight: 20 },
+  filterTextLarge: { textAlign: 'left' },
   section: { gap: 12 },
   sectionTop: { minHeight: 28, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   sectionTitle: { fontFamily: 'InterSemiBold', fontSize: 18, lineHeight: 26 },

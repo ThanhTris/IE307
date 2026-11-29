@@ -45,7 +45,7 @@ export function useLobby({
   const [confirm, setConfirm] = useState<ConfirmAction>(null);
   const [notice, setNotice] = useState('');
   // Green for a done create/edit/delete, red for a server problem.
-  const [noticeTone, setNoticeTone] = useState<'success' | 'error'>('error');
+  const [noticeTone, setNoticeTone] = useState<'success' | 'warning' | 'error'>('error');
   const [busy, setBusy] = useState(false);
   /** A failed action worth reporting; the screen offers "Báo lỗi" only after repeated failures. */
   const [actionFailure, setActionFailure] = useState<ReportContext>();
@@ -267,8 +267,9 @@ export function useLobby({
     const showFailure = (code: ErrorCode) => {
       const description = describeError({ messageKey: code });
       const message = destinationFor(code, 'room') === 'reload' ? 'Phòng đã được cập nhật. Hãy thử lại.' : description.message;
-      const title = code === 'NOT_ENOUGH_MEMBERS' || code === 'MEMBERS_NOT_READY' ? 'Chưa thực hiện được' : description.title;
-      setNotice(`${title} · ${message}`); setNoticeTone('error');
+      // Waiting for people is not a failure: it is a warning the host can act on.
+      const waiting = code === 'NOT_ENOUGH_MEMBERS' || code === 'MEMBERS_NOT_READY';
+      setNotice(`${waiting ? 'Chưa thực hiện được' : description.title} · ${message}`); setNoticeTone(waiting ? 'warning' : 'error');
       if (description.reportable) {
         const failureContext: ReportContext = { errorCode: code, screen: 'room/lobby', action, occurredAt: new Date().toISOString() };
         recordLastFailure(failureContext);

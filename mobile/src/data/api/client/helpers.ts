@@ -28,20 +28,21 @@ export interface RpcCallerContext {
   normalizeReadResponse<T>(raw: unknown, guard: ResponseGuard<T>): ReadResult<T>;
 }
 
-const KNOWN_ERROR_CODES: ErrorCode[] = [
-  'AUTH_REQUIRED', 'NOT_MEMBER', 'NOT_HOST', 'NOT_READY', 'NOT_PARTNER', 'NOT_RECIPIENT', 'CONSENT_REQUIRED',
-  'INVALID_INPUT', 'INVALID_DISH', 'INCOMPLETE_BALLOT',
-  'ROOM_NOT_FOUND', 'ROOM_FULL', 'ROOM_LOCKED', 'ROOM_EXPIRED', 'ROOM_TERMINAL', 'NOT_ENOUGH_MEMBERS',
-  'INVALID_ROOM_STATE', 'CONTEXT_CHANGED',
-  'ALREADY_SUBMITTED', 'VERSION_CONFLICT', 'REQUEST_ID_REUSED',
-  'OUT_OF_COVERAGE', 'NO_ELIGIBLE_FOOD', 'AVAILABILITY_UNKNOWN', 'DESIRED_TIME_PASSED',
-  'INSUFFICIENT_DISHES', 'CONTRACT_MISMATCH', 'UNSUPPORTED_FIELD',
-  'INVITE_EXPIRED', 'INVITE_REJECTED', 'INVITE_CANCELLED', 'RATE_LIMITED', 'NETWORK_ERROR', 'TIMEOUT',
-  'MALFORMED_RESPONSE', 'UNKNOWN_ERROR',
-];
+/** Keyed by the contract type, so a new error code cannot be left out and silently read as UNKNOWN_ERROR. */
+const KNOWN_ERROR_CODES: Record<ErrorCode, true> = {
+  AUTH_REQUIRED: true, NOT_MEMBER: true, NOT_HOST: true, NOT_READY: true, NOT_PARTNER: true, NOT_RECIPIENT: true, CONSENT_REQUIRED: true,
+  INVALID_INPUT: true, INVALID_DISH: true, INCOMPLETE_BALLOT: true,
+  ROOM_NOT_FOUND: true, ROOM_FULL: true, ROOM_LOCKED: true, ROOM_EXPIRED: true, ROOM_TERMINAL: true, NOT_ENOUGH_MEMBERS: true,
+  MEMBERS_NOT_READY: true, INVALID_ROOM_STATE: true, CONTEXT_CHANGED: true,
+  ALREADY_SUBMITTED: true, VERSION_CONFLICT: true, REQUEST_ID_REUSED: true, REMOVE_LIMIT: true,
+  OUT_OF_COVERAGE: true, NO_ELIGIBLE_FOOD: true, AVAILABILITY_UNKNOWN: true, DESIRED_TIME_PASSED: true,
+  INSUFFICIENT_DISHES: true, CONTRACT_MISMATCH: true, UNSUPPORTED_FIELD: true,
+  INVITE_EXPIRED: true, INVITE_REJECTED: true, INVITE_CANCELLED: true, RATE_LIMITED: true, NETWORK_ERROR: true, TIMEOUT: true,
+  MALFORMED_RESPONSE: true, UNKNOWN_ERROR: true,
+};
 
 export function isValidErrorCode(key: string): key is ErrorCode {
-  return KNOWN_ERROR_CODES.includes(key as ErrorCode);
+  return Object.prototype.hasOwnProperty.call(KNOWN_ERROR_CODES, key);
 }
 
 export function generateRequestIdHelper(): string {

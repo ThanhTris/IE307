@@ -1,4 +1,5 @@
-import type { RoomResult } from '../../../data/api/contracts';
+import type { PoolDish, RoomResult } from '../../../data/api/contracts';
+import { formatDishPrice } from '../../voting/services/priceLabel';
 
 /** Allowlisted presentation input. GM-27 owns decoding/mapping the received wire contract. */
 export type ResultDish = {
@@ -69,10 +70,14 @@ export function podiumOrder<T extends { score: number; isWinner: boolean }>(entr
     .sort((a, b) => b.entry.score - a.entry.score || Number(b.entry.isWinner) - Number(a.entry.isWinner) || a.index - b.index)
     .map(item => item.entry);
 }
+/**
+ * Only an observation with a known amount, currency, unit, source and date is shown, written the same way as on the
+ * vote card. The source reference is an internal record id, so it is checked but never printed.
+ */
 export function resultPrice(dish: ResultDish) {
   const p = dish.priceReference;
-  if (!p || !Number.isFinite(p.amount) || p.amount < 0 || !p.currency?.trim() || !p.unit?.trim() || !p.sourceRef?.trim() || !Number.isFinite(Date.parse(p.checkedAt))) return null;
-  const units: Record<string, string> = { portion: 'phần', item: 'món', person: 'người', group: 'phần nhóm', kg: 'kg', menu_item_unspecified: 'đơn vị chưa rõ' };
-  return `${p.amount.toLocaleString('vi-VN')} ${p.currency} / ${units[p.unit] ?? p.unit} · ${p.sourceRef}`;
+  if (!p || !p.sourceRef?.trim() || !Number.isFinite(Date.parse(p.checkedAt))) return null;
+  const label = formatDishPrice({ priceMin: p.amount, priceMax: p.amount, currency: p.currency as PoolDish['currency'], unit: p.unit as PoolDish['unit'] });
+  return label ? ['Giá tham khảo: ' + label, p.servingSize].filter(Boolean).join(' · ') : null;
 }
 export const nearbyMatches = (state: NearbyState, result: ScoredResult) => state.resultId === result.resultId && state.winnerDishId === result.winner?.dishId;
