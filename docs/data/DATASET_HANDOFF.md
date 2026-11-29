@@ -30,7 +30,7 @@ Project#2 GM-04 vàGM-06 Done. [Plan](../evidence/roadmap-v2/GM-08/PLAN.md).
 
 - [Importer](../../supabase/seed/import_food_data.py) + [cách chạy](../../supabase/seed/README.md):
   preflight/staging/review-bound publish/receipt query/guarded rollback local.
-- [Migration0002](../../supabase/migrations/0002_food_import_receipts.sql): journal
+- [Migration0002](../../supabase/archive/migrations-2026-11/0002_food_import_receipts.sql): journal
   private atomic; không thêm food fields hoặc sửa schema0001. No client privileges.
 - [Manifest thực trạng](../../supabase/seed/verified/manifest.json): chưa có bundle
   verified; không tuyên bố datasetVersion/coverage/hash đã publish.

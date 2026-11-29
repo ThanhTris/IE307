@@ -167,7 +167,7 @@ def exercise(db,rpc,check,users):
     db.psql((ROOT/'supabase/rollback/0033_gm18_dish_catalogue.down.sql').read_text())
     query('QA down removes only new RPC and ledger',"select to_regprocedure('public.get_dish_catalogue(jsonb)') is null and not exists(select 1 from public.schema_versions where schema_version='0.11.0');")
     check('down keeps actual v4 result',api('result',roomId=room['roomId'])==stored)
-    db.psql((ROOT/'supabase/migrations/0033_gm18_dish_catalogue.sql').read_text())
+    db.psql((ROOT/'supabase/archive/migrations-2026-11/0033_gm18_dish_catalogue.sql').read_text())
     query('forward reapply succeeds',"select exists(select 1 from public.schema_versions where schema_version='0.11.0');")
     # A parent-schema rollback must still reject a live supplement. CI must
     # unwind 0033 first rather than weaken the parent with CASCADE.
@@ -181,8 +181,8 @@ def exercise(db,rpc,check,users):
     query('ordered down removes shared API schema and both public surfaces',
           "select to_regnamespace('gm18_api_private') is null and to_regprocedure('public.get_dish_catalogue(jsonb)') is null and to_regprocedure('public.get_discovery_context(text,text)') is null;")
     check('ordered down preserves stored v4 result',api('result',roomId=room['roomId'])==stored)
-    db.psql((ROOT/'supabase/migrations/0005_gm18_discovery_rpc.sql').read_text(encoding='utf-8'))
-    db.psql((ROOT/'supabase/migrations/0033_gm18_dish_catalogue.sql').read_text(encoding='utf-8'))
+    db.psql((ROOT/'supabase/archive/migrations-2026-11/0005_gm18_discovery_rpc.sql').read_text(encoding='utf-8'))
+    db.psql((ROOT/'supabase/archive/migrations-2026-11/0033_gm18_dish_catalogue.sql').read_text(encoding='utf-8'))
     query('ordered reapply restores both authenticated public surfaces',
           "select count(*)=5 and bool_and(has_function_privilege('authenticated',p.oid,'execute') and not has_function_privilege('anon',p.oid,'execute')) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname in('get_discovery_context','preview_food_pool','get_result_offerings','get_dish_catalogue','preview_dish_pool');")
 

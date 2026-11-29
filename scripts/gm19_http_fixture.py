@@ -115,7 +115,7 @@ def main():
         sql = sys.stdin.read()
         print(db.psql(sql))
     elif mode == 'reload':
-        source=(upstream.ROOT/'supabase/migrations/0019_room_lifecycle.sql').read_text(encoding='utf-8')
+        source=(upstream.ROOT/'supabase/archive/migrations-2026-11/0019_room_lifecycle.sql').read_text(encoding='utf-8')
         definitions=re.findall(r'create function\s[\s\S]*?\$\$;',source)
         if len(definitions)<15: raise RuntimeError('Function extraction incomplete')
         db.psql('begin;\ndrop function if exists gm19_private.pool_for_room(uuid,uuid[]);\n'+'\n'.join(s.replace('create function','create or replace function',1) for s in definitions)+'\ncommit;')

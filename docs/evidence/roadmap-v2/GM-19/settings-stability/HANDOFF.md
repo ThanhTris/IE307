@@ -9,7 +9,7 @@ migration numbering and merge gate, then review GM-19. No GM-15 policy edits.
 
 Public baseline stays `dish-session-v4/roadmap-v2/GM-07.B` and its pinned schema.
 Internal supplement is `dish-session-v4/roadmap-v2/GM-19.2`, schema0.11.1;
-[0034](../../../../../supabase/migrations/0034_gm19_settings_stability.sql) replaces
+[0034](../../../../../supabase/archive/migrations-2026-11/0034_gm19_settings_stability.sql) replaces
 only the private v4 dispatcher. Its other branches are byte-identical to0027.
 Public routing, v2/v3 and consent/waiting/submit/finalize/history logic stay pinned.
 This does not switch GM-20 result authority to canonical storage0032.

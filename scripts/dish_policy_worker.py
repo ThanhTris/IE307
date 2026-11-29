@@ -12,6 +12,33 @@ import subprocess
 import time
 
 ROOT=Path(__file__).resolve().parents[1]
+# ADR-032: the active set is grouped by feature; the numbered history is archived.
+CURRENT_MIGRATIONS=ROOT/"supabase/migrations"
+ARCHIVED_MIGRATIONS=ROOT/"supabase/archive/migrations-2026-11"
+DEFINITION=re.compile(
+    r"alter\s+function\s+([\w.]+)\s*\([^;]*?\)\s+rename\s+to\s+(\w+)\s*;"
+    r"|create(?:\s+or\s+replace)?\s+function\s+([\w.]+)\s*\(.*?\bas\s+(\$\w*\$)(.*?)\4", re.I | re.S)
+
+
+def current_definitions(directory=CURRENT_MIGRATIONS):
+    """Final body of every function after replaying creates and renames of the active migrations."""
+    bodies={}
+    for path in sorted(directory.glob("*.sql")):
+        for old,new,name,_,body in DEFINITION.findall(path.read_text(encoding="utf-8")):
+            if old:
+                old=old.lower()
+                if old in bodies: bodies[old.rsplit(".",1)[0]+"."+new.lower()]=bodies.pop(old)
+            else:
+                bodies[name.lower()]=body
+    return bodies
+
+
+def detect_source_set(db):
+    """'archive' for a database built from the pre-ADR-032 files, otherwise 'baseline'."""
+    if db.psql("select to_regclass('supabase_migrations.schema_migrations') is not null;").strip()!="t":
+        return "baseline"
+    first=db.psql("select name from supabase_migrations.schema_migrations where version='0001';").strip()
+    return "archive" if first.endswith("core_schema") else "baseline"
 
 
 def run_hidden_process(args, **kwargs):
@@ -169,12 +196,14 @@ class ManifestQAContainerDB:
             raise RuntimeError('QA_DATABASE_OWNER_MARKER_MISMATCH')
 
 
-def verify(db):
+def verify(db, source_set=None):
+    source_set=source_set or detect_source_set(db)
+    if source_set not in ("archive","baseline"):
+        raise ValueError("Unknown migration source set")
     if db.psql("select to_regprocedure('dish_v3_private.tick()') is not null;").strip()!="t":
-        raise RuntimeError("Apply/review migration 0026 on the intended local DB first; this worker never applies it")
+        raise RuntimeError("Apply/review the dish session migrations on the intended local DB first; this worker never applies them")
     if db.psql("select count(*) from public.schema_versions where schema_version='0.8.0' and contract_id='dish-session-v3/ADR-019';").strip()!="1":
         raise RuntimeError("Expected schema 0.8.0 is missing; review ledger before starting worker")
-    source=(ROOT/"supabase/migrations/0026_dish_session_policy.sql").read_text(encoding="utf-8")
     has_v4=db.psql("select count(*) from public.schema_versions where schema_version='0.9.0' and contract_id='dish-session-v4/roadmap-v2/GM-07.B';").strip()=="1"
     has_v4_consent=db.psql("select count(*) from public.schema_versions where schema_version='0.9.1' and contract_id='dish-session-v4/roadmap-v2/GM-07.B';").strip()=="1"
     has_consent_policy_isolation=db.psql("select count(*) from public.schema_versions where schema_version='0.9.2' and contract_id='dish-session-v4/roadmap-v2/GM-07.B';").strip()=="1"
@@ -183,16 +212,16 @@ def verify(db):
     legacy_names=[(legacy_entrypoint,"public.dish_session"),("dish_v3_private.tick","dish_v3_private.tick"),
       ("dish_v3_private.finish","dish_v3_private.finish"),("dish_v3_private.reconcile","dish_v3_private.reconcile"),
       ("dish_v3_private.view","dish_v3_private.view")]
-    expected_sources={ROOT/"supabase/migrations/0026_dish_session_policy.sql":legacy_names}
+    expected_sources={ARCHIVED_MIGRATIONS/"0026_dish_session_policy.sql":legacy_names}
     if has_v4:
         if db.psql("select to_regprocedure('dish_v4_private.tick()') is not null;").strip()!="t":
             raise RuntimeError("Schema 0.9.0 exists without the v4 policy worker entrypoint")
-        expected_sources[ROOT/"supabase/migrations/0027_dish_session_v4.sql"]=[
+        expected_sources[ARCHIVED_MIGRATIONS/"0027_dish_session_v4.sql"]=[
           ("dish_v4_private.tick_baseline_0111" if has_canonical else "dish_v4_private.tick","dish_v4_private.tick")]
         if has_canonical:
-            expected_sources[ROOT/"supabase/migrations/0027_dish_session_v4.sql"].append(
+            expected_sources[ARCHIVED_MIGRATIONS/"0027_dish_session_v4.sql"].append(
               ("dish_v4_private.finish_baseline_0111","dish_v4_private.finish"))
-            expected_sources[ROOT/"supabase/migrations/0035_gm20_canonical_writer.sql"]=[
+            expected_sources[ARCHIVED_MIGRATIONS/"0035_gm20_canonical_writer.sql"]=[
               ("dish_v4_private.tick","dish_v4_private.tick"),("dish_v4_private.finish","dish_v4_private.finish"),
               ("gm20_canonical_private.finish","gm20_canonical_private.finish"),
               ("gm20_canonical_private.save_history","gm20_canonical_private.save_history"),
@@ -201,14 +230,14 @@ def verify(db):
               ("public.dish_session","public.dish_session")]
         if not has_v4_consent:
             raise RuntimeError("Schema 0.9.0 is missing the 0.9.1 account-consent snapshot migration")
-        expected_sources[ROOT/"supabase/migrations/0029_dish_v4_history_consent.sql"]=[
+        expected_sources[ARCHIVED_MIGRATIONS/"0029_dish_v4_history_consent.sql"]=[
           ("dish_v4_private.account_history_consent","dish_v4_private.account_history_consent"),
           ("dish_v4_private.member_history_default","dish_v4_private.member_history_default"),
           ("dish_v4_private.has_locked_history_consent","dish_v4_private.has_locked_history_consent"),
           ("dish_v4_private.pin_history_consent_scopes","dish_v4_private.pin_history_consent_scopes"),
           ("dish_v4_private.save_history","dish_v4_private.save_history")]
         consent_source="0031_history_consent_policy_isolation.sql" if has_consent_policy_isolation else "0029_dish_v4_history_consent.sql"
-        expected_sources.setdefault(ROOT/"supabase/migrations"/consent_source,[]).append(
+        expected_sources.setdefault(ARCHIVED_MIGRATIONS/consent_source,[]).append(
           ("gm21_private.prepare_consents","gm21_private.prepare_consents"))
     # Forward migrations replace or wrap these functions. Pin every wrapper as
     # well as its renamed predecessor; never accept the deployed body as source.
@@ -252,13 +281,24 @@ def verify(db):
                             entries.remove(entry)
                             if renamed:
                                 entries.append((renamed, entry[1]))
-                expected_sources.setdefault(ROOT/'supabase/migrations'/filename, []).append((function, function))
+                expected_sources.setdefault(ARCHIVED_MIGRATIONS/filename, []).append((function, function))
+    # Both sets check the same function names. The baseline files already use the final names, so their
+    # bodies come from replaying the active migrations (which also follows later renames and replacements).
+    bodies=current_definitions() if source_set=="baseline" else {}
+    checks=[]
     for source_path,functions in expected_sources.items():
+      if source_set=="baseline":
+        for name,_ in functions:
+          if name not in bodies: raise RuntimeError("Cannot verify source function "+name)
+          checks.append((name,bodies[name]))
+        continue
       source=source_path.read_text(encoding="utf-8")
       for name,source_name in functions:
         found=re.search(r"create(?: or replace)? function "+re.escape(source_name)+r"\(.*? as \$\$(.*?)\$\$;",source,re.S)
         if not found: raise RuntimeError("Cannot verify source function "+source_name)
-        expected=hashlib.sha256(found[1].encode("utf-8")).hexdigest()
+        checks.append((name,found[1]))
+    for name,body in checks:
+        expected=hashlib.sha256(body.encode("utf-8")).hexdigest()
         actual=db.psql("select encode(extensions.digest(convert_to(replace(p.prosrc,chr(13)||chr(10),chr(10)),'UTF8'),'sha256'),'hex') from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='"+name.split(".")[0]+"' and p.proname='"+name.split(".")[1]+"';").strip()
         if actual!=expected:
             raise RuntimeError("Deployed function differs from checked source: "+name+"; reconcile draft/ledger before running")

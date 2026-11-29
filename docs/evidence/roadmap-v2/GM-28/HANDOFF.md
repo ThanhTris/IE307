@@ -72,7 +72,7 @@ GM-29 consumes the inbox/repository foundations and owns native permission/token
 
 ## GM-28.1 Inbox read-all
 
-- [Migration 0041](../../../../supabase/migrations/0041_gm28_inbox_read_all.sql) is delivered with PR #126.
+- [Migration 0041](../../../../supabase/archive/migrations-2026-11/0041_gm28_inbox_read_all.sql) is delivered with PR #126.
   Schema `0.17.0`, contract `food-v1/roadmap-v2/GM-28.1`.
 - `POST /rest/v1/rpc/mark_all_partner_inbox_read` requires an authenticated guest or account.
   Send `{"requestId":"<opaque ID>"}`. Success is `{"ok":true,"requestId":"<same ID>","data":null}`.

@@ -49,8 +49,8 @@ def parity(db):
             raise RuntimeError('Independent SQL parity mismatch: ' + case['id'])
         rows.append({'id': case['id'], 'input': case['input'], 'expected': case['expected'],
                      'actual': result['actual'], 'result': 'Pass'})
-    migrations = sorted((ROOT / 'supabase/migrations').glob('003[5-9]_*.sql'))
-    migrations += sorted((ROOT / 'supabase/migrations').glob('0040_*.sql'))
+    migrations = sorted((ROOT / 'supabase/archive/migrations-2026-11').glob('003[5-9]_*.sql'))
+    migrations += sorted((ROOT / 'supabase/archive/migrations-2026-11').glob('0040_*.sql'))
     migration_hashes = {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in migrations}
     required_migrations = {
         '0035_gm20_canonical_writer.sql', '0036_gm21_canonical_history.sql',

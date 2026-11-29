@@ -16,13 +16,13 @@ qa.OUTPUT = BASE
 qa.PRIVATE = BASE / 'runtime.private.json'
 qa.BRUNO = qa.ROOT / 'supabase/tests/bruno/GM-23-canonical/environments/Local.runtime.private.bru'
 MIRROR = BASE / 'migrations-0037'
-MIGRATION = qa.ROOT / 'supabase/migrations/0038_gm23_canonical_notifications.sql'
+MIGRATION = qa.ROOT / 'supabase/archive/migrations-2026-11/0038_gm23_canonical_notifications.sql'
 FIXTURE = BASE / 'upgrade-fixture.json'
 REPORT = BASE / 'upgrade-results.json'
 
 
 def prepare_migrations() -> Path:
-    source = (qa.ROOT / 'supabase/migrations').resolve()
+    source = (qa.ROOT / 'supabase/archive/migrations-2026-11').resolve()
     if MIRROR.is_symlink() or not MIRROR.resolve().is_relative_to(BASE.resolve()):
         raise RuntimeError('GM23_UPGRADE_MIGRATION_SNAPSHOT_UNSAFE')
     expected = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
@@ -110,7 +110,7 @@ def run(*, keep: bool = False) -> None:
                        'qaProject': os.environ['GM_V4_QA_PROJECT_ID'],
                        'databaseLedger': {'migration0038': ledger, 'schema0150': schema},
                        'sourceHashes': {
-                           '0037_gm22_invitation_admission.sql': hashlib.sha256((qa.ROOT / 'supabase/migrations/0037_gm22_invitation_admission.sql').read_bytes()).hexdigest(),
+                           '0037_gm22_invitation_admission.sql': hashlib.sha256((qa.ROOT / 'supabase/archive/migrations-2026-11/0037_gm22_invitation_admission.sql').read_bytes()).hexdigest(),
                            '0038_gm23_canonical_notifications.sql': hashlib.sha256(MIGRATION.read_bytes()).hexdigest(),
                            'dish_v4_ci.py': hashlib.sha256((qa.ROOT / 'scripts/dish_v4_ci.py').read_bytes()).hexdigest(),
                            'gm23_upgrade_http.mjs': hashlib.sha256((qa.ROOT / 'scripts/gm23_upgrade_http.mjs').read_bytes()).hexdigest()},

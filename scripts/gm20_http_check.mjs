@@ -32,7 +32,7 @@ const envFile = resolve(root, 'supabase/tests/bruno/GM-20/environments/Local.run
 const stateFile=resolve(root,'supabase/tests/bruno/GM-20/environments/runtime.private.json');
 const runtimeFiles = createOwnedRuntimeFiles(envFile, stateFile);
 const control=randomUUID();let stopResolve;
-const sources = ['supabase/migrations/0023_finalize.sql','scripts/gm20_http_check.mjs','scripts/gm20_http_fixture.py','scripts/gm19_runtime_files.mjs'];
+const sources = ['supabase/archive/migrations-2026-11/0023_finalize.sql','scripts/gm20_http_check.mjs','scripts/gm20_http_fixture.py','scripts/gm19_runtime_files.mjs'];
 console.log('GM20 runner initialization');
 function revisionFromHead() {
  // Read a locked checkout's actual HEAD without repository scanning (FileProvider).

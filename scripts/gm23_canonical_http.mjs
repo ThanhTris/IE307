@@ -364,7 +364,7 @@ pass('creation flag off does not orphan retained readers',true,(await items(m)).
 sql(readFileSync(resolve(root,'supabase/rollback/0036_gm21_canonical_history.down.sql'),'utf8'));
 pass('QA down removes only integration ledger and namespace','t',sql("select to_regnamespace('gm21_canonical_private') is null and not exists(select 1 from public.schema_versions where schema_version='0.13.0')"));
 pass('QA down retains actual writer result',terminal,expectOk(await api(h,'result',{roomId:both.id}),'result after down'));
-sql(readFileSync(resolve(root,'supabase/migrations/0036_gm21_canonical_history.sql'),'utf8'));
+sql(readFileSync(resolve(root,'supabase/archive/migrations-2026-11/0036_gm21_canonical_history.sql'),'utf8'));
 pass('forward reapply restores ledger and no deleted history','t',sql("select exists(select 1 from public.schema_versions where schema_version='0.13.0') and not exists(select 1 from gm06_canonical.histories where history_id='"+own.historyId+"')"));
 }
 
@@ -510,7 +510,7 @@ try{
 if(process.env.GM23_BRUNO==='1')await prepareBruno();
 const validated=spawnSync(process.env.GM_V4_PYTHON||'python',['scripts/validate_dish_v4_schema.py','--schema','docs/architecture/schemas/dish-session-v4b-supplement.schema.json','--stdin'],{cwd:root,encoding:'utf8',input:'['+contractSamples.join(',')+']',maxBuffer:2*1024*1024});
 assert.equal(validated.status,0,'received GM07 schema mismatch: '+validated.stderr.slice(0,1000));
-const paths=['scripts/gm23_canonical_http.mjs','scripts/gm23_canonical_check.py','supabase/tests/notifications_canonical.sql','supabase/functions/push-sender/payload.mjs','supabase/functions/push-sender/index.ts','scripts/gm23_sender_worker.mjs','scripts/gm21_canonical_http.mjs','scripts/gm21_canonical_check.py','scripts/gm20_canonical_check.py','scripts/dish_policy_worker.py','supabase/rollback/0036_gm21_canonical_history.down.sql','docs/architecture/schemas/dish-session-v4b-supplement.schema.json',...readdirSync(resolve(root,'supabase/migrations')).filter(n=>n.endsWith('.sql')).map(n=>'supabase/migrations/'+n)];
+const paths=['scripts/gm23_canonical_http.mjs','scripts/gm23_canonical_check.py','supabase/tests/notifications_canonical.sql','supabase/functions/push-sender/payload.mjs','supabase/functions/push-sender/index.ts','scripts/gm23_sender_worker.mjs','scripts/gm21_canonical_http.mjs','scripts/gm21_canonical_check.py','scripts/gm20_canonical_check.py','scripts/dish_policy_worker.py','supabase/rollback/0036_gm21_canonical_history.down.sql','docs/architecture/schemas/dish-session-v4b-supplement.schema.json',...readdirSync(resolve(root,'supabase/archive/migrations-2026-11')).filter(n=>n.endsWith('.sql')).map(n=>'supabase/archive/migrations-2026-11/'+n)];
 const report={result:'Pass',scope:senderOnly?'GM23.2 sender HTTP transport subset':'GM23.2 canonical notification integration plus received GM21 regression',caseCount:results.length,cases:results,
  schema:JSON.parse(validated.stdout),contractVersion,schemaVersion:'0.15.0',applicationDatabaseChanged:false,credentialsInEvidence:false,
  sourceHashes:Object.fromEntries(paths.map(p=>[p,createHash('sha256').update(readFileSync(p)).digest('hex')]))};

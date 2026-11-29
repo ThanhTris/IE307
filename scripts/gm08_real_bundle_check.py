@@ -128,14 +128,14 @@ def main():
         db = importer.LocalDB(name)
         db.psql('create schema auth;\n' + ddl)
         for filename in ('0001_core_schema.sql', '0002_food_import_receipts.sql'):
-            db.psql((ROOT / 'supabase/migrations' / filename).read_text(encoding='utf-8'))
+            db.psql((ROOT / 'supabase/archive/migrations-2026-11' / filename).read_text(encoding='utf-8'))
         db.psql("create table public.gm08_test_sentinel(id int primary key,note text);"
                 "insert into public.gm08_test_sentinel values(1,'keep unrelated data');")
         baseline = readback(db)
         check('fresh test DB has no food/group rows', all(not rows for rows in baseline.values()))
         rejects(db, 'reproduce original description shape rejection', load_sql(bundle), '23514')
         check('failed original load rolls back every row', readback(db) == baseline)
-        migration = ROOT / 'supabase/migrations/0003_food_provenance_description.sql'
+        migration = ROOT / 'supabase/archive/migrations-2026-11/0003_food_provenance_description.sql'
         db.psql(migration.read_text(encoding='utf-8'))
         check('upgrade preserves unrelated row', db.psql('select note from public.gm08_test_sentinel;').strip(),
               'keep unrelated data')
@@ -209,7 +209,7 @@ def main():
                       readbackPath=str(args.readback.resolve()),
                       artifactHashes={str(p.relative_to(ROOT)):importer.digest(p.read_bytes()) for p in
                           (Path(__file__), ROOT/'supabase/seed/import_food_data.py',
-                           *sorted((ROOT/'supabase/migrations').glob('*.sql')))},
+                           *sorted((ROOT/'supabase/archive/migrations-2026-11').glob('*.sql')))},
                       checkedAt=importer.now())
     finally:
         if created:

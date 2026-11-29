@@ -97,7 +97,7 @@ def main():
         psql('postgres',f'create database {database} template template0;')
         created=True
         psql(database,'create schema auth;\n'+auth+'\n'+uid+';\ngrant usage on schema auth to anon,authenticated; grant execute on function auth.uid() to anon,authenticated; create schema extensions; create extension pgtap with schema extensions; grant usage on schema extensions to anon,authenticated;')
-        paths=sorted((ROOT/'supabase/migrations').glob('*.sql'))
+        paths=sorted((ROOT/'supabase/archive/migrations-2026-11').glob('*.sql'))
         fixture_namespace=uuid.UUID('17000000-0000-4000-8000-000000000017')
         old_fixture_namespace=uuid.UUID('17000000-0000-4000-8000-000000000018')
         for path in paths:

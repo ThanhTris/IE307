@@ -14,7 +14,7 @@ class ApiContractGM07Tests(unittest.TestCase):
         self.index_path = ROOT / 'mobile/src/data/api/index.ts'
         self.test_unit_path = ROOT / 'mobile/tests/unit/apiContract.test.ts'
         self.api_contract_spec_path = ROOT / 'docs/architecture/API_CONTRACT.md'
-        self.core_schema_path = ROOT / 'supabase/migrations/0001_core_schema.sql'
+        self.core_schema_path = ROOT / 'supabase/archive/migrations-2026-11/0001_core_schema.sql'
 
     def _read_module_bundle(self, entry_path: Path) -> str:
         parts = [entry_path.read_text(encoding='utf-8')]

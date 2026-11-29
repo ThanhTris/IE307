@@ -20,8 +20,8 @@ require.extensions['.ts']=(module,path)=> {
 };
 const {createApiClient}=require(resolve(root,'mobile/src/data/api'));
 const {createDiscoveryApi}=require(resolve(root,'mobile/src/data/discovery'));
-const sources=['scripts/gm18_http_check.mjs','scripts/gm18_http_fixture.py','supabase/migrations/0005_gm18_discovery_rpc.sql',
-  'supabase/migrations/0018_food_eligibility.sql','mobile/src/data/api/client.ts','mobile/src/data/api/responseGuards.ts',
+const sources=['scripts/gm18_http_check.mjs','scripts/gm18_http_fixture.py','supabase/archive/migrations-2026-11/0005_gm18_discovery_rpc.sql',
+  'supabase/archive/migrations-2026-11/0018_food_eligibility.sql','mobile/src/data/api/client.ts','mobile/src/data/api/responseGuards.ts',
   'mobile/src/data/discovery/index.ts'];
 const hashes=()=>Object.fromEntries(sources.map(p=>[p,createHash('sha256').update(readFileSync(resolve(root,p))).digest('hex')]));
 const sourceHashes=hashes(),cases=[],guests=[];const namespace=randomUUID();

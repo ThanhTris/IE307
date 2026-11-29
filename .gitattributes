@@ -18,3 +18,8 @@ docs/evidence/roadmap-v1/** -text
 # CSV snapshots preserve their original CRLF bytes and UTF-8 BOM.
 data-preparation/**/*.csv -text whitespace=cr-at-eol
 tests/fixtures/**/*.csv -text whitespace=cr-at-eol
+
+# Function bodies must be byte-identical on every machine (ADR-032).
+supabase/migrations/*.sql text eol=lf
+# Archived migrations stay byte-identical too, so historical checks compare the same function bodies on Windows.
+supabase/archive/**/*.sql text eol=lf

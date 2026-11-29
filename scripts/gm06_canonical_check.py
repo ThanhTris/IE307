@@ -25,7 +25,7 @@ import gm06_schema_check as baseline
 spec = importlib.util.spec_from_file_location('gm06_canonical_food', ROOT/'supabase/seed/import_food_data.py')
 food = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(food)
-MIGRATION = ROOT/'supabase/migrations/0032_canonical_result_storage.sql'
+MIGRATION = ROOT/'supabase/archive/migrations-2026-11/0032_canonical_result_storage.sql'
 DOWN = ROOT/'supabase/rollback/0032_canonical_result_storage.down.sql'
 
 
@@ -146,7 +146,7 @@ def run(report_path, previous_ref=None):
         db = food.LocalDB(database)
         db.psql('create table public.gm06_canonical_qa_owner(namespace uuid primary key);insert into public.gm06_canonical_qa_owner values('+literal(str(namespace))+');revoke all on public.gm06_canonical_qa_owner from public,anon,authenticated,service_role;')
         db.psql('create schema auth;'+ddl+'\n'+auth_uid+';grant usage on schema auth to anon,authenticated;')
-        migrations = sorted((ROOT/'supabase/migrations').glob('*.sql'))
+        migrations = sorted((ROOT/'supabase/archive/migrations-2026-11').glob('*.sql'))
         target_version = int(MIGRATION.name.split('_',1)[0])
         baseline_migrations = [p for p in migrations if int(p.name.split('_',1)[0]) < target_version]
         downstream_migrations = [p for p in migrations if int(p.name.split('_',1)[0]) > target_version]
@@ -170,7 +170,7 @@ def run(report_path, previous_ref=None):
         if previous_ref:
             if not re.fullmatch(r'[0-9a-f]{40}',previous_ref):
                 raise ValueError('Previous source must be an exact commit SHA')
-            old=subprocess.check_output(['git','show',previous_ref+':supabase/migrations/0027_canonical_result_storage.sql'],cwd=ROOT,text=True,encoding='utf-8')
+            old=subprocess.check_output(['git','show',previous_ref+':supabase/archive/migrations-2026-11/0027_canonical_result_storage.sql'],cwd=ROOT,text=True,encoding='utf-8')
             rejects('published0027/schema0.9.0 collision reproduced on current main',old,'23505')
             defs=[]
             for name in ('valid_price','valid_card','valid_terminal'):
@@ -211,7 +211,7 @@ def run(report_path, previous_ref=None):
         unchanged = {k:v for k,v in before.items() if k!='gm17_private.cleanup()'}
         check('all preexisting decision/API/helper bodies unchanged except named cleanup bridge', all(after[k]==v for k,v in unchanged.items()))
         check('old cleanup body preserved under rename', after['gm17_private.cleanup_before_gm06_canonical()'], before['gm17_private.cleanup()'])
-        verify_v3(db)
+        verify_v3(db, source_set='archive')
         check('v3 source-hash worker verifier still passes', True)
         query('all eight new tables force RLS', "select count(*)=8 and bool_and(relrowsecurity and relforcerowsecurity) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='gm06_canonical' and c.relkind='r';")
         for role in ['anon','authenticated','service_role','gm06_publisher']:

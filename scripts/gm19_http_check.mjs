@@ -26,7 +26,7 @@ const envFile = resolve(root, 'supabase/tests/bruno/GM-19/environments/Local.run
 const stateFile=resolve(root,'supabase/tests/bruno/GM-19/environments/runtime.private.json');
 const runtimeFiles = createOwnedRuntimeFiles(envFile, stateFile);
 const control=randomUUID();let stopResolve;
-const sources = ['supabase/migrations/0019_room_lifecycle.sql','scripts/gm19_http_check.mjs','scripts/gm19_http_fixture.py','scripts/gm19_runtime_files.mjs'];
+const sources = ['supabase/archive/migrations-2026-11/0019_room_lifecycle.sql','scripts/gm19_http_check.mjs','scripts/gm19_http_fixture.py','scripts/gm19_runtime_files.mjs'];
 const report = {contract:'food-v1/roadmap-v2/GM-19.1', schemaVersion:'0.3.0',
   checkedAt:new Date().toISOString(), namespace, revision:await runCommand('git',['rev-parse','HEAD'],{quiet:true}),
   artifactHashes:Object.fromEntries(sources.map(p=>[p,createHash('sha256').update(readFileSync(resolve(root,p))).digest('hex')])),

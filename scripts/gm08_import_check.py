@@ -70,7 +70,7 @@ def main():
         db.psql('create schema auth;\n'+ddl)
         for file in ('0001_core_schema.sql','0002_food_import_receipts.sql',
                      '0003_food_provenance_description.sql'):
-            db.psql((ROOT/'supabase/migrations'/file).read_text(encoding='utf-8'))
+            db.psql((ROOT/'supabase/archive/migrations-2026-11'/file).read_text(encoding='utf-8'))
         check('journal enabled/forced RLS',db.psql("select relrowsecurity and relforcerowsecurity from pg_class where oid='gm08_private.import_receipts'::regclass;").strip(),'t')
         for role in ('anon','authenticated','gm06_publisher'):
             reject(db,f'begin;set local role {role};select count(*) from gm08_private.import_receipts;rollback;','42501')
@@ -159,8 +159,8 @@ def main():
                 'checkedAt':importer.now(),'cases':tests,'caseCount':len(tests),
                 'artifactHashes':{str(path.relative_to(ROOT)):importer.digest(path.read_bytes()) for path in
                     (ROOT/'supabase/seed/import_food_data.py',Path(__file__),ROOT/'tests/test_food_import.py',
-                     ROOT/'supabase/migrations/0001_core_schema.sql',ROOT/'supabase/migrations/0002_food_import_receipts.sql',
-                     ROOT/'supabase/migrations/0003_food_provenance_description.sql')},
+                     ROOT/'supabase/archive/migrations-2026-11/0001_core_schema.sql',ROOT/'supabase/archive/migrations-2026-11/0002_food_import_receipts.sql',
+                     ROOT/'supabase/archive/migrations-2026-11/0003_food_provenance_description.sql')},
                 'cleanup':'pending'}
     finally:
         if created:

@@ -11,16 +11,20 @@ worker = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(worker)
 
 
+ARCHIVE = ROOT / 'supabase/archive/migrations-2026-11'
+
+
 class MigratedDefinitions:
     """Replay checked SQL definitions without trusting the worker's source map."""
-    def __init__(self, through):
+    def __init__(self, through, ledger_name='core_schema'):
         self.bodies = {}
         self.versions = set()
         self.checked = set()
+        self.ledger_name = ledger_name
         pattern = re.compile(
             r'alter function ([\w.]+)\([^;]*?\) rename to (\w+);'
             r'|create(?: or replace)? function ([\w.]+)\(.*? as \$\$(.*?)\$\$;', re.S)
-        for path in sorted((ROOT / 'supabase/migrations').glob('*.sql')):
+        for path in sorted(ARCHIVE.glob('*.sql')):
             if int(path.name[:4]) > through:
                 break
             sql = path.read_text(encoding='utf-8')
@@ -34,6 +38,10 @@ class MigratedDefinitions:
                     self.bodies[name] = body
 
     def psql(self, query):
+        if 'to_regclass' in query:
+            return 't'
+        if 'from supabase_migrations.schema_migrations' in query:
+            return self.ledger_name
         if 'schema_version=' in query:
             version = re.search(r"schema_version='([^']+)'", query)[1]
             return '1' if version in self.versions else '0'
@@ -52,6 +60,17 @@ class WorkerSourceVersionsTests(unittest.TestCase):
         for migration in (35, 46, 47, 48, 49, 50, 54, 55, 56, 57):
             with self.subTest(migration=migration):
                 self.assertTrue(worker.verify(MigratedDefinitions(migration)))
+
+    def test_consolidated_files_match_the_replayed_history(self):
+        # A database built from the ADR-032 set is checked against the active files; its function
+        # bodies must equal the ones replayed independently from the archived history.
+        database = MigratedDefinitions(9999, ledger_name='foundation')
+        self.assertEqual(worker.detect_source_set(database), 'baseline')
+        self.assertTrue(worker.verify(database))
+        self.assertIn('public.dish_session_before_gm46', database.checked)
+        database.bodies['public.dish_session'] += '\n-- unreviewed deployed change'
+        with self.assertRaisesRegex(RuntimeError, 'Deployed function differs'):
+            worker.verify(database)
 
     def test_latest_verifies_the_entire_entrypoint_wrapper_chain(self):
         database = MigratedDefinitions(57)

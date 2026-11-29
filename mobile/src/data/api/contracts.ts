@@ -1,7 +1,7 @@
 /**
  * GM-07 — API contracts, DTO interfaces, error envelopes, and client specifications barrel export.
  * Spec: docs/architecture/API_CONTRACT.md
- * Database parity: supabase/migrations/0001_core_schema.sql
+ * Database parity: supabase/migrations/0002_food_catalogue_legacy.sql (ADR-032)
  * Dictionary parity: docs/data/FOOD_DATA_DICTIONARY.md
  * Contract version: food-v1/roadmap-v2/GM-07.1
  */

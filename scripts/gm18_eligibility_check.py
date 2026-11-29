@@ -33,7 +33,7 @@ def main():
         ROOT/'scripts/gm08_real_bundle_check.py',ROOT/'tests/fixtures/food-data-v1/cases.json',
         ROOT/'supabase/rollback/0005_gm18_discovery_rpc.down.sql',
         ROOT/'supabase/rollback/0033_gm18_dish_catalogue.down.sql',
-        ROOT/'tests/fixtures/food-data-v1/datasets.json',*sorted((ROOT/'supabase/migrations').glob('*.sql'))]
+        ROOT/'tests/fixtures/food-data-v1/datasets.json',*sorted((ROOT/'supabase/archive/migrations-2026-11').glob('*.sql'))]
     protected_paths=[*source_paths,ROOT/'supabase/seed/draft/gm08-survey-v0.4.1/bundle.json',
         ROOT/'supabase/seed/verified/manifest.json']
     if args.report.resolve() in [p.resolve() for p in protected_paths]:
@@ -94,7 +94,7 @@ def main():
         db = food.LocalDB(database)
         uid=admin.psql("select pg_get_functiondef('auth.uid()'::regprocedure);")
         db.psql('create schema auth;\n' + ddl+'\n'+uid+';')
-        for path in sorted((ROOT/'supabase/migrations').glob('*.sql')):
+        for path in sorted((ROOT/'supabase/archive/migrations-2026-11').glob('*.sql')):
             if path.name == '0018_food_eligibility.sql':
                 db.psql("create table public.gm18_sentinel(id int primary key,note text);insert into public.gm18_sentinel values(1,'keep');")
             db.psql(path.read_text(encoding='utf-8'))

@@ -11,8 +11,8 @@ from gm17_access_check import ROOT,psql,guard_local
 def main():
     guard_local()
     original=upstream.importer.LocalDB.psql
-    provenance=(ROOT/'supabase/migrations/0003_food_provenance_description.sql').read_text(encoding='utf-8')
-    migration=(ROOT/'supabase/migrations/0004_access_policies.sql').read_text(encoding='utf-8')
+    provenance=(ROOT/'supabase/archive/migrations-2026-11/0003_food_provenance_description.sql').read_text(encoding='utf-8')
+    migration=(ROOT/'supabase/archive/migrations-2026-11/0004_access_policies.sql').read_text(encoding='utf-8')
     uid=psql('postgres',"select pg_get_functiondef('auth.uid()'::regprocedure);")+';'
     def upgraded(db,sql):
         result=original(db,sql)

@@ -274,7 +274,7 @@ def main():
         psql('postgres',f'create database {database} template template0;')
         created = True
         psql(database,'create schema auth;\n'+auth_ddl)
-        migration = (ROOT/'supabase/migrations/0001_core_schema.sql').read_text(encoding='utf-8')
+        migration = (ROOT/'supabase/archive/migrations-2026-11/0001_core_schema.sql').read_text(encoding='utf-8')
         report['migrationSha256'] = hashlib.sha256(migration.encode()).hexdigest()
         psql(database,migration)
         report['phases'].append({'phase':'fresh migration','result':'Pass'})

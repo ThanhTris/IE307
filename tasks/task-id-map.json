@@ -180,7 +180,7 @@
       "track": "DATA",
       "stage": "database",
       "outputs": [
-        "supabase/migrations/0001_core_schema.sql",
+        "supabase/archive/migrations-2026-11/0001_core_schema.sql",
         "supabase/migrations/README.md",
         "supabase/tests/schema_contract.sql",
         "docs/data/DATABASE_MAPPING.md",
@@ -239,7 +239,7 @@
         },
         {
           "task": "GM-06",
-          "artifact": "supabase/migrations/0001_core_schema.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0001_core_schema.sql",
           "gate": "start"
         }
       ],
@@ -273,7 +273,7 @@
         },
         {
           "task": "GM-06",
-          "artifact": "supabase/migrations/0001_core_schema.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0001_core_schema.sql",
           "gate": "start"
         }
       ],
@@ -543,7 +543,7 @@
         },
         {
           "task": "GM-06",
-          "artifact": "supabase/migrations/0001_core_schema.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0001_core_schema.sql",
           "gate": "start"
         },
         {
@@ -569,7 +569,7 @@
       "track": "BE",
       "stage": "implementation",
       "outputs": [
-        "supabase/migrations/0004_access_policies.sql",
+        "supabase/archive/migrations-2026-11/0004_access_policies.sql",
         "supabase/tests/rls.sql",
         "docs/architecture/ACCESS_MATRIX.md",
         "docs/evidence/roadmap-v2/GM-17/CHECKS.md",
@@ -578,7 +578,7 @@
       "inputs": [
         {
           "task": "GM-06",
-          "artifact": "supabase/migrations/0001_core_schema.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0001_core_schema.sql",
           "gate": "start"
         },
         {
@@ -604,7 +604,7 @@
       "track": "BE",
       "stage": "implementation",
       "outputs": [
-        "supabase/migrations/0018_food_eligibility.sql",
+        "supabase/archive/migrations-2026-11/0018_food_eligibility.sql",
         "supabase/tests/food_eligibility.sql",
         "mobile/src/domain/eligibility/index.ts",
         "docs/evidence/roadmap-v2/GM-18/CHECKS.md",
@@ -634,12 +634,12 @@
         },
         {
           "task": "GM-17",
-          "artifact": "supabase/migrations/0004_access_policies.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0004_access_policies.sql",
           "gate": "start"
         },
         {
           "task": "GM-06",
-          "artifact": "supabase/migrations/0001_core_schema.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0001_core_schema.sql",
           "gate": "start"
         }
       ],
@@ -660,7 +660,7 @@
       "track": "BE",
       "stage": "implementation",
       "outputs": [
-        "supabase/migrations/0019_room_lifecycle.sql",
+        "supabase/archive/migrations-2026-11/0019_room_lifecycle.sql",
         "supabase/tests/room_lifecycle.sql",
         "docs/evidence/roadmap-v2/GM-19/CHECKS.md",
         "supabase/tests/http/GM-19.http"
@@ -673,17 +673,17 @@
         },
         {
           "task": "GM-17",
-          "artifact": "supabase/migrations/0004_access_policies.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0004_access_policies.sql",
           "gate": "start"
         },
         {
           "task": "GM-18",
-          "artifact": "supabase/migrations/0018_food_eligibility.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0018_food_eligibility.sql",
           "gate": "start"
         },
         {
           "task": "GM-06",
-          "artifact": "supabase/migrations/0001_core_schema.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0001_core_schema.sql",
           "gate": "start"
         },
         {
@@ -709,7 +709,7 @@
       "track": "BE",
       "stage": "implementation",
       "outputs": [
-        "supabase/migrations/0023_finalize.sql",
+        "supabase/archive/migrations-2026-11/0023_finalize.sql",
         "supabase/tests/finalize.sql",
         "docs/evidence/roadmap-v2/GM-20/CHECKS.md",
         "supabase/tests/http/GM-20.http"
@@ -722,12 +722,12 @@
         },
         {
           "task": "GM-19",
-          "artifact": "supabase/migrations/0019_room_lifecycle.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0019_room_lifecycle.sql",
           "gate": "start"
         },
         {
           "task": "GM-06",
-          "artifact": "supabase/migrations/0001_core_schema.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0001_core_schema.sql",
           "gate": "start"
         },
         {
@@ -753,7 +753,7 @@
       "track": "BE",
       "stage": "implementation",
       "outputs": [
-        "supabase/migrations/0021_history.sql",
+        "supabase/archive/migrations-2026-11/0021_history.sql",
         "supabase/tests/history.sql",
         "docs/evidence/roadmap-v2/GM-21/CHECKS.md",
         "supabase/tests/http/GM-21.http"
@@ -761,17 +761,17 @@
       "inputs": [
         {
           "task": "GM-18",
-          "artifact": "supabase/migrations/0018_food_eligibility.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0018_food_eligibility.sql",
           "gate": "start"
         },
         {
           "task": "GM-20",
-          "artifact": "supabase/migrations/0023_finalize.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0023_finalize.sql",
           "gate": "start"
         },
         {
           "task": "GM-06",
-          "artifact": "supabase/migrations/0001_core_schema.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0001_core_schema.sql",
           "gate": "start"
         },
         {
@@ -797,7 +797,7 @@
       "track": "BE",
       "stage": "implementation",
       "outputs": [
-        "supabase/migrations/0022_social.sql",
+        "supabase/archive/migrations-2026-11/0022_social.sql",
         "supabase/tests/database/GM-22_social.test.sql",
         "docs/evidence/roadmap-v2/GM-22/CHECKS.md",
         "supabase/tests/http/GM-22.http"
@@ -810,12 +810,12 @@
         },
         {
           "task": "GM-17",
-          "artifact": "supabase/migrations/0004_access_policies.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0004_access_policies.sql",
           "gate": "start"
         },
         {
           "task": "GM-19",
-          "artifact": "supabase/migrations/0019_room_lifecycle.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0019_room_lifecycle.sql",
           "gate": "start"
         }
       ],
@@ -844,12 +844,12 @@
       "inputs": [
         {
           "task": "GM-20",
-          "artifact": "supabase/migrations/0023_finalize.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0023_finalize.sql",
           "gate": "start"
         },
         {
           "task": "GM-22",
-          "artifact": "supabase/migrations/0022_social.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0022_social.sql",
           "gate": "start"
         }
       ],
@@ -897,7 +897,7 @@
         },
         {
           "task": "GM-18",
-          "artifact": "supabase/migrations/0018_food_eligibility.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0018_food_eligibility.sql",
           "gate": "start"
         }
       ],
@@ -947,12 +947,12 @@
         },
         {
           "task": "GM-19",
-          "artifact": "supabase/migrations/0019_room_lifecycle.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0019_room_lifecycle.sql",
           "gate": "start"
         },
         {
           "task": "GM-21",
-          "artifact": "supabase/migrations/0021_history.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0021_history.sql",
           "gate": "start"
         },
         {
@@ -995,7 +995,7 @@
         },
         {
           "task": "GM-20",
-          "artifact": "supabase/migrations/0023_finalize.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0023_finalize.sql",
           "gate": "start"
         },
         {
@@ -1038,17 +1038,17 @@
         },
         {
           "task": "GM-18",
-          "artifact": "supabase/migrations/0018_food_eligibility.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0018_food_eligibility.sql",
           "gate": "start"
         },
         {
           "task": "GM-20",
-          "artifact": "supabase/migrations/0023_finalize.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0023_finalize.sql",
           "gate": "start"
         },
         {
           "task": "GM-21",
-          "artifact": "supabase/migrations/0021_history.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0021_history.sql",
           "gate": "start"
         },
         {
@@ -1084,7 +1084,7 @@
         "mobile/src/features/friends/services/socialRepository.ts",
         "mobile/src/features/inbox/services/inboxRepository.ts",
         "mobile/src/features/history/services/historyRepository.ts",
-        "supabase/migrations/0041_gm28_inbox_read_all.sql",
+        "supabase/archive/migrations-2026-11/0041_gm28_inbox_read_all.sql",
         "supabase/tests/database/GM-28_inbox_read_all.test.sql",
         "supabase/tests/http/GM-28.http",
         "docs/evidence/roadmap-v2/GM-28/CHECKS.md",
@@ -1098,12 +1098,12 @@
         },
         {
           "task": "GM-21",
-          "artifact": "supabase/migrations/0021_history.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0021_history.sql",
           "gate": "start"
         },
         {
           "task": "GM-22",
-          "artifact": "supabase/migrations/0022_social.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0022_social.sql",
           "gate": "start"
         },
         {
@@ -1203,7 +1203,7 @@
       "inputs": [
         {
           "task": "GM-22",
-          "artifact": "supabase/migrations/0022_social.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0022_social.sql",
           "gate": "start"
         },
         {
@@ -1330,22 +1330,22 @@
       "inputs": [
         {
           "task": "GM-18",
-          "artifact": "supabase/migrations/0018_food_eligibility.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0018_food_eligibility.sql",
           "gate": "start"
         },
         {
           "task": "GM-20",
-          "artifact": "supabase/migrations/0023_finalize.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0023_finalize.sql",
           "gate": "start"
         },
         {
           "task": "GM-21",
-          "artifact": "supabase/migrations/0021_history.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0021_history.sql",
           "gate": "start"
         },
         {
           "task": "GM-22",
-          "artifact": "supabase/migrations/0022_social.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0022_social.sql",
           "gate": "start"
         },
         {
@@ -1365,7 +1365,7 @@
         },
         {
           "task": "GM-06",
-          "artifact": "supabase/migrations/0001_core_schema.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0001_core_schema.sql",
           "gate": "start"
         },
         {
@@ -1644,12 +1644,12 @@
         },
         {
           "task": "GM-18",
-          "artifact": "supabase/migrations/0018_food_eligibility.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0018_food_eligibility.sql",
           "gate": "start"
         },
         {
           "task": "GM-21",
-          "artifact": "supabase/migrations/0021_history.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0021_history.sql",
           "gate": "start"
         },
         {
@@ -1788,7 +1788,7 @@
         },
         {
           "task": "GM-06",
-          "artifact": "supabase/migrations/0001_core_schema.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0001_core_schema.sql",
           "gate": "start"
         },
         {
@@ -1848,19 +1848,19 @@
       "track": "BE",
       "stage": "implementation",
       "outputs": [
-        "supabase/migrations/0058_gm42_history_participants.sql",
+        "supabase/archive/migrations-2026-11/0058_gm42_history_participants.sql",
         "supabase/tests/http/GM-42.http",
         "docs/evidence/roadmap-v2/GM-42/CHECKS.md"
       ],
       "inputs": [
         {
           "task": "GM-20",
-          "artifact": "supabase/migrations/0023_finalize.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0023_finalize.sql",
           "gate": "start"
         },
         {
           "task": "GM-21",
-          "artifact": "supabase/migrations/0021_history.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0021_history.sql",
           "gate": "start"
         }
       ],
@@ -1879,14 +1879,14 @@
       "track": "BE",
       "stage": "implementation",
       "outputs": [
-        "supabase/migrations/0059_gm43_result_notification_metadata.sql",
+        "supabase/archive/migrations-2026-11/0059_gm43_result_notification_metadata.sql",
         "supabase/tests/http/GM-43.http",
         "docs/evidence/roadmap-v2/GM-43/CHECKS.md"
       ],
       "inputs": [
         {
           "task": "GM-20",
-          "artifact": "supabase/migrations/0023_finalize.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0023_finalize.sql",
           "gate": "start"
         },
         {
@@ -1910,7 +1910,7 @@
       "track": "BE",
       "stage": "implementation",
       "outputs": [
-        "supabase/migrations/0060_gm44_active_room.sql",
+        "supabase/archive/migrations-2026-11/0060_gm44_active_room.sql",
         "supabase/tests/http/GM-44.http",
         "docs/evidence/roadmap-v2/GM-44/CHECKS.md",
         "docs/evidence/roadmap-v2/GM-44/HANDOFF.md",
@@ -1919,7 +1919,7 @@
       "inputs": [
         {
           "task": "GM-19",
-          "artifact": "supabase/migrations/0019_room_lifecycle.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0019_room_lifecycle.sql",
           "gate": "start"
         },
         {
@@ -1943,7 +1943,7 @@
       "track": "BE",
       "stage": "implementation",
       "outputs": [
-        "supabase/migrations/0061_gm45_room_realtime.sql",
+        "supabase/archive/migrations-2026-11/0061_gm45_room_realtime.sql",
         "supabase/tests/http/GM-45.http",
         "docs/evidence/roadmap-v2/GM-45/CHECKS.md",
         "docs/evidence/roadmap-v2/GM-45/HANDOFF.md",
@@ -1952,7 +1952,7 @@
       "inputs": [
         {
           "task": "GM-19",
-          "artifact": "supabase/migrations/0019_room_lifecycle.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0019_room_lifecycle.sql",
           "gate": "start"
         },
         {
@@ -1981,19 +1981,19 @@
       "track": "BE",
       "stage": "implementation",
       "outputs": [
-        "supabase/migrations/0062_gm46_has_recent_history.sql",
+        "supabase/archive/migrations-2026-11/0062_gm46_has_recent_history.sql",
         "supabase/tests/http/GM-46.http",
         "docs/evidence/roadmap-v2/GM-46/CHECKS.md"
       ],
       "inputs": [
         {
           "task": "GM-19",
-          "artifact": "supabase/migrations/0019_room_lifecycle.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0019_room_lifecycle.sql",
           "gate": "start"
         },
         {
           "task": "GM-21",
-          "artifact": "supabase/migrations/0021_history.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0021_history.sql",
           "gate": "start"
         },
         {
@@ -2042,14 +2042,14 @@
       "track": "BE",
       "stage": "implementation",
       "outputs": [
-        "supabase/migrations/0065_gm48_hosted_tick_schedule.sql",
+        "supabase/archive/migrations-2026-11/0065_gm48_hosted_tick_schedule.sql",
         "supabase/tests/http/GM-48.http",
         "docs/evidence/roadmap-v2/GM-48/CHECKS.md"
       ],
       "inputs": [
         {
           "task": "GM-20",
-          "artifact": "supabase/migrations/0023_finalize.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0023_finalize.sql",
           "gate": "start"
         }
       ],
@@ -2069,7 +2069,7 @@
       "stage": "implementation",
       "outputs": [
         "supabase/functions/delete-account/index.ts",
-        "supabase/migrations/0064_gm49_delete_account.sql",
+        "supabase/archive/migrations-2026-11/0064_gm49_delete_account.sql",
         "docs/architecture/decisions/ADR-029-account-deletion.md",
         "supabase/tests/http/GM-49.http",
         "supabase/tests/database/GM-49_delete_account.test.sql",
@@ -2083,17 +2083,17 @@
         },
         {
           "task": "GM-17",
-          "artifact": "supabase/migrations/0004_access_policies.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0004_access_policies.sql",
           "gate": "start"
         },
         {
           "task": "GM-21",
-          "artifact": "supabase/migrations/0021_history.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0021_history.sql",
           "gate": "start"
         },
         {
           "task": "GM-22",
-          "artifact": "supabase/migrations/0022_social.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0022_social.sql",
           "gate": "start"
         },
         {
@@ -2127,7 +2127,7 @@
       "inputs": [
         {
           "task": "GM-21",
-          "artifact": "supabase/migrations/0021_history.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0021_history.sql",
           "gate": "start"
         },
         {
@@ -2207,7 +2207,7 @@
         },
         {
           "task": "GM-48",
-          "artifact": "supabase/migrations/0065_gm48_hosted_tick_schedule.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0065_gm48_hosted_tick_schedule.sql",
           "gate": "start"
         },
         {
@@ -2278,7 +2278,7 @@
         "mobile/eas.json",
         "mobile/src/features/release/services/minimumVersion.ts",
         "mobile/src/features/release/screens/UpdateRequiredScreen.tsx",
-        "supabase/migrations/0067_gm54_app_min_version.sql",
+        "supabase/archive/migrations-2026-11/0069_gm54_app_min_version.sql",
         "supabase/tests/http/GM-54.http",
         "mobile/tests/unit/minimumVersion.test.ts",
         "docs/evidence/roadmap-v2/GM-54/CHECKS.md",
@@ -2444,7 +2444,7 @@
         },
         {
           "task": "GM-46",
-          "artifact": "supabase/migrations/0062_gm46_has_recent_history.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0062_gm46_has_recent_history.sql",
           "gate": "start"
         },
         {
@@ -2479,12 +2479,12 @@
         },
         {
           "task": "GM-42",
-          "artifact": "supabase/migrations/0058_gm42_history_participants.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0058_gm42_history_participants.sql",
           "gate": "merge"
         },
         {
           "task": "GM-43",
-          "artifact": "supabase/migrations/0059_gm43_result_notification_metadata.sql",
+          "artifact": "supabase/archive/migrations-2026-11/0059_gm43_result_notification_metadata.sql",
           "gate": "merge"
         }
       ],
@@ -2727,7 +2727,7 @@
       "track": "INTEGRATION",
       "stage": "integration",
       "outputs": [
-        "supabase/migrations/0070_gm65_error_reports.sql",
+        "supabase/archive/migrations-2026-11/0070_gm65_error_reports.sql",
         "supabase/tests/GM-65_error_reports.test.sql",
         "supabase/tests/http/GM-65.http",
         "mobile/src/shared/errors/describeError.ts",

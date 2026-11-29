@@ -11,7 +11,7 @@ qa.BRUNO=qa.ROOT/'supabase/tests/bruno/GM-21-canonical/environments/Local.runtim
 
 
 def verify_consumer(db):
-    source=(qa.ROOT/'supabase/migrations/0036_gm21_canonical_history.sql').read_text(encoding='utf8')
+    source=(qa.ROOT/'supabase/archive/migrations-2026-11/0036_gm21_canonical_history.sql').read_text(encoding='utf8')
     functions=re.findall(r'create function ([a-z0-9_.]+)\(.*? as \$\$(.*?)\$\$;',source,re.S)
     if len(functions)!=6:
         raise RuntimeError('GM21_FUNCTION_INVENTORY_MISMATCH')
@@ -23,7 +23,7 @@ def verify_consumer(db):
         actual=db.psql("select encode(extensions.digest(convert_to(replace(replace(p.prosrc,chr(13)||chr(10),chr(10)),chr(13),chr(10)),'UTF8'),'sha256'),'hex') from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='"+schema+"' and p.proname='"+function+"' and p.prosecdef and p.proconfig=array['search_path=pg_catalog'];").strip()
         if actual!=hashlib.sha256(body.encode('utf8')).hexdigest():
             raise RuntimeError('GM21_DEPLOYED_DEFINITION_OR_ACL_DRIFT '+name)
-    consent_source=(qa.ROOT/'supabase/migrations/0039_history_consent_read.sql').read_text(encoding='utf8')
+    consent_source=(qa.ROOT/'supabase/archive/migrations-2026-11/0039_history_consent_read.sql').read_text(encoding='utf8')
     match=re.search(r'create function public\.get_history_consent\(\).*? as \$\$(.*?)\$\$;',consent_source,re.S|re.I)
     if not match:
         raise RuntimeError('GM21_HISTORY_CONSENT_READ_SOURCE_MISSING')
