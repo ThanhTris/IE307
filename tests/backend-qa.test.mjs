@@ -44,6 +44,15 @@ test('Gmail SMTP is a start-only alternative to the Mailpit port', () => {
   assert.throws(() => parseArgs(['verify', '--run-id', 'demo-1', '--gmail-smtp']), /QA_ARGUMENT_INVALID/);
 });
 
+test('a release catalogue bundle can only come from the ignored .work folder at start', () => {
+  const start = ['start', '--run-id', 'demo-1'];
+  assert.match(parseArgs([...start, '--release-bundle', '.work/stacks/bundle.json']).releaseBundle.replaceAll('\\', '/'), /\.work\/stacks\/bundle\.json$/);
+  for (const value of ['supabase/seed/catalogue/release-v1/dishes.json', '.work/../package.json', '.work/bundle.sql']) {
+    assert.throws(() => parseArgs([...start, '--release-bundle', value]), /QA_RELEASE_BUNDLE_MUST_BE_UNDER_WORK/);
+  }
+  assert.throws(() => parseArgs(['verify', '--run-id', 'demo-1', '--release-bundle', '.work/a.json']), /QA_ARGUMENT_INVALID/);
+});
+
 test('resource ownership checks require exact project, name, and workdir labels', () => {
   const container = { Name: '/supabase_db_gm03qa-run-1', Config: { Labels: {
     'com.supabase.cli.project': 'gm03qa-run-1', 'com.supabase.cli.workdir': 'C:/work/.work/qa/run-1',

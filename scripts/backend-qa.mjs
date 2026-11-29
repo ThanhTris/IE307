@@ -27,6 +27,7 @@ const allowedSourceFiles = [
   'supabase/seed/catalogue/gm18.2/projection.json', 'supabase/seed/catalogue/gm18.2/manifest.json',
   'supabase/seed/catalogue/gm18.2/coverage.json',
   'scripts/validate_dish_v4_schema.py', 'tests/fixtures/dish-catalogue-v1/qa-v4-synthetic.json', 'scripts/ci-requirements.txt',
+  'supabase/seed/qa_release_bundle_sql.py',
   'docs/architecture/DISH_SESSION_API_CONTRACT_B.md', 'docs/architecture/schemas/dish-session-v4b.schema.json',
   'supabase/config.toml', 'supabase/qa/gm35/email.toml', 'supabase/qa/gm35/gmail-smtp.toml',
   'supabase/templates/account-code.html',
@@ -362,6 +363,34 @@ async function stageAndSeedCatalogues(state) {
   };
 }
 
+export function releaseBundlePath(value) {
+  // Only a bundle built into the ignored .work folder can be loaded, never a tracked seed or an outside file.
+  const path = resolve(root, value);
+  const inside = relative(resolve(root, '.work'), path);
+  if (!inside || inside.startsWith(`..${sep}`) || inside === '..' || isAbsolute(inside) || !path.endsWith('.json')) {
+    throw new Error('QA_RELEASE_BUNDLE_MUST_BE_UNDER_WORK');
+  }
+  return path;
+}
+
+// Loads and activates a release catalogue (for example all 253 v1 dishes) before the manifest is sealed,
+// so qa:verify and the worker keep pinning exactly what this QA database serves.
+async function seedReleaseBundle(state, bundlePath) {
+  await assertQaOwnership(state);
+  const sqlPath = resolve(state.stageDir, 'release-bundle.sql');
+  const built = await run(process.env.PYTHON ?? 'python', [resolve(root, 'supabase', 'seed', 'qa_release_bundle_sql.py'), bundlePath, sqlPath],
+    { label: 'QA_RELEASE_BUNDLE_INVALID', timeoutMs: 180_000, env: pythonEnv });
+  const release = JSON.parse(built.stdout.trim().split('\n').at(-1));
+  await run('docker', ['cp', sqlPath, `${state.containerName}:/tmp/release-bundle.sql`], { label: 'QA_RELEASE_BUNDLE_COPY_FAILED' });
+  await run('docker', ['exec', state.containerName, 'psql', '-X', '-q', '-U', 'postgres', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-f', '/tmp/release-bundle.sql'],
+    { label: 'QA_RELEASE_BUNDLE_IMPORT_FAILED', timeoutMs: 300_000 });
+  const active = JSON.parse(await psql(state, `select coalesce(json_agg(json_build_object('id',id,'sourceSha256',source_sha,'count',jsonb_array_length(cards))),'[]'::json)::text from dish_v3_private.catalogues where active;`, 'QA_RELEASE_BUNDLE_READBACK_FAILED'));
+  if (canonicalJson(active) !== canonicalJson([{ id: release.releaseId, sourceSha256: release.sourceSha256, count: release.count }])) {
+    throw new Error('QA_RELEASE_BUNDLE_READBACK_MISMATCH');
+  }
+  return release;
+}
+
 async function createBrunoEnvironment(status, ports, runId) {
   const envPath = brunoPrivatePath(runId);
   await mkdir(dirname(envPath), { recursive: true });
@@ -662,7 +691,7 @@ async function cleanupRunSteps(state) {
   return { stopped: true, runId: state.runId, cleaned: state.cleanup.completed };
 }
 
-async function doStart(runId, ports, gmailSmtp) {
+async function doStart(runId, ports, gmailSmtp, releaseBundle) {
   if (gmailSmtp && !gmailPassword) throw new Error('QA_GMAIL_APP_PASSWORD_REQUIRED: set GM35_GMAIL_APP_PASSWORD');
   const state = await setupStartState(runId, ports);
   try {
@@ -681,6 +710,7 @@ async function doStart(runId, ports, gmailSmtp) {
     await writePrivateState(state, status);
     await setOwnerMarker(state);
     const catalogues = await stageAndSeedCatalogues(state);
+    if (releaseBundle) catalogues.release = await seedReleaseBundle(state, releaseBundle);
     state.phase = 'catalogues-seeded'; await saveJson(state.stateFile, state);
     // ADR-021: new GM-07.B-supplement sessions are gated by a private flag that defaults off.
     // The app creates rooms through the supplement contract, so this owned QA database enables it.
@@ -833,7 +863,7 @@ async function doWorkerStop(runId) {
 export function parseArgs(argv) {
   const [operation, ...rest] = argv;
   const valid = ['start', 'status', 'verify', 'test', 'worker-start', 'worker-stop', 'stop'];
-  if (!valid.includes(operation)) throw new Error('Usage: npm run qa:<start|status|verify|test|worker-start|worker-stop|stop> -- --run-id <safe-id> [--api-port 54361 --db-port 54362] [--mail-port <port> | --gmail-smtp]');
+  if (!valid.includes(operation)) throw new Error('Usage: npm run qa:<start|status|verify|test|worker-start|worker-stop|stop> -- --run-id <safe-id> [--api-port 54361 --db-port 54362] [--mail-port <port> | --gmail-smtp] [--release-bundle .work/<bundle>.json]');
   const options = { operation, runId: null, apiPort: DEFAULT_QA_PORTS.api, dbPort: DEFAULT_QA_PORTS.db };
   for (let i = 0; i < rest.length; i += 1) {
     const arg = rest[i];
@@ -842,6 +872,7 @@ export function parseArgs(argv) {
     else if (arg === '--db-port' && rest[i + 1]) options.dbPort = Number(rest[++i]);
     else if (operation === 'start' && arg === '--mail-port' && rest[i + 1]) options.mailPort = Number(rest[++i]);
     else if (operation === 'start' && arg === '--gmail-smtp') options.gmailSmtp = true;
+    else if (operation === 'start' && arg === '--release-bundle' && rest[i + 1]) options.releaseBundle = releaseBundlePath(rest[++i]);
     else throw new Error('QA_ARGUMENT_INVALID');
   }
   if (!options.runId) throw new Error('QA_RUN_ID_REQUIRED');
@@ -852,7 +883,7 @@ export function parseArgs(argv) {
 
 export async function main(argv = process.argv.slice(2)) {
   const options = parseArgs(argv);
-  if (options.operation === 'start') await doStart(options.runId, options.ports, options.gmailSmtp);
+  if (options.operation === 'start') await doStart(options.runId, options.ports, options.gmailSmtp, options.releaseBundle);
   else if (options.operation === 'status') await doStatus(options.runId);
   else if (options.operation === 'verify') await doVerify(options.runId);
   else if (options.operation === 'test') await doTest(options.runId);
