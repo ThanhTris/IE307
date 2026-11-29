@@ -8,6 +8,7 @@ import type { SessionIssue, SessionSnapshot, SessionStatus } from '../features/r
 import type { ApiError, SessionUser } from '../data/api/contracts';
 import { getDurableOutbox } from '../data/local/outbox';
 import { createAccountDeletion, type AccountDeletion } from '../features/account/services/accountDeletion';
+import { createDishImageCreditReader, type DishImageCreditReader } from '../features/account/services/dishImageCredits';
 import { clearPrivateHistoryCache } from '../features/history/services/historyRepository';
 import { clearVoteSession } from '../features/voting/services/voteSessionState';
 import { createNativePushService } from '../features/inbox/services/nativePush';
@@ -25,6 +26,7 @@ export interface RoomRepositoryContextValue {
   repository: RoomRepository;
   account?: AccountService;
   accountDeletion?: AccountDeletion;
+  readDishImageCredits?: DishImageCreditReader;
   status: SessionStatus;
   issue: SessionIssue;
   user: SessionUser | null;
@@ -82,8 +84,8 @@ function ConfiguredRoomRepositoryProvider({
 }: RoomRepositoryProviderProps) {
   const baseUrl = customBaseUrl ?? process.env.EXPO_PUBLIC_SUPABASE_URL ?? 'http://127.0.0.1:54321';
 
-  const { repository, account, accountDeletion } = useMemo<{
-    repository: RoomRepository; account?: AccountService; accountDeletion?: AccountDeletion;
+  const { repository, account, accountDeletion, readDishImageCredits } = useMemo<{
+    repository: RoomRepository; account?: AccountService; accountDeletion?: AccountDeletion; readDishImageCredits?: DishImageCreditReader;
   }>(() => {
     if (customRepository) return { repository: customRepository };
     const storage = createSecureSessionStorage();
@@ -118,7 +120,7 @@ function ConfiguredRoomRepositoryProvider({
         if (results.some(result => result.status === 'rejected')) throw new Error('ACCOUNT_DATA_CLEANUP_FAILED');
       },
     });
-    return { repository, account, accountDeletion };
+    return { repository, account, accountDeletion, readDishImageCredits: createDishImageCreditReader(client.callRpc.bind(client)) };
   }, [customRepository, baseUrl, publicKey]);
 
   const subscribe = useCallback((listener: () => void) => repository.subscribeSession(listener), [repository]);
@@ -231,6 +233,7 @@ function ConfiguredRoomRepositoryProvider({
     repository,
     account,
     accountDeletion,
+    readDishImageCredits,
     status: snapshot.status,
     issue: snapshot.issue,
     user: snapshot.user,
@@ -241,7 +244,7 @@ function ConfiguredRoomRepositoryProvider({
     ensureSession,
     ensureSessionDetailed,
     logout,
-  }), [repository, account, accountDeletion, snapshot, isInitializing, restoreSession, ensureSession, ensureSessionDetailed, logout]);
+  }), [repository, account, accountDeletion, readDishImageCredits, snapshot, isInitializing, restoreSession, ensureSession, ensureSessionDetailed, logout]);
 
   const roomUpdates = useMemo(() => createRoomSubscription({
     baseUrl,

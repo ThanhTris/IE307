@@ -95,7 +95,7 @@ export function ProfileScreen({ user, account, historySettings, canDeleteAccount
       </View>
       {historySettings ? <ProfileSettings history={historySettings} /> : <ProfileSettings />}
     </>}
-    <ProfileLegalLinks />
+    <ProfileLegalLinks onImageCredits={() => onNavigate('/account/image-credits')} />
     {!guest ? <AppButton label="Đăng xuất" variant="secondary" onPress={() => setConfirmLogout(true)} colors={colors} /> : null}
     <SheetDialog visible={confirmLogout} title="Đăng xuất?" showClose={false}
       onClose={() => { if (!pending) setConfirmLogout(false); }} colors={colors}>
