@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -41,6 +42,13 @@ MAX_NO_PHOTO_RATIO = 0.10
 RIGHTS = {'licensed', 'public_domain', 'granted'}
 # Spec section 5: a shared category illustration is told apart from a dish photo by its attribution prefix.
 ILLUSTRATION_PREFIX = 'Ảnh minh họa nhóm'
+# Spec section 5, ADR-031 (2026-11-29): AI dish images are labelled, recorded and reviewed by Tâm.
+AI_PREFIX = 'Ảnh tạo bằng AI'
+AI_RECORDS = ROOT.parent / 'data-preparation/editorial/gm47-release/ai-artwork.json'
+AI_REVIEWER = 'Tâm'
+AI_TEXT_FIELDS = ('tool', 'toolVersion', 'prompt', 'generatedBy', 'generatedAt', 'reviewedAt', 'reviewEvidence')
+AI_CHECKS = ('dishCorrect', 'noArtifacts', 'noLogoWatermarkPerson', 'notCopyOfReference')
+AI_INPUT_LICENSE = re.compile(r'^(CC0|Public [Dd]omain|CC BY(-SA)? \d|Ảnh nhóm tự chụp)')
 
 
 def flavour_hits(flavor: dict | None) -> set[str]:
@@ -66,7 +74,51 @@ def is_illustration(artwork: dict | None) -> bool:
     return artwork_ok(artwork) and (artwork.get('attribution') or '').startswith(ILLUSTRATION_PREFIX)
 
 
-def evaluate(bundle: Path, require_photo_ratio: bool = False) -> dict:
+def is_ai(artwork: dict | None) -> bool:
+    return bool(artwork) and (artwork.get('attribution') or '').startswith(AI_PREFIX)
+
+
+def load_ai_records(path: Path) -> dict:
+    if not path.exists():
+        return {}
+    rows = json.loads(path.read_text(encoding='utf-8'))['images']
+    records = {row['dishId']: row for row in rows}
+    if len(records) != len(rows):
+        raise ValueError(f'Duplicate dishId in {path}')
+    return records
+
+
+def ai_problems(artwork: dict, record: dict | None) -> list[str]:
+    """Return the fields that keep an AI image out of the release. Completeness only, offline."""
+    if record is None:
+        return ['bản ghi']
+    text = lambda value: isinstance(value, str) and bool(value.strip())
+    https = lambda value: text(value) and value.startswith('https://')
+    problems = [key for key in AI_TEXT_FIELDS if not text(record.get(key))]
+    if not artwork_ok(artwork) or artwork.get('usageRights') != 'granted':
+        problems.append('artwork')
+    if not re.fullmatch(r'[0-9a-f]{64}', str(record.get('sha256'))):
+        problems.append('sha256')
+    if not https(record.get('termsUrl')):
+        problems.append('termsUrl')
+    references = record.get('referenceUrls')
+    if not isinstance(references, list) or not references or not all(map(https, references)):
+        problems.append('referenceUrls')
+    if record.get('referenceUse') != 'identification_only':
+        problems.append('referenceUse')
+    inputs = record.get('imageInputs')
+    if not isinstance(inputs, list) or not all(
+            isinstance(item, dict) and https(item.get('url')) and AI_INPUT_LICENSE.match(str(item.get('license')))
+            for item in inputs):
+        problems.append('imageInputs')
+    if record.get('reviewedBy') != AI_REVIEWER:
+        problems.append('reviewedBy')
+    checklist = record.get('checklist') or {}
+    problems += [f'checklist.{key}' for key in AI_CHECKS if checklist.get(key) is not True]
+    return problems
+
+
+def evaluate(bundle: Path, require_photo_ratio: bool = False, ai_records: Path = AI_RECORDS) -> dict:
     data, rows = cov.build(bundle)
     n = len(rows)
     results: list[dict] = []
@@ -102,8 +154,19 @@ def evaluate(bundle: Path, require_photo_ratio: bool = False) -> dict:
          passed=n > 0 and len(no_art) <= n * (1 - FLOOR['artwork_ratio']), names=no_art)
 
     illustrated = sum(is_illustration(r['dish'].get('artwork')) for r in rows)
+    records = load_ai_records(ai_records)
+    ai_rows = [r for r in rows if is_ai(r['dish'].get('artwork'))]
+    rejected = {}
+    for r in ai_rows:
+        problems = ai_problems(r['dish']['artwork'], records.get(r['dish'].get('id')))
+        if problems:
+            rejected[r['dish'].get('id')] = f"{r['dish']['name']} ({', '.join(problems)})"
+    if ai_rows:
+        need('Ảnh AI thiếu hồ sơ hoặc chưa được Tâm duyệt', len(rejected), 0, passed=not rejected,
+             names=list(rejected.values()))
     if require_photo_ratio:
-        has_photo = lambda r: artwork_ok(r['dish'].get('artwork')) and not is_illustration(r['dish'].get('artwork'))
+        has_photo = lambda r: (artwork_ok(r['dish'].get('artwork')) and not is_illustration(r['dish'].get('artwork'))
+                               and r['dish'].get('id') not in rejected)
         scopes = [('Cả bộ', rows)]
         scopes += [(f'Nhóm bữa chính · {label}',
                     [r for r in rows if label in r['main'] and set(r['meals']) - {'snack'}]) for label in cov.MAIN_GROUPS]
@@ -116,7 +179,10 @@ def evaluate(bundle: Path, require_photo_ratio: bool = False) -> dict:
                  passed=bool(scope) and len(lacking) <= allowed, names=lacking)
 
     advisory = {
-        'Món có ảnh chụp hợp lệ': {'actual': n - len(no_art) - illustrated, 'target': None},
+        'Món có ảnh chụp hợp lệ': {
+            'actual': sum(artwork_ok(a) and not is_illustration(a) and not is_ai(a)
+                          for a in (r['dish'].get('artwork') for r in rows)), 'target': None},
+        'Món dùng ảnh AI đã duyệt': {'actual': len(ai_rows) - len(rejected), 'target': None},
         'Món dùng ảnh minh họa nhóm': {'actual': illustrated, 'target': None},
         'Món có giá quan sát': {'actual': sum(r['prices'] > 0 for r in rows), 'target': round(ADVISORY['price_ratio'] * n)},
         'Món có nhiệt độ': {'actual': sum(bool(r['temperature']) for r in rows), 'target': None},
@@ -133,9 +199,10 @@ def main() -> int:
     parser.add_argument('--bundle', type=Path, default=DEFAULT_BUNDLE)
     parser.add_argument('--json', type=Path, help='write the full report as JSON')
     parser.add_argument('--require-photo-ratio', action='store_true',
-                        help='also require dish photos (not illustrations) for all but 10%% of dishes, overall and per group')
+                        help='also require dish photos or reviewed AI images (not illustrations) for all but 10%% of dishes, overall and per group')
+    parser.add_argument('--ai-artwork', type=Path, default=AI_RECORDS, help='review records for AI dish images')
     args = parser.parse_args()
-    report = evaluate(args.bundle, args.require_photo_ratio)
+    report = evaluate(args.bundle, args.require_photo_ratio, args.ai_artwork)
     print(f"Bundle {report['bundle']} · dataset {report['datasetVersion']} · {report['usageScope']}")
     for r in report['checks']:
         mark = 'PASS' if r['pass'] else 'FAIL'

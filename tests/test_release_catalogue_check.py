@@ -67,6 +67,50 @@ class ReleaseCatalogueCheckTests(unittest.TestCase):
         self.assertFalse(report(allowed + 1)['pass'])
         self.assertEqual(report(allowed + 1)['actual'], allowed + 1)
 
+    def test_ai_image_counts_only_with_a_complete_record_reviewed_by_tam(self):
+        data, rows = rc.cov.build(rc.DEFAULT_BUNDLE)
+        photo = {'url': 'https://example.test/a.webp', 'usageRights': 'licensed', 'license': 'CC BY 4.0', 'attribution': 'A'}
+        ai = {**photo, 'usageRights': 'granted', 'license': 'Tool terms', 'attribution': 'Ảnh tạo bằng AI (Tool)'}
+        for row in rows:
+            row['dish']['artwork'] = photo
+        rows[0]['dish']['artwork'] = ai
+        dish_id = rows[0]['dish']['id']
+        good = {
+            'dishId': dish_id, 'sha256': 'a' * 64, 'tool': 'Tool', 'toolVersion': '1', 'termsUrl': 'https://example.test/terms',
+            'prompt': 'p', 'referenceUrls': ['https://example.test/ref'], 'referenceUse': 'identification_only',
+            'imageInputs': [], 'generatedBy': 'Vinh', 'generatedAt': '2026-11-29T00:00:00Z', 'reviewedBy': 'Tâm',
+            'reviewedAt': '2026-11-29T01:00:00Z', 'reviewEvidence': 'https://example.test/comment',
+            'checklist': {key: True for key in rc.AI_CHECKS},
+        }
+        self.assertEqual(rc.ai_problems(ai, good), [])
+        bad = [
+            ({'reviewedBy': 'Trí'}, 'reviewedBy'),
+            ({'reviewEvidence': ''}, 'reviewEvidence'),
+            ({'referenceUrls': []}, 'referenceUrls'),
+            ({'referenceUse': 'image_input'}, 'referenceUse'),
+            ({'imageInputs': [{'url': 'https://example.test/google.jpg', 'license': 'unknown'}]}, 'imageInputs'),
+            ({'imageInputs': [{'url': 'https://example.test/nc.jpg', 'license': 'CC BY-NC 2.0'}]}, 'imageInputs'),
+            ({'checklist': {**good['checklist'], 'dishCorrect': False}}, 'checklist.dishCorrect'),
+        ]
+        for change, field in bad:
+            self.assertIn(field, rc.ai_problems(ai, {**good, **change}))
+        self.assertIn('artwork', rc.ai_problems({**ai, 'usageRights': 'public_domain'}, good))
+        cc = {'imageInputs': [{'url': 'https://example.test/own.jpg', 'license': 'CC BY-SA 4.0'}]}
+        self.assertEqual(rc.ai_problems(ai, {**good, **cc}), [])
+
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(rc.cov, 'build', return_value=(data, rows)):
+            path = Path(folder) / 'ai-artwork.json'
+            missing = rc.evaluate(rc.DEFAULT_BUNDLE, True, path)
+            path.write_text(json.dumps({'images': [good]}), encoding='utf-8')
+            reviewed = rc.evaluate(rc.DEFAULT_BUNDLE, True, path)
+        name = 'Ảnh AI thiếu hồ sơ hoặc chưa được Tâm duyệt'
+        for report, passed, lacking, counted in ((missing, False, 1, 0), (reviewed, True, 0, 1)):
+            checks = {c['check']: c for c in report['checks']}
+            self.assertEqual(checks[name]['pass'], passed)
+            self.assertEqual(checks['Thiếu ảnh chụp tối đa 10% · Cả bộ']['actual'], lacking)
+            self.assertEqual(report['advisory']['Món dùng ảnh AI đã duyệt']['actual'], counted)
+            self.assertEqual(report['advisory']['Món có ảnh chụp hợp lệ']['actual'], len(rows) - 1)
+
     def test_json_report_and_exit_code(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / 'report.json'

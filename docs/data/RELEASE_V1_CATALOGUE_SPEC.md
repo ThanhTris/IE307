@@ -77,7 +77,7 @@ Một món được tính cho nhiều bữa, nhiều nhóm, nhiều miền và n
 
 ## 5. Ảnh
 
-**100% món có ảnh hoặc ảnh minh họa có quyền** (Trí chốt 2026-11-26, [quyết định trên PR #217](https://github.com/ThanhTris/IE307/pull/217#issuecomment-7181026504)). Mỗi món ưu tiên một ảnh chụp **đúng món đó** (nhìn ra được món). Món chưa tìm được ảnh chụp có quyền thì dùng ảnh minh họa theo nhóm món (xem "Ảnh minh họa theo nhóm" bên dưới). Cả hai loại đều đủ các trường của `artwork`:
+**100% món có ảnh hoặc ảnh minh họa có quyền** (Trí chốt 2026-11-26, [quyết định trên PR #217](https://github.com/ThanhTris/IE307/pull/217#issuecomment-7181026504)). Mỗi món ưu tiên một ảnh chụp **đúng món đó** (nhìn ra được món). Món chưa tìm được ảnh chụp có quyền thì dùng ảnh tạo bằng AI đã được Tâm duyệt (xem "Ảnh tạo bằng AI" bên dưới); chưa có cả hai thì dùng ảnh minh họa theo nhóm món (xem "Ảnh minh họa theo nhóm"). Cả ba loại đều đủ các trường của `artwork`:
 
 | Trường | Yêu cầu |
 | --- | --- |
@@ -89,9 +89,9 @@ Một món được tính cho nhiều bữa, nhiều nhóm, nhiều miền và n
 
 **Được dùng:** CC0, public domain, CC BY, CC BY-SA (giữ ghi công và license), ảnh thành viên nhóm tự chụp (ghi người chụp; lưu xác nhận cho phép dùng trong CHECKS).
 
-**Không được dùng:** ảnh không rõ license; ảnh có điều kiện NC (phi thương mại) hoặc ND (không chỉnh sửa, vì app sẽ cắt và nén); ảnh từ Google Images, Foody, ShopeeFood, GrabFood, trang quán hay mạng xã hội khi chưa có văn bản cho phép; ảnh do AI tạo.
+**Không được dùng:** ảnh không rõ license; ảnh có điều kiện NC (phi thương mại) hoặc ND (không chỉnh sửa, vì app sẽ cắt và nén); ảnh từ Google Images, Foody, ShopeeFood, GrabFood, trang quán hay mạng xã hội khi chưa có văn bản cho phép.
 
-**Không dùng ảnh do AI tạo (bắt buộc, Trí chốt 2026-11-25).** Mọi ảnh chụp trong catalogue phải là ảnh chụp thật của món (ảnh minh họa theo nhóm theo đoạn riêng bên dưới, cũng không được tạo bằng AI): không dùng ảnh do AI tạo, và không dùng ảnh đã chỉnh bằng AI làm đổi món hoặc thêm chi tiết không có thật (cắt, xoay, chỉnh sáng, nén vẫn được). Luật này áp dụng cho mọi ảnh, gồm ảnh Wikimedia, ảnh từ nguồn khác và ảnh nhóm tự chụp. Người kiểm ảnh ghi kết quả vào trường `aiCheck` của từng ảnh chụp trong hồ sơ ảnh của GM-47:
+**Ảnh chụp phải là ảnh chụp thật.** Ảnh khai là ảnh chụp thì không được do AI tạo, và không được chỉnh bằng AI làm đổi món hoặc thêm chi tiết không có thật (cắt, xoay, chỉnh sáng, nén vẫn được). Ảnh do AI tạo chỉ được dùng theo mục "Ảnh tạo bằng AI" và không bao giờ ghi `verdict=real_photo`. Luật này áp dụng cho ảnh Wikimedia, ảnh từ nguồn khác và ảnh nhóm tự chụp. Người kiểm ảnh ghi kết quả vào trường `aiCheck` của từng ảnh chụp trong hồ sơ ảnh của GM-47:
 
 | Trường `aiCheck` | Nội dung |
 | --- | --- |
@@ -103,18 +103,42 @@ Một món được tính cho nhiều bữa, nhiều nhóm, nhiều miền và n
 
 Từ chối ảnh thuộc danh mục AI-generated, ảnh không rõ nguồn gốc, ảnh có dấu hiệu AI (chữ méo, vật thể biến dạng, chi tiết lặp bất thường) và khung hình cắt từ video khi không xác minh được người đăng là chủ video. Ảnh không có EXIF thì kiểm thêm người tải lên và trang nguồn; còn nghi ngờ thì thay ảnh khác. Ảnh nhóm tự chụp phải giữ file gốc có EXIF làm bằng chứng trong `permissionEvidence`.
 
+### Ảnh tạo bằng AI
+
+Trí chốt 2026-11-29 ([ADR-031](../architecture/decisions/ADR-031-ai-dish-images.md)), thay lệnh cấm ảnh AI ngày 2026-11-25. Chỉ dùng cho món chưa có ảnh chụp có quyền. Ảnh chụp đã duyệt giữ nguyên.
+
+1. **Ảnh tham khảo chỉ để nhận diện món.** Người tạo được tìm trên Google, xem ảnh gốc và trang nguồn để hiểu đúng món (thành phần, cách bày), rồi **viết câu lệnh bằng lời**. Không tải ảnh tham khảo chưa có quyền lên công cụ tạo ảnh (không image-to-image, không làm ảnh mẫu, không chép phong cách của một ảnh cụ thể) và không đưa vào repo hay Storage. Ảnh sinh từ ảnh đó là tác phẩm phái sinh, vẫn dính bản quyền. Ảnh đầu vào cho công cụ, nếu có, phải là CC0, public domain, CC BY, CC BY-SA hoặc ảnh nhóm tự chụp, và phải ghi vào hồ sơ. Ảnh ra gần giống một ảnh tham khảo thì loại.
+2. **Tâm duyệt trước khi push.** Tâm tự xem từng ảnh, đối chiếu với nguồn tham khảo và tự xác nhận. Chỉ commit hoặc push hồ sơ ảnh và bundle có ảnh AI **sau** khi Tâm duyệt. Người khác và AI agent không điền hộ `reviewedBy`, `reviewedAt`, `reviewEvidence` hay `checklist`.
+3. **Không giả làm ảnh chụp.** `linkedArtwork[dishId].kind = ai_generated`; `artwork.attribution` bắt đầu bằng "Ảnh tạo bằng AI" và nêu tên công cụ; `usageRights = granted` theo điều khoản của công cụ; `license` ghi tên điều khoản của công cụ. Không ghi `public_domain`.
+4. **Công cụ** phải có điều khoản cho phép dùng ảnh tạo ra trong app thương mại.
+
+Mỗi ảnh có một bản ghi trong `data-preparation/editorial/gm47-release/ai-artwork.json`, dạng `{"images": [...]}`:
+
+| Trường | Nội dung |
+| --- | --- |
+| `dishId`, `sha256` | UUID món và SHA-256 của tệp ảnh Tâm đã xem |
+| `tool`, `toolVersion`, `termsUrl` | Công cụ, phiên bản, trang điều khoản (https) |
+| `prompt` | Câu lệnh đã dùng |
+| `referenceUrls`, `referenceUse` | Ít nhất một trang nguồn đã xem; `referenceUse` luôn là `identification_only` |
+| `imageInputs` | Ảnh đã đưa vào công cụ, mỗi phần tử có `url` và `license`; để `[]` nếu chỉ dùng chữ |
+| `generatedBy`, `generatedAt` | Người tạo và thời điểm |
+| `reviewedBy`, `reviewedAt`, `reviewEvidence` | `Tâm`, thời điểm, và link comment hoặc tệp xác nhận của chính Tâm |
+| `checklist` | `dishCorrect`, `noArtifacts` (không chữ méo, vật thể lỗi, chi tiết lặp), `noLogoWatermarkPerson`, `notCopyOfReference`: tất cả là `true` |
+
+`scripts/release_catalogue_check.py` kiểm mọi món có ghi công "Ảnh tạo bằng AI" theo bảng trên (kể cả khi không chạy `--require-photo-ratio`). Ảnh AI đạt được tính là ảnh món cho giới hạn 10% và được đếm riêng. Script chạy offline nên không đối chiếu được `sha256` với tệp trên Storage; bước dựng bundle và receipt phải đối chiếu trước khi ảnh AI đầu tiên được nhập. Ảnh AI đã tạo trước quyết định này (gồm bản nháp 106 ảnh) chưa được duyệt; muốn dùng phải đạt đủ các điều trên, ảnh nào đã lấy ảnh Google làm đầu vào thì tạo lại.
+
 ### Ảnh minh họa theo nhóm
 
 - **Giới hạn (Trí chốt 2026-11-27):** tối đa 10% số món (làm tròn xuống) của cả bộ và của mỗi nhóm hiển thị được dùng ảnh minh họa. Kiểm bằng `python scripts/release_catalogue_check.py --bundle <bundle> --require-photo-ratio`. Danh sách và cách bổ sung: [PHOTO_GAP_2026-11-27](../evidence/roadmap-v2/GM-47/PHOTO_GAP_2026-11-27.md).
 - **Tìm ảnh:** được dùng Google (lọc Creative Commons) làm công cụ tìm; chỉ nhận ảnh khi trang gốc có license cho phép dùng thương mại và chỉnh sửa, hoặc có văn bản cho phép. Đúng món chưa đủ để được dùng.
-- **Khi nào dùng:** chỉ cho món chưa tìm được ảnh chụp có quyền. Ảnh minh họa dùng chung cho các món cùng nhóm. Có ảnh chụp thật thì thay theo UUID món và cập nhật ghi công.
+- **Khi nào dùng:** chỉ cho món chưa có ảnh chụp có quyền và chưa có ảnh AI đã duyệt. Ảnh minh họa dùng chung cho các món cùng nhóm. Có ảnh chụp thật thì thay theo UUID món và cập nhật ghi công.
 - **Nguồn được phép:** nhóm tự vẽ, icon có sẵn trong app, hoặc nguồn CC0. Không dùng ảnh web chưa có quyền để làm minh họa, không tạo bằng AI. Bộ đầu tiên của GM-47 dựng từ Material Design Icons trong gói `@expo/vector-icons` của app (Apache-2.0), có chữ "MINH HỌA" trên ảnh.
 - **Metadata:** đánh dấu là ảnh minh họa, không phải ảnh món, để GM-64 hiển thị đúng: `linkedArtwork[dishId].kind = category_illustration` kèm `groupCode`; `artwork.attribution` bắt đầu bằng "Ảnh minh họa nhóm".
 - **Bằng chứng:** thay cho `aiCheck`, hồ sơ minh họa (`manifest.json`) ghi nguồn, tác giả, license, ghi công, kích thước và SHA của từng tệp; license yêu cầu kèm văn bản thì để file license trong gói bàn giao. CHECKS ghi danh sách món đang dùng ảnh minh họa.
 
 **Kỹ thuật:** cạnh ngắn ≥ 600 px, tỉ lệ gần 4:3, xuất WebP hoặc JPEG ≤ 200 KB mỗi ảnh. Ghi tổng dung lượng trong CHECKS.
 
-**Món không tìm được ảnh chụp hợp lệ:** tạm dùng ảnh minh họa theo nhóm và báo Trí danh sách để quyết tự chụp hoặc xin phép. Bản nộp phải đạt giới hạn 10% ở trên (thay quyết định 2026-11-26 là không bắt buộc đủ ảnh chụp). Không đưa vào bundle production món không có ảnh nào.
+**Món không tìm được ảnh chụp hợp lệ:** tạo ảnh AI theo mục "Ảnh tạo bằng AI", hoặc tạm dùng ảnh minh họa theo nhóm và báo Trí danh sách. Bản nộp phải đạt giới hạn 10% ở trên, tính ảnh chụp và ảnh AI đã duyệt (thay quyết định 2026-11-26 là không bắt buộc đủ ảnh chụp). Không đưa vào bundle production món không có ảnh nào.
 
 ## 6. Nguồn dữ liệu
 
@@ -150,7 +174,7 @@ Nguồn hợp lệ là trang công khai truy cập lại được: menu quán (�
 
 ## 10. AI agent không được làm
 
-- Không tự tạo món, nhãn, giá, mô tả hay ảnh khi không có nguồn để đủ số lượng. Không tạo hay đề xuất ảnh món bằng AI.
+- Không tự tạo món, nhãn, giá, mô tả hay ảnh chụp khi không có nguồn để đủ số lượng. Ảnh AI chỉ theo mục 5 "Ảnh tạo bằng AI"; AI agent không được ghi phần duyệt của Tâm.
 - Không hạ ngưỡng trong `scripts/release_catalogue_check.py` để qua kiểm tra; đổi ngưỡng cần Trí xác nhận và sửa cả tài liệu này.
 - Không sửa bundle hay manifest đã merge, không import vào DB ứng dụng hay production; chỉ QA cô lập theo runbook GM-03.
 - Không tự chuyển GM-41, GM-47 hay GM-51 sang Done.
