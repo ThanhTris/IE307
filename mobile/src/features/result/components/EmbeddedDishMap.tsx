@@ -49,7 +49,7 @@ export function EmbeddedDishMap({ dishName, apiKey, height = 380, onFailed }: { 
           </Pressable>
         </MapFrame>
         {/* A Modal is its own window: toasts raised while it is open need a host here. */}
-        <ToastHost />
+        {expanded ? <ToastHost /> : null}
       </View>
     </Modal>
   </>;

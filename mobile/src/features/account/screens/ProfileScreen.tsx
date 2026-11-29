@@ -93,7 +93,7 @@ export function ProfileScreen({ user, account, historySettings, canDeleteAccount
         </Pressable>
         {deleteAccountRow}
       </View>
-      {historySettings ? <ProfileSettings history={historySettings} /> : null}
+      {historySettings ? <ProfileSettings history={historySettings} /> : <ProfileSettings />}
     </>}
     <ProfileLegalLinks />
     {!guest ? <AppButton label="Đăng xuất" variant="secondary" onPress={() => setConfirmLogout(true)} colors={colors} /> : null}

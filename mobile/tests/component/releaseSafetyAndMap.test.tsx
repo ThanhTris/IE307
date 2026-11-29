@@ -1,6 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import Constants from 'expo-constants';
-import { Redirect } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { UpdateRequiredScreen } from '../../src/features/release/screens/UpdateRequiredScreen';
 import { EmbeddedDishMap, dishMapHtml, dishMapUrl } from '../../src/features/result/components/EmbeddedDishMap';
@@ -8,11 +7,9 @@ import { NearbyPlacesSection } from '../../src/features/result/components/Nearby
 import { PushSettingsScreen } from '../../src/features/inbox/screens/PushSettingsScreen';
 import { PermissionsWelcomeScreen } from '../../src/features/permissions/screens/PermissionsWelcomeScreen';
 import type { PermissionKind, PermissionService } from '../../src/features/permissions/services/appPermissions';
-import { scoredResultFixture } from '../../src/features/result/services/devResultCases';
-import DevIconsRoute from '../../src/app/dev/icons';
-import DevResultRoute from '../../src/app/dev/result';
-import DevFlashcardRoute from '../../src/app/dev/flashcard';
-import DevRoundTwoRoute from '../../src/app/dev/round-two';
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { scoredResultFixture } from '../fixtures/result/dishResultFixtures';
 
 jest.mock('expo-font', () => ({
   useFonts: () => [true, null],
@@ -22,7 +19,6 @@ jest.mock('expo-font', () => ({
 }));
 
 jest.mock('expo-router', () => ({
-  Redirect: jest.fn(() => null),
   useRouter: () => ({ replace: jest.fn(), push: jest.fn() }),
 }));
 
@@ -191,15 +187,9 @@ describe('GM-54 component safety, update gate, maps embed, and push hiding', () 
     await permView.unmount();
   }, 30000);
 
-  test('TC-REL-008 dev routes redirect home when __DEV__ is false', async () => {
-    (globalThis as Record<string, unknown>).__DEV__ = false;
-
-    for (const Route of [DevIconsRoute, DevResultRoute, DevFlashcardRoute, DevRoundTwoRoute]) {
-      jest.mocked(Redirect).mockClear();
-      const rendered = await render(<Route />);
-      expect(jest.mocked(Redirect)).toHaveBeenCalled();
-      expect(jest.mocked(Redirect).mock.lastCall?.[0]).toMatchObject({ href: '/' });
-      await rendered.unmount();
-    }
-  }, 30000);
+  test('TC-REL-008 release ships no dev routes or dev result samples', () => {
+    // GM-65 removed the dev screens, so there is nothing left to redirect in a release build.
+    expect(existsSync(resolve(__dirname, '../../src/app/dev'))).toBe(false);
+    expect(existsSync(resolve(__dirname, '../../src/features/result/services/devResultCases.ts'))).toBe(false);
+  });
 });
