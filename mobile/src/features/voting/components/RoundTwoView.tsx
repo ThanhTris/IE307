@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useCallback, useMemo, useState } from 'react';
+import { FlatList, Pressable, StyleSheet, View, type ListRenderItem } from 'react-native';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import type { PoolDish } from '../../../data/api';
 import { AppButton, AppIcon, SheetDialog, type Palette } from '../../../shared/ui';
@@ -7,6 +7,9 @@ import type { FinalChoice } from '../hooks/useRoundTwoVoting';
 import { RoundHeader } from './RoundHeader';
 import { RoundTwoDishRow } from './RoundTwoDishRow';
 import { CONTAINER_GUTTER, CONTAINER_STYLE } from '../../../shared/ui/layout/ScreenContainer';
+
+const dishKey = (dish: PoolDish) => dish.roundDishId;
+const DishSeparator = () => <View style={styles.separator} />;
 
 /**
  * Round 2: a list of the round-1 survivors, each with a checkbox. Ticking a dish removes it (up to the cap).
@@ -18,6 +21,13 @@ export function RoundTwoView({ candidates, choices, cap, removed, locked, submit
   onChoose: (roundDishId: string, choice: FinalChoice) => void; onKeepAll: () => void; onSubmit: () => void; colors: Palette;
 }) {
   const [help, setHelp] = useState(false);
+  const canRemove = removed < cap;
+  const { surface, danger, line, muted, onPrimary, text } = colors;
+  const rowColors = useMemo(() => ({ surface, danger, line, muted, onPrimary, text }), [surface, danger, line, muted, onPrimary, text]);
+  const renderDish = useCallback<ListRenderItem<PoolDish>>(({ item }) => (
+    <RoundTwoDishRow dish={item} choice={choices[item.roundDishId] ?? 'KEEP'} locked={locked}
+      canRemove={canRemove} onChoose={onChoose} colors={rowColors} />
+  ), [choices, locked, canRemove, onChoose, rowColors]);
   return <View style={styles.root}>
     <RoundHeader title="Vòng 2" colors={colors}>
       <Pressable accessibilityRole="button" accessibilityLabel="Hướng dẫn" hitSlop={6} onPress={() => setHelp(true)}
@@ -37,10 +47,9 @@ export function RoundTwoView({ candidates, choices, cap, removed, locked, submit
       <View style={[styles.fill, { width: `${cap ? Math.min(1, removed / cap) * 100 : 0}%`, backgroundColor: colors.danger }]} />
     </View>
 
-    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.list}>
-      {candidates.map(dish => <RoundTwoDishRow key={dish.roundDishId} dish={dish} choice={choices[dish.roundDishId] ?? 'KEEP'} locked={locked}
-        canRemove={removed < cap} onChoose={onChoose} colors={colors} />)}
-    </ScrollView>
+    <FlatList data={candidates} keyExtractor={dishKey} renderItem={renderDish} ItemSeparatorComponent={DishSeparator}
+      initialNumToRender={8} maxToRenderPerBatch={8} windowSize={5}
+      showsVerticalScrollIndicator={false} contentContainerStyle={styles.list} />
 
     <View style={styles.footer}>
       {allRemoved ? <Text style={[styles.warn, { color: colors.danger }]}>Bạn đang loại hết. Nếu cả nhóm cùng loại hết, sẽ không chọn được món.</Text> : null}
@@ -61,7 +70,8 @@ const styles = StyleSheet.create({
   link: { fontFamily: 'InterSemiBold', fontSize: 14, lineHeight: 20 },
   track: { height: 6, borderRadius: 3, overflow: 'hidden' },
   fill: { height: 6, borderRadius: 3 },
-  list: { gap: 12, paddingVertical: 16 },
+  list: { paddingVertical: 16 },
+  separator: { height: 12 },
   footer: { gap: 8, paddingTop: 8, paddingBottom: 24 },
   warn: { fontFamily: 'InterSemiBold', fontSize: 13, lineHeight: 18, textAlign: 'center' },
   helpText: { fontFamily: 'InterRegular', fontSize: 15, lineHeight: 22 },
