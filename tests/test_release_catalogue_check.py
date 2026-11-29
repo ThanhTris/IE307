@@ -111,6 +111,18 @@ class ReleaseCatalogueCheckTests(unittest.TestCase):
             self.assertEqual(report['advisory']['Món dùng ảnh AI đã duyệt']['actual'], counted)
             self.assertEqual(report['advisory']['Món có ảnh chụp hợp lệ']['actual'], len(rows) - 1)
 
+    def test_owner_attestation_covers_only_the_listed_files(self):
+        artwork = {'url': 'https://example.test/a.webp', 'usageRights': 'granted', 'license': 'L',
+                   'attribution': 'Ảnh tạo bằng AI (chưa khai công cụ)'}
+        record = {'dishId': 'd', 'sha256': 'a' * 64, 'reviewBasis': 'owner_attestation', 'reviewedBy': 'Trí',
+                  'reviewedAt': '2026-11-29T04:30:00Z', 'reviewEvidence': rc.AI_ATTESTATION_PATH}
+        self.assertEqual(rc.ai_problems(artwork, record, {'d': 'a' * 64}), [])
+        self.assertTrue(rc.ai_problems(artwork, record, {}))
+        self.assertTrue(rc.ai_problems(artwork, record, {'d': 'b' * 64}))
+        self.assertIn('reviewEvidence', rc.ai_problems(artwork, {**record, 'reviewEvidence': 'khác'}, {'d': 'a' * 64}))
+        real = rc.load_ai_records(rc.AI_RECORDS)
+        self.assertEqual({key: row['sha256'] for key, row in real.items()}, rc.load_attested())
+
     def test_json_report_and_exit_code(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / 'report.json'

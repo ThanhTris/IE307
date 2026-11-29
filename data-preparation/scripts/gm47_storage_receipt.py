@@ -9,7 +9,8 @@ from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 import gm47_illustrations as illustrations
-from gm47_release_editorial import ARTWORK, OUTPUT, build, gm41, load_artwork, storage_bucket, storage_object_key
+from gm47_release_editorial import (AI_ARTWORK, ARTWORK, OUTPUT, build, gm41, load_artwork, storage_bucket,
+                                    storage_object_key)
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -47,11 +48,15 @@ def main():
     parser.add_argument('--with-illustrations', action='store_true',
                         help='Verify shared illustration pairs for the dishes still missing photos')
     parser.add_argument('--photo-additions', type=Path, help='Verify the reviewed follow-up photos')
+    parser.add_argument('--ai-artwork', action='store_true', help='Also verify the recorded AI image pairs')
     args = parser.parse_args()
     bucket = storage_bucket(args.bucket_url)
     inventory = load_artwork(args.photo_additions, ARTWORK)
-    _, report = build(artwork=inventory)
+    ai_artwork = gm41.dc.load_json(AI_ARTWORK) if args.ai_artwork else None
+    _, report = build(artwork=inventory, ai_artwork=ai_artwork)
     reviewed = {row['dishId']: row for row in inventory['images']}
+    ai_images = {row['dishId']: row for row in (ai_artwork or {}).get('images', [])}
+    reviewed.update(ai_images)
     if args.dish_list is not None:
         try:
             dish_ids = args.dish_list.read_text(encoding='utf-8-sig').splitlines()
@@ -64,7 +69,7 @@ def main():
     requested = set(dish_ids)
     if not requested or not requested <= reviewed.keys():
         parser.error('Every requested UUID must have a reviewed image pair')
-    if any(reviewed[dish_id]['aiCheck']['verdict'] != 'real_photo' for dish_id in requested):
+    if any(reviewed[dish_id]['aiCheck']['verdict'] != 'real_photo' for dish_id in requested - ai_images.keys()):
         parser.error('Every requested image pair needs human photo review before Storage verification')
     prefixes = [prefix.strip('/') for prefix in (args.image_prefix, args.thumbnail_prefix)]
     if prefixes[0] == prefixes[1]:
@@ -75,7 +80,9 @@ def main():
         for asset, prefix in zip((row, row['thumbnail']), prefixes, strict=True):
             key = asset['objectKey']
             filename = key.rsplit('/', 1)[-1]
-            stored_key = storage_object_key(f'{prefix}/{filename}' if prefix else filename, key)
+            # AI images keep their own folders, so a later photo of the same dish never overwrites them.
+            chosen = key if dish_id in ai_images else (f'{prefix}/{filename}' if prefix else filename)
+            stored_key = storage_object_key(chosen, key)
             entries.append((asset, stored_key))
     if args.with_illustrations:
         assets = illustrations.load()
@@ -98,7 +105,7 @@ def main():
         'checkedAt': datetime.now(timezone.utc).isoformat(timespec='seconds').replace('+00:00', 'Z'),
         'objects': verified,
     }
-    build(artwork=inventory, storage_receipt=receipt)
+    build(artwork=inventory, storage_receipt=receipt, ai_artwork=ai_artwork)
     OUTPUT.mkdir(parents=True, exist_ok=True)
     path = OUTPUT / 'storage-receipt.json'
     with TemporaryDirectory(dir=OUTPUT) as directory:

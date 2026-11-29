@@ -85,3 +85,10 @@ npm run qa:stop -- --run-id gm47-review
 ```
 
 Trong GitHub Actions, job GM-47 tải lên `gm47-editorial-evidence`. Xem [CHECKS](CHECKS.md) để đối chiếu kết quả theo revision.
+
+## Bổ sung 2026-11-29 — ảnh AI cho 79 món chưa có ảnh chụp
+
+- Tệp: `data-preparation/editorial/gm47-release/ai-images/` (WebP 1000×750 và thumbnail 400×300), hồ sơ [ai-artwork.json](../../../../data-preparation/editorial/gm47-release/ai-artwork.json), xác nhận [ai-approval-chat-2026-11-29.json](ai-approval-chat-2026-11-29.json).
+- Dựng candidate dùng dữ liệu mới: `--photo-additions data-preparation/editorial/gm47-release/photo-additions-batch3-2026-11-28.json --ai-artwork` (cả bộ dựng và receipt). Không có hai cờ này thì kết quả giữ như bản cũ.
+- Storage: ảnh AI lưu đúng khóa `ai-images/<uuid>.webp` và `ai-images/thumbnails/<uuid>.webp`.
+- GM-51 cần đổi: số object receipt đang ghim 300, version và SHA đang ghim `1.4.5`/`1.5.0`, `linkedIllustrations` và cách đếm `photos` (ảnh AI không phải ảnh chụp), và bật `--require-photo-ratio`.

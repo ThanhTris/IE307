@@ -8,9 +8,11 @@ from unittest.mock import patch
 from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'data-preparation/scripts'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 
 import gm47_release_editorial as editorial
 import gm47_storage_receipt as receipt_cli
+import release_catalogue_check as release_check
 
 
 class ReleaseEditorialTest(unittest.TestCase):
@@ -44,6 +46,55 @@ class ReleaseEditorialTest(unittest.TestCase):
         flickr['license'] = 'CC BY-NC 2.0'
         with self.assertRaisesRegex(ValueError, 'Unsupported GM-47 artwork license'):
             editorial.build(artwork=broken)
+
+    def test_ai_images_fill_only_dishes_without_photos_and_pass_the_photo_ratio(self):
+        additions = editorial.ARTWORK.with_name('photo-additions-batch3-2026-11-28.json')
+        inventory = editorial.load_artwork(additions)
+        document = editorial.gm41.dc.load_json(editorial.AI_ARTWORK)
+        ai_ids = {row['dishId'] for row in document['images']}
+        self.assertEqual(ai_ids, {row['dishId'] for row in inventory['awaitingImage']})
+        self.assertFalse(ai_ids & {row['dishId'] for row in inventory['images']})
+        self.assertFalse(any('aiCheck' in row for row in document['images']))
+        offline, report = editorial.build(artwork=inventory, ai_artwork=document)
+        self.assertEqual((report['preparedAiImages'], report['linkedAiImages']), (79, 0))
+        self.assertEqual((report['illustrationPlan'], report['missingArtwork']), ({}, []))
+        self.assertEqual(report['humanReviewedArtwork'], 174)
+        self.assertTrue(all(row['artwork'] is None for row in offline['entities']['dishes']))
+
+        photo_pairs = [asset for row in inventory['images'] for asset in (row, row['thumbnail'])]
+        ai_pairs = [asset for row in document['images'] for asset in (row, row['thumbnail'])]
+        receipt = {
+            'bucketPublicUrl': 'https://staging.example.invalid/storage/v1/object/public/dish-images',
+            'candidateDatasetVersion': '1.4.9', 'checkedAt': '2026-11-29T05:00:00Z',
+            'objects': [{key: asset[key] for key in ('objectKey', 'sha256')} for asset in photo_pairs + ai_pairs],
+        }
+        bundle, linked = editorial.build(artwork=inventory, ai_artwork=document, storage_receipt=receipt)
+        self.assertEqual((linked['linkedAiImages'], linked['linkedIllustrations']), (79, 0))
+        self.assertEqual(sum(row['kind'] == 'photo' for row in linked['linkedArtwork'].values()), 174)
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / 'dishes.json'
+            path.write_bytes(editorial.gm41.dc.encoded(bundle))
+            floor = release_check.evaluate(path, True)
+        self.assertEqual([row['check'] for row in floor['checks'] if not row['pass']], [])
+        advisory = {key: row['actual'] for key, row in floor['advisory'].items()}
+        self.assertEqual(advisory['Món có ảnh chụp hợp lệ'], 174)
+        self.assertEqual(advisory['Món dùng ảnh AI đã duyệt'], 79)
+        self.assertEqual(advisory['Ảnh AI chưa khai nguồn gốc (theo xác nhận của chủ dự án)'], 79)
+
+        missing = {**receipt, 'objects': receipt['objects'][:-1]}
+        with self.assertRaisesRegex(ValueError, 'verified AI image pair'):
+            editorial.build(artwork=inventory, ai_artwork=document, storage_receipt=missing)
+        duplicate = deepcopy(document)
+        photo_id = inventory['images'][0]['dishId']
+        duplicate['images'][0]['dishId'] = photo_id
+        with self.assertRaisesRegex(ValueError, 'Invalid GM-47 AI image record'):
+            editorial.build(artwork=inventory, ai_artwork=duplicate)
+        tampered = deepcopy(document)
+        tampered['images'][0]['sha256'] = 'a' * 64
+        with self.assertRaisesRegex(ValueError, 'differs from its record'):
+            editorial.build(artwork=inventory, ai_artwork=tampered)
+        with self.assertRaisesRegex(ValueError, 'pinned photo inventory'):
+            editorial.build(artwork=editorial.load_artwork(), ai_artwork=document)
 
     def test_flickr_requires_exact_origin_photo_id(self):
         source = 'https://www.flickr.com/photos/51930963@N02/5095256061/'

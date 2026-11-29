@@ -264,3 +264,10 @@ Owner Tâm, reviewer Trí. Start gate 20/11/2026 trả `READY_TO_CLAIM` trên `o
 Actions chạy trên merge ref `1a4df7f` của base `10651dd` và head `af685b6`. Bản cập nhật hồ sơ sau đó chỉ thay evidence và không đổi code hoặc input đã kiểm. Lần chạy macOS dừng ở bước xác minh cổng loopback và đã cleanup.
 
 `python -m unittest discover -s tests -p 'test_gm47_catalogue.py'` chạy 2 ca đạt. Regression cục bộ chạy 722 ca, gồm 6 ca skip theo môi trường. [CI toàn repo](https://github.com/ThanhTris/IE307/actions/runs/44774485063) và [Handoff](HANDOFF.md).
+
+## 2026-11-29 — ảnh AI và dựng candidate offline
+
+- 79 ảnh AI, mỗi ảnh chính không quá 200.000 byte (WebP quality thấp nhất 84), tổng 9.792.904 byte ảnh chính và 1.876.588 byte thumbnail. Nén lại từ JPEG đính kèm trên PR #226.
+- `python -m unittest discover -s tests -p "test_gm47*.py"` và `tests/test_release_catalogue_check.py`: kết quả ghi trong commit này. Với receipt **giả lập** đủ ảnh, `release_catalogue_check.py --require-photo-ratio` đạt mọi mục: 174 ảnh chụp, 79 ảnh AI, 0 ảnh minh họa.
+- Not run: upload Storage, receipt công khai, readback DB, import hosted.
+- Nguồn gốc ảnh AI (công cụ, điều khoản, câu lệnh, ảnh đầu vào) chưa được khai; chấp nhận theo xác nhận của chủ dự án.

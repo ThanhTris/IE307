@@ -125,6 +125,8 @@ Mỗi ảnh có một bản ghi trong `data-preparation/editorial/gm47-release/a
 | `reviewedBy`, `reviewedAt`, `reviewEvidence` | `Tâm`, thời điểm, và link comment hoặc tệp xác nhận của chính Tâm |
 | `checklist` | `dishCorrect`, `noArtifacts` (không chữ méo, vật thể lỗi, chi tiết lặp), `noLogoWatermarkPerson`, `notCopyOfReference`: tất cả là `true` |
 
+**Ngoại lệ 2026-11-29:** 79 ảnh liệt kê (kèm SHA-256) trong [ai-approval-chat-2026-11-29.json](../evidence/roadmap-v2/GM-47/ai-approval-chat-2026-11-29.json) được Trí xác nhận thay cho bước Tâm duyệt, khi công cụ, câu lệnh và ảnh đầu vào chưa được khai (`provenanceStatus=owner_attested`). Xem phần bổ sung của ADR-031. Ngoại lệ không áp dụng cho tệp nào khác.
+
 `scripts/release_catalogue_check.py` kiểm mọi món có ghi công "Ảnh tạo bằng AI" theo bảng trên (kể cả khi không chạy `--require-photo-ratio`). Ảnh AI đạt được tính là ảnh món cho giới hạn 10% và được đếm riêng. Script chạy offline nên không đối chiếu được `sha256` với tệp trên Storage; bước dựng bundle và receipt phải đối chiếu trước khi ảnh AI đầu tiên được nhập. Ảnh AI đã tạo trước quyết định này (gồm bản nháp 106 ảnh) chưa được duyệt; muốn dùng phải đạt đủ các điều trên, ảnh nào đã lấy ảnh Google làm đầu vào thì tạo lại.
 
 ### Ảnh minh họa theo nhóm
@@ -152,7 +154,7 @@ Nguồn hợp lệ là trang công khai truy cập lại được: menu quán (�
 - Bundle mới dùng version mới (đề xuất `1.3.0`) đặt ở thư mục mới, ví dụ `supabase/seed/catalogue/release-v1/`, có manifest và SHA-256 như GM-41.
 - Giữ UUID của 72 món hiện có. Món mới sinh UUID theo cùng công thức GM-41 (`stable_id('dish', 'gm41:' + registryKey)`); đổi tên hiển thị thì giữ `registryKey`.
 - CSV biên tập của đợt mới thêm vào `data-preparation/editorial/`, mỗi dòng một quan sát có `sourceRef`.
-- Ảnh không commit vào git. Lưu trữ theo mục 9.
+- Ảnh không commit vào git, trừ ảnh minh họa theo nhóm và ảnh AI trong `data-preparation/editorial/gm47-release/ai-images/` (Trí chốt 2026-11-29, để repo giữ đúng tệp đã duyệt). Lưu trữ cho app theo mục 9.
 
 ## 8. Điều kiện xong
 

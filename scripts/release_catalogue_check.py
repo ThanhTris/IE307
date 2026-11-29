@@ -46,6 +46,9 @@ ILLUSTRATION_PREFIX = 'Ảnh minh họa nhóm'
 AI_PREFIX = 'Ảnh tạo bằng AI'
 AI_RECORDS = ROOT.parent / 'data-preparation/editorial/gm47-release/ai-artwork.json'
 AI_REVIEWER = 'Tâm'
+# Owner exception of 2026-11-29 (ADR-031): only the exact files listed in this file, with provenance not declared.
+AI_ATTESTATION_PATH = 'docs/evidence/roadmap-v2/GM-47/ai-approval-chat-2026-11-29.json'
+AI_ATTESTATION = ROOT.parent / AI_ATTESTATION_PATH
 AI_TEXT_FIELDS = ('tool', 'toolVersion', 'prompt', 'generatedBy', 'generatedAt', 'reviewedAt', 'reviewEvidence')
 AI_CHECKS = ('dishCorrect', 'noArtifacts', 'noLogoWatermarkPerson', 'notCopyOfReference')
 AI_INPUT_LICENSE = re.compile(r'^(CC0|Public [Dd]omain|CC BY(-SA)? \d|Ảnh nhóm tự chụp)')
@@ -88,10 +91,36 @@ def load_ai_records(path: Path) -> dict:
     return records
 
 
-def ai_problems(artwork: dict, record: dict | None) -> list[str]:
+def load_attested(path: Path = AI_ATTESTATION) -> dict:
+    if not path.exists():
+        return {}
+    document = json.loads(path.read_text(encoding='utf-8'))
+    if document.get('attestedBy') != 'Trí':
+        raise ValueError(f'Unexpected attester in {path}')
+    return {row['dishId']: row['sha256'] for row in document['images']}
+
+
+def attested_problems(artwork: dict, record: dict, attested: dict) -> list[str]:
+    problems = []
+    if not artwork_ok(artwork) or artwork.get('usageRights') != 'granted':
+        problems.append('artwork')
+    if not record.get('sha256') or attested.get(record.get('dishId')) != record.get('sha256'):
+        problems.append('sha256 ngoài danh sách chủ dự án xác nhận')
+    if record.get('reviewedBy') != 'Trí':
+        problems.append('reviewedBy')
+    if record.get('reviewEvidence') != AI_ATTESTATION_PATH:
+        problems.append('reviewEvidence')
+    if not record.get('reviewedAt'):
+        problems.append('reviewedAt')
+    return problems
+
+
+def ai_problems(artwork: dict, record: dict | None, attested: dict | None = None) -> list[str]:
     """Return the fields that keep an AI image out of the release. Completeness only, offline."""
     if record is None:
         return ['bản ghi']
+    if record.get('reviewBasis') == 'owner_attestation':
+        return attested_problems(artwork, record, attested or {})
     text = lambda value: isinstance(value, str) and bool(value.strip())
     https = lambda value: text(value) and value.startswith('https://')
     problems = [key for key in AI_TEXT_FIELDS if not text(record.get(key))]
@@ -155,10 +184,11 @@ def evaluate(bundle: Path, require_photo_ratio: bool = False, ai_records: Path =
 
     illustrated = sum(is_illustration(r['dish'].get('artwork')) for r in rows)
     records = load_ai_records(ai_records)
+    attested = load_attested()
     ai_rows = [r for r in rows if is_ai(r['dish'].get('artwork'))]
     rejected = {}
     for r in ai_rows:
-        problems = ai_problems(r['dish']['artwork'], records.get(r['dish'].get('id')))
+        problems = ai_problems(r['dish']['artwork'], records.get(r['dish'].get('id')), attested)
         if problems:
             rejected[r['dish'].get('id')] = f"{r['dish']['name']} ({', '.join(problems)})"
     if ai_rows:
@@ -183,6 +213,9 @@ def evaluate(bundle: Path, require_photo_ratio: bool = False, ai_records: Path =
             'actual': sum(artwork_ok(a) and not is_illustration(a) and not is_ai(a)
                           for a in (r['dish'].get('artwork') for r in rows)), 'target': None},
         'Món dùng ảnh AI đã duyệt': {'actual': len(ai_rows) - len(rejected), 'target': None},
+        'Ảnh AI chưa khai nguồn gốc (theo xác nhận của chủ dự án)': {
+            'actual': sum(records.get(r['dish'].get('id'), {}).get('reviewBasis') == 'owner_attestation'
+                          and r['dish'].get('id') not in rejected for r in ai_rows), 'target': None},
         'Món dùng ảnh minh họa nhóm': {'actual': illustrated, 'target': None},
         'Món có giá quan sát': {'actual': sum(r['prices'] > 0 for r in rows), 'target': round(ADVISORY['price_ratio'] * n)},
         'Món có nhiệt độ': {'actual': sum(bool(r['temperature']) for r in rows), 'target': None},

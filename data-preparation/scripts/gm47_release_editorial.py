@@ -13,6 +13,8 @@ ROOT = upstream.ROOT
 gm41 = upstream.gm
 INPUT = ROOT / 'data-preparation/editorial/gm47-release/descriptions.json'
 ARTWORK = INPUT.with_name('artwork-candidates.json')
+AI_ARTWORK = INPUT.with_name('ai-artwork.json')
+AI_KIND = 'ai_generated'
 OUTPUT = ROOT / '.work/gm47-release-editorial'
 HANDOFF = upstream.INPUT / 'handoff.json'
 FACT_REFERENCE = 'team_authored_fact_reference'
@@ -54,6 +56,43 @@ def load_artwork(photo_additions=None, baseline_path=None):
     inventory['totalBytes'] += sum(row['bytes'] for row in added)
     inventory['previousStorageVersion'] = previous
     return inventory
+
+
+def check_ai_artwork(document, dishes, available):
+    """Admit labelled AI images only for dishes that have no photo, bound to the committed bytes (ADR-031)."""
+    additions = ARTWORK.with_name(document['photoAdditions'])
+    if (document['baseArtworkSha256'] != gm41.dc.sha(ARTWORK.read_bytes())
+            or document['photoAdditionsSha256'] != gm41.dc.sha(additions.read_bytes())
+            or not {row['dishId'] for row in gm41.dc.load_json(additions)['images']} <= available.keys()):
+        raise ValueError('GM-47 AI images require the pinned photo inventory and additions')
+    rows = {}
+    total = 0
+    for row in document['images']:
+        dish_id = row['dishId']
+        dish = dishes.get(dish_id)
+        thumbnail = row['thumbnail']
+        if (dish_id in rows or dish_id in available or dish is None or dish['name'] != row['name']
+                or row['file'] != f'{dish_id}.webp'
+                or row['objectKey'] != f'ai-images/{dish_id}.webp'
+                or thumbnail['objectKey'] != f'ai-images/thumbnails/{dish_id}.webp'
+                or (row['width'], row['height']) != (1000, 750)
+                or (thumbnail['width'], thumbnail['height']) != (400, 300)
+                or not 0 < row['bytes'] <= 200_000
+                or row['usageRights'] != 'granted' or not row['license']
+                or not row['attribution'].startswith('Ảnh tạo bằng AI')
+                or 'aiCheck' in row or not row['reviewedBy'] or not row['reviewEvidence']
+                or urlsplit(row['source']).scheme != 'https'):
+            raise ValueError(f'Invalid GM-47 AI image record for {dish_id}')
+        gm41.dc.parse_utc(row['reviewedAt'])
+        for asset in (row, thumbnail):
+            data = (AI_ARTWORK.parent / asset['objectKey']).read_bytes()
+            if len(data) != asset['bytes'] or gm41.dc.sha(data) != asset['sha256']:
+                raise ValueError(f'GM-47 AI image file differs from its record for {dish_id}')
+        total += row['bytes']
+        rows[dish_id] = row
+    if total != document['totalBytes']:
+        raise ValueError('GM-47 AI image byte total does not match its records')
+    return rows
 
 
 def valid_flickr_photo(source, upstream_image):
@@ -148,7 +187,8 @@ def validate_photo_origin(row):
         raise ValueError(f"GM-47 photo source date is after review for {row['dishId']}")
 
 
-def attach_storage(receipt, available, dishes, sources, version, illustration_assets, illustration_groups):
+def attach_storage(receipt, available, dishes, sources, version, illustration_assets, illustration_groups,
+                   ai_images=None):
     """Bind reviewed photos and marked category artwork with verified Storage bytes."""
     bucket = storage_bucket(receipt['bucketPublicUrl'])
     release_version = receipt['candidateDatasetVersion']
@@ -188,6 +228,26 @@ def attach_storage(receipt, available, dishes, sources, version, illustration_as
         }
         used.update((main_key, thumb_key))
 
+    for dish_id, row in (ai_images or {}).items():
+        keys = (row['objectKey'], row['thumbnail']['objectKey'])
+        if not any(key in verified for key in keys):
+            continue
+        if any(stored.get(key) != key or verified.get(key, {}).get('sha256') != asset['sha256']
+               for key, asset in zip(keys, (row, row['thumbnail']), strict=True)):
+            raise ValueError(f'Storage receipt is missing a verified AI image pair for {dish_id}')
+        ref = gm41.ft.stable_id('source', f"gm47:ai:{dish_id}:{row['sha256']}")
+        fields = {key: row[key] for key in ('usageRights', 'license', 'attribution')}
+        sources.setdefault(ref, {
+            **gm41.record(ref), **fields, 'enteredBy': 'gm47-editorial', 'checkedAt': row['reviewedAt'],
+            'locator': row['source'],
+        })
+        url = f'{bucket}/{keys[0]}'
+        dishes[dish_id]['artwork'] = {**fields, 'url': url, 'sourceRef': ref}
+        linked[dish_id] = {
+            **fields, 'kind': AI_KIND, 'url': url, 'thumbnailUrl': f'{bucket}/{keys[1]}', 'sourceRef': ref,
+        }
+        used.update(keys)
+
     groups = {}
     for group, row in illustration_assets.items():
         assets = (row['image'], row['thumbnail'])
@@ -221,7 +281,7 @@ def attach_storage(receipt, available, dishes, sources, version, illustration_as
     return release_version, linked
 
 
-def build(*, artwork=None, storage_receipt=None):
+def build(*, artwork=None, storage_receipt=None, ai_artwork=None):
     bundle, digest = load_baseline()
     edit = gm41.dc.load_json(INPUT)
     if artwork is None:
@@ -340,6 +400,9 @@ def build(*, artwork=None, storage_receipt=None):
             or any(row['name'] != dishes[key]['name'] for key, row in pending.items())):
         raise ValueError('GM-47 pending artwork list does not match the target catalogue')
 
+    ai_images = check_ai_artwork(ai_artwork, dishes, available_artwork) if ai_artwork is not None else {}
+    pending = {key: row for key, row in pending.items() if key not in ai_images}
+
     handoff = gm41.dc.load_json(HANDOFF)
     groups = {'baseline-72': {row['id'] for row in gm41.dc.load_json(gm41.BUNDLE)['entities']['dishes']}}
     for batch in handoff['batches']:
@@ -371,7 +434,7 @@ def build(*, artwork=None, storage_receipt=None):
         bundle['datasetVersion'], linked = attach_storage(
             storage_receipt, available_artwork, dishes, sources,
             previous_version,
-            illustration_assets, illustration_groups,
+            illustration_assets, illustration_groups, ai_images,
         )
         entities['dataSources'] = list(sources.values())
     upstream.validate(bundle)
@@ -392,11 +455,14 @@ def build(*, artwork=None, storage_receipt=None):
         'humanReviewedArtwork': sum(row['aiCheck']['verdict'] == 'real_photo' for row in available_artwork.values()),
         'thumbnailBytes': sum(row['thumbnail']['bytes'] for row in available_artwork.values()),
         'linkedArtwork': linked,
+        'preparedAiImages': len(ai_images),
+        'preparedAiImageBytes': sum(row['bytes'] for row in ai_images.values()),
+        'linkedAiImages': sum(row['kind'] == AI_KIND for row in linked.values()),
         'linkedIllustrations': sum(row['kind'] == illustrations.KIND for row in linked.values()),
         'illustrationPlan': illustration_plan,
         'artworkBatches': {
             name: {'dishes': len(ids), 'prepared': len(ids & available_artwork.keys()),
-                   'pending': len(ids & pending.keys())}
+                   'aiImages': len(ids & ai_images.keys()), 'pending': len(ids & pending.keys())}
             for name, ids in groups.items()
         },
         'missingDescription': [
@@ -435,11 +501,15 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--storage-receipt', type=Path, help='Use a receipt from the public Storage verification step')
     parser.add_argument('--photo-additions', type=Path, help='Use the reviewed follow-up photos for this release')
+    parser.add_argument('--ai-artwork', action='store_true',
+                        help='Use the recorded AI images for dishes that still have no photo')
     args = parser.parse_args()
     if args.photo_additions and not args.photo_additions.resolve().is_relative_to(ROOT):
         parser.error('--photo-additions must be inside the repository to record it in the manifest')
     receipt = gm41.dc.load_json(args.storage_receipt) if args.storage_receipt else None
-    candidate, report = build(artwork=load_artwork(args.photo_additions), storage_receipt=receipt)
+    ai_artwork = gm41.dc.load_json(AI_ARTWORK) if args.ai_artwork else None
+    candidate, report = build(artwork=load_artwork(args.photo_additions), storage_receipt=receipt,
+                              ai_artwork=ai_artwork)
     output = OUTPUT / 'with-storage' if receipt else OUTPUT
     output.mkdir(parents=True, exist_ok=True)
     (output / 'dishes.json').write_bytes(gm41.dc.encoded(candidate))
@@ -458,6 +528,8 @@ if __name__ == '__main__':
     paths = (upstream.BUNDLE, upstream.MANIFEST, gm41.SCHEMA, INPUT, ARTWORK, HANDOFF, illustrations.MANIFEST)
     if args.photo_additions:
         paths += (args.photo_additions.resolve(),)
+    if args.ai_artwork:
+        paths += (AI_ARTWORK,)
     manifest = {
         'schemaVersion': candidate['contractVersion'], 'datasetVersion': candidate['datasetVersion'],
         'usageScope': candidate['usageScope'], 'fixtureOnly': candidate['fixtureOnly'], 'status': 'draft',

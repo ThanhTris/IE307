@@ -22,3 +22,13 @@ Cách áp dụng điều kiện 1 (phần này do AI agent diễn đạt khi ghi
 - Script kiểm chỉ kiểm hồ sơ đủ trường; không chứng minh được ai đã điền, ảnh đầu vào có được khai đủ hay ảnh đúng món.
 - Bộ dựng GM-47, receipt Storage và test của chúng chưa nhận ảnh AI. Phần này làm sau trên nhánh PR #226 hoặc sau khi PR đó merge.
 - Quyết định này không duyệt ảnh nào, không đổi ngưỡng 10% và không đổi trạng thái task.
+
+## Bổ sung 2026-11-29 — ngoại lệ cho 79 ảnh đầu tiên
+
+Trí (`ThanhTris`) xác nhận trong chat rằng Tâm và Trí đã duyệt, và yêu cầu đưa ảnh thẳng lên `main` (nguyên văn ở [ai-approval-chat-2026-11-29.json](../../evidence/roadmap-v2/GM-47/ai-approval-chat-2026-11-29.json)).
+
+- 79 ảnh trong tệp đó được nhận với `reviewBasis=owner_attestation`, `reviewedBy=Trí`. Ngoại lệ này thay điều kiện "Tâm tự xác nhận" và bảng kiểm từng ảnh, chỉ cho đúng các tệp đã ghi SHA-256.
+- Công cụ, phiên bản, điều khoản, câu lệnh, ảnh tham khảo, ảnh đầu vào, người và ngày tạo **chưa được khai** (`null`, `imageInputs=unknown`). Vì vậy chưa kiểm được điều khoản dùng thương mại, và chưa kiểm được ảnh Google có bị đưa vào công cụ hay không.
+- Lời xác nhận được ghi lại từ chat của chủ dự án, không phải xác nhận do Tâm tự gửi.
+- Script kiểm đếm riêng số ảnh chưa khai nguồn gốc. Ảnh AI thêm sau phải đủ hồ sơ theo spec, trừ khi có quyết định mới.
+- Bộ dựng và receipt GM-47 nhận ảnh AI qua `--ai-artwork` và đối chiếu SHA-256 với tệp trong repo; việc đối chiếu với tệp trên Storage do bước receipt làm.
