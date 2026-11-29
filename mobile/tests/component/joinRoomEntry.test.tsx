@@ -236,3 +236,19 @@ test('live camera: asks for permission when opened, then a scanned join link fil
   expect(p.preview).toHaveBeenCalledWith('GCD234');
   expect(await screen.findByRole('button', { name: 'Xác nhận vào phòng' })).toBeOnTheScreen();
 });
+
+test('a first refusal on Android (can ask again) shows the denied view with Settings, never a black preview', async () => {
+  const p = props(); p.initialCode = '';
+  const adapter = new SimulatedQrScannerAdapter('granted');
+  jest.spyOn(adapter, 'getPermissionStatus').mockResolvedValue('undetermined');
+  // What mapCameraPermission returns after "Don't allow" while Android may still ask again.
+  jest.spyOn(adapter, 'requestPermission').mockResolvedValue('undetermined');
+  p.qrScannerAdapter = Object.assign(adapter, { isSimulated: false });
+  const scanner = jest.fn(() => null);
+  p.renderScanner = scanner;
+  await render(<JoinRoomScreen {...p} />);
+  await press('Quét mã QR');
+  expect(screen.getByText('Camera bị từ chối')).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Mở Cài đặt' })).toBeOnTheScreen();
+  expect(scanner).not.toHaveBeenCalled();
+});

@@ -420,3 +420,28 @@ test('secure storage uses one device-only entry, rejects corruption, deletes exa
   await storage.clear();
   expect(await storage.load()).toBeNull();
 });
+
+test('after an unanswered guest signup, email sign-in still works and reports its own errors', async () => {
+  const s = accountSetup();
+  await s.session.logout();
+  s.auth.createGuest.mockRejectedValueOnce(new AuthFailure({ messageKey: 'NETWORK_ERROR' }));
+  expect((await s.session.createGuestSession({ displayName: 'A' })).ok).toBe(false);
+  s.transport.signIn.mockRejectedValueOnce(new AuthFailure({ messageKey: 'INVALID_INPUT', details: { reason: 'invalid_credentials' } }));
+  expect(await s.account.signIn({ email: 'tester@example.test', password: 'Wrong!1234' }))
+    .toMatchObject({ ok: false, error: { details: { reason: 'invalid_credentials' } } });
+  // A second guest is still refused until the explicit reset.
+  expect((await s.session.createGuestSession({ displayName: 'B' })).ok).toBe(false);
+  expect(s.auth.createGuest).toHaveBeenCalledTimes(1);
+  expect(await s.account.signIn({ email: 'tester@example.test', password: 'Fixture!123' })).toMatchObject({ ok: true });
+  expect(s.session.getStatus()).toBe('active');
+});
+
+test('a storage cleanup block still refuses account sign-in', async () => {
+  const s = accountSetup();
+  await s.session.restoreSession();
+  s.storage.clear.mockRejectedValueOnce(new Error('fixture-private'));
+  expect((await s.session.logout()).ok).toBe(false);
+  expect(await s.account.signIn({ email: 'tester@example.test', password: 'Fixture!123' }))
+    .toMatchObject({ ok: false, error: { messageKey: 'UNKNOWN_ERROR' } });
+  expect(s.transport.signIn).not.toHaveBeenCalled();
+});

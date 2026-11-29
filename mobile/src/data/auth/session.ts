@@ -29,6 +29,8 @@ export class SessionManager implements SessionApi {
   private config: SessionConfig;
   private current: StoredSession | null = null;
   private status: SessionStatus = 'empty';
+  /** Blocked only because a guest signup got no answer: no token exists, so email account actions may continue. */
+  private uncertainSignup = false;
   private generation = 0;
   private queue: Promise<unknown> = Promise.resolve();
   private pendingDeletedDataCleanup?: () => Promise<void>;
@@ -53,6 +55,7 @@ export class SessionManager implements SessionApi {
   }
   private now() { return (this.config.now ?? Date.now)(); }
   private async cleanup(next: SessionStatus): Promise<void> {
+    this.uncertainSignup = false;
     ++this.generation; // Also invalidate business responses after server-detected auth loss.
     this.current = null;
     this.status = 'blocked';
@@ -68,6 +71,7 @@ export class SessionManager implements SessionApi {
   }
   private async commit(session: StoredSession, generation: number) {
     this.check(generation);
+    this.uncertainSignup = false;
     if (!isStoredSession(session) || Date.parse(session.expiresAt) <= this.now()) {
       throw new AuthFailure({ messageKey: 'MALFORMED_RESPONSE' });
     }
@@ -159,6 +163,7 @@ export class SessionManager implements SessionApi {
           if (generation === this.generation && ['NETWORK_ERROR', 'TIMEOUT', 'MALFORMED_RESPONSE'].includes(authError(error).messageKey)) {
             ++this.generation;
             this.status = 'blocked'; // Unknown signup outcome needs explicit logout before another creation.
+            this.uncertainSignup = true;
           }
           throw error;
         }
@@ -229,7 +234,8 @@ export class SessionManager implements SessionApi {
       };
       try {
         assertCurrent();
-        if (this.status === 'blocked') throw new AuthFailure({ messageKey: 'UNKNOWN_ERROR' });
+        // Signing in or up with email creates no second guest; only another guest signup needs the explicit reset.
+        if (this.status === 'blocked' && !this.uncertainSignup) throw new AuthFailure({ messageKey: 'UNKNOWN_ERROR' });
         const data = await work({
           assertCurrent,
           completeDeletion: async (userId, clearDeletedData) => {

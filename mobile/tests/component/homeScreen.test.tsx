@@ -217,3 +217,23 @@ test('friends error on Home shows floating toast and keeps only the retry button
   expect(screen.getAllByText('Chưa tải được bạn bè')).toHaveLength(1);
   expect(screen.queryByText(/chỉ bản dev/i)).toBeNull();
 });
+
+test.each([
+  ['restore-unavailable', 'Chưa kết nối được máy chủ', 'Thử lại'],
+  ['session-recovery-required', 'Cần mở lại phiên làm việc', 'Thử kết nối lại'],
+] as const)('%s keeps its explanation and retry on Home after toasts are gone', async (issue, title, action) => {
+  jest.useFakeTimers();
+  try {
+    const restoreSession = jest.fn().mockResolvedValue(false);
+    const blocked: HomeLiveSession = { status: 'lost', issue, user: null, lastKnownGuest: false, isInitializing: false, ensureSession: jest.fn(), restoreSession, logout: jest.fn() };
+    await render(<ToastProvider><HomeScreen repository={client()} liveSession={blocked} onCreate={jest.fn()} onJoin={jest.fn()} onResume={jest.fn()} /><ToastHost /></ToastProvider>);
+    // Long after every toast duration, the disabled buttons are still explained and can be recovered.
+    await act(async () => { jest.advanceTimersByTime(60_000); });
+    expect(screen.getByRole('button', { name: 'Tạo phòng' })).toBeDisabled();
+    expect(screen.getByText(title)).toBeOnTheScreen();
+    await press(action);
+    expect(restoreSession).toHaveBeenCalledTimes(1);
+  } finally {
+    jest.useRealTimers();
+  }
+});

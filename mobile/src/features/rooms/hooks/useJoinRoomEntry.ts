@@ -120,7 +120,9 @@ export function useJoinRoomEntry({ repository, preview, initialCode = '', initia
         let perm = await qrScannerAdapter.getPermissionStatus();
         if (perm === 'undetermined') perm = await qrScannerAdapter.requestPermission();
         if (!mounted.current) return;
-        if (perm === 'denied' || perm === 'blocked') {
+        // Only a granted camera mounts the preview: Android reports a first refusal as "can ask again",
+        // and a preview without permission is just a black box.
+        if (perm !== 'granted') {
           setCameraStatus('denied');
           setCameraMessage('Bạn chưa cấp quyền truy cập camera để quét mã QR.');
           setCamera(true);

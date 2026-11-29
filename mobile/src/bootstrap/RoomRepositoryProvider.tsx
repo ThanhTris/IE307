@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore, type PropsWithChildren } from 'react';
 import { router, type Href } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { AppState, StyleSheet, View } from 'react-native';
 import { Text } from '../shared/ui/forms/ScaledText';
 import * as SecureStore from 'expo-secure-store';
 import { createAuthenticatedApiClient, createSecureSessionStorage, type AccountService } from '../data/auth';
@@ -184,6 +184,16 @@ function ConfiguredRoomRepositoryProvider({
     });
     return () => { mounted = false; };
   }, [repository]);
+
+  // A launch without network leaves the saved session unconfirmed: try again whenever the app comes back,
+  // so reconnecting does not require the person to find a retry button or restart the app.
+  useEffect(() => {
+    if (snapshot.issue !== 'restore-unavailable' && snapshot.issue !== 'session-recovery-required') return;
+    const subscription = AppState.addEventListener('change', state => {
+      if (state === 'active') void repository.restoreSession().catch(() => undefined);
+    });
+    return () => subscription.remove();
+  }, [repository, snapshot.issue]);
 
   useEffect(() => {
     if (snapshot.status !== 'active' || !snapshot.user?.id) return;

@@ -123,21 +123,23 @@ export function HomeScreen({ repository, liveSession, activeRoom, onReturnToRoom
     }
   };
   const revokedWasAccount = liveSession.user?.isGuest === false || liveSession.lastKnownGuest === false;
+  // These states keep Tạo phòng and Tham gia phòng disabled, so they stay on the page with their action until
+  // the session is back; a toast alone would vanish and leave a dead screen (docs/design/FEEDBACK_TOAST_NOTIFICATION.md).
   const sessionNotice = !liveSession.isInitializing && !sessionReady
     ? liveSession.issue === 'no-session'
       ? <StatusNotice title="Chưa có phiên" message="Chọn Tạo phòng hoặc Tham gia phòng để bắt đầu với tên của bạn." colors={colors} />
       : liveSession.issue === 'session-recovery-required'
-        ? <ToastNotice title="Cần mở lại phiên làm việc" message="Máy chủ chưa xác nhận phiên hiện tại. Thử kết nối lại để tiếp tục." actionLabel="Thử kết nối lại" onAction={() => { void liveSession.restoreSession(); }} tone="error" />
+        ? <StatusNotice colors={colors} title="Cần mở lại phiên làm việc" message="Máy chủ chưa xác nhận phiên hiện tại. Thử kết nối lại để tiếp tục." actionLabel="Thử kết nối lại" onAction={() => { void liveSession.restoreSession(); }} tone="error" />
         : liveSession.issue === 'restore-unavailable'
-          ? <ToastNotice title="Chưa kết nối được máy chủ" message="Thông tin tài khoản vẫn được giữ trên máy. Kiểm tra mạng rồi thử lại." actionLabel="Thử lại" onAction={() => { void liveSession.restoreSession(); }} tone="warning" />
+          ? <StatusNotice colors={colors} title="Chưa kết nối được máy chủ" message="Thông tin tài khoản vẫn được giữ trên máy. Kiểm tra mạng rồi thử lại." actionLabel="Thử lại" onAction={() => { void liveSession.restoreSession(); }} tone="warning" />
           : liveSession.issue === 'session-revoked' || liveSession.status === 'lost'
             ? revokedWasAccount && onSignIn
-              ? <ToastNotice title="Phiên đăng nhập đã hết hạn" message="Đăng nhập lại để tiếp tục." actionLabel="Đăng nhập lại" onAction={onSignIn} tone="warning" />
-              : <ToastNotice title="Phiên đăng nhập đã hết hạn" message="Bắt đầu lại để tiếp tục sử dụng ứng dụng." actionLabel="Bắt đầu lại" onAction={() => { void liveSession.logout(); }} tone="warning" />
+              ? <StatusNotice colors={colors} title="Phiên đăng nhập đã hết hạn" message="Đăng nhập lại để tiếp tục." actionLabel="Đăng nhập lại" onAction={onSignIn} tone="warning" />
+              : <StatusNotice colors={colors} title="Phiên đăng nhập đã hết hạn" message="Bắt đầu lại để tiếp tục sử dụng ứng dụng." actionLabel="Bắt đầu lại" onAction={() => { void liveSession.logout(); }} tone="warning" />
             : liveSession.issue === 'storage-unavailable' || liveSession.issue === 'unknown-error'
-              ? <ToastNotice title="Không đọc được phiên đã lưu" message="Bắt đầu lại để tiếp tục sử dụng ứng dụng." actionLabel="Bắt đầu lại" onAction={() => { void liveSession.logout(); }} tone="error" />
+              ? <StatusNotice colors={colors} title="Không đọc được phiên đã lưu" message="Bắt đầu lại để tiếp tục sử dụng ứng dụng." actionLabel="Bắt đầu lại" onAction={() => { void liveSession.logout(); }} tone="error" />
               : liveSession.issue === 'signup-uncertain' || liveSession.status === 'blocked'
-                ? <ToastNotice title="Chưa xác nhận được lần tạo trước" message="Bắt đầu lại để tiếp tục mà không bị trùng tài khoản." actionLabel="Bắt đầu lại" onAction={() => { void liveSession.logout(); }} tone="error" />
+                ? <StatusNotice colors={colors} title="Chưa xác nhận được lần tạo trước" message="Bắt đầu lại để tiếp tục mà không bị trùng tài khoản." actionLabel="Bắt đầu lại" onAction={() => { void liveSession.logout(); }} tone="error" />
                 : null
     : null;
   const entryDisabled = sessionLoading
@@ -162,7 +164,8 @@ export function HomeScreen({ repository, liveSession, activeRoom, onReturnToRoom
       {sessionNotice}
       {room.loading ? <StatusNotice title="Đang kiểm tra phòng đã lưu…" colors={colors} /> : null}
       {room.active && room.data ? <StatusNotice title={`Phòng #${room.data.code}`} message="Bạn có thể tiếp tục phiên hiện tại." actionLabel="Quay lại phòng" onAction={onResume} colors={colors} /> : null}
-      {room.error ? <ToastNotice title={room.unavailable ? 'Không thể tiếp tục phòng đã lưu' : 'Chưa kiểm tra được phòng đã lưu'} message={describeError({ messageKey: room.error }).message} actionLabel={room.unavailable ? undefined : 'Kiểm tra lại phòng'} onAction={room.unavailable ? undefined : room.retry} tone={room.unavailable ? 'info' : 'error'} /> : null}
+      {room.error && room.unavailable ? <ToastNotice title="Không thể tiếp tục phòng đã lưu" message={describeError({ messageKey: room.error }).message} tone="info" /> : null}
+      {room.error && !room.unavailable ? <StatusNotice title="Chưa kiểm tra được phòng đã lưu" message={describeError({ messageKey: room.error }).message} actionLabel="Kiểm tra lại phòng" onAction={room.retry} tone="error" colors={colors} /> : null}
       {room.data && !room.active ? <ToastNotice title={room.data.state === 'EXPIRED' ? 'Phòng đã hết hạn' : 'Phòng đã kết thúc'} message="Bạn có thể tạo hoặc tham gia một phòng khác." tone="info" /> : null}
 
       <View style={homeStyles.intro}>
