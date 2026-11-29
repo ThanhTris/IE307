@@ -1,17 +1,15 @@
-import { useState } from 'react';
 import {
-  Image,
   Pressable,
   ScrollView,
   StyleSheet,
   View,
   type ImageSourcePropType,
-  type ImageStyle,
 } from 'react-native';
 import { Text } from '../forms/ScaledText';
 import { radii, spacing, typography, type ThemeColors } from '../../theme/tokens';
 import { Chip } from '../buttons/Chip';
 import type { ComponentThemeProps } from '../types';
+import { DishImage } from '../media';
 
 export type DishCardData = {
   id: string;
@@ -44,10 +42,6 @@ export function DishCard({
   disabled,
   delayPressIn,
 }: DishCardProps) {
-  const imageKey = dish.imageSource ?? dish.imageUrl;
-  const [failedImageKey, setFailedImageKey] = useState<typeof imageKey>(undefined);
-  const imageFailed = failedImageKey === imageKey;
-  const source = dish.imageSource ?? (dish.imageUrl ? { uri: dish.imageUrl } : undefined);
   return (
     <View style={[styles.dishCard, { backgroundColor: colors?.surface, borderColor: colors?.line }]}>
       <Pressable
@@ -57,21 +51,9 @@ export function DishCard({
         disabled={disabled || !onPress}
         unstable_pressDelay={delayPressIn ?? 100}
       >
-        {source && !imageFailed ? (
-          <Image
-            accessibilityLabel={`Ảnh ${dish.name}`}
-            source={source}
-            onError={() => setFailedImageKey(imageKey)}
-            style={styles.dishImage as ImageStyle}
-          />
-        ) : (
-          <View
-            accessibilityLabel={`Ảnh dự phòng ${dish.name}`}
-            style={[styles.dishFallback, { backgroundColor: colors?.warm }]}
-          >
-            <Text style={styles.dishEmoji}>🍜</Text>
-          </View>
-        )}
+        <DishImage label={`Ảnh ${dish.name}`} fallbackLabel={`Ảnh dự phòng ${dish.name}`}
+          source={dish.imageSource} uri={dish.imageUrl} style={[styles.dishImage, { backgroundColor: colors?.warm }]}
+          fallback={<Text style={styles.dishEmoji}>🍜</Text>} />
         <View style={styles.dishBody}>
           <Text style={[styles.dishName, { color: colors?.text }]}>{dish.name}</Text>
           {dish.description ? <Text style={[styles.dishDescription, { color: colors?.muted }]}>{dish.description}</Text> : null}
@@ -138,8 +120,7 @@ function VoteButton({
 
 const styles = StyleSheet.create({
   dishCard: { borderRadius: radii.xl, borderWidth: 1, overflow: 'hidden' },
-  dishImage: { width: '100%', height: 160, backgroundColor: '#E2E8F0' },
-  dishFallback: { width: '100%', height: 160, justifyContent: 'center', alignItems: 'center' },
+  dishImage: { width: '100%', height: 160 },
   dishEmoji: { fontSize: 52 },
   dishBody: { padding: spacing.lg, gap: spacing.sm },
   dishName: { ...typography.titleMedium },

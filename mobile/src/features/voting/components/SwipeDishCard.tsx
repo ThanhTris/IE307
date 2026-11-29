@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Image, PanResponder, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Animated, PanResponder, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import type { PoolDish } from '../../../data/api';
 import { AppIcon, type Palette, type VoteValue } from '../../../shared/ui';
 import { ChoiceIconView } from '../../../shared/ui/icons/ChoiceIcon';
+import { DishImage } from '../../../shared/ui/media';
 import { formatDishPrice } from '../services/priceLabel';
 import { dishCardFacts } from '../services/dishCardFacts';
 
@@ -20,9 +21,8 @@ export function DishCardFace({ dish, colors }: { dish: PoolDish; colors: Palette
   const price = formatDishPrice(dish);
   const facts = dishCardFacts(dish);
   return <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-    {dish.artwork?.url
-      ? <Image source={{ uri: dish.artwork.url }} accessibilityIgnoresInvertColors resizeMode="cover" style={styles.image} />
-      : <View testID="dish-image-fallback" style={[styles.image, styles.fallback, { backgroundColor: colors.warm }]}><ChoiceIconView icon={{ food: 'silverware-fork-knife' }} size={56} color={colors.primary} /></View>}
+    <DishImage uri={dish.artwork?.url ?? undefined} style={[styles.image, { backgroundColor: colors.warm }]}
+      fallbackTestID="dish-image-fallback" fallback={<ChoiceIconView icon={{ food: 'silverware-fork-knife' }} size={56} color={colors.primary} />} />
     <View style={styles.info}>
       <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={[styles.name, { color: colors.text }]}>{dish.name}</Text>
       {dish.description ? <Text numberOfLines={2} textBreakStrategy="balanced" style={[styles.meta, { color: colors.muted }]}>{dish.description}</Text> : null}
@@ -139,7 +139,6 @@ export function SwipeDishCard({ dish, currentVote, disabled, onVote, enterFlip, 
 const styles = StyleSheet.create({
   card: { borderWidth: 1, borderRadius: 24, overflow: 'hidden' },
   image: { width: '100%', aspectRatio: 16 / 10 },
-  fallback: { alignItems: 'center', justifyContent: 'center' },
   // Every card is the same height, so the layout never jumps between short and long dishes. Worst case: name (1 line), description (2),
   // up to three rows of chips and the price all fit, so nothing is cut off.
   info: { padding: 16, gap: 4, height: 236, overflow: 'hidden' },
