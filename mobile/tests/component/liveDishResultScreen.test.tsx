@@ -283,10 +283,8 @@ describe('LiveDishResultScreen & DishResultEntry Component Tests', () => {
     expect(screen.getByLabelText('Đang chốt kết quả')).toBeOnTheScreen();
     expect(repo.getResult).toHaveBeenCalledTimes(1);
 
-    // Wait for the short poll to tick
-    await new Promise(r => setTimeout(r, 80));
-
-    expect(repo.getResult).toHaveBeenCalledTimes(2);
+    // Wait for the short poll to tick (a fixed sleep failed on a loaded machine)
+    await waitFor(() => expect(repo.getResult).toHaveBeenCalledTimes(2), { timeout: 3000 });
 
     const dismiss = await screen.findByText('Chạm để bỏ qua');
     fireEvent.press(dismiss);
