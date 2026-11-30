@@ -61,7 +61,7 @@ export function PermissionsWelcomeScreen({ service, history, onDone }: { service
     onDone();
   };
 
-  return <SafeAreaView style={[styles.root, { backgroundColor: colors.background }]}>
+  return <SafeAreaView testID="permissions-welcome-screen" style={[styles.root, { backgroundColor: colors.background }]}>
     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       <Text accessibilityRole="header" style={[styles.title, { color: colors.text }, textStyle(700)]}>Cho phép để dùng đầy đủ</Text>
       <Text style={[styles.subtitle, { color: colors.muted }, textStyle(400)]}>Bạn có thể đổi lại bất cứ lúc nào trong Cài đặt của điện thoại.</Text>
@@ -81,8 +81,8 @@ export function PermissionsWelcomeScreen({ service, history, onDone }: { service
       </View>
       {history ? <SetupCheckboxRow label="Lưu lịch sử bữa ăn của tôi" helper="Chỉ bạn xem được. Có thể tắt trong màn Lịch sử." checked={keepHistory} disabled={busy} onPress={() => setKeepHistory(value => !value)} highlight /> : null}
       <View style={styles.actions}>
-        <AppButton label="Cho phép" loading={busy} disabled={busy} onPress={() => { void finish(true); }} colors={colors} />
-        <AppButton label="Để sau" variant="text" disabled={busy} onPress={() => { void finish(false); }} colors={colors} />
+        <AppButton testID="permissions-allow-btn" label="Cho phép" loading={busy} disabled={busy} onPress={() => { void finish(true); }} colors={colors} />
+        <AppButton testID="permissions-skip-btn" label="Để sau" variant="text" disabled={busy} onPress={() => { void finish(false); }} colors={colors} />
       </View>
     </ScrollView>
   </SafeAreaView>;

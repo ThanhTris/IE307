@@ -29,7 +29,7 @@ export function FlashcardRoundView({ pool, votes, index, retry, locked, canUndo,
       <AppIcon name={name} size={22} color={colors.text} />
     </Pressable>
   );
-  return <View style={styles.root}>
+  return <View testID="round-one-screen" style={styles.root}>
     <RoundHeader title="Vòng 1" colors={colors}>
       {iconButton('Hoàn tác', 'undo', onUndo, !canUndo || locked)}
       {iconButton('Hướng dẫn', 'help', () => setHelp(true))}
@@ -47,8 +47,8 @@ export function FlashcardRoundView({ pool, votes, index, retry, locked, canUndo,
         </View>
         <Text style={[styles.retryTitle, { color: colors.text }]}>{failureDesc?.title ?? 'Chưa gửi được phiếu'}</Text>
         <Text style={[styles.retryBody, { color: colors.muted }]}>Phiếu của bạn đã được giữ lại, hãy thử gửi lại.</Text>
-        <AppButton label="Thử lại" onPress={onRetry} loading={locked} colors={colors} style={styles.retryButton} />
-      </View> : <View style={styles.stack}>
+        <AppButton testID="round-one-retry-btn" label="Thử lại" onPress={onRetry} loading={locked} colors={colors} style={styles.retryButton} />
+      </View> : <View testID="round-one-card-stack" style={styles.stack}>
         <SwipeDishCard key={dish.roundDishId} dish={dish} currentVote={votes[dish.roundDishId]} disabled={locked} enterFlip={flipNext} onVote={vote => { setFlipNext(vote === 'WANT'); onVote(dish, vote); }} colors={colors} />
       </View>}
     </View>

@@ -1,0 +1,118 @@
+appId: vn.gicungduoc.mobile
+name: "GM-63: Join room with peer -> Vote Round 1/2 -> Result"
+env:
+  ROOM_CODE: "${ROOM_CODE}"
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+
+- extendedWaitUntil:
+    visible:
+      id: "welcome-screen"
+    timeout: 15000
+
+- tapOn:
+    id: "welcome-guest-btn"
+
+- extendedWaitUntil:
+    visible:
+      id: "guest-name-input"
+    timeout: 10000
+
+- tapOn:
+    id: "guest-name-input"
+- inputText: "Nguoi choi Maestro"
+- hideKeyboard
+- tapOn:
+    id: "guest-continue-btn"
+
+- extendedWaitUntil:
+    visible:
+      id: "permissions-welcome-screen"
+    timeout: 15000
+
+- tapOn:
+    id: "permissions-skip-btn"
+
+- extendedWaitUntil:
+    visible:
+      id: "home-screen"
+    timeout: 15000
+
+- tapOn:
+    id: "home-join-room-btn"
+
+- extendedWaitUntil:
+    visible:
+      id: "room-code-slot-0"
+    timeout: 10000
+
+- tapOn:
+    id: "room-code-slot-0"
+- inputText: "${ROOM_CODE}"
+- hideKeyboard
+
+- extendedWaitUntil:
+    visible:
+      id: "join-room-confirm-btn"
+    timeout: 15000
+
+- tapOn:
+    id: "join-room-confirm-btn"
+
+- runFlow:
+    when:
+      visible:
+        id: "preferences-skip-btn"
+    commands:
+      - tapOn:
+          id: "preferences-skip-btn"
+
+- extendedWaitUntil:
+    visible:
+      id: "round-one-screen"
+    timeout: 45000
+
+# Double-tap top dish card to vote WANT until Round 1 deck finishes (10..20 dishes)
+- repeat:
+    while:
+      visible:
+        id: "swipe-dish-card"
+    commands:
+      - doubleTapOn:
+          id: "swipe-dish-card"
+
+# Handle optional Round 2 transition notice and Round 2 submission
+- runFlow:
+    when:
+      visible:
+        id: "round-two-continue-btn"
+    commands:
+      - tapOn:
+          id: "round-two-continue-btn"
+
+- runFlow:
+    when:
+      visible:
+        id: "round-waiting-round2-btn"
+    commands:
+      - tapOn:
+          id: "round-waiting-round2-btn"
+
+- runFlow:
+    when:
+      visible:
+        id: "round-two-screen"
+    commands:
+      - tapOn:
+          id: "round-two-submit-btn"
+
+- extendedWaitUntil:
+    visible:
+      id: "dish-result-screen"
+    timeout: 70000
+
+- assertVisible:
+    id: "dish-result-close-btn"

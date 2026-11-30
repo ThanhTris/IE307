@@ -48,6 +48,7 @@ export function RoomCodeField({ value, onChange, disabled, error }: { value: str
       <View style={styles.slots} onLayout={event => setMeasuredWidth(event.nativeEvent.layout.width)}>
         {Array.from({ length: 6 }, (_, index) => <TextInput
           key={index}
+          testID={`room-code-slot-${index}`}
           ref={input => { inputs.current[index] = input; }}
           accessibilityLabel={`Ký tự ${index + 1} của mã phòng`}
           accessibilityHint={error ?? 'Mã gồm 6 ký tự. Có thể dán toàn bộ mã vào một ô.'}

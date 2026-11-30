@@ -48,6 +48,7 @@ export function AppBottomNavigation({
         return (
           <Pressable
             key={item.id}
+            testID={`nav-tab-${item.id}`}
             accessibilityRole="tab"
             accessibilityLabel={item.label}
             accessibilityState={{ selected }}

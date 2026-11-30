@@ -10,8 +10,8 @@ import { CONTAINER_STYLE } from '../../../shared/ui/layout/ScreenContainer';
 export function DishResultFrame({ children, onHome }: { children: ReactNode; onHome: () => void; onNewSession?: () => void }) {
   const { colors } = useShellTheme(), { textStyle } = useAppFonts();
   useEffect(() => { const listener = BackHandler.addEventListener('hardwareBackPress', () => { onHome(); return true; }); return () => listener.remove(); }, [onHome]);
-  return <SafeAreaView style={[styles.root, { backgroundColor: colors.bg }]}>
-    <View style={styles.header}><Pressable accessibilityRole="button" accessibilityLabel="Đóng kết quả" onPress={onHome} style={styles.close}><Text style={[styles.cross, { color: colors.text }, textStyle(400)]}>×</Text></Pressable><Text accessibilityRole="header" style={[styles.title, { color: colors.text }, textStyle(700)]}>Kết quả</Text><View style={styles.close} /></View>
+  return <SafeAreaView testID="dish-result-screen" style={[styles.root, { backgroundColor: colors.bg }]}>
+    <View style={styles.header}><Pressable testID="dish-result-close-btn" accessibilityRole="button" accessibilityLabel="Đóng kết quả" onPress={onHome} style={styles.close}><Text style={[styles.cross, { color: colors.text }, textStyle(400)]}>×</Text></Pressable><Text accessibilityRole="header" style={[styles.title, { color: colors.text }, textStyle(700)]}>Kết quả</Text><View style={styles.close} /></View>
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
       {children}
     </ScrollView>

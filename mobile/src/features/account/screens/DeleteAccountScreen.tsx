@@ -122,7 +122,7 @@ export function DeleteAccountScreen({ user, deletion, onBack, onSignInAgain, onR
   };
 
   return <AccountFormFrame title="Xóa tài khoản" onBack={onBack} busy={busy}>
-    <View style={[styles.warning, { backgroundColor: colors.surface, borderColor: colors.danger }]}>
+    <View testID="delete-account-screen" style={[styles.warning, { backgroundColor: colors.surface, borderColor: colors.danger }]}>
       <Text accessibilityRole="header" style={[typography.titleMedium, { color: colors.danger }]}>Xóa vĩnh viễn tài khoản?</Text>
       <Text style={[typography.body, { color: colors.text }]}>
         Hồ sơ, bạn bè, lời mời, khẩu vị và lịch sử cá nhân sẽ bị xóa. Kết quả nhóm được giữ theo quyền truy cập, tên bạn sẽ được ẩn.
@@ -130,7 +130,7 @@ export function DeleteAccountScreen({ user, deletion, onBack, onSignInAgain, onR
       <Text style={[typography.bodyBold, { color: colors.text }]}>Bạn không thể khôi phục tài khoản sau khi xóa.</Text>
     </View>
     <Controller control={form.control} name="confirmation" render={({ field, fieldState }) => (
-      <FormField colors={colors} label="Nhập XÓA để xác nhận" placeholder={confirmationPhrase} value={field.value}
+      <FormField testID="delete-account-confirm-input" colors={colors} label="Nhập XÓA để xác nhận" placeholder={confirmationPhrase} value={field.value}
         onChangeText={field.onChange} autoCapitalize="characters" autoCorrect={false} maxLength={24}
         editable={!busy && !loginRequired} error={fieldState.error?.message}
         inputStyle={{ minHeight: 54, backgroundColor: dark ? colors.soft : '#FFFFFF' }} />
@@ -156,9 +156,9 @@ export function DeleteAccountScreen({ user, deletion, onBack, onSignInAgain, onR
     <View style={styles.actions}>
       {loginRequired
         ? <AppButton label={user.isGuest ? 'Về màn hình chào mừng' : 'Đăng nhập lại'} colors={colors} loading={leaving} onPress={() => { void signInAgain(); }} />
-        : <AppButton label={error ? 'Thử lại' : 'Xóa tài khoản'} variant="danger" colors={colors}
+        : <AppButton testID="delete-account-submit-btn" label={error ? 'Thử lại' : 'Xóa tài khoản'} variant="danger" colors={colors}
           disabled={!valid || waiting} loading={busy} onPress={() => { void submit(); }} />}
-      <AppButton label="Hủy" variant="text" disabled={busy} colors={colors} onPress={onBack} />
+      <AppButton testID="delete-account-cancel-btn" label="Hủy" variant="text" disabled={busy} colors={colors} onPress={onBack} />
     </View>
   </AccountFormFrame>;
 }
