@@ -117,6 +117,9 @@ Trong trang báo cáo: N1 là V11, N2 là C11, lỗi màu chữ trên nền tố
 
 ### Chờ Trí quyết
 
+- **Xóa mềm cho mục cá nhân (B06):** lý do chọn xóa mềm là để thành viên khác vẫn giữ bữa, nhưng app chỉ tạo mục cá
+  nhân. Với người dùng app, 0015 chỉ khiến dữ liệu họ đã xóa còn lưu tới hết hạn. Chờ Trí chọn: `0017` xóa thật mục cá
+  nhân và chỉ ẩn mục nhóm, hoặc giữ nguyên. Chưa được chọn thì không viết 0017.
 - **GM-50 (V04, B06):** khai thêm `platform`, phiên bản hệ điều hành, `install_id` khi báo lỗi; ghi rõ xóa mềm.
 - **D07:** tải 234 file ảnh lên Storage rồi dựng bundle cuối (GM-47/GM-51, việc của Tâm). Chưa làm thì hosted còn 117
   món dùng ảnh minh họa nhóm.
