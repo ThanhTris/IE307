@@ -37,9 +37,9 @@ export function NearbyPlacesSection({ result, state, renderMap, mapApiKey, actio
       {status === 'loading' ? <View accessibilityRole="progressbar" accessibilityLabel="Đang tìm quán" style={styles.group}><SkeletonBlock height={156} radius={16} colors={colors} /><SkeletonBlock width="60%" height={14} colors={colors} /></View> : null}
       {state && !matched ? <ToastNotice title="Thông tin quán chưa khớp kết quả" tone="error" /> : status !== 'loading' ? <PlacesStatus status={status} withMap={showEmbeddedMap} /> : null}
       <LinkButton label="Mở Google Maps" icon={<MaterialCommunityIcons name="google-maps" size={20} color={colors.onPrimary} />} primary colors={colors} disabled={!actions.onExternalAction || action.busy} onPress={() => external('maps')} />
-      {needsSettings ? <AppButton label="Mở cài đặt vị trí" colors={colors} disabled={!actions.onOpenSettings || pending} onPress={() => { void action.run('Mở cài đặt vị trí', actions.onOpenSettings); }} /> : null}
+      {needsSettings ? <AppButton label="Mở cài đặt vị trí" variant="text" colors={colors} disabled={!actions.onOpenSettings || pending} onPress={() => { void action.run('Mở cài đặt vị trí', actions.onOpenSettings); }} /> : null}
     </View>}
-    {place && status === 'error' ? <AppButton label="Thử lại" variant="secondary" colors={colors} disabled={!actions.onRetryPlaces || pending} onPress={() => { void action.run('Tìm quán', actions.onRetryPlaces); }} /> : null}
+    {place && status === 'error' ? <AppButton label="Thử lại" variant="text" colors={colors} disabled={!actions.onRetryPlaces || pending} onPress={() => { void action.run('Tìm quán', actions.onRetryPlaces); }} /> : null}
     <Text accessibilityRole="header" style={[styles.subheading, { color: colors.text }, textStyle(600)]}>Xem review món</Text>
     <View style={styles.social}>
       <LinkButton label="TikTok" icon={<Ionicons name="logo-tiktok" size={20} color={colors.text} />} colors={colors} disabled={!actions.onExternalAction || action.busy} onPress={() => external('tiktok')} style={styles.button} />

@@ -217,7 +217,7 @@ export function HomeScreen({ repository, liveSession, activeRoom, onReturnToRoom
         {friends.loading ? <LoadingState label="Đang tải bạn bè" colors={colors} /> : null}
         {friends.error ? <>
           <ToastNotice title="Chưa tải được bạn bè" message={describeError({ messageKey: friends.error }).message} tone="error" />
-          <AppButton label="Tải lại bạn bè" variant="secondary" onPress={friends.retry} colors={colors} />
+          <AppButton label="Tải lại bạn bè" variant="text" onPress={friends.retry} colors={colors} />
         </> : null}
         {friends.data && sessionReady && quickFriends.length === 0 ? <Text style={[homeStyles.emptyFriends, { color: colors.muted }, textStyle(400)]}>Mời bạn để bắt đầu kèo nhanh.</Text> : null}
         {sessionReady && !friends.loading && !friends.error ? <AvatarRow items={quickFriends.slice(0, 4).map(friend => ({ id: friend.friendUserId, label: friend.displayName }))} onAdd={openFriends} onSelect={onQuickInvite} labelTextStyle={textStyle(600)} colors={colors} /> : null}

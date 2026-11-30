@@ -74,7 +74,7 @@ export function RequireActiveSession({ children, onHome, onSignIn, loading }: {
       <Text style={[typography.body, styles.center, styles.message, { color: colors.muted }]}>{message}</Text>
       <View style={styles.actions}>
         {primaryLabel && primaryAction ? <AppButton label={primaryLabel} loading={busy} onPress={primaryAction} colors={colors} /> : null}
-        <AppButton label="Về trang chủ" variant={primaryLabel ? 'secondary' : 'primary'} onPress={onHome} disabled={busy} colors={colors} />
+        <AppButton label="Về trang chủ" variant={primaryLabel ? 'text' : 'primary'} onPress={onHome} disabled={busy} colors={colors} />
       </View>
     </View>
   </SafeAreaView>;

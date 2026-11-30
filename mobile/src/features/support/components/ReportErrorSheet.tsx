@@ -133,7 +133,7 @@ function HelpCenter({ context, recentFailure, onClose, onRetry, send }: Props & 
               : 'Chưa kết nối được máy chủ. Báo lỗi đã được giữ trên máy và tự gửi khi mở lại app.'}
           </Text>
           <AppButton label="Xong" onPress={onClose} colors={colors} style={styles.fullWidth} />
-          <AppButton label="Gửi thêm email" variant="quiet" onPress={() => { void openEmail(); }} colors={colors} style={styles.fullWidth} />
+          <AppButton label="Gửi thêm email" variant="text" onPress={() => { void openEmail(); }} colors={colors} />
         </View> : <>
           {recentFailure && recentDescription && context.errorCode === 'USER_FEEDBACK' ? (
             <Pressable accessibilityRole="switch" accessibilityState={{ checked: attachRecent }}
@@ -178,7 +178,7 @@ function HelpCenter({ context, recentFailure, onClose, onRetry, send }: Props & 
                   </View>
                 ))}
               </View>
-              {onRetry ? <AppButton label="Thử lại ngay" variant="secondary" disabled={busy} onPress={() => { onClose(); onRetry(); }} colors={colors} /> : null}
+              {onRetry ? <AppButton label="Thử lại ngay" variant="text" disabled={busy} onPress={() => { onClose(); onRetry(); }} colors={colors} /> : null}
             </View>
           </> : <View style={card}>
             <Text accessibilityRole="header" style={[typography.bodyBold, { color: colors.text }]}>Câu hỏi thường gặp</Text>

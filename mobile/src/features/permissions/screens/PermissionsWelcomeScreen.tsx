@@ -82,7 +82,7 @@ export function PermissionsWelcomeScreen({ service, history, onDone }: { service
       {history ? <SetupCheckboxRow label="Lưu lịch sử bữa ăn của tôi" helper="Chỉ bạn xem được. Có thể tắt trong màn Lịch sử." checked={keepHistory} disabled={busy} onPress={() => setKeepHistory(value => !value)} highlight /> : null}
       <View style={styles.actions}>
         <AppButton label="Cho phép" loading={busy} disabled={busy} onPress={() => { void finish(true); }} colors={colors} />
-        <AppButton label="Để sau" variant="secondary" disabled={busy} onPress={() => { void finish(false); }} colors={colors} />
+        <AppButton label="Để sau" variant="text" disabled={busy} onPress={() => { void finish(false); }} colors={colors} />
       </View>
     </ScrollView>
   </SafeAreaView>;

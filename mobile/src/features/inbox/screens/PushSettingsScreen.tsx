@@ -205,8 +205,8 @@ export function PushSettingsScreen({ repository, onHome, onInbox }: {
             tone="info" colors={colors}
           /> : null}
           <AppButton label={qaPushEnabled ? 'Bật thông báo QA trên thiết bị' : 'Bật thông báo'} onPress={() => void enable()} loading={busy} disabled={driver.availability() !== 'available'} colors={colors} />
-          {permission === 'denied' ? <AppButton label="Mở cài đặt thiết bị" variant="secondary" onPress={() => { void Linking.openSettings(); }} colors={colors} /> : null}
-          <AppButton label="Tắt thông báo trên thiết bị này" variant="danger" onPress={() => void disable()} loading={busy} colors={colors} />
+          {permission === 'denied' ? <AppButton label="Mở cài đặt thiết bị" variant="text" onPress={() => { void Linking.openSettings(); }} colors={colors} /> : null}
+          <AppButton label="Tắt thông báo trên thiết bị này" variant="dangerText" onPress={() => void disable()} loading={busy} colors={colors} />
           {qaPushEnabled ? <View style={[styles.qaCard, { borderColor: colors.line, backgroundColor: colors.warm }]}>
             <Text accessibilityRole="header" style={[styles.qaTitle, { color: colors.text }]}>QA · Thông báo mô phỏng trên thiết bị</Text>
             <Text style={[styles.body, { color: colors.muted }]}>Tạo thông báo cục bộ có eventId. Khi chạm, ứng dụng tra Inbox có quyền trên máy chủ; không tự chấp nhận lời mời.</Text>
@@ -229,7 +229,7 @@ export function PushSettingsScreen({ repository, onHome, onInbox }: {
             }} colors={colors} />
             {qaMessage ? <Text accessibilityLiveRegion="polite" style={[styles.body, { color: colors.text }]}>{qaMessage}</Text> : null}
           </View> : null}
-          <AppButton label="Mở Hộp thư" variant="quiet" onPress={onInbox} colors={colors} />
+          <AppButton label="Mở Hộp thư" variant="text" onPress={onInbox} colors={colors} />
         </View>
         {message ? <ToastNotice title={messageTone === 'success' ? 'Đã lưu cài đặt' : messageTone === 'warning' ? 'Chưa bật thông báo' : 'Chưa lưu được'} message={message} tone={messageTone} /> : null}
       </ScrollView>

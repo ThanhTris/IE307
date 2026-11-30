@@ -226,7 +226,7 @@ export function FinalRoundScreen({
             />
             {result && !isWaitingForMembers && onFinish ? <AppButton label="Xem kết quả" onPress={() => onFinish(result)} colors={colors} style={styles.sentButton} /> : null}
             {waitingError || needsWaitingTransition ? (
-              <AppButton label={isRetryingWaiting ? 'Đang thử lại…' : 'Thử lại vào phòng chờ'} disabled={isRetryingWaiting} variant="quiet" onPress={handleRetryWaiting} colors={colors} style={styles.sentButton} />
+              <AppButton label={isRetryingWaiting ? 'Đang thử lại…' : 'Thử lại vào phòng chờ'} disabled={isRetryingWaiting} variant="text" onPress={handleRetryWaiting} colors={colors} style={styles.sentButton} />
             ) : null}
           </>
         ) : (
@@ -290,7 +290,7 @@ export function FinalRoundScreen({
             <AppButton
               label={isRetryingWaiting ? 'Đang thử lại…' : 'Thử lại vào hàng chờ Vòng 2'}
               disabled={isRetryingWaiting}
-              variant="quiet"
+              variant="text"
               onPress={handleRetryWaiting}
               colors={colors}
             />
@@ -373,7 +373,7 @@ export function FinalRoundScreen({
         </View>
 
         {onBack ? (
-          <AppButton label="Quay lại Vòng 1" variant="quiet" onPress={onBack} colors={colors} />
+          <AppButton label="Quay lại Vòng 1" variant="text" onPress={onBack} colors={colors} />
         ) : null}
       </ScrollView>
 
@@ -410,7 +410,7 @@ export function FinalRoundScreen({
           <View style={styles.modalActions}>
             <AppButton
               label="Quay lại chỉnh sửa"
-              variant="quiet"
+              variant="text"
               onPress={() => setConfirmModalVisible(false)}
               colors={colors}
             />

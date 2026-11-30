@@ -51,7 +51,7 @@ export function ContinueSessionScreen({ repository, receipt, lookup, userId, ena
     <View style={styles.spacer} />
     <View style={styles.actions}>
       <AppButton label="Quay lại phòng" disabled={!enabled || !room.active} onPress={() => { if (room.active && room.data) onContinue(room.data); }} textStyle={textStyle(600)} colors={colors} />
-      <AppButton label="Về trang chủ" variant="secondary" onPress={onHome} textStyle={textStyle(600)} colors={colors} />
+      <AppButton label="Về trang chủ" variant="text" onPress={onHome} textStyle={textStyle(600)} colors={colors} />
     </View>
   </HomeFlowFrame>;
 }

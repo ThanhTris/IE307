@@ -108,7 +108,7 @@ export function JoinRoomScreen(props: JoinRoomEntryProps) {
             <View style={styles.spacer} />
             <View style={styles.actions}>
               <AppButton label="Mở Cài đặt" onPress={handleOpenSettings} colors={colors} />
-              <AppButton label="Nhập mã bằng tay" variant="secondary" onPress={flow.closeCamera} colors={colors} />
+              <AppButton label="Nhập mã bằng tay" variant="text" onPress={flow.closeCamera} colors={colors} />
             </View>
           </>
         ) : (
@@ -157,7 +157,7 @@ export function JoinRoomScreen(props: JoinRoomEntryProps) {
                   colors={colors}
                 />
               )}
-              <AppButton label="Nhập mã bằng tay" variant={props.renderScanner && !props.qrScannerAdapter?.isSimulated ? 'primary' : 'secondary'} onPress={flow.closeCamera} colors={colors} />
+              <AppButton label="Nhập mã bằng tay" variant="text" onPress={flow.closeCamera} colors={colors} />
             </View>
           </>
         )
@@ -180,7 +180,6 @@ export function JoinRoomScreen(props: JoinRoomEntryProps) {
           {submitted.error ? <ToastNotice title={describeError({ messageKey: submitted.error }).title} message={describeError({ messageKey: submitted.error }).message} tone="error" /> : null}
           <View style={styles.spacer} />
           <View style={styles.actions}>
-            <AppButton label="Nhập mã khác" variant="secondary" disabled={flow.disabled} onPress={() => { setRetryCount(0); flow.edit(); }} colors={colors} />
             <AppButton
               label={submitted.uncertain ? 'Thử lại cùng yêu cầu vào phòng' : submitted.accepted ? 'Đã vào phòng' : 'Xác nhận vào phòng'}
               loading={submitted.busy}
@@ -188,6 +187,7 @@ export function JoinRoomScreen(props: JoinRoomEntryProps) {
               onPress={() => { void flow.join(); }}
               colors={colors}
             />
+            <AppButton label="Nhập mã khác" variant="text" disabled={flow.disabled} onPress={() => { setRetryCount(0); flow.edit(); }} colors={colors} />
           </View>
         </>
       ) : problem ? (

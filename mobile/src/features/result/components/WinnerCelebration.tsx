@@ -23,8 +23,8 @@ export function WinnerCelebration({ winner, imageSource, imageScale, onDismiss }
       <Text style={[styles.name, { color: colors.text }, textStyle(700)]}>{winner.dish.name}</Text>
       <Text style={[styles.points, { color: colors.text, backgroundColor: colors.warm }, textStyle(700)]}>{winner.score} điểm</Text>
       {winner.dish.artwork?.attribution ? <Text style={[styles.caption, { color: colors.muted }, textStyle(400)]}>{winner.dish.artwork.attribution}</Text> : null}
-      <AppButton label="Chạm để bỏ qua" variant="quiet" disabled={motion.closing} onPress={close} colors={colors} style={styles.dismiss} />
+      <AppButton label="Chạm để bỏ qua" variant="text" disabled={motion.closing} onPress={close} colors={colors} />
     </Pressable></ScrollView>
   </SheetDialog>;
 }
-const styles = StyleSheet.create({ content: { alignItems: 'center', gap: 16 }, medal: { flexDirection: 'row', alignItems: 'center', gap: 12 }, leaf: { width: 24, height: 44 }, circle: { width: 64, height: 64, borderRadius: 32, justifyContent: 'center', alignItems: 'center' }, number: { color: '#FFFFFF', fontSize: 42, lineHeight: 54 }, name: { fontSize: 24, lineHeight: 32, textAlign: 'center' }, points: { fontSize: 26, lineHeight: 34, paddingVertical: 8, paddingHorizontal: 16, borderRadius: 12 }, caption: { fontSize: 12, lineHeight: 18, textAlign: 'center' }, dismiss: { alignSelf: 'stretch', backgroundColor: 'transparent', borderWidth: 0 } });
+const styles = StyleSheet.create({ content: { alignItems: 'center', gap: 16 }, medal: { flexDirection: 'row', alignItems: 'center', gap: 12 }, leaf: { width: 24, height: 44 }, circle: { width: 64, height: 64, borderRadius: 32, justifyContent: 'center', alignItems: 'center' }, number: { color: '#FFFFFF', fontSize: 42, lineHeight: 54 }, name: { fontSize: 24, lineHeight: 32, textAlign: 'center' }, points: { fontSize: 26, lineHeight: 34, paddingVertical: 8, paddingHorizontal: 16, borderRadius: 12 }, caption: { fontSize: 12, lineHeight: 18, textAlign: 'center' } });

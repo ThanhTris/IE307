@@ -256,7 +256,7 @@ export function VoteScreen({
               colors={colors}
             />
             {waitingError || needsWaitingTransition ? (
-              <AppButton label={isRetryingWaiting ? 'Đang thử lại…' : 'Thử lại vào phòng chờ'} disabled={isRetryingWaiting} variant="quiet" onPress={handleRetryWaiting} colors={colors} />
+              <AppButton label={isRetryingWaiting ? 'Đang thử lại…' : 'Thử lại vào phòng chờ'} disabled={isRetryingWaiting} variant="text" onPress={handleRetryWaiting} colors={colors} />
             ) : null}
           </>
         ) : (
@@ -328,7 +328,7 @@ export function VoteScreen({
             <AppButton
               label={isRetryingWaiting ? 'Đang thử lại…' : 'Thử lại vào hàng chờ'}
               disabled={isRetryingWaiting}
-              variant="quiet"
+              variant="text"
               onPress={handleRetryWaiting}
               colors={colors}
             />
@@ -379,7 +379,7 @@ export function VoteScreen({
         </View>
 
         {onBack ? (
-          <AppButton label="Quay lại" variant="quiet" onPress={onBack} colors={colors} />
+          <AppButton label="Quay lại" variant="text" onPress={onBack} colors={colors} />
         ) : null}
       </ScrollView>
       {leaveDialog}

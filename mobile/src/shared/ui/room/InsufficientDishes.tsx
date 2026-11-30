@@ -46,7 +46,7 @@ export function InsufficientDishes({
         />
       ) : null}
       <AppButton label="Sửa thiết lập" variant={!belowMinimum && onReduce ? 'secondary' : 'primary'} onPress={onEdit} disabled={disabled} colors={colors} />
-      {onBack ? <AppButton label="Quay lại" variant="quiet" onPress={onBack} disabled={disabled} colors={colors} /> : null}
+      {onBack ? <AppButton label="Quay lại" variant="text" onPress={onBack} disabled={disabled} colors={colors} /> : null}
     </View>
   );
 }

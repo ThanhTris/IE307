@@ -43,8 +43,8 @@ export function JoinEntryProblem({ code, error, busy, retryCount = 0, onRetry, o
       {retryable
         ? <AppButton label={error === 'ROOM_FULL' ? 'Kiểm tra lại' : 'Thử lại'} loading={busy} onPress={onRetry} colors={colors} singleLine />
         : null}
-      <AppButton label="Nhập mã khác" variant={retryable ? 'secondary' : 'primary'} disabled={busy} onPress={onEdit} colors={colors} singleLine />
-      {retryable ? null : <AppButton label="Về trang chủ" variant="quiet" disabled={busy} onPress={onHome} colors={colors} singleLine />}
+      <AppButton label="Nhập mã khác" variant={retryable ? 'text' : 'primary'} disabled={busy} onPress={onEdit} colors={colors} singleLine />
+      {retryable ? null : <AppButton label="Về trang chủ" variant="text" disabled={busy} onPress={onHome} colors={colors} singleLine />}
       {showHelp ? <HelpLink onPress={() => help.open({ errorCode: error, screen: 'room/join', action: 'preview_room' })} colors={colors} /> : null}
     </View>
   </>;

@@ -227,7 +227,7 @@ export function HistoryScreen({ repository, onNavigate, onHome, onAuthExpired }:
             <Text style={[styles.emptyBody, { color: colors.muted }]}>{filter === 'all' ? (consent === false ? 'Bật Lưu lịch sử ở trên để lưu các bữa sau.' : 'Bữa đã chốt sẽ hiện ở đây khi bật lưu lịch sử.') : 'Thử chọn bộ lọc khác.'}</Text>
             {filter === 'all'
               ? <AppButton label="Tạo phòng" onPress={() => onNavigate('/room/create')} colors={colors} />
-              : <AppButton label="Xem tất cả" variant="secondary" onPress={() => setFilter('all')} colors={colors} />}
+              : <AppButton label="Xem tất cả" variant="text" onPress={() => setFilter('all')} colors={colors} />}
           </View> : groupHistory(visibleItems).map(group => <View key={group.key} style={styles.section}>
             <Text accessibilityRole="header" style={[styles.sectionTitle, { color: colors.text }]}>{group.label}</Text>
             {group.items.map(item => {

@@ -105,7 +105,7 @@ export function RoomQrModal({ visible, code, onClose, onCopyLink }: RoomQrModalP
             />
             <AppButton
               label="Đóng"
-              variant="secondary"
+              variant="text"
               onPress={onClose}
               colors={colors}
             />

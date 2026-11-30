@@ -37,7 +37,7 @@ export function ScheduleSheet({ initial, now, onConfirm, onClose, initialCalenda
         </View>
         {error ? <ToastNotice title={error} tone="warning" /> : null}
         <AppButton label={`Xác nhận · ${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`} accessibilityHint="Xác nhận giờ hẹn" onPress={confirm} colors={colors} />
-        <AppButton label="Hủy" accessibilityHint="Hủy hẹn giờ và giữ thiết lập trước đó" variant="secondary" onPress={onClose} colors={colors} />
+        <AppButton label="Hủy" accessibilityHint="Hủy hẹn giờ và giữ thiết lập trước đó" variant="text" onPress={onClose} colors={colors} />
       </>
     </ScrollView>}
   </SheetDialog>;

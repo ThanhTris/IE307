@@ -42,7 +42,7 @@ export function TutorialScreen({ onExit, onComplete }: { onExit: () => void; onC
       {complete ? <>
         <StatusNotice title="Bạn đã sẵn sàng" message="Các thao tác vừa rồi chỉ áp dụng cho thẻ mẫu. Chưa có phòng hay phiếu nào được tạo." colors={colors} />
         <AppButton label="Xem lại hướng dẫn" onPress={restart} colors={colors} />
-        <AppButton label="Về trang chủ" variant="secondary" onPress={onExit} colors={colors} />
+        <AppButton label="Về trang chủ" variant="text" onPress={onExit} colors={colors} />
       </> : step === 0 ? <>
         <TutorialHomeStage onCreate={advance} />
         <View style={[styles.coach, { backgroundColor: colors.surface }]}><View style={[styles.pointer, { backgroundColor: colors.surface }]} /><Text style={[styles.body, { color: colors.text }, textStyle(400)]}>Chạm Tạo phòng để bắt đầu.</Text></View>

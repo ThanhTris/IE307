@@ -65,7 +65,7 @@ export function SetupFriendsSheet({ friends, initial, onConfirm, onClose, initia
       </Pressable>
       {chosen.length ? <Pressable accessibilityRole="button" accessibilityLabel="Bỏ chọn tất cả" onPress={() => { setSelected([]); setReviewing(false); }} hitSlop={8} style={styles.clear}><Text style={[styles.clearText, { color: colors.muted }, textStyle(500)]}>Bỏ chọn tất cả</Text></Pressable> : null}
       <AppButton label={`Chọn ${selected.length} người bạn`} colors={colors} onPress={() => onConfirm(selected)} />
-      <AppButton label="Đóng" variant="quiet" colors={colors} onPress={onClose} />
+      <AppButton label="Đóng" variant="text" colors={colors} onPress={onClose} />
     </View>
   </SheetDialog>;
 }
