@@ -57,7 +57,7 @@ export function AppButton({
           ? colors?.surface
           : colors?.soft;
   const foreground = variant === 'primary' || variant === 'danger' ? colors?.onPrimary
-    : variant === 'text' ? colors?.primary : variant === 'dangerText' ? colors?.danger : colors?.text;
+    : variant === 'text' ? colors?.link : variant === 'dangerText' ? colors?.danger : colors?.text;
   return (
     <Pressable
       accessibilityRole="button"

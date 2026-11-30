@@ -39,6 +39,8 @@ export const lightColors = {
   green: '#46C34F',
   danger: '#EF4444',
   warning: '#D97706',
+  /** Tappable words on the page background. */
+  link: '#238633',
 } as const;
 
 export const darkColors = {
@@ -55,6 +57,8 @@ export const darkColors = {
   green: '#46C34F',
   danger: '#F87171',
   warning: '#FBBF24',
+  // primary is a button fill here; as words on the dark background it is only 3.9:1.
+  link: '#46C34F',
 } as const;
 
 export type ThemeColors = Record<keyof typeof lightColors, string>;
