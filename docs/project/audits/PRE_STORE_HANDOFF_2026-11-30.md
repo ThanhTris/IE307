@@ -5,10 +5,10 @@ tin `git log` và mã nguồn. Tài liệu này không ghi nghiệm thu hay Done
 
 ## 1. Trạng thái
 
-- Mọi sửa đổi mã đã push thẳng lên `main`, không mở PR (ngoại lệ ghi trong [AGENTS.md](../../../AGENTS.md), đoạn
-  30/11).
-- Phiên làm việc gốc có thể vẫn đang làm hai việc: chụp màn hình chữ lớn/tối và đăng lại trang báo cáo. Ai làm xong
-  thì cập nhật mục 7.
+- Tới `1a23759d` (15:38), mọi sửa đổi mã đã push thẳng lên `main`, không mở PR (ngoại lệ ghi trong
+  [AGENTS.md](../../../AGENTS.md), đoạn 30/11).
+- Phiên làm việc gốc còn đang làm phần còn lại: rà ảnh chụp sau góp ý và đăng lại trang báo cáo. Ai làm tiếp hoặc làm
+  xong thì cập nhật mục 7, và tự kiểm `git log` xem có commit mới hơn không.
 - Hosted (`gcd-staging`, `gcd-production`) **chưa** được đụng tới.
 
 ## 2. Quyết định của Trí trong đợt này (phải giữ)
@@ -46,7 +46,10 @@ tin `git log` và mã nguồn. Tài liệu này không ghi nghiệm thu hay Done
 | `8a932d83` | Data GM-47: ghi công 79 ảnh AI đổi thành "Ảnh tạo bằng AI" |
 | `61b7abb8` | Cập nhật test case theo các thay đổi trên (CI đỏ từ `a83a8126` tới commit này) |
 | `dfa2ab9b` | Migration 0015 (xóa mềm) và 0016 (bật tạo phòng) |
-| commit sau `dfa2ab9b` | Hai lỗi ở mục 5, kèm tài liệu này |
+| `f4be23cb` | Lỗi N1 ở mục 5: đăng nhập xong không còn màn đăng nhập bên dưới Trang chủ |
+| `918b589f` | Lỗi N2 ở mục 5: "Quán ăn gần đây" đọc được vị trí; có giới hạn 12 giây |
+| `c87198e9` | Tài liệu này và đoạn trỏ tới nó trong AGENTS.md |
+| `1a23759d` | Chữ bấm được trên nền tối chỉ đạt tương phản 3,9:1; thêm token màu `link` cho `AppButton` kiểu chữ |
 
 ## 4. Backend: điều phải biết khi làm tiếp
 
@@ -98,9 +101,9 @@ tin `git log` và mã nguồn. Tài liệu này không ghi nghiệm thu hay Done
   pg_cron: đều đạt. `migration_baseline_check.py`: `identical`. Không chạy gm47 trên máy vì phải tải ảnh từ hosted.
 - **CI trên `dfa2ab9b`:** mọi job xanh.
 - **Python:** 751 test; 1 lỗi đã biết vì Windows không cho tạo symlink (`test_foreign_checkout_and_symlink_rejected`).
-- **Mobile sau hai bản sửa ở mục 5:** Jest toàn bộ 1656 đạt, 1 bỏ qua. Lượt đó chạy trên thư mục làm việc, trong lúc
-  phiên gốc đang sửa thêm màu chữ liên kết, nên kết quả đúng cho từng commit là CI trên `main`. `tsc --noEmit`, ESLint
-  trên các file đã sửa, `check:architecture` và validator đều đạt.
+- **Mobile:** Jest toàn bộ 1656 đạt, 1 bỏ qua, chạy trên đúng nội dung mã của `1a23759d` (lượt 15:29–15:35).
+  `tsc --noEmit`, ESLint trên các file của N1 và N2, `check:architecture` và validator đạt trước khi commit `f4be23cb`.
+- **CI trên `c87198e9`** (gồm N1 và N2): mọi job xanh. CI của commit mới hơn thì xem `gh run list --branch main`.
 - **Máy ảo:** Expo Go trên `Medium_Phone_API_37.0` với `gcd-test` dựng lại từ migration 0001–0016. Ảnh `H01`–`H18` (đăng
   nhập, mã xác minh, Cá nhân, đổi mật khẩu, xóa tài khoản, Lịch sử có ảnh, hỏi lại khi xóa, phòng chờ, thẻ bình chọn
   có giá, kết quả, xin vị trí) nằm ở `.work/full-test/shots/`, chỉ có trên máy của Trí.
@@ -145,7 +148,8 @@ Bản đầy đủ kèm ảnh bằng chứng: `.work/full-test/FINDINGS.md` (ch�
 - Trang báo cáo <https://claude.ai/artifact/YKcvZFGJUbma1fgzccJVG1> **chưa** đăng lại sau đợt góp ý. Bộ dựng ở
   `.work/full-test/build_report.py`; `report_extra.json` còn hai chỗ trống `VERDICT_PENDING` và `AUTOCHECK_PENDING`.
   Trang soát data 253 món: <https://claude.ai/artifact/9tcyRURk6MwzB7zGc4h8Hd>.
-- Ảnh chữ lớn 320dp + 200% + nền tối cho các màn đã đổi, và màn Cá nhân của khách.
+- Ảnh chữ lớn 320dp + 200% + nền tối và màn Cá nhân của khách **đã chụp** (`H20`–`H30`, trong
+  `.work/full-test/shots/`), nhưng kết quả rà các ảnh này chưa được ghi lại ở đây.
 - Build APK/AAB (GM-59). Build cục bộ trên Windows lỗi đường dẫn dài ở bước native; nên dùng EAS.
 - Điện thoại thật, Places key thật, gửi mail qua Gmail thật và SMTP hosted, TalkBack.
 - Bộ lọc "tránh món gần đây" sau xóa mềm chưa có ca kiểm riêng.
