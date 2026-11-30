@@ -38,7 +38,14 @@ export default function AccountRoute() {
   if (flow === 'link' && !user) return <Redirect href="/welcome" />;
   if (flow === 'sign-up' && user?.isGuest) return <Redirect href={{ pathname: '/account/[flow]', params: { flow: 'link' } }} />;
   const recoveryForCurrentAccount = flow === 'recovery' && source === 'change-password';
+  const complete = () => {
+    if (flow === 'link') return router.dismissTo('/profile');
+    // Welcome replaces "/" after an expired session, and dismissTo would then swap only the top screen. The account
+    // screens left below Home kept the status bar white and came back on Android Back, so empty the stack first.
+    if (router.canDismiss()) router.dismissAll();
+    router.replace('/');
+  };
   return <AccountAccessScreen key={recoveryForCurrentAccount ? 'recovery:' + user?.id : flow}
     flow={flow} account={live.account} isGuest={user?.isGuest === true} recoveryForCurrentAccount={recoveryForCurrentAccount}
-    onBack={back} onNavigate={navigate} onComplete={() => router.dismissTo(flow === 'link' ? '/profile' : '/')} />;
+    onBack={back} onNavigate={navigate} onComplete={complete} />;
 }
