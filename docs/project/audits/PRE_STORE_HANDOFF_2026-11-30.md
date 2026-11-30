@@ -3,6 +3,76 @@
 Tài liệu cho AI hoặc người làm tiếp. Viết chiều 30/11/2026 (UTC+7). Khi tài liệu lệch với `git log` hoặc mã nguồn thì
 tin `git log` và mã nguồn. Tài liệu này không ghi nghiệm thu hay Done cho task nào.
 
+## 0. Đọc trước: đã làm gì, còn gì, làm tiếp thế nào
+
+Kết luận ngày 30/11: **chưa bàn giao được bản nộp.** Phát hiện đầy đủ, công cụ kiểm và kế hoạch nằm ở
+[pre-store-2026-11-30/](pre-store-2026-11-30/README.md).
+
+### Đã làm được
+
+| Phần | Kết quả |
+| --- | --- |
+| Gộp mã | #223, #224, #221 vào `main`; migration gộp 0001–0014, thêm 0015 và 0016 |
+| Giao diện theo góp ý | Chữ bấm được thay nút phụ; sắp lại Cá nhân; ảnh món ở Lịch sử; giá ở góc ảnh; hỏi lại trước khi xóa; nút xin vị trí; viết hoa nhãn |
+| Backend | Database mới tạo được phòng; xóa lịch sử chỉ ẩn ở người xóa |
+| Lỗi tìm thêm | Màn đăng nhập còn dưới Trang chủ; "Quán ăn gần đây" không đọc được vị trí; chữ bấm khó đọc trên nền tối |
+| Kiểm | Jest 1656 đạt, 1 bỏ qua; typecheck, lint, kiến trúc, validator đạt; job database đạt; CI xanh ở `7ea3fd1a` (lần chạy thứ ba, hai lần trước cổng 54322 trên runner bị chiếm) |
+
+### Việc AI làm tiếp được ngay (sửa lỗi, không đổi phạm vi)
+
+Trước khi push thẳng `main`, hỏi Trí xem ngoại lệ của đợt 30/11 còn hiệu lực không; nếu không thì mở PR. Mỗi lỗi: viết
+test tái hiện, sửa, chạy cổng ở cuối mục, chụp lại trên máy ảo, cập nhật `FINDINGS.md`.
+
+| Mã | Việc | Bắt đầu từ | Xong khi |
+| --- | --- | --- | --- |
+| V01 | Tạo phòng lỗi lặp lại phải có "Báo lỗi" | `useDishSetupFlow` (chưa tính `reportable`) | Giống phòng chờ và vào phòng |
+| V03 | Sheet Báo lỗi né bàn phím | `mobile/src/features/support/components/ReportErrorSheet.tsx` | Ô ghi chú và nút Gửi không bị che trên Android |
+| V05 | Một lỗi chỉ hiện một lần | Quy tắc của `StatusNotice` cùng toast | Không còn toast trùng khối trên trang; xem ADR-026 trước |
+| V06 | Mất kết nối báo lỗi mạng | Chỗ ánh xạ lỗi ở vào phòng và lịch sử, `shared/errors/` | Không còn "Có lỗi xảy ra" khi mất mạng |
+| V08 | Người bị mời ra rời phòng chờ nhanh hơn | Realtime và polling của phòng chờ | Đo lại trên máy ảo |
+| T08, T18 | Tắt nút Bắt đầu khi chỉ một người; "YouTube" không bị cắt ở chữ 200% | Phòng chờ; `NearbyPlacesSection.tsx` | Có test |
+| Còn lại | T01, T02, T05–T07, T09–T13, T15–T17, D03 | [FINDINGS.md](pre-store-2026-11-30/FINDINGS.md) | |
+| Kiểm thiếu | Ca HTTP cho "tránh món gần đây" sau xóa mềm; chụp lại Đổi mật khẩu ở chữ 200% nền tối | `scripts/gm20_canonical_http.mjs` | |
+
+Cổng kiểm: trong `mobile/` chạy `npm run check`; ở gốc chạy `python scripts/validate_repository.py` và
+`python -m unittest discover -s tests -p "test_*.py"` (đặt `PYTHONUTF8=1`). Đổi SQL thì thêm `0017+`, chạy
+`python scripts/migration_baseline_check.py` và các job database.
+
+### Phải có Trí quyết trước, AI không tự làm
+
+| Việc | Câu hỏi | Đề xuất |
+| --- | --- | --- |
+| B06, xóa mềm mục cá nhân | App chỉ tạo mục cá nhân. Có xóa thật chúng không? | Migration `0017`: xóa thật mục cá nhân, chỉ ẩn mục nhóm. **Chưa được duyệt** |
+| V13, ảnh AI trên thẻ | Thẻ bình chọn cắt mất chữ AI. Có thêm nhãn không? | Nhãn nhỏ "Ảnh AI" |
+| B04, B05 | Sửa trước khi nộp? | Sửa cả hai |
+| V09 | Lưu nháp thẻ chưa gửi khi ép dừng app? | Lưu vào outbox cục bộ |
+| D07 (**Cao**, GM-47/GM-51, Tâm) | Ai tải 234 file ảnh lên Storage và dựng bundle cuối? | Tâm làm, Trí duyệt |
+| D08 (**Cao**) | Sửa schema `test_only` hay sửa spec §8? | Cần Trí chọn |
+| GM-50 (V04, B06) | Cập nhật chính sách và Data safety | Làm sau khi chốt B06 |
+| Reset hosted, B03 (**Cao**) | Đã chọn reset, nhưng phải liệt kê dữ liệu rồi hỏi lại ngay trước khi làm | Sau đó kiểm job pg_cron `ie307-gm48-tick` |
+| Key Google | Tách ba key? | Tách, giới hạn theo gói Android |
+
+### Chưa làm được
+
+- **APK/AAB (GM-59):** build cục bộ trên Windows lỗi đường dẫn dài ở bước native của `react-native-reanimated`; `subst`
+  không giúp. Chưa mở bản release trên máy nào. Cần tài khoản EAS của Trí. Hỏi trước khi build trên dịch vụ ngoài.
+- **Cần thiết bị, key hoặc tài khoản thật:** điện thoại USB, quét QR bằng camera thật, Places/Maps key (chưa thấy danh
+  sách quán lần nào), Gmail và SMTP hosted, TalkBack.
+- **Job GM-47 đọc ảnh Storage staging:** chưa chạy cho các commit push thẳng vì workflow chỉ chạy trên pull request, dù
+  `ai-artwork.json` đã đổi.
+- **PR mở #209, #216:** chưa chỉnh theo migration mới, chưa comment.
+- **Tài liệu lệch quyết định:** AGENTS.md và TC-VOTE1-005 còn đòi nút thay thao tác quẹt; frame Figma 622:8962 chưa có
+  nút xin vị trí; chưa báo Tâm việc đổi chữ ghi công ảnh AI.
+- **Ghi công ảnh CC BY, CC BY-SA:** app chưa đáp ứng vì Trí quyết không làm màn ghi công.
+
+### Mã chưa gộp
+
+- Nhánh `claude/card-price-badge` (đã push), commit `1e8a9a09`: bỏ dòng ghi công dài dưới từng món trên bục Top 3. Phần
+  giá của nhánh đã vào `main`; commit này **chưa** vào, chưa review trong đợt này và có thể xung đột. Liên quan T06 và
+  quyết định ghi công: hỏi Trí trước khi gộp.
+- Trên máy của Trí còn 8 stash cũ, vài nhánh tạm cũ và thay đổi chưa commit trong các worktree của công cụ khác. Chúng
+  không thuộc đợt này nên **không được push**.
+
 ## 1. Trạng thái
 
 - Tới `1a23759d` (15:38), mọi sửa đổi mã đã push thẳng lên `main`, không mở PR (ngoại lệ ghi trong
@@ -150,7 +220,7 @@ Trong trang báo cáo: N1 là V11, N2 là C11, lỗi màu chữ trên nền tố
 | B03 | **Cao:** trên hosted phải kiểm pg_cron và job `ie307-gm48-tick`, thiếu thì không chuyển vòng, không dọn dữ liệu |
 | B07–B09 | Quyền anon thừa ở `list_friends`, hợp đồng cũ còn mở; mọi lệnh `dish_session` khóa chung một dòng; token push bị chiếm, phòng 2 người suy được phiếu |
 
-Bản đầy đủ kèm ảnh bằng chứng: `.work/full-test/FINDINGS.md` (chỉ có trên máy của Trí).
+Bản đầy đủ: [FINDINGS.md](pre-store-2026-11-30/FINDINGS.md). Ảnh bằng chứng không có trong repo.
 
 ### Chưa làm
 
