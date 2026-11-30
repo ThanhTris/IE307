@@ -12,7 +12,7 @@
 | Location: precise location | Có khi người dùng chủ động tìm quán và cấp quyền | Tọa độ hiện tại được gửi trực tiếp tới Google Places trong yêu cầu; không gửi Supabase. Xác nhận mục Data safety “shared” theo định nghĩa Google và luồng build thực tế |
 | Photos and videos | Camera được dùng để quét QR; không tải ảnh/video | Thường không khai báo là dữ liệu được thu thập nếu chỉ xử lý QR tại thiết bị; kiểm lại hành vi SDK/build và định nghĩa form |
 | App activity / other user-generated content | Có | Sở thích tồn tại tới khi sửa/xóa tài khoản; ballot/phòng tới 24 giờ sau terminal/expiry; lịch sử có đồng thuận tới 30 ngày. Chọn đúng loại con trong form hiện hành sau khi đối chiếu định nghĩa |
-| App info and performance / diagnostics | Chưa xác nhận cho bản phát hành | Sentry là hạng mục release đang triển khai; khai báo nếu SDK/DSN bật trong APK/AAB, nếu không thì không gán hành vi tương lai cho bản hiện tại |
+| App info and performance / diagnostics | Có (báo lỗi trong app + Sentry crash logs khi build bật DSN) | Báo lỗi trong app (`report_app_error`, giữ 30 ngày) gửi danh sách allowlist: `errorCode`, `httpStatus`, `screen`, `action`, `requestId`, `appVersion`, `platform`, `osVersion`, `installId` ngẫu nhiên và ghi chú tự nhập; Sentry gửi crash stack đã lọc sạch PII/token/phiếu bầu. Chỉ dùng cho chẩn đoán lỗi, không quảng cáo/tracking |
 | Device or other IDs / push token | Không trong phạm vi v1 đã chốt | Push từ xa bị hoãn, cài đặt push ẩn. Nếu build có đăng ký token thì cập nhật trước khi nộp |
 | Financial info, contacts, messages, browsing history, ads | Không theo phạm vi release và mã nguồn đã rà | Không có thanh toán/quảng cáo/danh bạ/SMS trong app |
 

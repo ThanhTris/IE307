@@ -11,6 +11,7 @@ import type { VoteValue } from '../../../shared/ui';
 import { describeError } from '../../../shared/errors/describeError';
 import { destinationFor, type FailureExit } from '../../../shared/errors/failure';
 import { recordLastFailure } from '../../../shared/errors/incident';
+import { httpStatusOf } from '../../../shared/errors/errorReport';
 import {
   FIXTURE_ROUND_TWO_CANDIDATES,
   simulateDeferredRequest,
@@ -408,7 +409,7 @@ export function useRoundOneVoting({
         setIsLoadingSnapshot(false);
         if (!leaveIfGone(res.error.messageKey)) {
           if (describeError(res.error).reportable) {
-            recordLastFailure({ errorCode: res.error.messageKey, screen: 'room/vote', action: 'load_round_one' });
+            recordLastFailure({ errorCode: res.error.messageKey, httpStatus: httpStatusOf(res.error), screen: 'room/vote', action: 'load_round_one' });
           }
           setSnapshotError(res.error.messageKey);
           setSnapshotRetryCount(count => count + 1);
@@ -791,7 +792,7 @@ export function useRoundOneVoting({
           setSubmitFailureCode(res.error.messageKey);
           setSubmitRetryCount(count => count + 1);
           if (describeError(res.error).reportable) {
-            recordLastFailure({ errorCode: res.error.messageKey, screen: 'room/vote', action: 'submit_ballot', requestId: intent.requestId });
+            recordLastFailure({ errorCode: res.error.messageKey, httpStatus: httpStatusOf(res.error), screen: 'room/vote', action: 'submit_ballot', requestId: intent.requestId });
           }
           setErrorMessage(describeError(res.error).message);
         }

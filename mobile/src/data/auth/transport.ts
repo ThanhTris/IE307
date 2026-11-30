@@ -106,8 +106,12 @@ export class AuthHttpTransport implements AuthPort {
         const seconds = retryHeader === null ? NaN : Number(retryHeader);
         const delay = Number.isFinite(seconds) ? seconds * 1000
           : retryHeader ? Date.parse(retryHeader) - (this.config.now ?? Date.now)() : NaN;
-        throw new AuthFailure({ messageKey,
-          ...(typeof providerCode === 'string' && accountErrors.has(providerCode) ? { details: { reason: providerCode } } : {}),
+        const details: Record<string, unknown> = {};
+        if (response.status >= 100 && response.status <= 599) details.httpStatus = response.status;
+        if (typeof providerCode === 'string' && accountErrors.has(providerCode)) details.reason = providerCode;
+        throw new AuthFailure({
+          messageKey,
+          ...(Object.keys(details).length ? { details } : {}),
         }, Number.isFinite(delay) ? Math.max(0, delay) : undefined);
       };
       if (!response.ok) {

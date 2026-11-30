@@ -96,7 +96,7 @@
   },
   {
    "id": "TC-VOTE1-005",
-   "title": "Thay thế cử chỉ bằng nút và thao tác TalkBack",
+   "title": "Thay thế cử chỉ bằng thao tác trợ năng TalkBack (quyết định 30/11)",
    "req": [
     "REQ-UI-03"
    ],
@@ -105,10 +105,10 @@
    "level": "component",
    "preconditions": "Bật TalkBack.",
    "steps": [
-    "Duyệt thẻ bằng TalkBack.",
-    "Dùng nút WANT/OK/NO thay vì vuốt."
+    "Duyệt thẻ món bằng TalkBack.",
+    "Dùng accessibilityActions (Ăn được / Không ăn / Muốn ăn) thay cho thao tác quẹt (không thêm nút nổi trên thẻ theo quyết định 30/11)."
    ],
-   "expected": "Mọi hành động có nút thay thế, có nhãn đọc được.",
+   "expected": "Mọi lựa chọn phiếu đều thực hiện được bằng TalkBack accessibilityActions và có nhãn đọc được.",
    "automation": [
     "mobile/tests/component/votingScreens.test.tsx::Flashcard Vòng 1: một thẻ mỗi lần, cử chỉ (thao tác TalkBack), Hoàn tác trên header, xong thẻ cuối là tự gửi"
    ],

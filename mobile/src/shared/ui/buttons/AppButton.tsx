@@ -28,6 +28,7 @@ export type AppButtonProps = ComponentThemeProps & {
   textStyle?: TextStyle;
   /** Keep the label on one line (shrinks slightly) so the button height never changes with the text. */
   singleLine?: boolean;
+  testID?: string;
 };
 
 export function AppButton({
@@ -46,6 +47,7 @@ export function AppButton({
   iconSize = 24,
   textStyle,
   align = 'center',
+  testID,
 }: AppButtonProps) {
   const asText = variant === 'text' || variant === 'dangerText';
   const background =
@@ -60,6 +62,7 @@ export function AppButton({
     : variant === 'text' ? colors?.link : variant === 'dangerText' ? colors?.danger : colors?.text;
   return (
     <Pressable
+      testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityHint={accessibilityHint}

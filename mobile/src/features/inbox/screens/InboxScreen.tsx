@@ -4,6 +4,7 @@ import { Text } from '../../../shared/ui/forms/ScaledText';
 import type { InboxItem } from '../../../data/api/contracts';
 import { describeError } from '../../../shared/errors/describeError';
 import { recordLastFailure } from '../../../shared/errors/incident';
+import { httpStatusOf } from '../../../shared/errors/errorReport';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { AppButton, AppIcon, CollectionState, LoadingState, ApiFeatureFrame } from '../../../shared/ui';
 import { useInboxBadge } from '../../../shared/lib/inboxBadge';
@@ -73,7 +74,7 @@ export function InboxScreen({ repository, displayName, onNavigate, onHome, onAut
         if (result.error.messageKey === 'AUTH_REQUIRED' && onAuthExpired) { onAuthExpired(); return; }
         if (!silent) {
           setItems([]); setCursor(undefined); setError(result.error.messageKey);
-          recordLastFailure({ errorCode: result.error.messageKey, screen: 'inbox', action: 'list', occurredAt: new Date().toISOString() });
+          recordLastFailure({ errorCode: result.error.messageKey, httpStatus: httpStatusOf(result.error), screen: 'inbox', action: 'list', occurredAt: new Date().toISOString() });
         }
       } else {
         setItems(current => {
@@ -242,7 +243,11 @@ export function InboxScreen({ repository, displayName, onNavigate, onHome, onAut
         if (!result.ok) {
           if (result.error.messageKey === 'AUTH_REQUIRED' && onAuthExpired) { onAuthExpired(); return; }
           setMessage(errorMessage(result.error.messageKey));
-          recordLastFailure({ errorCode: result.error.messageKey, screen: 'inbox', action: 'accept_room', occurredAt: new Date().toISOString() });
+          recordLastFailure({ errorCode: result.error.messageKey, httpStatus: httpStatusOf(result.error), screen: 'inbox', action: 'accept_room', occurredAt: new Date().toISOString() });
+          if (['INVITE_EXPIRED', 'INVITE_CANCELLED', 'INVITE_REJECTED', 'ROOM_EXPIRED', 'ROOM_TERMINAL', 'ROOM_NOT_FOUND'].includes(result.error.messageKey)) {
+            repository.markHandled(pending.item.eventId);
+            setItems(current => current.filter(entry => entry.eventId !== pending.item.eventId));
+          }
           await load();
           return;
         }
@@ -258,7 +263,7 @@ export function InboxScreen({ repository, displayName, onNavigate, onHome, onAut
             return;
           }
           setMessage(`Đã nhận lời mời. ${describeError({ messageKey: resolved.error.messageKey }).message}`);
-          recordLastFailure({ errorCode: resolved.error.messageKey, screen: 'inbox', action: 'resolve_accepted_room', occurredAt: new Date().toISOString() });
+          recordLastFailure({ errorCode: resolved.error.messageKey, httpStatus: httpStatusOf(resolved.error), screen: 'inbox', action: 'resolve_accepted_room', occurredAt: new Date().toISOString() });
           await load();
           return;
         }
@@ -273,7 +278,7 @@ export function InboxScreen({ repository, displayName, onNavigate, onHome, onAut
       if (!result.ok) {
         if (result.error.messageKey === 'AUTH_REQUIRED' && onAuthExpired) { onAuthExpired(); return; }
         setMessage(errorMessage(result.error.messageKey));
-        recordLastFailure({ errorCode: result.error.messageKey, screen: 'inbox', action: `${pending.item.type}_${pending.kind}`, occurredAt: new Date().toISOString() });
+        recordLastFailure({ errorCode: result.error.messageKey, httpStatus: httpStatusOf(result.error), screen: 'inbox', action: `${pending.item.type}_${pending.kind}`, occurredAt: new Date().toISOString() });
         await load();
         return;
       }
@@ -315,7 +320,7 @@ export function InboxScreen({ repository, displayName, onNavigate, onHome, onAut
       if (!result.ok) {
         if (result.error.messageKey === 'AUTH_REQUIRED' && onAuthExpired) { onAuthExpired(); return; }
         setMessage(`Chưa mở được kết quả đã lưu. ${describeError({ messageKey: result.error.messageKey }).message}`);
-        recordLastFailure({ errorCode: result.error.messageKey, screen: 'inbox', action: 'open_room_result', occurredAt: new Date().toISOString() });
+        recordLastFailure({ errorCode: result.error.messageKey, httpStatus: httpStatusOf(result.error), screen: 'inbox', action: 'open_room_result', occurredAt: new Date().toISOString() });
         return;
       }
       onNavigate(roomDestinationPath(result.data));

@@ -6,7 +6,7 @@ permalink: /privacy/
 
 # Chính sách quyền riêng tư
 
-**Nhà phát hành:** Nguyễn Thanh Trí. **Ngày hiệu lực / cập nhật lần cuối:** 2026-11-26.
+**Nhà phát hành:** Nguyễn Thanh Trí. **Ngày hiệu lực / cập nhật lần cuối:** 2026-11-30.
 
 Gì Cũng Được giúp một nhóm chọn món ăn. Ứng dụng không phải dịch vụ đặt bàn, đặt món, giao hàng hay thanh toán. Chính sách này mô tả dữ liệu theo phạm vi phát hành Android v1 hiện đã chốt trong repo; cần đối chiếu lại với bản build và cấu hình dịch vụ trước khi công bố.
 
@@ -30,13 +30,16 @@ Gì Cũng Được giúp một nhóm chọn món ăn. Ứng dụng không phải
 | Dữ liệu quán từ Google Places | Tên, địa chỉ, mã địa điểm và tọa độ kết quả để hiển thị quán gần món thắng cuộc | Ứng dụng gọi Google Places API trực tiếp. Không dùng dữ liệu này để lập chỉ mục riêng; mã địa điểm có thể được dùng để mở thông tin mới từ Google |
 | Camera/QR | Camera chỉ được bật sau khi người dùng chọn quét QR; ứng dụng đọc mã mời trên thiết bị | Ứng dụng không tải ảnh/video camera lên máy chủ. Mã mời chỉ được gửi tới Supabase khi người dùng chủ động xem trước/gửi yêu cầu tham gia |
 | Dữ liệu cần thiết lưu trên thiết bị | Session bảo mật, cache/nháp/outbox phiên và dữ liệu giao diện để tiếp tục hoạt động | Lưu cục bộ; dữ liệu riêng tư được dọn khi đăng xuất, đổi tài khoản hoặc xóa tài khoản theo khả năng của phiên bản ứng dụng |
+| Báo lỗi sự cố do người dùng gửi (`report_app_error`) | Khi người dùng bấm "Báo lỗi", ứng dụng gửi danh sách trường kỹ thuật cố định: mã lỗi (`errorCode`), mã HTTP (`httpStatus` nếu có), màn hình, thao tác, `requestId`, phiên bản app, nền tảng (`platform`), phiên bản hệ điều hành (`osVersion`), mã cài đặt ngẫu nhiên (`installId`, dùng giới hạn chống spam, không định danh cá nhân), thời điểm và ghi chú người dùng tự nhập | Supabase (bảng riêng tư, chỉ quản trị viên đọc được sau khi ẩn `installId`/`reporterId`, tự xóa sau 30 ngày). Không gửi token, email, mật khẩu, OTP, phiếu bầu, mã phòng hay tọa độ |
+| Chẩn đoán crash (Sentry, khi bản build có cấu hình DSN) | Ghi nhận lỗi sập ứng dụng/lỗi render kèm stack trace, phiên bản app và màn hình đang mở để sửa lỗi | Sentry (khi bật `EXPO_PUBLIC_SENTRY_DSN`); bộ lọc phía app xóa token, header `Authorization`, email, mã phòng, OTP, tọa độ và phiếu bầu trước khi gửi |
 
-**Không thu thập trong phạm vi v1 đã chốt:** danh bạ, SMS, dữ liệu thanh toán, dữ liệu quảng cáo, theo dõi vị trí nền hoặc ảnh/video camera. Push từ xa bị hoãn và mục cài đặt push được ẩn trong bản v1 theo phạm vi release. Nếu bản build bật push hoặc crash reporting/analytics thì phải cập nhật bảng này và câu trả lời store trước khi phát hành.
+**Không thu thập trong phạm vi v1 đã chốt:** danh bạ, SMS, dữ liệu thanh toán, dữ liệu quảng cáo, theo dõi vị trí nền hoặc ảnh/video camera. Push từ xa bị hoãn và mục cài đặt push được ẩn trong bản v1 theo phạm vi release.
 
 ## Bên cung cấp dịch vụ
 
-- **Supabase**: xác thực, lưu trữ và cung cấp backend cho tài khoản, phòng, lời mời, đồng thuận và lịch sử theo quyền. Dữ liệu có thể được xử lý tại hạ tầng của nhà cung cấp theo cấu hình dự án.
+- **Supabase**: xác thực, lưu trữ và cung cấp backend cho tài khoản, phòng, lời mời, đồng thuận, lịch sử và báo lỗi kỹ thuật theo quyền. Dữ liệu có thể được xử lý tại hạ tầng của nhà cung cấp theo cấu hình dự án.
 - **Google Places API**: nhận truy vấn món ăn cùng vị trí gần đúng/current coordinates khi người dùng yêu cầu tìm quán. Chính sách và điều khoản Google áp dụng cho dữ liệu Google Places.
+- **Sentry**: xử lý nhật ký crash kỹ thuật đã lọc sạch dữ liệu cá nhân/nhạy cảm khi bản build bật `EXPO_PUBLIC_SENTRY_DSN`.
 - **GitHub Pages**: lưu trữ các trang thông tin pháp lý công khai khi trang được bật.
 
 Ứng dụng không bán dữ liệu cá nhân, không dùng dữ liệu cho quảng cáo cá nhân hóa và không chia sẻ dữ liệu nhóm với AI. Không có SDK quảng cáo trong phạm vi v1 hiện được mô tả ở hồ sơ release.
@@ -47,7 +50,8 @@ Gì Cũng Được giúp một nhóm chọn món ăn. Ứng dụng không phải
 - Bạn bè giữ tới khi một bên bỏ kết bạn hoặc xóa tài khoản. Lời mời bạn bè hết hạn sau 7 ngày; lời mời phòng hết hạn khi phòng hết hạn hoặc tối đa 7 ngày. Bản ghi lời mời/sự kiện/inbox đã hết hạn được dọn trong chu kỳ retention tiếp theo (tối đa thêm 24 giờ theo lịch cleanup hiện hành).
 - Phiếu lựa chọn, thành viên, preferences gắn với phòng và dữ liệu vận hành của phòng được dọn sau khi phòng kết thúc/hết hạn cộng 24 giờ. Phòng chưa kết thúc được giữ để các thành viên hoàn tất phiên.
 - Cache và outbox riêng tư trên thiết bị hết hạn sau 24 giờ; đăng xuất, đổi tài khoản hoặc xóa tài khoản cũng kích hoạt việc dọn dữ liệu riêng tư cục bộ.
-- Lịch sử cá nhân/nhóm chỉ phát sinh theo lựa chọn đồng thuận và được giữ tối đa 30 ngày kể từ khi kết quả được chốt, hoặc ngắn hơn nếu đồng thuận hết hạn; rút đồng thuận hoặc xóa lịch sử sẽ xóa phần tương ứng theo quyền.
+- Lịch sử cá nhân/nhóm chỉ phát sinh theo lựa chọn đồng thuận và được giữ tối đa 30 ngày kể từ khi kết quả được chốt, hoặc ngắn hơn nếu đồng thuận hết hạn. Xóa từng mục lịch sử sẽ ẩn mục đó ngay với người xóa (để không ảnh hưởng lịch sử của thành viên khác) và dữ liệu gốc tự xóa khi hết hạn 30 ngày; tắt "Lưu lịch sử" hoặc xóa tài khoản sẽ xóa dữ liệu cá nhân tương ứng ngay lập tức.
+- Báo lỗi kỹ thuật gửi qua ứng dụng được lưu tối đa 30 ngày; khi xóa tài khoản, liên kết tới tài khoản gửi báo lỗi bị xóa rỗng.
 - Khi xóa tài khoản, hồ sơ, quan hệ bạn bè/lời mời, thiết bị push nếu có, preferences, đồng thuận, lịch sử cá nhân và dữ liệu phòng đã kết thúc liên quan sẽ được xóa. Trong lịch sử nhóm còn hợp lệ của thành viên khác, tên có thể được thay bằng “Thành viên đã xóa”; không giữ ID/tên tài khoản đã xóa. Tài khoản đang ở phòng hoạt động chưa thể xóa cho tới khi rời/kết thúc phòng.
 - Bản sao lưu do nhà cung cấp vận hành có thể lưu tới khi hết chu kỳ backup/retention cấu hình cho project. Thời hạn backup của production phải được đối chiếu với cấu hình Supabase trước khi phát hành; không dùng bản sao lưu làm hồ sơ người dùng hoạt động.
 

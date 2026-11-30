@@ -73,6 +73,13 @@ export function mapErrorHelper(err: unknown): ApiError {
   }
   candidatePayloads.push(errObj);
 
+  const httpStatus = typeof errObj.status === 'number' && Number.isInteger(errObj.status) && errObj.status >= 100 && errObj.status <= 599
+    ? errObj.status
+    : undefined;
+  const withHttpStatus = (details?: Record<string, unknown>) => (
+    httpStatus !== undefined ? { ...(details ?? {}), httpStatus } : details
+  );
+
   for (const candidate of candidatePayloads) {
     if (!candidate || typeof candidate !== 'object') continue;
     const c = candidate as Record<string, unknown>;
@@ -80,7 +87,7 @@ export function mapErrorHelper(err: unknown): ApiError {
       return {
         messageKey: c.messageKey as ErrorCode,
         message: typeof c.message === 'string' ? c.message : undefined,
-        details: c.details as Record<string, unknown> | undefined,
+        details: withHttpStatus(c.details as Record<string, unknown> | undefined),
       };
     }
     if (typeof c.code === 'string') {
@@ -90,39 +97,40 @@ export function mapErrorHelper(err: unknown): ApiError {
           return {
             messageKey: match[0] as ErrorCode,
             message: c.message,
-            details: c.details as Record<string, unknown> | undefined,
+            details: withHttpStatus(c.details as Record<string, unknown> | undefined),
           };
         }
       } else if (isValidErrorCode(c.code)) {
         return {
           messageKey: c.code as ErrorCode,
           message: typeof c.message === 'string' ? c.message : undefined,
-          details: c.details as Record<string, unknown> | undefined,
+          details: withHttpStatus(c.details as Record<string, unknown> | undefined),
         };
       }
     }
   }
 
-  if (typeof errObj.status === 'number') {
-    if (errObj.status === 401 || errObj.status === 403) {
-      return { messageKey: 'AUTH_REQUIRED', message: 'Authentication required' };
+  if (httpStatus !== undefined) {
+    if (httpStatus === 401 || httpStatus === 403) {
+      return { messageKey: 'AUTH_REQUIRED', message: 'Authentication required', details: { httpStatus } };
     }
-    if (errObj.status === 404) {
-      return { messageKey: 'ROOM_NOT_FOUND', message: 'Resource not found' };
+    if (httpStatus === 404) {
+      return { messageKey: 'ROOM_NOT_FOUND', message: 'Resource not found', details: { httpStatus } };
     }
-    if (errObj.status === 409) {
-      return { messageKey: 'VERSION_CONFLICT', message: 'Resource version conflict' };
+    if (httpStatus === 409) {
+      return { messageKey: 'VERSION_CONFLICT', message: 'Resource version conflict', details: { httpStatus } };
     }
-    if (errObj.status === 429) {
-      return { messageKey: 'RATE_LIMITED', message: 'Too many requests' };
+    if (httpStatus === 429) {
+      return { messageKey: 'RATE_LIMITED', message: 'Too many requests', details: { httpStatus } };
     }
     // Same meaning as in the auth transport: the server did not serve the request, and its outcome is unknown.
-    if (errObj.status >= 500) {
-      return { messageKey: 'NETWORK_ERROR', message: 'Server unavailable' };
+    if (httpStatus >= 500) {
+      return { messageKey: 'NETWORK_ERROR', message: 'Server unavailable', details: { httpStatus } };
     }
   }
 
-  if (errObj.message && typeof errObj.message === 'string' && errObj.message.includes('Network')) {
+  if (errObj.message && typeof errObj.message === 'string'
+    && /network|failed to fetch|fetch failed|econnrefused|enotfound|etimedout|err_network|offline|internet/i.test(errObj.message)) {
     return { messageKey: 'NETWORK_ERROR', message: 'Network connection error' };
   }
 

@@ -53,7 +53,6 @@ export function ErrorRecovery({
     const visibleTitle = heading ?? title;
     const visibleBody = note ?? message;
     return <View testID="error-recovery" accessibilityRole="summary" style={styles.emptyRoot}>
-      {title && toast ? <ToastNotice title={title} message={message} tone="error" /> : null}
       <View style={[styles.emptyBadge, { backgroundColor: colors?.warm }]}>
         <AppIcon name={icon} size={28} color={colors?.warning ?? '#D97706'} />
       </View>

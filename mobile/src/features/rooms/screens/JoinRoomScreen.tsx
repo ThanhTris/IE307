@@ -92,23 +92,23 @@ export function JoinRoomScreen(props: JoinRoomEntryProps) {
       onHome={flow.back}
     >
       {flow.camera ? (
-        flow.cameraStatus === 'denied' ? (
+        flow.cameraStatus === 'denied' || (flow.cameraStatus === 'unavailable' && !props.qrScannerAdapter?.isSimulated) ? (
           <>
-            <View style={[styles.deniedContainer, { backgroundColor: colors.warm, borderColor: colors.line }]}>
+            <View testID="join-room-camera-denied" style={[styles.deniedContainer, { backgroundColor: colors.warm, borderColor: colors.line }]}>
               <View style={[styles.deniedBadge, { backgroundColor: dark ? colors.surface : '#FFFFFF', borderColor: colors.line }]}>
                 <AppIcon name="cameraOff" size={36} color={colors.text} />
               </View>
               <Text accessibilityRole="header" style={[styles.heading, { color: colors.text }, textStyle(700)]}>
-                Camera bị từ chối
+                {flow.cameraStatus === 'unavailable' ? 'Camera không khả dụng' : 'Camera bị từ chối'}
               </Text>
               <Text accessibilityLiveRegion="polite" style={[styles.deniedBody, { color: colors.muted }, textStyle(400)]}>
-                Cấp quyền camera trong Cài đặt để quét mã QR.
+                {flow.cameraStatus === 'unavailable' ? flow.cameraMessage : 'Cấp quyền camera trong Cài đặt để quét mã QR.'}
               </Text>
             </View>
             <View style={styles.spacer} />
             <View style={styles.actions}>
-              <AppButton label="Mở Cài đặt" onPress={handleOpenSettings} colors={colors} />
-              <AppButton label="Nhập mã bằng tay" variant="text" onPress={flow.closeCamera} colors={colors} />
+              {flow.cameraStatus === 'denied' ? <AppButton testID="join-room-open-settings-btn" label="Mở Cài đặt" onPress={handleOpenSettings} colors={colors} /> : null}
+              <AppButton testID="join-room-manual-code-btn" label="Nhập mã bằng tay" variant={flow.cameraStatus === 'denied' ? 'text' : 'primary'} onPress={flow.closeCamera} colors={colors} />
             </View>
           </>
         ) : (
@@ -181,6 +181,7 @@ export function JoinRoomScreen(props: JoinRoomEntryProps) {
           <View style={styles.spacer} />
           <View style={styles.actions}>
             <AppButton
+              testID="join-room-confirm-btn"
               label={submitted.uncertain ? 'Thử lại cùng yêu cầu vào phòng' : submitted.accepted ? 'Đã vào phòng' : 'Xác nhận vào phòng'}
               loading={submitted.busy}
               disabled={submitted.accepted}
@@ -210,6 +211,7 @@ export function JoinRoomScreen(props: JoinRoomEntryProps) {
           ) : null}
           <RoomCodeField value={flow.code} onChange={value => { if (props.linkError && value !== flow.code) props.onClearLinkError?.(); setRetryCount(0); flow.editCode(value); }} disabled={flow.disabled} error={flow.validation ?? (flow.readError ? describeError({ messageKey: flow.readError }).message : undefined)} />
           <Pressable
+            testID="join-room-scan-qr-btn"
             accessibilityRole="button"
             accessibilityLabel="Quét mã QR"
             accessibilityState={{ disabled: flow.disabled }}

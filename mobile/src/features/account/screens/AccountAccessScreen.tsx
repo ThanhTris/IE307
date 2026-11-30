@@ -11,6 +11,7 @@ import { normalizeEmail, validDisplayName, validEmail } from '../../../data/auth
 import { AppButton, FormField } from '../../../shared/ui';
 import { ToastNotice } from '../../../shared/ui/feedback/Toast';
 import { recordLastFailure } from '../../../shared/errors/incident';
+import { httpStatusOf } from '../../../shared/errors/errorReport';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { spacing, typography } from '../../../shared/theme/tokens';
 import { AccountFormFrame } from '../components/AccountFormFrame';
@@ -63,6 +64,7 @@ export function AccountAccessScreen({ flow, account, isGuest, recoveryForCurrent
     if (!error) return;
     recordLastFailure({
       errorCode: error.messageKey,
+      httpStatus: httpStatusOf(error),
       screen: `account/${flow}`,
       action: stage,
       occurredAt: new Date().toISOString(),

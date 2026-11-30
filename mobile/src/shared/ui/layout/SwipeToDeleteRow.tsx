@@ -52,7 +52,7 @@ export function SwipeToDeleteRow({ children, onDelete, label = 'Xóa', accessibi
         <Animated.View style={{ transform: [{ scale: bin }] }}><AppIcon name="trash" size={22} color="#FFFFFF" /></Animated.View>
       </Pressable>
     </View>
-    <Animated.View testID="swipe-row" {...responder.panHandlers} style={[{ backgroundColor: colors?.bg, transform: [{ translateX: x }] }]}
+    <Animated.View testID="swipe-row" {...responder.panHandlers} style={[{ backgroundColor: colors?.bg ?? colors?.surface ?? '#FFFCF3', transform: [{ translateX: x }] }]}
       accessibilityActions={[{ name: 'delete', label }]} onAccessibilityAction={event => { if (event.nativeEvent.actionName === 'delete' && !disabled) onDelete(); }}>
       {children}
     </Animated.View>
@@ -61,6 +61,6 @@ export function SwipeToDeleteRow({ children, onDelete, label = 'Xóa', accessibi
 
 const styles = StyleSheet.create({
   root: { overflow: 'hidden', borderRadius: 12 },
-  action: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, alignItems: 'flex-end', justifyContent: 'center' },
+  action: { position: 'absolute', top: 1, right: 1, bottom: 1, left: 1, borderRadius: 12, alignItems: 'flex-end', justifyContent: 'center' },
   actionButton: { alignSelf: 'flex-end', height: '100%', paddingHorizontal: 28, alignItems: 'center', justifyContent: 'center' },
 });

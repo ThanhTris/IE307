@@ -18,6 +18,7 @@ import type { DishSetupGateway } from '../services/dishSetupGateway';
 import { defaultScheduledTime, type SetupRoom, type SetupStage } from '../services/dishSetup';
 import { DishSetupScreen } from './DishSetupScreen';
 import { ToastNotice } from '../../../shared/ui/feedback/Toast';
+import { useHelp } from '../../../shared/help/HelpContext';
 import type { FailureExit } from '../../../shared/errors/failure';
 
 export function DishSetupFlow({ gateway, onExit, onFailureExit, onLobby, controls, initialInvitees, initialStage = 'setup', initialPanel, initialSchedule, initialSearch, requestId, now = Date.now, canInviteFriends = true }: {
@@ -27,6 +28,7 @@ export function DishSetupFlow({ gateway, onExit, onFailureExit, onLobby, control
   requestId?: () => string; now?: () => number;
 }) {
   const flow = useDishSetupFlow(gateway, requestId, now, initialStage, initialInvitees), { colors } = useShellTheme();
+  const help = useHelp();
   const [schedule, setSchedule] = useState<string | undefined>(initialPanel === 'schedule' || initialPanel === 'calendar' ? initialSchedule : undefined), [friends, setFriends] = useState(initialPanel === 'friends'), [discard, setDiscard] = useState(initialPanel === 'discard');
   const [confirmExit, setConfirmExit] = useState(false);
   // Cancelling your own room goes straight back to the home screen once the server confirms it closed.
@@ -107,9 +109,10 @@ export function DishSetupFlow({ gateway, onExit, onFailureExit, onLobby, control
   </DishSetupFrame>{exitDialog}</>;
   const notice = flow.notice ?? (flow.data.connected ? undefined : 'Bạn đang ngoại tuyến. Nháp trên máy chưa đồng bộ.');
   const noticeTone = flow.notice ? flow.noticeTone : 'warning';
+  const onReportFailure = flow.reportable && flow.lastFailure && help ? () => help.open(flow.lastFailure) : undefined;
   return <>
-    {flow.stage === 'setup' ? <DishSetupScreen friends={withPreviewFriends(flow.data.friends)} hasRecentHistory={flow.data.hasRecentHistory} draft={flow.draft} guard={mealGuard.guard} onChange={patch => { if (!locked && flow.data?.canEditSettings) flow.change(patch); }} onBack={back} onContinue={flow.submitSettings} busy={locked} readOnly={!flow.data.canEditSettings} submitDisabled={flow.blocked} notice={notice} noticeTone={noticeTone} extra={extra} now={now} scheduleOpen={schedule !== undefined} onSchedule={() => setSchedule(flow.draft.timeMode === 'scheduled' && flow.draft.desiredAt && Number.isFinite(Date.parse(flow.draft.desiredAt)) ? flow.draft.desiredAt : defaultScheduledTime(now()))} onFriends={canInviteFriends ? () => setFriends(true) : undefined} />
-      : <DishPreferencesScreen preferences={flow.preferences} catalogue={flow.data.catalogue} mealSlot={flow.draft.mealSlot} onChange={flow.changePreferences} onBack={back} onSave={flow.submitPreferences} busy={locked} submitDisabled={flow.blocked} notice={notice} noticeTone={noticeTone} editing={!!flow.data.ownRoomPreferences} extra={extra} />}
+    {flow.stage === 'setup' ? <DishSetupScreen friends={withPreviewFriends(flow.data.friends)} hasRecentHistory={flow.data.hasRecentHistory} draft={flow.draft} guard={mealGuard.guard} onChange={patch => { if (!locked && flow.data?.canEditSettings) flow.change(patch); }} onBack={back} onContinue={flow.submitSettings} busy={locked} readOnly={!flow.data.canEditSettings} submitDisabled={flow.blocked} notice={notice} noticeTone={noticeTone} noticeTriggerKey={flow.failureCount} onReportError={onReportFailure} extra={extra} now={now} scheduleOpen={schedule !== undefined} onSchedule={() => setSchedule(flow.draft.timeMode === 'scheduled' && flow.draft.desiredAt && Number.isFinite(Date.parse(flow.draft.desiredAt)) ? flow.draft.desiredAt : defaultScheduledTime(now()))} onFriends={canInviteFriends ? () => setFriends(true) : undefined} />
+      : <DishPreferencesScreen preferences={flow.preferences} catalogue={flow.data.catalogue} mealSlot={flow.draft.mealSlot} onChange={flow.changePreferences} onBack={back} onSave={flow.submitPreferences} busy={locked} submitDisabled={flow.blocked} notice={notice} noticeTone={noticeTone} noticeTriggerKey={flow.failureCount} onReportError={onReportFailure} editing={!!flow.data.ownRoomPreferences} extra={extra} />}
     {schedule ? <ScheduleSheet initial={schedule} initialCalendar={initialPanel === 'calendar'} now={now} onClose={() => setSchedule(undefined)} onConfirm={desiredAt => { mealGuard.guard({ ...flow.draft, desiredAt, timeMode: 'scheduled' }); setSchedule(undefined); }} /> : null}
     {mealGuard.dialog}
     {friends && canInviteFriends ? <SetupFriendsSheet friends={withPreviewFriends(flow.data.friends)} initial={flow.draft.inviteeIds} initialQuery={initialSearch} onClose={() => setFriends(false)} onConfirm={inviteeIds => { flow.change({ inviteeIds }); setFriends(false); }} /> : null}

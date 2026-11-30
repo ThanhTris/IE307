@@ -35,7 +35,7 @@ function AccountHero({ variant, onBack, busy }: { variant: Hero; onBack: () => v
       <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" onPress={onBack} disabled={busy} style={styles.back}>
         <AppIcon color={colors.onPrimary} name="back" size={24} />
       </Pressable>
-      <BrandLogo size={44} />
+      <View style={styles.logoFrame}><BrandLogo size={44} /></View>
       <Text style={[typography.titleMedium, styles.brandName]}>Gì Cũng Được</Text>
     </View>
     <Text style={[styles.heroTitle, compact && styles.compactHeroTitle]}>{compact ? 'Tạo tài khoản' : 'Chọn món\ncùng cả nhóm.'}</Text>
@@ -80,6 +80,7 @@ const styles = StyleSheet.create({
   hero: { minHeight: 268, paddingTop: spacing.lg, paddingBottom: 40, overflow: 'hidden' },
   compactHero: { minHeight: 212 },
   brandRow: { paddingHorizontal: spacing.sm, flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  logoFrame: { width: 44, height: 44, borderRadius: 12, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.45)', backgroundColor: '#4DC14C', overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   back: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   brandName: { color: '#FFFFFF', flexShrink: 1 },
   heroTitle: { ...typography.titleLarge, color: '#FFFFFF', fontSize: 30, lineHeight: 37, marginTop: 54, marginLeft: 30, maxWidth: '68%' },

@@ -15,16 +15,23 @@ import { preferenceAssets } from '../components/preferenceAssets';
 // import { PreferenceAdvancedPanel } from '../components/PreferenceAdvancedPanel';
 import { ToastNotice } from '../../../shared/ui/feedback/Toast';
 
-export function DishPreferencesScreen({ preferences, catalogue, mealSlot, onChange, onBack, onSave, busy, submitDisabled, notice, noticeTone = 'error', editing, extra }: {
+export function DishPreferencesScreen({ preferences, catalogue, mealSlot, onChange, onBack, onSave, busy, submitDisabled, notice, noticeTone = 'error', noticeTriggerKey, onReportError, editing, extra }: {
   preferences: UserPreferences; catalogue: SetupCatalogue; /** "snack" shows the snack dish groups. */ mealSlot?: string; onChange: (value: UserPreferences) => void;
-  onBack: () => void; onSave: (skip: boolean) => void; busy?: boolean; submitDisabled?: boolean; notice?: string; /** Red (server problem) or amber (offline, stale, blocked form). */ noticeTone?: 'error' | 'warning'; editing?: boolean; extra?: ReactNode;
+  onBack: () => void; onSave: (skip: boolean) => void; busy?: boolean; submitDisabled?: boolean; notice?: string; /** Red (server problem) or amber (offline, stale, blocked form). */ noticeTone?: 'error' | 'warning'; noticeTriggerKey?: number; onReportError?: () => void; editing?: boolean; extra?: ReactNode;
 }) {
   const { colors } = useShellTheme(), { textStyle } = useAppFonts();
   const heading = (label: string) => <Text accessibilityRole="header" style={[styles.heading, { color: colors.text }, textStyle(700)]}>{label}</Text>;
   return <DishSetupFrame title="Khẩu vị" onBack={onBack} busy={busy}
-    action={<Pressable accessibilityRole="button" accessibilityLabel="Bỏ qua" disabled={busy || submitDisabled} hitSlop={12} onPress={() => onSave(true)}><Text style={[styles.skip, { color: colors.primary, opacity: busy || submitDisabled ? 0.5 : 1 }, textStyle(700)]}>Bỏ qua</Text></Pressable>}
-    footer={<AppButton label={editing ? 'Lưu thay đổi →' : 'Vào phòng chờ →'} loading={busy} disabled={busy || submitDisabled} onPress={() => onSave(false)} colors={colors} />}>
-    {notice ? <ToastNotice title={notice} tone={noticeTone} /> : null}
+    action={<Pressable testID="preferences-skip-btn" accessibilityRole="button" accessibilityLabel="Bỏ qua" disabled={busy || submitDisabled} hitSlop={12} onPress={() => onSave(true)}><Text style={[styles.skip, { color: colors.primary, opacity: busy || submitDisabled ? 0.5 : 1 }, textStyle(700)]}>Bỏ qua</Text></Pressable>}
+    footer={<AppButton testID="preferences-save-btn" label={editing ? 'Lưu thay đổi →' : 'Vào phòng chờ →'} loading={busy} disabled={busy || submitDisabled} onPress={() => onSave(false)} colors={colors} />}>
+    {notice ? <ToastNotice
+      title={notice}
+      tone={noticeTone}
+      triggerKey={noticeTriggerKey}
+      actionLabel={onReportError ? 'Báo lỗi' : undefined}
+      actionAccessibilityLabel={onReportError ? 'Báo lỗi hoặc cần trợ giúp' : undefined}
+      onAction={onReportError}
+    /> : null}
     <SetupChoice label="Ăn gì cũng được" checkbox columns={1} icon={{ food: 'silverware-fork-knife' }} selected={isAnything(preferences)} disabled={busy} onPress={() => onChange(emptyPreferences(preferences.historyConsent))} />
     {(['categories', 'cuisines'] as const).map(key => { const options = key === 'categories' ? categoriesForMeal(catalogue, mealSlot) : catalogue.cuisines; return <View key={key} style={styles.section}>
       {heading(key === 'categories' ? 'Loại món' : 'Ẩm thực')}

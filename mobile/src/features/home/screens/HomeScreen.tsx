@@ -73,7 +73,7 @@ export function HomeScreen({ repository, liveSession, activeRoom, onReturnToRoom
     if (!sessionUser) return { ok: false as const, error: { messageKey: 'AUTH_REQUIRED' as const } };
     return repository.listFriends();
   }, [repository, sessionUser]);
-  const friends = useRead(loadFriends, sessionReady && !isGuest && !guestDestination);
+  const friends = useRead(loadFriends, sessionReady && !isGuest && !guestDestination, roomRevision);
   const openFriends = onFriends ?? (() => setPanel('Bạn bè'));
   const openInbox = onInbox ?? (() => setPanel('Thông báo'));
   const openHistory = onHistory ?? (() => setPanel('Lịch sử'));
@@ -157,7 +157,7 @@ export function HomeScreen({ repository, liveSession, activeRoom, onReturnToRoom
     return <GuestSessionExpiredScreen onReset={liveSession.logout} onHome={() => setDismissedExpiry(liveSession)} />;
   }
 
-  return <SafeAreaView edges={['top', 'left', 'right']} style={[homeStyles.root, { backgroundColor: colors.background }]}>
+  return <SafeAreaView testID="home-screen" edges={['top', 'left', 'right']} style={[homeStyles.root, { backgroundColor: colors.background }]}>
     <AppHeader colors={colors} onInbox={openInbox} inboxBadge={unreadInbox} showFriends={false} showInbox={!isGuest} showProfile={false} allowTitleWrap hideDivider brandTextStyle={textStyle(700)} />
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={homeStyles.content}>
       <FailureNotice destination="home" colors={colors} />
@@ -177,6 +177,7 @@ export function HomeScreen({ repository, liveSession, activeRoom, onReturnToRoom
       <View style={homeStyles.entryGroup}>
       <View style={homeStyles.actions}>
         <AppButton
+          testID="home-create-room-btn"
           label="Tạo phòng"
           onPress={() => openEntry('create')}
           disabled={entryDisabled}
@@ -189,6 +190,7 @@ export function HomeScreen({ repository, liveSession, activeRoom, onReturnToRoom
           colors={colors}
         />
         <AppButton
+          testID="home-join-room-btn"
           label="Tham gia phòng"
           variant="secondary"
           onPress={() => openEntry('join')}

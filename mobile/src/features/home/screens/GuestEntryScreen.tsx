@@ -7,7 +7,7 @@ import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { AppButton, ErrorRecovery, FormField, SheetDialog, StatusNotice } from '../../../shared/ui';
 import type { ApiError, ErrorCode } from '../../../data/api/contracts';
 import { describeError } from '../../../shared/errors/describeError';
-import type { ReportContext } from '../../../shared/errors/errorReport';
+import { httpStatusOf, type ReportContext } from '../../../shared/errors/errorReport';
 import { recordLastFailure } from '../../../shared/errors/incident';
 import { ToastNotice } from '../../../shared/ui/feedback/Toast';
 import { ReportErrorSheet } from '../../support/components/ReportErrorSheet';
@@ -53,9 +53,10 @@ export function GuestEntryScreen({ onContinue, onComplete, session, onSignIn, on
   const blocked = !!session && (session.isInitializing || (!uncertain && (session.status !== 'empty' || session.issue !== 'no-session')));
   const disabled = busy || accepted || recoveryBusy;
   const back = () => { if (!locked.current && !recoveryLocked.current) { setStep('welcome'); setError(''); setFailure(undefined); setFailureCount(0); } };
-  const failed = (errorCode: ErrorCode, action = 'create_guest') => {
+  const failed = (errorCode: ErrorCode, action = 'create_guest', httpStatus?: number) => {
     const next: ReportContext & { errorCode: ErrorCode } = {
       errorCode,
+      ...(httpStatus !== undefined ? { httpStatus } : {}),
       screen: 'guest_entry',
       action,
       occurredAt: new Date().toISOString(),
@@ -92,7 +93,7 @@ export function GuestEntryScreen({ onContinue, onComplete, session, onSignIn, on
       confirmed = outcome === true;
       if (confirmed) { setAccepted(true); setFailureCount(0); onComplete(); }
       else if (typeof outcome === 'object' && outcome.messageKey === 'INVALID_INPUT') setError('Máy chủ không nhận tên này. Thử một tên khác.');
-      else failed(typeof outcome === 'object' ? outcome.messageKey : 'UNKNOWN_ERROR');
+      else failed(typeof outcome === 'object' ? outcome.messageKey : 'UNKNOWN_ERROR', 'create_guest', typeof outcome === 'object' ? httpStatusOf(outcome) : undefined);
     } catch {
       if (mounted.current) failed('NETWORK_ERROR');
     } finally {
@@ -167,7 +168,7 @@ export function GuestEntryScreen({ onContinue, onComplete, session, onSignIn, on
     {reportSheet}
   </>;
 
-  return <SafeAreaView edges={['top', 'left', 'right']} style={[styles.root, { backgroundColor: heroColor }]}>
+  return <SafeAreaView testID="guest-name-screen" edges={['top', 'left', 'right']} style={[styles.root, { backgroundColor: heroColor }]}>
     <WelcomeArtwork bottomOffset={250} />
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.content}>
       <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" accessibilityState={{ disabled }} disabled={disabled} onPress={back} style={styles.back}>
@@ -177,10 +178,10 @@ export function GuestEntryScreen({ onContinue, onComplete, session, onSignIn, on
         <Text accessibilityRole="header" style={[styles.question, { color: '#FFFFFF' }, textStyle(700)]}>Bạn tên gì?</Text>
         <Text style={[styles.description, { color: '#FFFFFF' }, textStyle(400)]}>Tên của bạn sẽ hiện trong phòng ăn.</Text>
         <View style={[styles.card, { backgroundColor: colors.background }]}>
-          <FormField label="Tên khách" hideLabel value={name} onChangeText={value => { setName(value); setError(''); setFailureCount(0); }} editable={!disabled} placeholder="Nhập tên của bạn" error={error || undefined} autoCorrect={false} inputStyle={[styles.input, { backgroundColor: dark ? colors.surface : colors.onPrimary }, textStyle(500)]} colors={colors} />
+          <FormField testID="guest-name-input" label="Tên khách" hideLabel value={name} onChangeText={value => { setName(value); setError(''); setFailureCount(0); }} editable={!disabled} placeholder="Nhập tên của bạn" error={error || undefined} autoCorrect={false} inputStyle={[styles.input, { backgroundColor: dark ? colors.surface : colors.onPrimary }, textStyle(500)]} colors={colors} />
           {notice}
           {failureToast}
-          <AppButton label={accepted ? 'Đã tiếp tục' : retrying ? 'Thử lại' : 'Tiếp tục'} onPress={() => { void submit(); }} loading={busy} disabled={disabled || blocked} style={styles.continueButton} textStyle={{ fontSize: 17, lineHeight: 24, ...textStyle(600) }} colors={colors} />
+          <AppButton testID="guest-continue-btn" label={accepted ? 'Đã tiếp tục' : retrying ? 'Thử lại' : 'Tiếp tục'} onPress={() => { void submit(); }} loading={busy} disabled={disabled || blocked} style={styles.continueButton} textStyle={{ fontSize: 17, lineHeight: 24, ...textStyle(600) }} colors={colors} />
           <Pressable accessibilityRole="button" accessibilityLabel="Đã có tài khoản? Đăng nhập" accessibilityState={{ disabled }} disabled={disabled} onPress={signIn} style={styles.signIn}>
             <Text style={[styles.signInLabel, { color: dark ? colors.text : '#08765F' }, textStyle(700)]}>Đã có tài khoản? Đăng nhập</Text>
           </Pressable>

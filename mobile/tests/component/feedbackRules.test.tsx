@@ -18,8 +18,12 @@ const metrics = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top:
 const wrap = (node: React.ReactNode) => render(<SafeAreaProvider initialMetrics={metrics}><ToastProvider><NotificationProvider>{node}</NotificationProvider></ToastProvider></SafeAreaProvider>);
 
 test('an API error is a red toast; the retry button stays on the page', async () => {
-  await wrap(<StatusNotice title="Chưa tải được bạn bè" tone="error" actionLabel="Thử lại" onAction={jest.fn()} colors={colors} />);
+  await wrap(<StatusNotice title="Chưa tải được bạn bè" tone="error" colors={colors} />);
   expect(screen.getByTestId('toast-error')).toBeOnTheScreen();
+
+  await wrap(<StatusNotice title="Chưa tải được bạn bè" message="Kiểm tra mạng rồi thử lại." tone="error" actionLabel="Thử lại" onAction={jest.fn()} colors={colors} />);
+  expect(screen.queryByTestId('toast-error')).toBeNull();
+  expect(screen.getByText('Chưa tải được bạn bè')).toBeOnTheScreen();
   expect(screen.getByRole('button', { name: 'Thử lại' })).toBeOnTheScreen();
 });
 

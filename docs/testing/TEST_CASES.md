@@ -600,7 +600,7 @@ Tổng cộng 194 test case, 15 module.
 | TC-VOTE1-002 | P0 | negative | component | Gửi phiếu chỉ bật khi đã chọn đủ mọi món | REQ-VOTE-01 | 1 | Pass |
 | TC-VOTE1-003 | P0 | functional | component | Chạm đúp luôn đặt WANT, không bật tắt | REQ-VOTE-01 | 1 | Pass |
 | TC-VOTE1-004 | P0 | negative | e2e | Cuộn, vuốt dọc và chạm đơn không tính phiếu | REQ-VOTE-01 | — | Not run |
-| TC-VOTE1-005 | P0 | accessibility | component | Thay thế cử chỉ bằng nút và thao tác TalkBack | REQ-UI-03 | 1 | Partial |
+| TC-VOTE1-005 | P0 | accessibility | component | Thay thế cử chỉ bằng thao tác trợ năng TalkBack (quyết định 30/11) | REQ-UI-03 | 1 | Partial |
 | TC-VOTE1-006 | P0 | functional | component | Gửi phiếu: pending rồi ACK khóa phiếu | REQ-VOTE-02 | 3 | Pass |
 | TC-VOTE1-007 | P0 | resilience | unit | Gửi lại cùng request id không nhân đôi phiếu | REQ-VOTE-02 | 3 | Not run |
 | TC-VOTE1-008 | P0 | resilience | component | Lỗi gửi phiếu giữ lựa chọn và cho thử lại | REQ-VOTE-02 | 2 | Pass |
@@ -660,14 +660,14 @@ Tổng cộng 194 test case, 15 module.
 - **Kết quả mong đợi:** Không phiếu nào thay đổi; chi tiết mở bằng nút, không bằng chạm đơn.
 - **Tự động hóa:** chưa có
 
-### TC-VOTE1-005 — Thay thế cử chỉ bằng nút và thao tác TalkBack
+### TC-VOTE1-005 — Thay thế cử chỉ bằng thao tác trợ năng TalkBack (quyết định 30/11)
 
 - **Yêu cầu:** REQ-UI-03 · **Ưu tiên:** P0 · **Loại:** accessibility · **Tầng:** component · **Môi trường:** ci, android
 - **Tiền điều kiện:** Bật TalkBack.
 - **Các bước:**
-  1. Duyệt thẻ bằng TalkBack.
-  2. Dùng nút WANT/OK/NO thay vì vuốt.
-- **Kết quả mong đợi:** Mọi hành động có nút thay thế, có nhãn đọc được.
+  1. Duyệt thẻ món bằng TalkBack.
+  2. Dùng accessibilityActions (Ăn được / Không ăn / Muốn ăn) thay cho thao tác quẹt (không thêm nút nổi trên thẻ theo quyết định 30/11).
+- **Kết quả mong đợi:** Mọi lựa chọn phiếu đều thực hiện được bằng TalkBack accessibilityActions và có nhãn đọc được.
 - **Tự động hóa:** `mobile/tests/component/votingScreens.test.tsx::Flashcard Vòng 1: một thẻ mỗi lần, cử chỉ (thao tác TalkBack), Hoàn tác trên header, xong thẻ cuối là tự gửi`
 
 ### TC-VOTE1-006 — Gửi phiếu: pending rồi ACK khóa phiếu

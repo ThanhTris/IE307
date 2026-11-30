@@ -99,12 +99,13 @@ export function LobbyScreen({
   const inLobby = room?.state === 'LOBBY';
   // Members who are still choosing their taste (ADR-028): the host can start only when nobody is.
   const waitingFor = room ? room.members.filter(member => member.userId !== room.hostUserId && (member as { ready?: boolean }).ready === false).length : 0;
+  const needsMoreMembers = Boolean(room && room.members.length < 2);
   const exitLabel = isHost ? 'Hủy phòng' : 'Rời phòng';
   const copyCode = () => { if (!room) return; void Clipboard.setStringAsync(room.code).catch(() => undefined); setCopied(true); };
   const share = () => { if (room) void Share.share({ message: createJoinRoomShareMessage(room.code, createJoinRoomOpenLink(room.code)) }).catch(() => undefined); };
 
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={[styles.root, { backgroundColor: colors.background }]}>
+    <SafeAreaView testID="lobby-screen" edges={['top', 'left', 'right']} style={[styles.root, { backgroundColor: colors.background }]}>
       <View style={styles.header}>
         <IconButton label={ready && inLobby ? exitLabel : 'Về trang chủ'} disabled={busy} onPress={() => { if (ready && inLobby) setConfirm(isHost ? 'cancel' : 'leave'); else onHome(); }} colors={colors}>
           <Svg width={20} height={20} viewBox="0 0 20 20"><Path d="M4 4l12 12M16 4L4 16" stroke={colors.text} strokeWidth={2} strokeLinecap="round" /></Svg>
@@ -129,7 +130,7 @@ export function LobbyScreen({
           <View style={[styles.codeCard, { backgroundColor: colors.warm, borderColor: colors.line }]}>
             <Text style={[styles.caption, { color: colors.muted }, textStyle(500)]}>Mã phòng</Text>
             <View style={styles.codeRow}>
-              <Text accessibilityLabel={`Mã phòng ${room.code}`} selectable style={[styles.code, { color: colors.text }, textStyle(700)]}>{room.code}</Text>
+              <Text testID="lobby-room-code" accessibilityLabel={`Mã phòng ${room.code}`} selectable style={[styles.code, { color: colors.text }, textStyle(700)]}>{room.code}</Text>
               <IconButton label={copied ? 'Đã sao chép mã' : 'Sao chép mã'} onPress={copyCode} colors={colors}>
                 <AppIcon name={copied ? 'check' : 'copy'} size={20} color={copied ? colors.primary : colors.text} />
               </IconButton>
@@ -185,8 +186,9 @@ export function LobbyScreen({
       {room && ready ? <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16), backgroundColor: colors.background }]}>
         {isHost
           ? <View style={styles.startColumn}>
-            {inLobby && waitingFor > 0 ? <Text style={[styles.startHint, { color: colors.muted }, textStyle(500)]}>{`Chờ ${waitingFor} người chọn khẩu vị`}</Text> : null}
-            <AppButton label="Bắt đầu chọn món" onPress={() => void runWrite('start')} disabled={!inLobby || Boolean(eligibilityError) || waitingFor > 0} loading={busy} colors={colors} textStyle={textStyle(600)} />
+            {inLobby && needsMoreMembers ? <Text style={[styles.startHint, { color: colors.muted }, textStyle(500)]}>Cần ít nhất 2 người để bắt đầu</Text> : null}
+            {inLobby && !needsMoreMembers && waitingFor > 0 ? <Text style={[styles.startHint, { color: colors.muted }, textStyle(500)]}>{`Chờ ${waitingFor} người chọn khẩu vị`}</Text> : null}
+            <AppButton testID="lobby-start-btn" label="Bắt đầu chọn món" onPress={() => void runWrite('start')} disabled={!inLobby || Boolean(eligibilityError) || needsMoreMembers || waitingFor > 0} loading={busy} colors={colors} textStyle={textStyle(600)} />
           </View>
           : <AppButton label="Đang chờ chủ phòng" disabled onPress={() => undefined} colors={colors} textStyle={textStyle(600)} />}
       </View> : null}

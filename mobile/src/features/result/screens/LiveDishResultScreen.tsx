@@ -4,6 +4,7 @@ import type { ErrorCode } from '../../../data/api/contracts';
 import { useRoomRepository } from '../../../bootstrap/RoomRepositoryProvider';
 import { destinationFor, type FailureExit } from '../../../shared/errors/failure';
 import { recordLastFailure } from '../../../shared/errors/incident';
+import { httpStatusOf } from '../../../shared/errors/errorReport';
 import { DishResultFlow } from './DishResultFlow';
 import {
   type NearbyState,
@@ -272,7 +273,7 @@ export function LiveDishResultScreen({
             }
             setErrorCode(code);
             setReadState('error');
-            recordLastFailure({ errorCode: code, screen: 'room/result', action: 'get_result', occurredAt: new Date().toISOString() });
+            recordLastFailure({ errorCode: code, httpStatus: httpStatusOf(res.error), screen: 'room/result', action: 'get_result', occurredAt: new Date().toISOString() });
           }
         }
       }).catch(() => {

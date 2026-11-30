@@ -18,7 +18,7 @@ const appearanceOptions = Object.entries(appearances).map(([id, label]) => ({ id
 const textSizeOptions = Object.entries(textSizes).map(([id, label]) => ({ id, label }));
 type Panel = 'appearance' | 'textSize' | 'delete';
 
-export function ProfileSettings({ history }: { history?: PersonalHistorySettings }) {
+export function ProfileSettings({ history, onTutorial }: { history?: PersonalHistorySettings; onTutorial?: () => void }) {
   const { colors } = useShellTheme();
   const help = useHelp();
   const preferences = useAppPreferences();
@@ -111,10 +111,19 @@ export function ProfileSettings({ history }: { history?: PersonalHistorySettings
           accessibilityRole="button"
           accessibilityLabel="Trợ giúp & Báo lỗi"
           onPress={() => help.open()}
-          style={({ pressed }) => [styles.row, { opacity: pressed ? 0.7 : 1 }]}
+          style={({ pressed }) => [styles.row, onTutorial && styles.divider, { borderColor: colors.line, opacity: pressed ? 0.7 : 1 }]}
         >
           <AppIcon name="help" size={18} color={colors.muted} />
           <Text style={[typography.body, styles.label, { color: colors.text }]}>Trợ giúp &amp; Báo lỗi</Text>
+          <Text accessible={false} style={[typography.titleMedium, { color: colors.muted }]}>›</Text>
+        </Pressable> : null}
+        {onTutorial ? <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Xem lại hướng dẫn"
+          onPress={onTutorial}
+          style={({ pressed }) => [styles.row, { opacity: pressed ? 0.7 : 1 }]}
+        >
+          <Text style={[typography.body, styles.label, { color: colors.text }]}>Xem lại hướng dẫn</Text>
           <Text accessible={false} style={[typography.titleMedium, { color: colors.muted }]}>›</Text>
         </Pressable> : null}
       </View>

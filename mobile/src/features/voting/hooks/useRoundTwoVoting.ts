@@ -10,6 +10,7 @@ import {
 import { describeError } from '../../../shared/errors/describeError';
 import { destinationFor, type FailureExit } from '../../../shared/errors/failure';
 import { recordLastFailure } from '../../../shared/errors/incident';
+import { httpStatusOf } from '../../../shared/errors/errorReport';
 import {
   FIXTURE_ROUND_TWO_ALL_REMOVED_RESULT,
   FIXTURE_ROUND_TWO_CONSENSUS_RESULT,
@@ -401,7 +402,7 @@ export function useRoundTwoVoting({
         setIsLoadingSnapshot(false);
         if (!leaveIfGone(res.error.messageKey)) {
           if (describeError(res.error).reportable) {
-            recordLastFailure({ errorCode: res.error.messageKey, screen: 'room/final-round', action: 'load_round_two' });
+            recordLastFailure({ errorCode: res.error.messageKey, httpStatus: httpStatusOf(res.error), screen: 'room/final-round', action: 'load_round_two' });
           }
           setSnapshotError(res.error.messageKey);
           setSnapshotRetryCount(count => count + 1);
@@ -704,7 +705,7 @@ export function useRoundTwoVoting({
           setSubmitFailureCode(res.error.messageKey);
           setSubmitRetryCount(count => count + 1);
           if (describeError(res.error).reportable) {
-            recordLastFailure({ errorCode: res.error.messageKey, screen: 'room/final-round', action: 'submit_ballot', requestId: intent.requestId });
+            recordLastFailure({ errorCode: res.error.messageKey, httpStatus: httpStatusOf(res.error), screen: 'room/final-round', action: 'submit_ballot', requestId: intent.requestId });
           }
           setErrorMessage(describeError(res.error).message);
         }

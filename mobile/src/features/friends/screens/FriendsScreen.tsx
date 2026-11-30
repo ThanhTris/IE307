@@ -6,6 +6,7 @@ import * as Linking from 'expo-linking';
 import type { ErrorCode, Friend, InboxItem, SocialIdentity } from '../../../data/api/contracts';
 import { describeError } from '../../../shared/errors/describeError';
 import { recordLastFailure } from '../../../shared/errors/incident';
+import { httpStatusOf } from '../../../shared/errors/errorReport';
 import { useInboxBadge } from '../../../shared/lib/inboxBadge';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { AppButton, AppIcon, FormField, SkeletonBlock, type AppIconName, LoadingState, SheetDialog, StatusNotice, ApiFeatureFrame, SwipeToDeleteRow } from '../../../shared/ui';
@@ -73,11 +74,11 @@ export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome,
       if (!who.ok) {
         if (who.error.messageKey === 'AUTH_REQUIRED' && onAuthExpired) { onAuthExpired(); return; }
         setIdentity(null); setFriends([]); setError(who.error.messageKey);
-        recordLastFailure({ errorCode: who.error.messageKey, screen: 'friends', action: 'load', occurredAt: new Date().toISOString() });
+        recordLastFailure({ errorCode: who.error.messageKey, httpStatus: httpStatusOf(who.error), screen: 'friends', action: 'load', occurredAt: new Date().toISOString() });
       } else if (!list.ok) {
         if (list.error.messageKey === 'AUTH_REQUIRED' && onAuthExpired) { onAuthExpired(); return; }
         setIdentity(who.data); setFriends([]); setError(list.error.messageKey);
-        recordLastFailure({ errorCode: list.error.messageKey, screen: 'friends', action: 'list_friends', occurredAt: new Date().toISOString() });
+        recordLastFailure({ errorCode: list.error.messageKey, httpStatus: httpStatusOf(list.error), screen: 'friends', action: 'list_friends', occurredAt: new Date().toISOString() });
       } else {
         setIdentity(who.data);
         setFriends(list.data);
@@ -130,7 +131,7 @@ export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome,
     if (!result.ok) {
       if (result.error.messageKey === 'AUTH_REQUIRED' && onAuthExpired) { onAuthExpired(); return false; }
       setMessage(`Chưa hoàn tất · ${errorMessage(result.error.messageKey)}`); setMessageTone('error');
-      recordLastFailure({ errorCode: result.error.messageKey, screen: 'friends', action: 'invite_friend', occurredAt: new Date().toISOString() });
+      recordLastFailure({ errorCode: result.error.messageKey, httpStatus: httpStatusOf(result.error), screen: 'friends', action: 'invite_friend', occurredAt: new Date().toISOString() });
       return false;
     }
     setSearch('');
@@ -165,7 +166,7 @@ export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome,
       if (!result.ok) {
         if (result.error.messageKey === 'AUTH_REQUIRED' && onAuthExpired) { onAuthExpired(); return false; }
         setMessage(`Chưa hoàn tất · ${errorMessage(result.error.messageKey)}`); setMessageTone('error');
-        recordLastFailure({ errorCode: result.error.messageKey, screen: 'friends', action: 'remove_friend', occurredAt: new Date().toISOString() });
+        recordLastFailure({ errorCode: result.error.messageKey, httpStatus: httpStatusOf(result.error), screen: 'friends', action: 'remove_friend', occurredAt: new Date().toISOString() });
         return false;
       }
       removed = true;
@@ -187,7 +188,7 @@ export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome,
       if (!result.ok) {
         if (result.error.messageKey === 'AUTH_REQUIRED' && onAuthExpired) { onAuthExpired(); return; }
         setMessage(errorMessage(result.error.messageKey)); setMessageTone('error');
-        recordLastFailure({ errorCode: result.error.messageKey, screen: 'friends', action: `friend_${kind}`, occurredAt: new Date().toISOString() });
+        recordLastFailure({ errorCode: result.error.messageKey, httpStatus: httpStatusOf(result.error), screen: 'friends', action: `friend_${kind}`, occurredAt: new Date().toISOString() });
         await load(true);
         return;
       }

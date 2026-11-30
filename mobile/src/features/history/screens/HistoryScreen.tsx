@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { BackHandler, Pressable, StyleSheet, Switch, useWindowDimensions, View } from 'react-native';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import { recordLastFailure } from '../../../shared/errors/incident';
+import { httpStatusOf } from '../../../shared/errors/errorReport';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { AppButton, AppIcon, LoadingState, SheetDialog, StatusNotice, ApiFeatureFrame } from '../../../shared/ui';
 import { errorMessage } from '../../friends/screens/FriendsScreen';
@@ -71,7 +72,7 @@ export function HistoryScreen({ repository, onNavigate, onHome, onAuthExpired }:
       const result = await withTimeout(repository.fetch(), HISTORY_LOAD_TIMEOUT_MS);
       if (!result.ok) {
         if (result.error.messageKey === 'AUTH_REQUIRED' && onAuthExpired) { onAuthExpired(); return; }
-        recordLastFailure({ errorCode: result.error.messageKey, screen: 'history', action: 'load', occurredAt: new Date().toISOString() });
+        recordLastFailure({ errorCode: result.error.messageKey, httpStatus: httpStatusOf(result.error), screen: 'history', action: 'load', occurredAt: new Date().toISOString() });
         const cached = result.error.messageKey === 'NETWORK_ERROR' || result.error.messageKey === 'TIMEOUT'
           ? repository.cached() ?? await repository.cachedDurable().catch(() => undefined)
           : undefined;
@@ -129,7 +130,7 @@ export function HistoryScreen({ repository, onNavigate, onHome, onAuthExpired }:
       const result = await repository.updateConsent({ scope: 'personal', consent: next });
       if (!result.ok) {
         if (result.error.messageKey === 'AUTH_REQUIRED' && onAuthExpired) { onAuthExpired(); return; }
-        recordLastFailure({ errorCode: result.error.messageKey, screen: 'history', action: 'update_consent', occurredAt: new Date().toISOString() });
+        recordLastFailure({ errorCode: result.error.messageKey, httpStatus: httpStatusOf(result.error), screen: 'history', action: 'update_consent', occurredAt: new Date().toISOString() });
         toast?.show({ title: 'Chưa cập nhật được', message: errorMessage(result.error.messageKey), tone: 'error' });
         return;
       }
@@ -178,7 +179,7 @@ export function HistoryScreen({ repository, onNavigate, onHome, onAuthExpired }:
       const result = await repository.delete(historyIdOf(item));
       if (!result.ok) {
         if (result.error.messageKey === 'AUTH_REQUIRED' && onAuthExpired) { onAuthExpired(); return false; }
-        recordLastFailure({ errorCode: result.error.messageKey, screen: 'history', action: 'delete_history', occurredAt: new Date().toISOString() });
+        recordLastFailure({ errorCode: result.error.messageKey, httpStatus: httpStatusOf(result.error), screen: 'history', action: 'delete_history', occurredAt: new Date().toISOString() });
         setMessage({ text: errorMessage(result.error.messageKey), tone: 'error' });
         return false;
       }

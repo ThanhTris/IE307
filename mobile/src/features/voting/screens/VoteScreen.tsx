@@ -173,7 +173,7 @@ export function VoteScreen({
       <Text style={[styles.leaveBody, { color: colors.muted }]}>Nhóm vẫn đang chọn món. Bạn có thể quay lại phòng từ Trang chủ.</Text>
       <View style={styles.leaveActions}>
         <AppButton label="Ở lại" variant="secondary" onPress={() => setConfirmExit(false)} colors={colors} style={styles.leaveButton} />
-        <AppButton label="Về trang chủ" variant="danger" onPress={() => { setConfirmExit(false); onBack(); }} colors={colors} style={styles.leaveButton} />
+        <AppButton label="Về trang chủ" onPress={() => { setConfirmExit(false); onBack(); }} colors={colors} style={styles.leaveButton} />
       </View>
     </SheetDialog>
   ) : null;

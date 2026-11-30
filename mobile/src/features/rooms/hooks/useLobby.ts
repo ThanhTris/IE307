@@ -3,7 +3,7 @@ import type { ApiClient, ErrorCode, RoomSnapshot } from '../../../data/api';
 import { describeError } from '../../../shared/errors/describeError';
 import { destinationFor, type FailureExit } from '../../../shared/errors/failure';
 import { recordLastFailure } from '../../../shared/errors/incident';
-import type { ReportContext } from '../../../shared/errors/errorReport';
+import { httpStatusOf, type ReportContext } from '../../../shared/errors/errorReport';
 import { createDurableRequestId } from '../services/roomRepository';
 import { useRoomUpdates } from './useRoomUpdates';
 
@@ -137,7 +137,7 @@ export function useLobby({
         setSnapshot(null);
         setLoadError(result.error.messageKey);
         if (describeError(result.error).reportable) {
-          recordLastFailure({ errorCode: result.error.messageKey, screen: 'room/lobby', action: 'load_room' });
+          recordLastFailure({ errorCode: result.error.messageKey, httpStatus: httpStatusOf(result.error), screen: 'room/lobby', action: 'load_room' });
         }
         setLoadFailureCount(count => count + 1);
         if (leavesLobby(result.error.messageKey)) leaveBecause({ code: result.error.messageKey });
@@ -264,14 +264,14 @@ export function useLobby({
     setNotice('');
     setActionFailure(undefined);
     selfExitRef.current = action === 'leave' || action === 'cancel';
-    const showFailure = (code: ErrorCode) => {
+    const showFailure = (code: ErrorCode, httpStatus?: number) => {
       const description = describeError({ messageKey: code });
       const message = destinationFor(code, 'room') === 'reload' ? 'Phòng đã được cập nhật. Hãy thử lại.' : description.message;
       // Waiting for people is not a failure: it is a warning the host can act on.
       const waiting = code === 'NOT_ENOUGH_MEMBERS' || code === 'MEMBERS_NOT_READY';
       setNotice(`${waiting ? 'Chưa thực hiện được' : description.title} · ${message}`); setNoticeTone(waiting ? 'warning' : 'error');
       if (description.reportable) {
-        const failureContext: ReportContext = { errorCode: code, screen: 'room/lobby', action, occurredAt: new Date().toISOString() };
+        const failureContext: ReportContext = { errorCode: code, ...(httpStatus !== undefined ? { httpStatus } : {}), screen: 'room/lobby', action, occurredAt: new Date().toISOString() };
         recordLastFailure(failureContext);
         setActionFailure(failureContext);
         setActionFailureCount(count => count + 1);
@@ -299,7 +299,7 @@ export function useLobby({
         selfExitRef.current = false;
         const code = result.error.messageKey as ErrorCode;
         if (leavesLobby(code) && leaveBecause({ code })) return;
-        showFailure(code);
+        showFailure(code, httpStatusOf(result.error));
         if (result.error.messageKey === 'TIMEOUT' || result.error.messageKey === 'NETWORK_ERROR') {
           if (pendingIntentRef.current) {
             pendingIntentRef.current.uncertain = true;

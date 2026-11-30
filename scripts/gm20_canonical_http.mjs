@@ -568,6 +568,15 @@ if(withHistoryNames){
   sql("select count(*) from gm42_private.history_names where history_id='"+deletableGroup.historyId+"'")]);
  pass('GM-42 hidden group entry also drops the roster from the deleter\'s personal entry',[['personal',false]],
   expectOk(await api(historyHost,'history'),'host personal after group delete').items.filter(i=>i.roomId===deletable.id).map(i=>[i.scope,Object.hasOwn(i,'participants')]));
+ // 0015 + GM-46: soft-deleting a user's personal history excludes it from hasRecentHistory and avoid-recent.
+ const avoidUser=await guest('Avoid Soft Delete Host'),avoidPeer=await guest('Avoid Soft Delete Peer');
+ await consent(avoidUser,'personal',true);
+ const avoidRoom=await room([avoidUser,avoidPeer]);
+ await send(avoidUser,avoidRoom,()=> 'WANT');await send(avoidPeer,avoidRoom,()=> 'WANT');await allWait(avoidRoom);
+ const avoidEntry=expectOk(await api(avoidUser,'history'),'personal history before soft delete').items.find(i=>i.roomId===avoidRoom.id&&i.scope==='personal');
+ pass('GM-46 hasRecentHistory true before personal soft delete',true,expectOk(await api(avoidUser,'getDefaultPreferences'),'default prefs before soft delete').hasRecentHistory);
+ expectOk(await api(avoidUser,'deleteHistory',{requestId:requestId('delete-personal-avoid'),historyId:avoidEntry.historyId}),'soft delete personal history');
+ pass('GM-46 hasRecentHistory false after personal soft delete',false,expectOk(await api(avoidUser,'getDefaultPreferences'),'default prefs after soft delete').hasRecentHistory);
  const expiring=await room(historyPair);await send(historyHost,expiring,()=> 'WANT');await send(historyMember,expiring,()=> 'WANT');await allWait(expiring);
  const expiringGroup=expectOk(await api(historyHost,'history'),'group before expiry').items.find(i=>i.roomId===expiring.id&&i.scope==='group');
  sql("begin; update public.consents set expires_at=clock_timestamp(),version=version+1 where id in (select consent_id from gm06_canonical.history_audience where history_id='"+expiringGroup.historyId+"'); select gm17_private.cleanup(); commit;");

@@ -5,13 +5,12 @@ import { spacing, typography } from '../../theme/tokens';
 import { AppButton } from '../buttons/AppButton';
 import { AppIcon } from '../icons/AppIcon';
 import type { ComponentThemeProps } from '../types';
-import { ToastNotice, toastPalette, useToast } from './Toast';
+import { ToastNotice, toastPalette } from './Toast';
 
 /**
  * A state of the page.
  * - `tone="error"` without `actionLabel`: transient red toast.
- * - `tone="error"` with `actionLabel`: shows a red toast AND keeps a friendly centered Empty-Error state
- *   on the page so the screen never looks blank after the toast fades.
+ * - `tone="error"` with `actionLabel`: friendly centered Empty-Error state on the page (no duplicate toast).
  * - anything else (empty, loading, closed, needs a step): plain centred text on the page, no card and no toast.
  */
 export function StatusNotice({
@@ -28,14 +27,12 @@ export function StatusNotice({
   actionLabel?: string;
   onAction?: () => void;
 }) {
-  const toast = useToast();
   const { colors: themeColors } = useShellTheme();
   const activeColors = colors ?? themeColors;
   const button = actionLabel ? <AppButton label={actionLabel} variant="secondary" onPress={onAction} colors={activeColors} /> : null;
   if (tone === 'error') {
     if (!button) return <ToastNotice title={title} message={message} tone="error" />;
     return <View accessibilityRole="summary" accessibilityLiveRegion="polite" style={styles.emptyError}>
-      {toast ? <ToastNotice title={title} message={message} tone="error" /> : null}
       <View style={[styles.badge, { backgroundColor: activeColors.warm }]}>
         <AppIcon name="warning" size={26} color={activeColors.warning} />
       </View>

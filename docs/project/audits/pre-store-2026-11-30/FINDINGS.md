@@ -23,14 +23,14 @@ Trạng thái: `mở` · `đã sửa <commit>` · `chờ Trí`.
 
 | ID | Vùng | Phát hiện | Ảnh | Trạng thái |
 | --- | --- | --- | --- | --- |
-| V01 | FE | Tạo phòng lỗi: chỉ có toast thoáng qua. Theo mã nguồn, `useDishSetupFlow` không tính `reportable` nên lỗi lặp lại cũng không có "Báo lỗi" (khác phòng chờ và vào phòng). | E05-02..04 + mã nguồn | mở |
+| V01 | FE | Tạo phòng lỗi: chỉ có toast thoáng qua. Theo mã nguồn, `useDishSetupFlow` không tính `reportable` nên lỗi lặp lại cũng không có "Báo lỗi" (khác phòng chờ và vào phòng). | E05-02..04 + mã nguồn | đã sửa (chờ commit & kiểm AVD) |
 | V02 | FE | Vuốt trái trong Lịch sử là xóa ngay, không hỏi lại, không hoàn tác. | Phase D | đã sửa `63ef8d6f`: hỏi lại trước khi xóa |
-| V03 | FE | Sheet Báo lỗi không né bàn phím: ô ghi chú và nút Gửi bị che. | E11-04 | mở |
-| V04 | FE/Pháp lý | Lời khai dữ liệu báo lỗi thiếu platform, os_version, install_id. | E11-02 | chờ Trí (GM-50) |
-| V05 | FE | Một lỗi hiện hai lần (toast và khối giống hệt) ở kết quả, bạn bè, hộp thư, sheet mời, gửi phiếu; NO_ELIGIBLE_FOOD ra hai toast. Trang chủ cũng theo mẫu này từ `f8cb0f7e`: trạng thái lỗi có nút sẽ hiện toast kèm khối trên trang (quy tắc của `StatusNotice`). | E06–E09 | mở |
-| V06 | FE | Mất kết nối hiện "Có lỗi xảy ra" thay vì báo lỗi mạng (vào phòng, lịch sử). | E09 | mở |
+| V03 | FE | Sheet Báo lỗi không né bàn phím: ô ghi chú và nút Gửi bị che. | E11-04 | đã sửa (chờ commit & kiểm AVD) |
+| V04 | FE/Pháp lý | Lời khai dữ liệu báo lỗi thiếu platform, os_version, install_id. | E11-02 | đã cập nhật PRIVACY_POLICY & STORE_PRIVACY_ANSWERS (chờ Trí duyệt GM-50) |
+| V05 | FE | Một lỗi hiện hai lần (toast và khối giống hệt) ở kết quả, bạn bè, hộp thư, sheet mời, gửi phiếu; NO_ELIGIBLE_FOOD ra hai toast. Trang chủ cũng theo mẫu này từ `f8cb0f7e`: trạng thái lỗi có nút sẽ hiện toast kèm khối trên trang (quy tắc của `StatusNotice`). | E06–E09 | đã sửa (chờ commit & kiểm AVD) |
+| V06 | FE | Mất kết nối hiện "Có lỗi xảy ra" thay vì báo lỗi mạng (vào phòng, lịch sử). | E09 | đã sửa (chờ commit & kiểm AVD) |
 | V07 | FE | Ngày kiểu Mỹ "11/30/2026, 2:48:59 AM" ở chi tiết lịch sử và toast ngoại tuyến. | E09-03 | đã sửa `054ccf07` |
-| V08 | FE | Người bị mời ra còn ở phòng chờ 13–25 giây. | Phase D | mở |
+| V08 | FE | Người bị mời ra còn ở phòng chờ 13–25 giây. | Phase D | đã sửa (`MEMBERSHIP_LEASE_MS` 30s→5s; chờ commit & kiểm AVD) |
 | V09 | FE | Force-stop giữa vòng 1 mất các thẻ đã quẹt chưa gửi (0/15). | Phase D | chờ Trí |
 | V10 | FE | Chữ 200%: tab "Bạn bè" còn "Bạn", mã bạn bè và tên bạn bị cắt. | a11y | đã sửa `2f6bb988` (G10) |
 | V11 | FE | Phiên hết hạn rồi đăng nhập lại (có chuyển qua Đăng ký): các màn đăng nhập còn nằm dưới Trang chủ. Nút Back quay lại màn đăng nhập, chữ thanh trạng thái trắng trên nền kem. Có từ trước. | H31–H34 | đã sửa `f4be23cb` |
@@ -41,24 +41,24 @@ Trạng thái: `mở` · `đã sửa <commit>` · `chờ Trí`.
 
 | ID | Phát hiện |
 | --- | --- |
-| T01 | Không vào được màn hướng dẫn (bảng "Cá nhân" ở Home không bao giờ mở). |
-| T02 | Logo "G" ở màn đăng nhập mất nền xanh. |
+| T01 | Không vào được màn hướng dẫn (bảng "Cá nhân" ở Home không bao giờ mở). Đã thêm dòng "Xem lại hướng dẫn" trong Cài đặt Hồ sơ (chờ commit & kiểm AVD). |
+| T02 | Logo "G" ở màn đăng nhập mất nền xanh. Đã bọc nền vòng/viền nổi cho `BrandLogo` (chờ commit & kiểm AVD). |
 | T03 | Nhãn trợ năng "Sửa hồ sơ, ›". Đã sửa `0bf2ddb5`. |
 | T04 | Dòng phụ hộp thư và lời mời kết bạn cắt mất thời gian. Đã sửa `2f6bb988`. |
-| T05 | Nền đỏ vuốt-xóa lòi quanh dòng bạn bè. |
+| T05 | Nền đỏ vuốt-xóa lòi quanh dòng bạn bè. Đã sửa màu nền `colors.background` và bo/thụt lớp đỏ 1px (chờ commit & kiểm AVD). |
 | T06 | Chữ ghi công trên bục Top 3 rối và lệch; ảnh 4:3 để dải trống trong vòng tròn. |
 | T07 | Nút "Lưu thay đổi" khi đang tạo phòng mới. |
-| T08 | Bắt đầu một mình: toast đỏ (nên là vàng). Đã sửa màu `054ccf07`; nút Bắt đầu vẫn bật. |
+| T08 | Bắt đầu một mình: toast đỏ (nên là vàng). Đã sửa màu `054ccf07`; đã tắt nút Bắt đầu khi `< 2` thành viên kèm gợi ý (chờ commit & kiểm AVD). |
 | T09 | Toast hết hạn ghi "Về trang chủ…" khi đã ở Trang chủ. |
 | T10 | Bước xác nhận ghi "đủ người", bản xem trước ghi "đủ 20 người". |
-| T11 | Trang chủ không tự cập nhật khi đang mở: bạn mới chưa hiện, thẻ "Đang diễn ra" còn sau khi phòng đã chốt (chuyển tab mới đổi). |
-| T12 | Lời mời hết hạn: toast đúng nhưng dòng vẫn còn nút "Vào phòng". |
-| T13 | Hộp thoại rời màn bình chọn: "Về trang chủ" tô đỏ như thao tác phá hủy. |
+| T11 | Trang chủ không tự cập nhật khi đang mở: bạn mới chưa hiện, thẻ "Đang diễn ra" còn sau khi phòng đã chốt (chuyển tab mới đổi). Đã nối `roomRevision` vào `useRead(loadFriends)` khi focus Trang chủ (chờ commit & kiểm AVD). |
+| T12 | Lời mời hết hạn: toast đúng nhưng dòng vẫn còn nút "Vào phòng". Đã đánh dấu xử lý & gỡ dòng khi lời mời hết hạn/không tồn tại (chờ commit & kiểm AVD). |
+| T13 | Hộp thoại rời màn bình chọn: "Về trang chủ" tô đỏ như thao tác phá hủy. Đã bỏ `variant="danger"` (chờ commit & kiểm AVD). |
 | T14 | Ghi công AI "(chưa khai công cụ)" đọc như ghi chú nội bộ. Đã sửa `8a932d83`; chuyện chữ AI bị cắt trên thẻ chuyển sang V13. |
 | T15 | Nhãn nhóm món viết thường; "Các loại bánh mặn" ngắt giữa chữ. Đã sửa `63ef8d6f` (viết hoa khi hiển thị); phần ngắt chữ còn mở. |
-| T17 | Từ khi sửa C03, camera không dùng được (không phải bị từ chối) cũng hiện màn "Camera bị từ chối". |
-| T16 | Báo lỗi gửi lên không kèm `http_status`; một số chuỗi kỹ thuật (WANT/OK/NO, ALL_REMOVED) còn trong chuỗi hiển thị của nhánh fixture. |
-| T18 | Chữ 200%: nút "YouTube" ở kết quả bị cắt còn "YouTu…". |
+| T17 | Từ khi sửa C03, camera không dùng được (không phải bị từ chối) cũng hiện màn "Camera bị từ chối". Đã tách trạng thái `unavailable` vs `denied` (chờ commit & kiểm AVD). |
+| T16 | Báo lỗi gửi lên không kèm `http_status`; một số chuỗi kỹ thuật (WANT/OK/NO, ALL_REMOVED) còn trong chuỗi hiển thị của nhánh fixture. Đã giữ `details.httpStatus` và gắn vào `ErrorReport` (chờ commit & kiểm AVD). |
+| T18 | Chữ 200%: nút "YouTube" ở kết quả bị cắt còn "YouTu…". Đã xếp dọc nút TikTok/YouTube khi `fontScale >= 1.3` (chờ commit & kiểm AVD). |
 | T19 | Chế độ tối: vài chục chỗ khác dùng màu `primary` làm màu chữ (3,9:1 trên nền tối). Có từ trước; phần Dark đang hoãn. |
 
 ## Data (trang xem catalogue)
@@ -93,7 +93,7 @@ Trạng thái: `mở` · `đã sửa <commit>` · `chờ Trí`.
 | B03 | Cao | Chuyển vòng và dọn dữ liệu trên hosted phụ thuộc pg_cron; thiếu extension thì migration chỉ báo NOTICE. Cục bộ job pg_cron chạy đạt; cần kiểm job `ie307-gm48-tick` khi reset hosted. | mở |
 | B04 | Vừa | `report_app_error` cho anon gửi; giới hạn theo `installId` do máy tự đặt nên lách được và làm cạn trần chung 500/giờ. | mở |
 | B05 | Vừa | Edge Function xóa tài khoản không tự kiểm mật khẩu ở server (token còn hạn tối đa 1 giờ là đủ) và không giới hạn số lần gọi. | mở |
-| B06 | Vừa | Xóa mềm: bữa đã xóa (kể cả mục cá nhân, trước đây bị xóa thật) còn trong DB tới hết hạn lưu 30 ngày. Tắt "Lưu lịch sử" vẫn xóa thật. App chỉ tạo mục cá nhân nên đây là tác dụng duy nhất với người dùng thật. Chọn: thêm `0017` xóa thật mục cá nhân, hoặc khai ở GM-50. | chờ Trí |
+| B06 | Vừa | Xóa mềm: bữa đã xóa (kể cả mục cá nhân, trước đây bị xóa thật) còn trong DB tới hết hạn lưu 30 ngày. Tắt "Lưu lịch sử" vẫn xóa thật. App chỉ tạo mục cá nhân nên đây là tác dụng duy nhất với người dùng thật. Chọn: thêm `0017` xóa thật mục cá nhân, hoặc khai ở GM-50. | đã chốt 30/11: giữ xóa mềm `0015`, đã khai trong `PRIVACY_POLICY.md` & `STORE_PRIVACY_ANSWERS.md` |
 | B07 | Thấp | `list_friends` cấp cho anon (bên trong vẫn chặn); còn lối vào cũ `get_history` và hợp đồng v3/B (app không dùng; hợp đồng cũ vẫn xóa cả nhóm). | mở |
 | B08 | Thấp | Mọi lệnh `dish_session` khóa chung một dòng: ổn ở quy mô v1, không mở rộng được. | mở |
 | B09 | Thấp | Token push bị người đăng ký sau chiếm; phòng 2 người suy được phiếu người kia qua điểm Top 3. | mở |
@@ -103,7 +103,7 @@ Trạng thái: `mở` · `đã sửa <commit>` · `chờ Trí`.
 | ID | Mức | Phát hiện | Trạng thái |
 | --- | --- | --- | --- |
 | D07 | Cao | Chưa có bundle vừa đạt spec vừa triển khai được: 1.4.5 có URL Storage nhưng thiếu 38 ảnh lô 3 và 79 ảnh AI (117 món dùng ảnh minh họa nhóm). Cần tải 234 file lên Storage rồi dựng lại (GM-47/GM-51). | chờ Trí |
-| D08 | Cao | Catalogue không bỏ được `test_demo`: bảng có `CHECK (test_only)`, spec §8 yêu cầu bỏ trước khi phát hành. Cần chọn sửa schema hay sửa spec. | chờ Trí |
+| D08 | Cao | Catalogue không bỏ được `test_demo`: bảng có `CHECK (test_only)`, spec §8 yêu cầu bỏ trước khi phát hành. Cần chọn sửa schema hay sửa spec. | đã sửa: migration `0017_catalogue_allow_production_dataset.sql` bỏ `CHECK (test_only)`; `GM-51` sẽ dựng bundle production không còn `test_demo` |
 | D09 | Vừa | 79 ảnh AI chưa khai công cụ và điều khoản (spec §5.3, §5.4); chỉ qua được nhờ ngoại lệ ADR-031. | mở |
 | D10 | Vừa | 88% dòng giá không rõ đơn vị; 19 món trùng thời điểm nên bị ẩn giá; app thực có giá cho 118/253 món, checker báo 137. | mở |
 | D11 | Thấp | Artwork gửi về app không có thumbnail; server và app không bắt buộc URL ảnh là https; vị Thanh đạm vừa đúng ngưỡng 15. | mở |

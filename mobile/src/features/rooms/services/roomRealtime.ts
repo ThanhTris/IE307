@@ -25,8 +25,9 @@ export function isRoomSignal(value: unknown, roomId: string): value is RoomSigna
     && typeof row.version === 'number' && Number.isSafeInteger(row.version) && row.version > 0;
 }
 
-// A 30s SELECT lease detects revoked membership even when RLS suppresses the kick's final event.
+// A 5s SELECT lease detects revoked membership quickly even when RLS suppresses the kick's final event.
 // It reads two public fields. Snapshot reads are driven by changes, reconnect or transport fallback.
+const MEMBERSHIP_LEASE_MS = 5_000;
 export function createRoomSubscription(config: RoomRealtimeConfig): RoomSubscription {
   return (roomId, onSignal, onStatus, onError) => {
     let active = true;
@@ -112,7 +113,7 @@ export function createRoomSubscription(config: RoomRealtimeConfig): RoomSubscrip
     const checkLease = (generation: number) => {
       lease = setTimeout(() => {
         void probe(generation).then(token => { if (token && current(generation)) checkLease(generation); });
-      }, 30_000);
+      }, MEMBERSHIP_LEASE_MS);
     };
     const beat = (generation: number) => {
       heartbeat = setTimeout(() => {

@@ -13,17 +13,24 @@ import { SetupScheduleSummary } from '../components/SetupScheduleSummary';
 import { budgetOptions, changeSetupMeal, mealOptions, setupValidation, shortageStep, switchToNow, type SetupDraft, type SetupFriend } from '../services/dishSetup';
 import { ToastNotice } from '../../../shared/ui/feedback/Toast';
 
-export function DishSetupScreen({ draft, onChange, onBack, onContinue, onSchedule, scheduleOpen, onFriends, guard, friends = [], hasRecentHistory, busy = false, readOnly = false, submitDisabled, notice, noticeTone = 'error', extra, now = Date.now }: {
+export function DishSetupScreen({ draft, onChange, onBack, onContinue, onSchedule, scheduleOpen, onFriends, guard, friends = [], hasRecentHistory, busy = false, readOnly = false, submitDisabled, notice, noticeTone = 'error', noticeTriggerKey, onReportError, extra, now = Date.now }: {
   draft: SetupDraft; onChange: (patch: Partial<SetupDraft>) => void; onBack: () => void; onContinue: () => void;
-  onSchedule?: () => void; /** The schedule sheet is open: the time tab stays on "Hẹn giờ". */ scheduleOpen?: boolean; guard?: (draft: SetupDraft) => void; onFriends?: () => void; busy?: boolean; readOnly?: boolean; submitDisabled?: boolean; notice?: string; /** Red (server problem) or amber (offline, stale, blocked form). */ noticeTone?: 'error' | 'warning'; extra?: React.ReactNode; now?: () => number;
+  onSchedule?: () => void; /** The schedule sheet is open: the time tab stays on "Hẹn giờ". */ scheduleOpen?: boolean; guard?: (draft: SetupDraft) => void; onFriends?: () => void; busy?: boolean; readOnly?: boolean; submitDisabled?: boolean; notice?: string; /** Red (server problem) or amber (offline, stale, blocked form). */ noticeTone?: 'error' | 'warning'; noticeTriggerKey?: number; onReportError?: () => void; extra?: React.ReactNode; now?: () => number;
   friends?: SetupFriend[]; hasRecentHistory?: boolean;
 }) {
   const { colors } = useShellTheme(), { textStyle } = useAppFonts();
   const invalid = setupValidation(draft, now());
   const disabled = busy || readOnly;
   const heading = (label: string, required = false) => <Text accessibilityRole="header" accessibilityLabel={label} style={[styles.heading, { color: colors.text }, textStyle(700)]}>{label}{required ? <Text style={{ color: colors.danger }}> *</Text> : null}</Text>;
-  return <DishSetupFrame title="Tạo phòng" onBack={onBack} busy={busy} footer={<AppButton label="Chọn khẩu vị →" colors={colors} disabled={!!invalid || busy || submitDisabled} loading={busy} onPress={onContinue} />}>
-    {notice ? <ToastNotice title={notice} tone={noticeTone} /> : null}
+  return <DishSetupFrame title="Tạo phòng" onBack={onBack} busy={busy} footer={<AppButton testID="dish-setup-continue-btn" label="Chọn khẩu vị →" colors={colors} disabled={!!invalid || busy || submitDisabled} loading={busy} onPress={onContinue} />}>
+    {notice ? <ToastNotice
+      title={notice}
+      tone={noticeTone}
+      triggerKey={noticeTriggerKey}
+      actionLabel={onReportError ? 'Báo lỗi' : undefined}
+      actionAccessibilityLabel={onReportError ? 'Báo lỗi hoặc cần trợ giúp' : undefined}
+      onAction={onReportError}
+    /> : null}
     {readOnly ? <StatusNotice title="Chỉ chủ phòng được sửa thiết lập" message="Bạn vẫn có thể chọn khẩu vị riêng." colors={colors} /> : null}
     {invalid ? <ToastNotice title={invalid} tone="warning" /> : null}
     {heading('Buổi ăn', true)}<ChoiceGrid>{mealOptions.map(item => <SetupChoice key={item.id} fill label={item.label} icon={item.icon} stacked compact selected={draft.mealSlot === item.id} disabled={disabled} onPress={() => { if (guard) guard({ ...draft, mealSlot: item.id }); else onChange(changeSetupMeal(draft, item.id, now())); }} />)}</ChoiceGrid>

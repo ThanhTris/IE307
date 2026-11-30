@@ -19,6 +19,7 @@ export type ErrorReport = {
   clientReportId: string;
   installId: string;
   errorCode: ReportCode;
+  httpStatus?: number;
   screen: string;
   action?: string;
   requestId?: string;
@@ -35,12 +36,22 @@ export type ReportCode = ErrorCode | 'USER_FEEDBACK';
 
 export type ReportContext = {
   errorCode: ReportCode;
+  httpStatus?: number;
   /** Stable screen id such as `guest_entry`; never user text. */
   screen: string;
   action?: string;
   requestId?: string;
   occurredAt?: string;
 };
+
+/** Extracts a valid HTTP status code (100..599) from an ApiError details bag when present. */
+export function httpStatusOf(error: unknown): number | undefined {
+  if (!error || typeof error !== 'object') return undefined;
+  const details = (error as { details?: unknown }).details;
+  if (!details || typeof details !== 'object') return undefined;
+  const status = (details as { httpStatus?: unknown }).httpStatus;
+  return typeof status === 'number' && Number.isInteger(status) && status >= 100 && status <= 599 ? status : undefined;
+}
 
 export type SendResult =
   | { status: 'sent'; reportCode: string }
@@ -73,11 +84,14 @@ export async function buildErrorReport(context: ReportContext, note = '', urgent
   const appVersion = safeText(Constants.expoConfig?.version, /^[A-Za-z0-9._+-]{1,32}$/) ?? 'unknown';
   const osVersion = safeText(String(Platform.Version ?? '').slice(0, 40), /^[A-Za-z0-9._ ()-]{1,40}$/);
   const requestId = safeText(context.requestId, /^[A-Za-z0-9._:-]{1,100}$/);
+  const httpStatus = typeof context.httpStatus === 'number' && Number.isInteger(context.httpStatus)
+    && context.httpStatus >= 100 && context.httpStatus <= 599 ? context.httpStatus : undefined;
   const text = [...note.trim()].slice(0, 500).join('');
   return {
     clientReportId: randomId(),
     installId: await installId(),
     errorCode: context.errorCode,
+    ...(httpStatus !== undefined ? { httpStatus } : {}),
     screen: context.screen,
     ...(context.action ? { action: context.action } : {}),
     ...(requestId ? { requestId } : {}),

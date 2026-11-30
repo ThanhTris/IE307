@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
-import { KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { KeyboardAvoidingView, Linking, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import { AppButton, AppIcon, FormField } from '../../../shared/ui';
@@ -43,6 +43,7 @@ export function ReportErrorSheet({ context, recentFailure, onClose, onRetry, sen
 
 function HelpCenter({ context, recentFailure, onClose, onRetry, send }: Props & { context: ReportContext; send: typeof sendErrorReport }) {
   const { colors } = useShellTheme();
+  const insets = useSafeAreaInsets();
   const toast = useToast();
   const [channel, setChannel] = useState<Channel>('app');
   const [note, setNote] = useState('');
@@ -113,8 +114,8 @@ function HelpCenter({ context, recentFailure, onClose, onRetry, send }: Props & 
         <AppIcon name="close" size={20} color={colors.text} />
       </Pressable>
     </View>
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.fill}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+    <KeyboardAvoidingView behavior="padding" style={styles.fill}>
+      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: spacing.xxl + insets.bottom }]} keyboardShouldPersistTaps="handled">
         {delivered ? <View style={[card, styles.successCard]}>
           <View style={[styles.successBadge, { backgroundColor: colors.warm }]}>
             <AppIcon name={result?.status === 'sent' ? 'success' : 'hourglass'} size={30} color={result?.status === 'sent' ? colors.primary : colors.warning} />
