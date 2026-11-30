@@ -76,16 +76,18 @@ export function ProfileScreen({ user, account, historySettings, canDeleteAccount
       <AppButton label="Đăng nhập" onPress={() => onNavigate('/account/sign-in')} colors={colors} />
       <AppButton label="Liên kết email" variant="text" onPress={() => onNavigate('/account/link')} colors={colors} />
       <Text style={[typography.caption, { color: colors.muted }]}>Bạn vẫn có thể tạo hoặc tham gia phòng với tư cách khách.</Text>
-      <ProfileSettings />
+      <ProfileSettings onTutorial={() => onNavigate('/tutorial')} />
     </> : <>
       {accountTitle}
       <View style={rowGroupStyle}>
         {row('Sửa hồ sơ', () => onNavigate('/account/edit-profile'), true)}
         {row('Đổi mật khẩu', () => onNavigate('/account/change-password'))}
       </View>
-      {historySettings ? <ProfileSettings history={historySettings} /> : <ProfileSettings />}
+      {historySettings
+        ? <ProfileSettings history={historySettings} onTutorial={() => onNavigate('/tutorial')} />
+        : <ProfileSettings onTutorial={() => onNavigate('/tutorial')} />}
     </>}
-    <ProfileLegalLinks />
+    <ProfileLegalLinks onOpenImageCredits={() => onNavigate('/image-credits')} />
     {!guest ? <View style={rowGroupStyle}>
       <Pressable accessibilityRole="button" accessibilityLabel="Đăng xuất" onPress={() => setConfirmLogout(true)} style={styles.row}>
         <AppIcon name="logout" size={20} color={colors.text} />
@@ -93,7 +95,7 @@ export function ProfileScreen({ user, account, historySettings, canDeleteAccount
       </Pressable>
     </View> : null}
     {/* Deleting the account is rare and cannot be undone: last on the screen, plain red words. */}
-    {canDeleteAccount ? <AppButton label="Xóa tài khoản" variant="dangerText" onPress={() => onNavigate('/account/delete-account')} colors={colors} /> : null}
+    {canDeleteAccount ? <AppButton testID="profile-delete-account-btn" label="Xóa tài khoản" variant="dangerText" onPress={() => onNavigate('/account/delete-account')} colors={colors} /> : null}
     <SheetDialog visible={confirmLogout} title="Đăng xuất?" showClose={false}
       onClose={() => { if (!pending) setConfirmLogout(false); }} colors={colors}>
       <Text style={[typography.body, { color: colors.text }]}>Bạn có thể tiếp tục sử dụng ứng dụng với tài khoản khách</Text>

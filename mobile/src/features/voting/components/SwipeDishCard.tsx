@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Image, PanResponder, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Animated, PanResponder, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import type { PoolDish } from '../../../data/api';
 import { AppIcon, type Palette, type VoteValue } from '../../../shared/ui';
 import { ChoiceIconView } from '../../../shared/ui/icons/ChoiceIcon';
+import { DishImage } from '../../../shared/ui/media';
 import { formatDishPrice } from '../services/priceLabel';
 import { dishCardFacts } from '../services/dishCardFacts';
 
@@ -21,9 +22,14 @@ export function DishCardFace({ dish, colors }: { dish: PoolDish; colors: Palette
   const facts = dishCardFacts(dish);
   return <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
     <View>
-      {dish.artwork?.url
-        ? <Image source={{ uri: dish.artwork.url }} accessibilityIgnoresInvertColors resizeMode="cover" style={styles.image} />
-        : <View testID="dish-image-fallback" style={[styles.image, styles.fallback, { backgroundColor: colors.warm }]}><ChoiceIconView icon={{ food: 'silverware-fork-knife' }} size={56} color={colors.primary} /></View>}
+      <DishImage
+        uri={dish.artwork?.url}
+        contentFit="cover"
+        style={styles.image}
+        iconSize={56}
+        fallbackTestID="dish-image-fallback"
+        colors={colors}
+      />
       {price ? <View testID="dish-price-badge" style={[styles.priceBadge, { backgroundColor: colors.surface }]}>
         <AppIcon name="coins" size={16} color={colors.primary} />
         <Text numberOfLines={1} style={[styles.price, { color: colors.text }]}>{price}</Text>
@@ -116,6 +122,7 @@ export function SwipeDishCard({ dish, currentVote, disabled, onVote, enterFlip, 
 
   return <Animated.View {...responder.panHandlers} style={{ transform: [{ perspective: 900 }, { translateX: pan.x }, { translateY: pan.y }, { rotate }, { scale: pulse }, { rotateY: flip.interpolate({ inputRange: [-1, 0, 1], outputRange: ['-90deg', '0deg', '90deg'] }) }] }}>
     <Pressable
+      testID="swipe-dish-card"
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="adjustable"

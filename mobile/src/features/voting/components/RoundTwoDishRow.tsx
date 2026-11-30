@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import type { PoolDish } from '../../../data/api';
@@ -8,7 +9,7 @@ import type { FinalChoice } from '../hooks/useRoundTwoVoting';
  * One survivor of round 1: a checkbox on the left and the dish name. Ticking means REMOVE; unticked means KEEP.
  * Once the removal limit is used, the unticked boxes are disabled; a ticked box can always be unticked.
  */
-export function RoundTwoDishRow({ dish, choice, locked, canRemove, onChoose, colors }: {
+export const RoundTwoDishRow = memo(function RoundTwoDishRow({ dish, choice, locked, canRemove, onChoose, colors }: {
   dish: PoolDish; choice: FinalChoice; locked: boolean; canRemove: boolean;
   onChoose: (roundDishId: string, choice: FinalChoice) => void; colors: Palette;
 }) {
@@ -28,7 +29,7 @@ export function RoundTwoDishRow({ dish, choice, locked, canRemove, onChoose, col
     </View>
     <Text textBreakStrategy="balanced" style={[styles.name, { color: colors.text }, ticked && [styles.struck, { color: colors.danger, textDecorationColor: colors.danger }]]}>{dish.name}</Text>
   </Pressable>;
-}
+});
 
 const styles = StyleSheet.create({
   row: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 14, borderWidth: 1.5, borderRadius: 16, paddingHorizontal: 16, paddingVertical: 12 },
