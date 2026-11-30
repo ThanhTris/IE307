@@ -38,3 +38,8 @@ test('a dish with several regions, families and flavours shows all of them', () 
     .map(fact => fact.label);
   expect(facts).toEqual(['Cơm', 'Cháo / Súp', 'Miền Nam', 'Miền Tây', 'Sáng · Trưa · Tối', 'Cay', 'Béo / Ngậy']);
 });
+
+test('lower-case server category labels are shown with a capital first letter', () => {
+  expect(dishCardFacts({ ...base, categoryLabels: ['lẩu', 'bánh mì'], cuisineLabels: ['miền Bắc'], origin: 'north' } as never).map(fact => fact.label))
+    .toEqual(['Lẩu', 'Bánh mì', 'Miền Bắc']);
+});

@@ -42,6 +42,8 @@ export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome,
   const [search, setSearch] = useState(initialSearch.trim().toUpperCase());
   const [copied, setCopied] = useState(false);
   const [action, setAction] = useState<PendingAction>(null);
+  // The swiped row stays out until the confirm dialog is answered: true removes it, false slides it back.
+  const swipeAnswer = useRef<((removed: boolean) => void) | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   // Result of the last action: green for a done add/delete, red for a server problem.
@@ -136,10 +138,28 @@ export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome,
     toast?.show({ title: 'Đã gửi lời mời kết bạn', message: `${name} cần đồng ý lời mời của bạn.`, tone: 'success' });
     return true;
   }, '');
+  const answerSwipe = (removed: boolean) => {
+    swipeAnswer.current?.(removed);
+    swipeAnswer.current = null;
+  };
+  const askUnfriend = (friend: Friend) => new Promise<boolean>(resolve => {
+    answerSwipe(false);
+    swipeAnswer.current = resolve;
+    setAction({ kind: 'unfriend', friend });
+  });
+  const closeUnfriend = () => {
+    if (busy) return;
+    setAction(null);
+    answerSwipe(false);
+  };
+
   const confirm = () => {
     if (action?.kind !== 'unfriend') return;
     const friend = action.friend;
     setAction(null);
+    const answer = swipeAnswer.current;
+    swipeAnswer.current = null;
+    let removed = false;
     void run(async () => {
       const result = await repository.removeFriend(friend.friendUserId);
       if (!result.ok) {
@@ -148,8 +168,9 @@ export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome,
         recordLastFailure({ errorCode: result.error.messageKey, screen: 'friends', action: 'remove_friend', occurredAt: new Date().toISOString() });
         return false;
       }
+      removed = true;
       return true;
-    }, 'Đã xóa khỏi danh sách bạn bè.');
+    }, 'Đã xóa khỏi danh sách bạn bè.').finally(() => answer?.(removed));
   };
 
   const answerIncoming = async (item: InboxItem, kind: 'accept' | 'reject') => {
@@ -279,7 +300,7 @@ export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome,
             <Text style={[styles.emptyTitle, { color: colors.text }]}>{emptyTitle}</Text>
             <Text style={[styles.emptyHint, { color: colors.muted }]}>{emptyHint}</Text>
           </View>) : visibleFriends.map(friend => (
-            <SwipeToDeleteRow key={friend.id} accessibilityLabel={`Xóa ${friend.displayName}`} disabled={busy} onDelete={() => setAction({ kind: 'unfriend', friend })} colors={colors}>
+            <SwipeToDeleteRow key={friend.id} accessibilityLabel={`Xóa ${friend.displayName}`} disabled={busy} onDelete={() => askUnfriend(friend)} colors={colors}>
               <View style={styles.row}>
                 <View style={[styles.avatar, { backgroundColor: avatarTint(friend.displayName) }]}><Text style={[styles.avatarText, { color: colors.text }]}>{initialFrom(friend.displayName)}</Text></View>
                 <View style={styles.rowCopy}><Text numberOfLines={largeText ? 3 : 1} style={[styles.name, { color: colors.text }]}>{friend.displayName}</Text></View>
@@ -295,10 +316,10 @@ export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome,
         {message ? <ToastNotice title={message} tone={messageTone} /> : null}
       </View>
 
-      <SheetDialog visible={action !== null} title={`Xóa ${action?.friend.displayName ?? 'bạn'} khỏi bạn bè?`} presentation="dialog" showHandle={false} showClose={false} onClose={() => { if (!busy) setAction(null); }} colors={colors}>
+      <SheetDialog visible={action !== null} title={`Xóa ${action?.friend.displayName ?? 'bạn'} khỏi bạn bè?`} presentation="dialog" showHandle={false} showClose={false} onClose={closeUnfriend} colors={colors}>
         <Text style={[styles.dialogText, { color: colors.muted }]}>Hai bạn sẽ không còn trong danh sách bạn bè của nhau. Phòng đang chơi không bị ảnh hưởng.</Text>
         <View style={styles.dialogActions}>
-          <AppButton label="Hủy" variant="secondary" disabled={busy} onPress={() => setAction(null)} colors={colors} style={styles.dialogButton} singleLine />
+          <AppButton label="Hủy" variant="secondary" disabled={busy} onPress={closeUnfriend} colors={colors} style={styles.dialogButton} singleLine />
           <AppButton label="Xác nhận xóa bạn" variant="danger" onPress={confirm} loading={busy} colors={colors} style={styles.dialogButton} singleLine />
         </View>
       </SheetDialog>

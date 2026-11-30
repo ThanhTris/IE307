@@ -39,6 +39,8 @@ export function HistoryScreen({ repository, onNavigate, onHome, onAuthExpired }:
   const [filter, setFilter] = useState<HistoryFilter>('all');
   const [selectedHistoryId, setSelectedHistoryId] = useState<string | null>(null);
   const [action, setAction] = useState<PendingAction>(null);
+  // The swiped row stays out until the confirm dialog is answered: true removes it, false slides it back.
+  const swipeAnswer = useRef<((deleted: boolean) => void) | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ text: string; tone: 'success' | 'error' } | null>(null);
   const lock = useRef(false);
@@ -142,14 +144,31 @@ export function HistoryScreen({ repository, onNavigate, onHome, onAuthExpired }:
     }
   };
 
+  const answerSwipe = (deleted: boolean) => {
+    swipeAnswer.current?.(deleted);
+    swipeAnswer.current = null;
+  };
+  const askDelete = (item: HistoryRow) => new Promise<boolean>(resolve => {
+    answerSwipe(false);
+    swipeAnswer.current = resolve;
+    setAction({ kind: 'delete', item });
+  });
+  const closeConfirm = () => {
+    if (busy) return;
+    setAction(null);
+    answerSwipe(false);
+  };
+
   const confirm = async () => {
     if (!action) return;
     const pending = action.item;
     setAction(null);
-    await removeItem(pending);
+    const answer = swipeAnswer.current;
+    swipeAnswer.current = null;
+    answer?.(await removeItem(pending));
   };
 
-  /** Deletes one entry (swipe, or the confirmed button on the detail). */
+  /** Deletes one entry, after the confirm dialog (from a swipe or from the detail). */
   const removeItem = async (item: HistoryRow): Promise<boolean> => {
     if (lock.current) return false;
     lock.current = true;
@@ -243,14 +262,14 @@ export function HistoryScreen({ repository, onNavigate, onHome, onAuthExpired }:
               imageUri={winnerImage}
               ranks={scored && scored.topDishes.length > 1 ? podiumOrder(scored.topDishes).map((entry, index) => `${index + 1}. ${entry.dish.name} · ${entry.score} điểm`) : []}
               footer={score !== undefined ? `${score} điểm` : isLegacy ? 'Kết quả cũ' : !decided ? 'Cả nhóm chưa chọn được món' : 'Đã chốt'} winnerLabel={decided ? 'Món được chọn' : undefined}
-              largeText={largeText} disabled={busy} onOpen={canonical ? () => setSelectedHistoryId(item.historyId) : undefined} onDelete={() => removeItem(item)} colors={colors} />;
+              largeText={largeText} disabled={busy} onOpen={canonical ? () => setSelectedHistoryId(item.historyId) : undefined} onDelete={() => askDelete(item)} colors={colors} />;
           })}</View>)}
         </View> : null}
 
         {message ? <ToastNotice title={message.tone === 'success' ? 'Đã xóa' : 'Chưa xóa được'} message={message.text} tone={message.tone} /> : null}
       </View>
 
-      <SheetDialog visible={action !== null} title="Xóa mục lịch sử?" onClose={() => { if (!busy) setAction(null); }} colors={colors}>
+      <SheetDialog visible={action !== null} title="Xóa mục lịch sử?" onClose={closeConfirm} colors={colors}>
         {action ? <Text style={[styles.caption, { color: colors.text }]}>{`Xóa mục “${historyTitle(action.item)}” khỏi lịch sử bữa ăn cá nhân của bạn?`}</Text> : null}
         {action ? <AppButton label="Xác nhận xóa" variant="danger" onPress={() => void confirm()} loading={busy} colors={colors} /> : null}
       </SheetDialog>

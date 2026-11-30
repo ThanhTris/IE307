@@ -282,9 +282,10 @@ describe('GM-30 Figma Parity & Native Linking Component Tests', () => {
       // Result decided winner is isolated and presented
       expect(await screen.findByText('Phở bò tái nạm')).toBeOnTheScreen();
 
-      // Notice for location permission (Figma 622:8962)
+      // Notice for location permission (Figma 622:8962). The frame has no allow action, but ADR-026 §5, decided
+      // after it, requires asking again where location is used; the owner chose that on 30/11.
       expect(screen.getByText('Cần cấp quyền vị trí để tìm quán gần bạn')).toBeOnTheScreen();
-      expect(screen.queryByRole('button', { name: 'Cho phép vị trí' })).toBeNull();
+      expect(screen.getByRole('button', { name: 'Cho phép vị trí' })).toBeOnTheScreen();
       expect(screen.getByRole('button', { name: 'Mở Google Maps' })).toBeOnTheScreen();
     });
 

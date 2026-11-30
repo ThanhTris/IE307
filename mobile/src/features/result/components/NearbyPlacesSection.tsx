@@ -22,7 +22,9 @@ export function NearbyPlacesSection({ result, state, renderMap, mapApiKey, actio
   const places = matched ? nearbyPlaces(state) : [], place = places.find(item => item.id === selected) ?? places[0];
   const external = (kind: 'maps' | 'tiktok' | 'youtube', includePlace = false) => { void action.run(kind === 'maps' ? 'Mở bản đồ' : kind, actions.onExternalAction ? () => actions.onExternalAction!(kind, { resultId: result.resultId, dishId: result.winner!.dishId, dishName: result.winner!.name, ...(includePlace && place ? { place } : {}) }) : undefined); };
   const pending = status === 'loading' || action.busy;
-  const needsSettings = status === 'blocked' || status === 'location-off';
+  // ADR-026 §5: the feature asks when it is used; after a refusal Settings is offered next to asking again.
+  const canAsk = status === 'permission' || status === 'denied';
+  const needsSettings = status === 'denied' || status === 'blocked' || status === 'location-off';
   const showEmbeddedMap = !mapFailed && Boolean(dishMapUrl(result.winner.name, mapApiKey));
   return <View style={styles.group}>
     <Text accessibilityRole="header" style={[styles.heading, { color: colors.text }, textStyle(700)]}>Quán ăn gần đây</Text>
@@ -36,6 +38,7 @@ export function NearbyPlacesSection({ result, state, renderMap, mapApiKey, actio
       {showEmbeddedMap ? <EmbeddedDishMap dishName={result.winner.name} apiKey={mapApiKey} onFailed={() => setMapFailed(true)} /> : null}
       {status === 'loading' ? <View accessibilityRole="progressbar" accessibilityLabel="Đang tìm quán" style={styles.group}><SkeletonBlock height={156} radius={16} colors={colors} /><SkeletonBlock width="60%" height={14} colors={colors} /></View> : null}
       {state && !matched ? <ToastNotice title="Thông tin quán chưa khớp kết quả" tone="error" /> : status !== 'loading' ? <PlacesStatus status={status} withMap={showEmbeddedMap} /> : null}
+      {canAsk ? <AppButton label="Cho phép vị trí" variant="text" colors={colors} disabled={!actions.onRequestLocation || pending} onPress={() => { void action.run('Cho phép vị trí', actions.onRequestLocation); }} /> : null}
       <LinkButton label="Mở Google Maps" icon={<MaterialCommunityIcons name="google-maps" size={20} color={colors.onPrimary} />} primary colors={colors} disabled={!actions.onExternalAction || action.busy} onPress={() => external('maps')} />
       {needsSettings ? <AppButton label="Mở cài đặt vị trí" variant="text" colors={colors} disabled={!actions.onOpenSettings || pending} onPress={() => { void action.run('Mở cài đặt vị trí', actions.onOpenSettings); }} /> : null}
     </View>}
