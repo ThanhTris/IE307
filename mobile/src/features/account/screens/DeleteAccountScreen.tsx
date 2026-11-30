@@ -140,14 +140,14 @@ export function DeleteAccountScreen({ user, deletion, onBack, onSignInAgain, onR
         <PasswordField label="Mật khẩu hiện tại" value={field.value} onChange={field.onChange}
           disabled={busy || loginRequired} error={fieldState.error?.message} />
       )} />
-      <Text style={[typography.body, { color: colors.muted }]}>
-        Chưa đặt hoặc quên mật khẩu? Hãy đặt mật khẩu rồi đăng nhập lại để xóa tài khoản.
-      </Text>
-      <AppButton label="Quên mật khẩu?" variant="quiet" disabled={busy || loginRequired} colors={colors} onPress={() => {
+      <AppButton label="Quên mật khẩu?" variant="text" align="end" disabled={busy || loginRequired} colors={colors} onPress={() => {
         if (busy || submitting.current || loginRequired) return;
         form.resetField('password');
         onRecovery();
       }} />
+      <Text style={[typography.body, { color: colors.muted }]}>
+        Chưa đặt hoặc quên mật khẩu? Hãy đặt mật khẩu rồi đăng nhập lại để xóa tài khoản.
+      </Text>
     </> : null}
     {error ? <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={[typography.body, { color: colors.danger }]}>
       {error.details?.reason === 'SIGN_OUT_FAILED' ? 'Chưa dọn xong phiên trên thiết bị. Hãy thử lại.' : errorMessage(error)}
@@ -158,7 +158,7 @@ export function DeleteAccountScreen({ user, deletion, onBack, onSignInAgain, onR
         ? <AppButton label={user.isGuest ? 'Về màn hình chào mừng' : 'Đăng nhập lại'} colors={colors} loading={leaving} onPress={() => { void signInAgain(); }} />
         : <AppButton label={error ? 'Thử lại' : 'Xóa tài khoản'} variant="danger" colors={colors}
           disabled={!valid || waiting} loading={busy} onPress={() => { void submit(); }} />}
-      <AppButton label="Hủy" variant="secondary" disabled={busy} colors={colors} onPress={onBack} />
+      <AppButton label="Hủy" variant="text" disabled={busy} colors={colors} onPress={onBack} />
     </View>
   </AccountFormFrame>;
 }

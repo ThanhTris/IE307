@@ -221,11 +221,11 @@ export function AccountAccessScreen({ flow, account, isGuest, recoveryForCurrent
       {signingUp ? <PasswordField label="Nhập lại mật khẩu" value={confirmation}
         onChange={value => { setConfirmation(value); clearFieldError('confirmation'); }}
         error={fieldErrors.confirmation} disabled={busy} isNew /> : null}
-      {signingIn ? <AppButton variant="quiet" label="Quên mật khẩu?" disabled={busy} colors={colors} onPress={() => navigate('recovery')} /> : null}
+      {signingIn ? <AppButton variant="text" align="end" label="Quên mật khẩu?" disabled={busy} colors={colors} onPress={() => navigate('recovery')} /> : null}
       <AppButton label={pending ?? detailLabel} loading={busy} onPress={submitDetails} colors={colors} style={styles.primary} />
       {signingIn && error?.details?.reason === 'email_not_confirmed' ?
-        <AppButton label="Gửi lại mã xác minh" variant="secondary" disabled={busy} onPress={resend} colors={colors} /> : null}
-      {showExistingAccount ? <AppButton variant="quiet" disabled={busy} colors={colors}
+        <AppButton label="Gửi lại mã xác minh" variant="text" disabled={busy} onPress={resend} colors={colors} /> : null}
+      {showExistingAccount ? <AppButton variant="text" disabled={busy} colors={colors}
         label={signingIn ? isGuest ? 'Liên kết email cho phiên khách' : 'Chưa có tài khoản? Đăng ký' : 'Đã có tài khoản? Đăng nhập'}
         onPress={() => navigate(signingIn ? isGuest ? 'link' : 'sign-up' : 'sign-in')} /> : null}
       {hasAccountConflict && linking ? <Text style={[typography.caption, { color: colors.muted }]}>Dữ liệu của phiên khách vẫn được giữ trên thiết bị.</Text> : null}
@@ -244,7 +244,7 @@ export function AccountAccessScreen({ flow, account, isGuest, recoveryForCurrent
         editable={!busy} keyboardType="number-pad" autoComplete="one-time-code" colors={colors} inputStyle={inputStyle} />
       {notice ? <Text accessibilityLiveRegion="polite" style={[typography.body, { color: colors.muted }]}>{notice}</Text> : null}
       <AppButton label={pending ?? 'Xác minh mã'} loading={busy} colors={colors} onPress={verify} />
-      <AppButton label="Gửi lại mã" variant="secondary" disabled={busy} colors={colors} onPress={resend} />
+      <AppButton label="Gửi lại mã" variant="text" disabled={busy} colors={colors} onPress={resend} />
     </> : null}
     {stage === 'password' ? <>
       <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><RecoveryLock /></View>

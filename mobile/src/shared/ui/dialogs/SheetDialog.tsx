@@ -55,7 +55,7 @@ export function SheetDialog({
             {title}
           </Text> : null}
           {children}
-          {showClose ? <AppButton label={closeLabel} variant="quiet" onPress={onClose} colors={colors} style={styles.close} /> : null}
+          {showClose ? <AppButton label={closeLabel} variant="text" onPress={onClose} colors={colors} /> : null}
         </Animated.View>
         </KeyboardAvoidingView>
       </SafeAreaView>
@@ -82,7 +82,6 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   dialog: { borderRadius: radii.xl },
-  close: { backgroundColor: 'transparent', borderWidth: 0 },
   sheetHandle: { width: 40, height: 4, borderRadius: 2, backgroundColor: '#94A3B8', alignSelf: 'center' },
   contextTitle: { ...typography.titleMedium },
 });

@@ -109,13 +109,13 @@ export function AccountEditScreen({ kind, user, account, onBack, onRecovery }: {
     </> : <>
       <PasswordField label="Mật khẩu hiện tại" value={currentPassword} error={fieldErrors.currentPassword}
         onChange={value => { setCurrentPassword(value); clearFieldError('currentPassword'); }} disabled={busy} />
+      <AppButton label="Quên mật khẩu?" variant="text" align="end" onPress={() => { clearPasswords(); onRecovery(); }} disabled={busy} colors={colors} />
       <PasswordField label="Mật khẩu mới" value={password} error={fieldErrors.password}
         onChange={value => { setPassword(value); clearFieldError('password'); }} disabled={busy} isNew />
       <PasswordField label="Nhập lại mật khẩu mới" value={confirmation} error={fieldErrors.confirmation}
         onChange={value => { setConfirmation(value); clearFieldError('confirmation'); }} disabled={busy} isNew />
     </>}
     <AppButton label={pending ?? (editingProfile ? 'Lưu thay đổi' : 'Lưu mật khẩu mới')} loading={busy} onPress={submit} colors={colors} />
-    {!editingProfile ? <AppButton label="Quên mật khẩu hiện tại?" variant="quiet" onPress={() => { clearPasswords(); onRecovery(); }} disabled={busy} colors={colors} /> : null}
   </AccountFormFrame>;
 }
 
