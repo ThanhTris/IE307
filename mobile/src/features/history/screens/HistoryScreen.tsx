@@ -238,7 +238,9 @@ export function HistoryScreen({ repository, onNavigate, onHome, onAuthExpired }:
             const score = scored?.topDishes.find(entry => entry.isWinner)?.score;
             const winner = canonical && item.result.status === 'DECIDED' ? item.result.winner?.name : !canonical ? item.winnerName : undefined;
             const isLegacy = canonical && item.result.status === 'DECIDED' && !scored;
+            const winnerImage = scored?.topDishes.find(entry => entry.isWinner)?.dish.artwork?.uri;
             return <HistoryCard key={historyIdOf(item)} title={decided ? winner ?? historyTitle(item) : 'Chưa chốt món'} meta={historyCardMetadata(item, date)} decided={decided}
+              imageUri={winnerImage}
               ranks={scored && scored.topDishes.length > 1 ? podiumOrder(scored.topDishes).map((entry, index) => `${index + 1}. ${entry.dish.name} · ${entry.score} điểm`) : []}
               footer={score !== undefined ? `${score} điểm` : isLegacy ? 'Kết quả cũ' : !decided ? 'Cả nhóm chưa chọn được món' : 'Đã chốt'} winnerLabel={decided ? 'Món được chọn' : undefined}
               largeText={largeText} disabled={busy} onOpen={canonical ? () => setSelectedHistoryId(item.historyId) : undefined} onDelete={() => removeItem(item)} colors={colors} />;

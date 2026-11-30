@@ -118,7 +118,7 @@ export function ProfileSettings({ history }: { history?: PersonalHistorySettings
           <Text accessible={false} style={[typography.titleMedium, { color: colors.muted }]}>›</Text>
         </Pressable> : null}
       </View>
-      {loadError ? <AppButton label="Tải lại cài đặt lịch sử" variant="quiet" colors={colors}
+      {loadError ? <AppButton label="Tải lại cài đặt lịch sử" variant="text" colors={colors}
         onPress={() => { setLoadError(false); setReload(value => value + 1); }} /> : null}
       {saveError ? <ToastNotice title="Chưa lưu được cài đặt trên thiết bị" tone="error" /> : null}
       {historyDeleted ? <ToastNotice title="Đã xóa lịch sử cá nhân" tone="success" /> : null}

@@ -5,12 +5,15 @@ import { ChoiceIconView } from '../icons/ChoiceIcon';
 
 const LOCAL_IMAGE = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//;
 
+/** Release builds accept https only. A development build may also read the local QA image server. */
+export function dishImageSource(uri: string | undefined | null): { uri: string } | undefined {
+  return uri && (uri.startsWith('https://') || (__DEV__ && LOCAL_IMAGE.test(uri))) ? { uri } : undefined;
+}
+
 export function ResultDishArtwork({ source, uri, label, size = 88, winner, imageScale = 1, compact = false, colors }: ComponentThemeProps & { source?: ImageSourcePropType; uri?: string; label: string; size?: number; winner?: boolean; imageScale?: number; compact?: boolean }) {
   const [failed, setFailed] = useState<string>();
   const identity = uri ?? String(source);
-  // Release builds accept https only. A development build may also read the local QA image server.
-  const remote = uri && (uri.startsWith('https://') || (__DEV__ && LOCAL_IMAGE.test(uri))) ? { uri } : undefined;
-  const actual = source ?? remote;
+  const actual = source ?? dishImageSource(uri);
   const artworkLabel = actual && failed !== identity ? label : `${label} · Chưa có ảnh`;
   return <View accessible accessibilityLabel={winner ? `${artworkLabel} · Món chiến thắng` : artworkLabel} style={[styles.frame, { width: size, height: size, borderRadius: size / 2, borderColor: winner ? colors?.primary : colors?.line, backgroundColor: colors?.warm }]}>
     {actual && failed !== identity ? <View style={[styles.clip, { borderRadius: size / 2 }]}><Image source={actual} accessible={false} resizeMode="contain" onError={() => setFailed(identity)} style={[styles.image, { transform: [{ scale: imageScale }] }]} /></View> : (

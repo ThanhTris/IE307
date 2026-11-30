@@ -1,24 +1,31 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import { AppIcon, SwipeToDeleteRow } from '../../../shared/ui';
+import { dishImageSource } from '../../../shared/ui/result/ResultDishArtwork';
 import type { useShellTheme } from '../../../shared/lib/useShellTheme';
 
 type Colors = ReturnType<typeof useShellTheme>['colors'];
 
 /**
- * One saved meal as a card (icon, winner, when and with whom, the podium and the score line). The whole card is the
+ * One saved meal as a card (winning dish photo or icon, winner, when and with whom, the podium and the score line). The whole card is the
  * button: tap opens the detail (when there is one) and swiping it left past half deletes it, so it carries no buttons.
  */
-export function HistoryCard({ title, meta, decided, ranks = [], footer, winnerLabel, largeText, disabled, onOpen, onDelete, colors }: {
-  title: string; meta: string; decided: boolean; ranks?: string[]; footer: string; winnerLabel?: string; largeText?: boolean; disabled?: boolean;
+export function HistoryCard({ title, meta, decided, imageUri, ranks = [], footer, winnerLabel, largeText, disabled, onOpen, onDelete, colors }: {
+  title: string; meta: string; decided: boolean; imageUri?: string | null; ranks?: string[]; footer: string; winnerLabel?: string; largeText?: boolean; disabled?: boolean;
   onOpen?: () => void; onDelete: () => void | Promise<boolean | void>; colors: Colors;
 }) {
+  const [failedUri, setFailedUri] = useState<string>();
+  // A photo only for a chosen dish; a missing or broken one falls back to the icon.
+  const picture = decided && imageUri !== failedUri ? dishImageSource(imageUri) : undefined;
   return <SwipeToDeleteRow accessibilityLabel={`Xóa ${title}`} disabled={disabled} onDelete={onDelete} colors={colors}>
     <Pressable accessibilityRole={onOpen ? 'button' : undefined} accessibilityLabel={`${title}. ${meta}`} accessibilityHint={onOpen ? 'Mở chi tiết. Vuốt sang trái để xóa.' : 'Vuốt sang trái để xóa.'}
       disabled={disabled || !onOpen} onPress={onOpen}
       style={({ pressed }) => [styles.card, { backgroundColor: colors.surface, borderColor: colors.line, opacity: pressed ? 0.85 : 1 }]}>
       <View style={styles.main}>
-        <View style={[styles.icon, { backgroundColor: colors.warm }]}><AppIcon name={decided ? 'bowl' : 'noodles'} size={24} color={colors.text} /></View>
+        {picture
+          ? <Image testID="history-dish-image" source={picture} accessible={false} resizeMode="cover" onError={() => setFailedUri(imageUri ?? undefined)} style={[styles.icon, { backgroundColor: colors.warm }]} />
+          : <View style={[styles.icon, { backgroundColor: colors.warm }]}><AppIcon name={decided ? 'bowl' : 'noodles'} size={24} color={colors.text} /></View>}
         <View style={styles.copy}>
           <Text numberOfLines={2} style={[styles.title, { color: colors.text }]}>{title}</Text>
           <Text style={[styles.caption, { color: colors.muted }]}>{meta}</Text>

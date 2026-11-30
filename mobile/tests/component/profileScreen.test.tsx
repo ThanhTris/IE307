@@ -31,6 +31,15 @@ test('guest profile opens the live sign-in and link-email routes', async () => {
   expect(navigate.mock.calls).toEqual([['/account/sign-in'], ['/account/link']]);
 });
 
+test('the account screen ends with log out and then delete account, below settings and legal links', async () => {
+  await render(<ProfileScreen user={{ ...guest, isGuest: false }} canDeleteAccount onNavigate={jest.fn()} onHome={jest.fn()} onLogout={jest.fn()} />);
+  const labels = screen.getAllByRole('button').map(node => node.props.accessibilityLabel as string);
+  expect(labels.slice(-2)).toEqual(['Đăng xuất', 'Xóa tài khoản']);
+  expect(labels.indexOf('Giao diện')).toBeLessThan(labels.indexOf('Đăng xuất'));
+  // The chevron is decoration: the row is announced by its name only.
+  expect(screen.getByRole('button', { name: 'Sửa hồ sơ' })).toBeOnTheScreen();
+});
+
 test('logout sheet offers Stay and Logout without a redundant Close button', async () => {
   const logout = jest.fn().mockResolvedValue(true);
   await render(<ProfileScreen user={{ ...guest, isGuest: false }} onNavigate={jest.fn()} onHome={jest.fn()} onLogout={logout} />);

@@ -43,13 +43,13 @@ export function ProfileScreen({ user, account, historySettings, canDeleteAccount
   const accountTitle = <Text accessibilityRole="header" style={[typography.titleMedium, { color: colors.text }]}>Tài khoản</Text>;
   const rowGroupStyle = [styles.rows, { backgroundColor: colors.surface, borderColor: colors.line }];
   const rowDivider = { borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line };
-  const deleteAccountRow = canDeleteAccount ? (
-    <Pressable accessibilityRole="button" accessibilityLabel="Xóa tài khoản" onPress={() => onNavigate('/account/delete-account')} style={styles.row}>
-      <AppIcon name="trash" size={20} color={colors.danger} />
-      <Text style={[typography.bodyBold, styles.rowLabel, { color: colors.danger }]}>Xóa tài khoản</Text>
-      <AppIcon name="next" size={20} color={colors.danger} />
+  // A named row: the chevron is decoration, so TalkBack reads only the label.
+  const row = (label: string, onPress: () => void, divided?: boolean) => (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={[styles.row, divided && rowDivider]}>
+      <Text style={[typography.bodyBold, styles.rowLabel, { color: colors.text }]}>{label}</Text>
+      <AppIcon name="next" size={20} color={colors.muted} />
     </Pressable>
-  ) : null;
+  );
 
   return <ApiFeatureFrame active="profile" title="Cá nhân" onNavigate={onNavigate} onHome={onHome} topBar={header}>
     <Text accessibilityRole="header" style={[typography.titleLarge, { color: colors.text }]}>{guest ? 'Khách' : 'Cá nhân'}</Text>
@@ -65,7 +65,7 @@ export function ProfileScreen({ user, account, historySettings, canDeleteAccount
       {!guest && profile?.ok ? <Text style={[typography.body, styles.center, { color: colors.muted }]}>{profile.data.email}</Text> : null}
       {!guest && profile?.ok === false ? <>
         <Text style={[typography.caption, styles.center, { color: colors.muted }]}>{accountErrorMessage(profile.error)}</Text>
-        <AppButton label="Tải lại email" variant="secondary" colors={colors} onPress={() => {
+        <AppButton label="Tải lại email" variant="text" colors={colors} onPress={() => {
           setProfile(undefined);
           setProfileRequest(value => value + 1);
         }} />
@@ -74,29 +74,26 @@ export function ProfileScreen({ user, account, historySettings, canDeleteAccount
     {guest ? <>
       <Text style={[typography.body, styles.center, { color: colors.muted }]}>Giữ bạn bè và lịch sử khi đổi máy.</Text>
       <AppButton label="Đăng nhập" onPress={() => onNavigate('/account/sign-in')} colors={colors} />
-      <AppButton label="Liên kết email" variant="secondary" onPress={() => onNavigate('/account/link')} colors={colors} />
+      <AppButton label="Liên kết email" variant="text" onPress={() => onNavigate('/account/link')} colors={colors} />
       <Text style={[typography.caption, { color: colors.muted }]}>Bạn vẫn có thể tạo hoặc tham gia phòng với tư cách khách.</Text>
-      {deleteAccountRow ? <>{accountTitle}<View style={rowGroupStyle}>{deleteAccountRow}</View></> : null}
       <ProfileSettings />
     </> : <>
       {accountTitle}
       <View style={rowGroupStyle}>
-        <Pressable accessibilityRole="button" onPress={() => onNavigate('/account/edit-profile')}
-          style={[styles.row, rowDivider]}>
-          <Text style={[typography.bodyBold, styles.rowLabel, { color: colors.text }]}>Sửa hồ sơ</Text>
-          <Text accessible={false} style={[typography.titleMedium, { color: colors.text }]}>›</Text>
-        </Pressable>
-        <Pressable accessibilityRole="button" onPress={() => onNavigate('/account/change-password')}
-          style={[styles.row, canDeleteAccount && rowDivider]}>
-          <Text style={[typography.bodyBold, styles.rowLabel, { color: colors.text }]}>Đổi mật khẩu</Text>
-          <Text accessible={false} style={[typography.titleMedium, { color: colors.text }]}>›</Text>
-        </Pressable>
-        {deleteAccountRow}
+        {row('Sửa hồ sơ', () => onNavigate('/account/edit-profile'), true)}
+        {row('Đổi mật khẩu', () => onNavigate('/account/change-password'))}
       </View>
       {historySettings ? <ProfileSettings history={historySettings} /> : <ProfileSettings />}
     </>}
     <ProfileLegalLinks />
-    {!guest ? <AppButton label="Đăng xuất" variant="secondary" onPress={() => setConfirmLogout(true)} colors={colors} /> : null}
+    {!guest ? <View style={rowGroupStyle}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Đăng xuất" onPress={() => setConfirmLogout(true)} style={styles.row}>
+        <AppIcon name="logout" size={20} color={colors.text} />
+        <Text style={[typography.bodyBold, styles.rowLabel, { color: colors.text }]}>Đăng xuất</Text>
+      </Pressable>
+    </View> : null}
+    {/* Deleting the account is rare and cannot be undone: last on the screen, plain red words. */}
+    {canDeleteAccount ? <AppButton label="Xóa tài khoản" variant="dangerText" onPress={() => onNavigate('/account/delete-account')} colors={colors} /> : null}
     <SheetDialog visible={confirmLogout} title="Đăng xuất?" showClose={false}
       onClose={() => { if (!pending) setConfirmLogout(false); }} colors={colors}>
       <Text style={[typography.body, { color: colors.text }]}>Bạn có thể tiếp tục sử dụng ứng dụng với tài khoản khách</Text>
