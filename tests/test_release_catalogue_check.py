@@ -113,7 +113,7 @@ class ReleaseCatalogueCheckTests(unittest.TestCase):
 
     def test_owner_attestation_covers_only_the_listed_files(self):
         artwork = {'url': 'https://example.test/a.webp', 'usageRights': 'granted', 'license': 'L',
-                   'attribution': 'Ảnh tạo bằng AI (chưa khai công cụ)'}
+                   'attribution': 'Ảnh tạo bằng AI'}
         record = {'dishId': 'd', 'sha256': 'a' * 64, 'reviewBasis': 'owner_attestation', 'reviewedBy': 'Trí',
                   'reviewedAt': '2026-11-29T04:30:00Z', 'reviewEvidence': rc.AI_ATTESTATION_PATH}
         self.assertEqual(rc.ai_problems(artwork, record, {'d': 'a' * 64}), [])

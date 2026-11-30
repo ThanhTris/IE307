@@ -32,3 +32,4 @@ Trí (`ThanhTris`) xác nhận trong chat rằng Tâm và Trí đã duyệt, và
 - Lời xác nhận được ghi lại từ chat của chủ dự án, không phải xác nhận do Tâm tự gửi.
 - Script kiểm đếm riêng số ảnh chưa khai nguồn gốc. Ảnh AI thêm sau phải đủ hồ sơ theo spec, trừ khi có quyết định mới.
 - Bộ dựng và receipt GM-47 nhận ảnh AI qua `--ai-artwork` và đối chiếu SHA-256 với tệp trong repo; việc đối chiếu với tệp trên Storage do bước receipt làm.
+- 2026-11-30: Trí đổi dòng ghi công hiển thị của 79 ảnh này thành "Ảnh tạo bằng AI" (bỏ "(chưa khai công cụ)" vì đọc như ghi chú nội bộ trong app). Việc đổi chữ không bổ sung hồ sơ: công cụ và điều khoản vẫn chưa khai như trên.
