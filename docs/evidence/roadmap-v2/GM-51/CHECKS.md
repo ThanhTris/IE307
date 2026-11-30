@@ -1,29 +1,37 @@
 # GM-51 · Kiểm thử catalogue hosted v1
 
-Ngày 27/11/2026 (ICT). Kiểm trên nhánh `codex/gm-51-hosted-catalogue`, local
-HEAD `6c810ed` cộng patch GM-51 chưa commit, base `origin/main`
-`35c60f1c73ba3276da3bfcb4aeb34684376446bd`. Dataset staging `1.5.0`, SHA
-`83965ae6d50848c58420ac2c99d1ebf5a5ac8b9be1ea8fcf05a2fa31e378bb7f`.
-[Manifest](staging-manifest.json) · [Báo cáo floor JSON](staging-release-floor.json).
+Ngày 30/11/2026 (ICT). Nhánh `codex/gm-51-hosted-catalogue` của [PR #209](https://github.com/ThanhTris/IE307/pull/209) đã tích hợp `origin/main` tại `15ff7b2f7139934dd0f2c84191777bb1e77d9a2f`. Candidate GM-47 `1.4.9`, release GM-51 `1.5.1`, schema DB `0.31.10`.
 
 | AC | Trạng thái | Dữ liệu, lệnh và kết quả |
 | --- | --- | --- |
-| Floor, version, schema, coverage | Pass | `python3 scripts/release_catalogue_check.py --bundle .work/gm51-hosted-release/staging/dishes.json --json .work/gm51-hosted-release/staging/release-floor.json`. 33/33 tiêu chí, 253 món, sáng 68, trưa 100, tối 72, ăn vặt 114. 136 ảnh chụp và 117 minh họa nhóm. |
-| Nguồn mô tả và ảnh | Pass | 253/253 mô tả do nhóm viết và được Tâm rà, 188/188 URL `team_authored_fact_reference` trong report. Bằng chứng checksum 300 WebP ảnh/thumbnail staging lấy từ [run GM-47](https://github.com/ThanhTris/IE307/actions/runs/45837612273). Ngày 27/11/2026 chạy lại verifier công khai, cả 300 object trùng với receipt đã ghim. Giữ nguồn, license và ghi công theo UUID. |
-| Guard, dry-run, hash, QA cũ | Pass | `python3 -m unittest discover -s tests -p test_catalogue_release.py`. Sai đích/confirm, DSN trỏ DB lạ hoặc hạ TLS, hash/manifest/receipt sai đều bị chặn. Dry-run giữ offline. Guard GM-40 và bản demo 39 món được kiểm. |
-| Nạp, readback, kích hoạt và rollback | Pass trên SQL QA | PostgreSQL thật 17.11, Supabase image, container tách mạng; áp 52 migration đến 0066, nạp demo 39 món rồi chạy 0067 lên schema 0.31.10 và kiểm bản demo còn nguyên. Nạp 253 món với `test_only=false`; SHA và count khớp. Lặp cùng release giữ một hàng. Sai active/SHA, ID trùng và lỗi sau kích hoạt đều bị từ chối hoặc rollback nguyên tử. Khôi phục bản cũ và trường hợp trước đó chưa có active. ACL app role và guard bất biến còn hiệu lực. |
-| Tạo phòng từ bundle thật | Pass trên SQL QA | `GM51_QA_CONTAINER=ie307-gm51-local-qa-20261127 python3 -m unittest discover -s tests -p test_catalogue_release.py`. SQL gọi `public.dish_session` bằng role authenticated với hai tài khoản QA. Với 10 và 20 món trên cả bốn bữa, kiểm ACK, join, snapshot và đối chiếu release/hash, số món, UUID duy nhất và bữa. Toàn bộ phòng/tài khoản QA được rollback. |
-| Readback, pool và rollback staging hosted | **Not run** | Trí chạy lệnh operator theo [runbook](../../../data/CATALOGUE_RELEASE.md) sau khi xác nhận migration, project và worker. Cần readback đúng 253/hash và kết quả smoke HTTP bốn bữa. |
-| Bundle/receipt và kích hoạt production | **Not run** | Chờ receipt 300 object của bucket production, SHA production và review staging. |
+| Floor, version, schema, coverage | Pass QA | Bundle dựng từ inventory GM-47 đã merge và receipt giả lập. `release_catalogue_check.py --require-photo-ratio` đạt 49/49, gồm 253 món, 174 ảnh chụp, 79 ảnh AI, 0 minh họa nhóm. Sáng 68, trưa 100, tối 72 và ăn vặt 114. |
+| Nguồn mô tả và hồ sơ ảnh | Pass QA | 253 mô tả do nhóm viết, 188 nguồn `team_authored_fact_reference`. Builder giữ nguồn, quyền và ghi công theo UUID, kiểm hash ảnh AI trong repo theo hồ sơ GM-47 và chuẩn đường dẫn 506 object. |
+| Guard, dry-run, hash, demo cũ | Pass QA | `python3 -m unittest discover -s tests -p test_catalogue_release.py`. Từ chối sai project/TLS, receipt hoặc bundle khác SHA ghim, thiếu ảnh AI, sai đường dẫn, sai checksum và manifest lệch. Dry-run ngoại tuyến và guard GM-40 còn hiệu lực. |
+| Import, readback và rollback SQL | Pass QA | PostgreSQL 17.11 trong container không có mạng. Áp `0001–0014`, nạp demo 39 món, rồi áp `0015_dish_catalogue_hosted.sql`. Migrate giữ active demo. Bundle mới readback đúng SHA và 253 món, nạp lại giữ một hàng, lỗi giữa giao dịch giữ trạng thái trước đó. Kiểm ACL, bất biến, kỳ vọng active và rollback. |
+| Smoke phòng qua SQL | Pass QA | `public.dish_session` chạy với hai tài khoản QA và role `authenticated`. Kiểm 8 ca tạo, join, snapshot với pool 10/20 cho bốn bữa, đúng SHA, số món và UUID duy nhất. Giao dịch thử được rollback. |
+| Readback ảnh staging | Blocked | GET công khai và so byte/SHA cho cả 506 key. Khớp 272/506 object baseline. 234 key tại đường dẫn dự kiến trả HTTP 400, gồm lô 1–2 22, lô 3 54 và AI 158. Verifier GM-47 dừng ở HTTP 400 trên ảnh AI mẫu, với mã `NoSuchKey` trong body trả về của bucket. Chưa sinh receipt staging. |
+| Import, readback, pool và rollback staging hosted | Not run | Trí xử lý ledger theo ADR-032 và chạy [runbook](../../../data/CATALOGUE_RELEASE.md) sau khi có receipt thật. Cần readback 253/hash và smoke HTTP bốn bữa. |
+| Bundle, receipt và kích hoạt production | Not run | Cần receipt riêng từ bucket production và review kết quả staging. |
 
-SQL chạy trực tiếp trên PostgreSQL trong container tách mạng. Lớp HTTP hosted,
-GoTrue và JWT thật chưa nằm trong kết quả QA. Review cuối và trạng thái Done
-trên Project do Trí xác nhận.
+Receipt QA được dựng từ SHA đã có trong hồ sơ ảnh để kiểm logic offline.
+SHA bundle trên fixture thử nghiệm là
+`c71f0f6eef93db42971e83e8c2dc91fbd4462a3a7c092ec274f5a72522ad94ba`.
+Các artifact staging `1.5.0` cũ nằm trong [revision trước](https://github.com/ThanhTris/IE307/tree/27475aabba84bed9a167cadcae0c7dfa668a3e30/docs/evidence/roadmap-v2/GM-51).
 
-Đã chạy `python3 scripts/validate_repository.py`, `python3 scripts/task_readiness.py --check-docs`,
-`git diff --check` và toàn suite `python3 -m unittest discover -s tests -p 'test_*.py'`
-(750 test, 6 skip theo cấu hình). Lượt GM-51 chạy riêng trên container QA đạt 8/8 test. Migration 0067 trong lượt này có SHA-256 `0aa55204aa1e8f1b970a86ef23af12e2d6ad058f75164e72af8870b483fafacc`.
-Merge checker với `--gate merge --base-ref origin/main --verify-outputs` trả
-`READY_FOR_MERGE_REVIEW` lúc 14:50 ICT. Bốn merge commit đầu vào là ancestor
-của đúng SHA main trên GitHub. Kết quả này ghi nhận dependency và artifact.
-Hai hàng hosted trong bảng vẫn chờ nghiệm thu.
+## Lệnh và bằng chứng
+
+Trên container PostgreSQL Supabase `17.11.0.004` có nhãn `ie307.gm51=disposable-qa`,
+tắt mạng và áp `0001–0014`, đặt `GM51_QA_CONTAINER` và chạy
+`python3 -m unittest discover -s tests -p test_catalogue_release.py -v`.
+GM-51 đạt 9/9 ca. Migration `0015` có SHA-256
+`ce94da9f066903ffba96b163839853f0c6a93da9e333baf256ab439bcede455b`.
+
+Ngày 30/11/2026 lúc 09:12 ICT, `python3 scripts/task_readiness.py --task GM-51 --gate merge --base-ref origin/main --verify-outputs`
+trả `READY_FOR_MERGE_REVIEW` trên Project thật. Gate xác nhận dependency và file đầu ra.
+Hai ca hosted vẫn cần bằng chứng thực thi trên revision này và Trí review.
+
+Validator repository, task indexes và `git diff --check` đạt. Toàn bộ suite
+chạy 760 ca, 6 skip theo môi trường, 2 ca lỗi vì `docs/testing/TEST_CASES.md`
+và `TRACEABILITY.md` đã lệch với tập test mobile trên target. Xác nhận lại
+`python3 scripts/test_cases.py --check-docs` trên archive sạch của
+`15ff7b2f` cũng báo hai file này stale.

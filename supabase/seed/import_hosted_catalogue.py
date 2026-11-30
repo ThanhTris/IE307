@@ -11,14 +11,17 @@ import sys
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from import_gm18_catalogue import cards, release_id, upstream
-from gm47_release_editorial import FACT_REFERENCE, build as editorial_build, gm41
+from gm47_release_editorial import (
+    AI_ARTWORK, FACT_REFERENCE, build as editorial_build, gm41, load_artwork,
+)
 from release_catalogue_check import evaluate
 
 dc = gm41.dc
-VERSION = '1.5.0'
-UPSTREAM_VERSION = '1.4.5'
-STAGING_RECEIPT_SHA = 'bc18830451f29c6ede9dd1b0979139a6b5062f1ea5bb528f4e3d0ecdbd0b1617'
-STAGING_UPSTREAM_SHA = '2ec58cdcc81aba6df84656e5431d5e0465a40ffcf3e53ff8d61039db60cf5304'
+VERSION = '1.5.1'
+UPSTREAM_VERSION = '1.4.9'
+ADDITIONS = AI_ARTWORK.with_name('photo-additions-batch3-2026-11-28.json')
+STORAGE_OBJECT_COUNT = 506
+STAGING_UPSTREAM_SHA = 'b8fad7ec821554d30acf9c8dcbfca572102651b24dbc00560f2b12af04d87840'
 PROJECTS = {'staging': 'cijknqhnmzdsturkzyiz', 'production': 'ijkuoizconywuddokdhh'}
 MEALS = ('breakfast', 'lunch', 'dinner', 'snack')
 TABLE = 'dish_v3_private.catalogues'
@@ -34,19 +37,28 @@ def literal(value):
     return 'null::text' if value is None else upstream.food.literal(value)
 
 
-def build(target, receipt_bytes):
+def build(target, receipt_bytes, expected_receipt_sha):
     receipt_sha = dc.sha(receipt_bytes)
-    if target == 'staging' and receipt_sha != STAGING_RECEIPT_SHA:
-        raise ValueError('Staging receipt must match the reviewed GM-47 artifact')
+    if receipt_sha != expected_receipt_sha:
+        raise ValueError('Storage receipt must match the pinned SHA-256 for this release')
     receipt = json.loads(receipt_bytes)
     bucket = f'https://{PROJECTS[target]}.supabase.co/storage/v1/object/public/dish-images'
     if (receipt['bucketPublicUrl'] != bucket or receipt['candidateDatasetVersion'] != UPSTREAM_VERSION
-            or len(receipt['objects']) != 300):
-        raise ValueError('Expected the target bucket and all 300 GM-47 image objects')
-    bundle, report = editorial_build(storage_receipt=receipt)
+            or len(receipt['objects']) != STORAGE_OBJECT_COUNT):
+        raise ValueError(f'Expected the target bucket and all {STORAGE_OBJECT_COUNT} GM-47 image objects')
+    for asset in receipt['objects']:
+        object_key = asset['objectKey']
+        # The photos are in the bucket root. Thumbnails and AI pairs keep their reviewed paths.
+        stored_key = object_key.removeprefix('images/')
+        if asset.get('storedObjectKey', object_key) != stored_key:
+            raise ValueError(f'Unexpected Storage path for {object_key}')
+    bundle, report = editorial_build(
+        artwork=load_artwork(ADDITIONS), storage_receipt=receipt,
+        ai_artwork=dc.load_json(AI_ARTWORK),
+    )
     upstream_sha = report['candidateSha256']
     if target == 'staging' and upstream_sha != STAGING_UPSTREAM_SHA:
-        raise ValueError('Staging input differs from the reviewed GM-47 bundle')
+        raise ValueError('Staging input differs from the reviewed GM-47 candidate')
 
     dishes = bundle['entities']['dishes']
     dish_ids = {dish['id'] for dish in dishes}
@@ -83,18 +95,19 @@ def build(target, receipt_bytes):
         'storageObjectCount': len(receipt['objects']),
         'descriptionRights': {'basis': FACT_REFERENCE, 'references': len(rights), 'dishes': len(reviewed)},
         'coverage': report['coverage'],
-        'photos': len(dishes) - report['linkedIllustrations'],
+        'photos': sum(asset['kind'] == 'photo' for asset in report['linkedArtwork'].values()),
+        'aiImages': report['linkedAiImages'],
         'illustrations': report['linkedIllustrations'],
     }
     return raw, manifest, report
 
 
-def verify_bundle(target, input_path, manifest_path, receipt_path, expected_sha):
-    raw, manifest, _ = build(target, receipt_path.read_bytes())
+def verify_bundle(target, input_path, manifest_path, receipt_path, expected_sha, expected_receipt_sha):
+    raw, manifest, _ = build(target, receipt_path.read_bytes(), expected_receipt_sha)
     if (expected_sha != manifest['bundleSha256'] or input_path.read_bytes() != raw
             or dc.load_json(manifest_path) != manifest):
         raise ValueError('Bundle, manifest or pinned SHA differs from the approved inputs')
-    check = evaluate(input_path)
+    check = evaluate(input_path, require_photo_ratio=True)
     if not check['pass'] or input_path.read_bytes() != raw:
         raise ValueError('Release catalogue floor failed or bundle changed during validation')
     return json.loads(raw), manifest
@@ -140,7 +153,7 @@ def psql(target, sql):
         raise RuntimeError('psql unavailable or timed out; read back the active release before retrying') from None
     if result.returncode:
         message = next((code for code in ERROR_CODES if 'ERROR:  ' + code in result.stderr), None)
-        raise RuntimeError(message or 'Database command failed; verify TLS, access and migration 0067') from None
+        raise RuntimeError(message or 'Database command failed; verify TLS, access and migration 0015') from None
     return json.loads(result.stdout)
 
 
@@ -206,6 +219,7 @@ def main(argv):
     parser.add_argument('operation', choices=('hosted-build', 'hosted-import', 'hosted-readback', 'hosted-rollback'))
     parser.add_argument('--target', choices=PROJECTS, required=True)
     parser.add_argument('--storage-receipt', type=Path)
+    parser.add_argument('--receipt-sha256', help='Pinned SHA-256 of the public Storage verification receipt')
     parser.add_argument('--output', type=Path)
     parser.add_argument('--input', type=Path)
     parser.add_argument('--manifest', type=Path)
@@ -224,13 +238,13 @@ def main(argv):
         if (args.apply or args.operation == 'hosted-readback') and args.confirm_project != project:
             raise ValueError('Confirm the exact project ref with --confirm-project')
         if args.operation == 'hosted-build':
-            if not args.output or not args.storage_receipt:
-                raise ValueError('--output and --storage-receipt required')
-            raw, manifest, report = build(target, args.storage_receipt.read_bytes())
+            if not all((args.output, args.storage_receipt, args.receipt_sha256)):
+                raise ValueError('--output, --storage-receipt and --receipt-sha256 required')
+            raw, manifest, report = build(target, args.storage_receipt.read_bytes(), args.receipt_sha256)
             args.output.mkdir(parents=True, exist_ok=True)
             bundle_path = args.output / 'dishes.json'
             bundle_path.write_bytes(raw)
-            floor = evaluate(bundle_path)
+            floor = evaluate(bundle_path, require_photo_ratio=True)
             if not floor['pass']:
                 raise ValueError('Release catalogue floor failed')
             for name, document in (
@@ -246,9 +260,11 @@ def main(argv):
             expected = reference(args.expect_active_id, args.expect_active_sha)
             bundle = None
             if args.operation == 'hosted-import':
-                if not all((args.input, args.manifest, args.storage_receipt, args.sha256)):
-                    raise ValueError('--input, --manifest, --storage-receipt and --sha256 required')
-                bundle, manifest = verify_bundle(target, args.input, args.manifest, args.storage_receipt, args.sha256)
+                if not all((args.input, args.manifest, args.storage_receipt, args.sha256, args.receipt_sha256)):
+                    raise ValueError('--input, --manifest, --storage-receipt, --receipt-sha256 and --sha256 required')
+                bundle, manifest = verify_bundle(
+                    target, args.input, args.manifest, args.storage_receipt, args.sha256, args.receipt_sha256,
+                )
                 desired = manifest['releaseId'], manifest['bundleSha256']
             else:
                 desired = reference(args.release_id, args.sha256)

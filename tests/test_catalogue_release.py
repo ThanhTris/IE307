@@ -10,17 +10,33 @@ import tempfile
 import unittest
 from unittest.mock import patch
 import uuid
+from hashlib import sha256
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'supabase/seed'))
 from import_hosted_catalogue import (
-    MEALS, PROJECTS, build, connection_env, main, readback_sql, switch_sql, upstream,
-    verify_bundle,
+    ADDITIONS, AI_ARTWORK, MEALS, PROJECTS, UPSTREAM_VERSION, build, connection_env, dc,
+    load_artwork, main, readback_sql, switch_sql, upstream, verify_bundle,
 )
 
-RECEIPT = ROOT / 'supabase/seed/catalogue/hosted-v1/staging-storage-receipt.json'
-STAGING_SHA = '83965ae6d50848c58420ac2c99d1ebf5a5ac8b9be1ea8fcf05a2fa31e378bb7f'
+FIXTURE_BUNDLE_SHA = 'c71f0f6eef93db42971e83e8c2dc91fbd4462a3a7c092ec274f5a72522ad94ba'
 COVERAGE = dict(zip(MEALS, (68, 100, 72, 114)))
+
+
+def fixture_receipt(target='staging'):
+    # Exercise the actual reviewed inventory offline. This does not verify public Storage.
+    bucket = f'https://{PROJECTS[target]}.supabase.co/storage/v1/object/public/dish-images'
+    inventory = load_artwork(ADDITIONS)['images'] + dc.load_json(AI_ARTWORK)['images']
+    objects = [
+        {'objectKey': asset['objectKey'], 'storedObjectKey': asset['objectKey'].removeprefix('images/'),
+         'sha256': asset['sha256']}
+        for row in sorted(inventory, key=lambda item: item['dishId'])
+        for asset in (row, row['thumbnail'])
+    ]
+    return dc.encoded({
+        'bucketPublicUrl': bucket, 'candidateDatasetVersion': UPSTREAM_VERSION,
+        'checkedAt': '2026-11-30T00:00:00Z', 'objects': objects,
+    })
 
 
 class CatalogueReleaseTest(unittest.TestCase):
@@ -29,60 +45,86 @@ class CatalogueReleaseTest(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(temp.cleanup)
         cls.directory = Path(temp.name)
+        cls.receipt = cls.directory / 'fixture-storage-receipt.json'
+        raw = fixture_receipt()
+        cls.receipt.write_bytes(raw)
+        cls.receipt_sha = sha256(raw).hexdigest()
         with contextlib.redirect_stdout(io.StringIO()):
-            main(['hosted-build', '--target', 'staging', '--storage-receipt', str(RECEIPT),
+            main(['hosted-build', '--target', 'staging', '--storage-receipt', str(cls.receipt), '--receipt-sha256', cls.receipt_sha,
                   '--output', str(cls.directory)])
         cls.input = cls.directory / 'dishes.json'
         cls.manifest = cls.directory / 'manifest.json'
 
     def test_release_gates(self):
-        bundle, manifest = verify_bundle('staging', self.input, self.manifest, RECEIPT, STAGING_SHA)
+        bundle, manifest = verify_bundle('staging', self.input, self.manifest, self.receipt, FIXTURE_BUNDLE_SHA, self.receipt_sha)
         self.assertEqual(bundle['usageScope'], 'production')
         self.assertFalse(bundle['fixtureOnly'])
         self.assertFalse(manifest['testOnly'])
         self.assertEqual(manifest['counts']['dishes'], 253)
-        self.assertEqual((manifest['photos'], manifest['illustrations']), (136, 117))
+        self.assertEqual((manifest['photos'], manifest['aiImages'], manifest['illustrations']), (174, 79, 0))
+        self.assertEqual(manifest['storageObjectCount'], 506)
+        receipt = json.loads(self.receipt.read_bytes())
+        receipt['checkedAt'] = '2026-11-30T01:00:00Z'
+        raw = dc.encoded(receipt)
+        _, rechecked_manifest, _ = build('staging', raw, sha256(raw).hexdigest())
+        self.assertEqual(rechecked_manifest['bundleSha256'], manifest['bundleSha256'])
+        self.assertNotEqual(rechecked_manifest['storageReceiptSha256'], manifest['storageReceiptSha256'])
         self.assertEqual(manifest['descriptionRights']['references'], 188)
         self.assertEqual(manifest['descriptionRights']['dishes'], 253)
         self.assertEqual({meal: item['dishes'] for meal, item in manifest['coverage'].items()}, COVERAGE)
         floor = json.loads((self.directory / 'release-floor.json').read_bytes())
         self.assertTrue(floor['pass'])
-        self.assertEqual(len(floor['checks']), 33)
+        self.assertEqual(len(floor['checks']), 49)
         self.assertTrue(all(item['pass'] for item in floor['checks']))
         with self.assertRaises(ValueError):
             upstream.candidate(self.input)
 
     def test_rejects_wrong_hash_tampered_bundle_manifest_and_receipt(self):
         with self.assertRaises(ValueError):
-            verify_bundle('staging', self.input, self.manifest, RECEIPT, '0' * 64)
+            verify_bundle('staging', self.input, self.manifest, self.receipt, '0' * 64, self.receipt_sha)
         altered_bundle = self.directory / 'altered-dishes.json'
         altered_bundle.write_bytes(self.input.read_bytes() + b' ')
         with self.assertRaises(ValueError):
-            verify_bundle('staging', altered_bundle, self.manifest, RECEIPT, STAGING_SHA)
+            verify_bundle('staging', altered_bundle, self.manifest, self.receipt, FIXTURE_BUNDLE_SHA, self.receipt_sha)
         altered_manifest = self.directory / 'altered-manifest.json'
         altered_manifest.write_text('{}', encoding='utf-8')
         with self.assertRaises(ValueError):
-            verify_bundle('staging', self.input, altered_manifest, RECEIPT, STAGING_SHA)
-        for target, raw in [('staging', RECEIPT.read_bytes() + b' '), ('production', RECEIPT.read_bytes())]:
-            with self.subTest(target=target), self.assertRaises(ValueError):
-                build(target, raw)
+            verify_bundle('staging', self.input, altered_manifest, self.receipt, FIXTURE_BUNDLE_SHA, self.receipt_sha)
+        raw = self.receipt.read_bytes()
+        with self.assertRaisesRegex(ValueError, 'pinned SHA-256'):
+            build('staging', raw + b' ', self.receipt_sha)
+        with self.assertRaisesRegex(ValueError, 'target bucket'):
+            build('production', raw, self.receipt_sha)
 
     def test_production_requires_own_bucket_and_complete_hashes(self):
         # Offline wiring only. No claim of uploads or publicly verified production images.
-        receipt = json.loads(RECEIPT.read_bytes())
-        receipt['bucketPublicUrl'] = receipt['bucketPublicUrl'].replace(PROJECTS['staging'], PROJECTS['production'])
-        raw, manifest, _ = build('production', json.dumps(receipt).encode())
-        self.assertNotEqual(manifest['bundleSha256'], STAGING_SHA)
+        receipt = fixture_receipt('production')
+        raw, manifest, _ = build('production', receipt, sha256(receipt).hexdigest())
+        self.assertNotEqual(manifest['bundleSha256'], FIXTURE_BUNDLE_SHA)
         self.assertIn(PROJECTS['production'].encode(), raw)
         self.assertNotIn(PROJECTS['staging'].encode(), raw)
-        receipt['objects'][0]['sha256'] = '0' * 64
-        with self.assertRaises(ValueError):
-            build('production', json.dumps(receipt).encode())
+
+    def test_receipt_rejects_missing_ai_object_wrong_sha_and_wrong_path(self):
+        for field, value, pattern in (
+            ('sha256', '0' * 64, 'verified AI image pair'),
+            ('storedObjectKey', 'other/invalid.webp', 'Unexpected Storage path'),
+            (None, None, '506 GM-47 image objects'),
+        ):
+            with self.subTest(field=field):
+                receipt = json.loads(self.receipt.read_bytes())
+                row = next(item for item in receipt['objects'] if item['objectKey'].startswith('ai-images/'))
+                if field is None:
+                    receipt['objects'].remove(row)
+                else:
+                    row[field] = value
+                raw = dc.encoded(receipt)
+                with self.assertRaisesRegex(ValueError, pattern):
+                    build('staging', raw, sha256(raw).hexdigest())
 
     def test_dry_run_and_wrong_confirmation_never_connect(self):
         args = [
-            'hosted-import', '--target', 'staging', '--storage-receipt', str(RECEIPT),
-            '--input', str(self.input), '--manifest', str(self.manifest), '--sha256', STAGING_SHA,
+            'hosted-import', '--target', 'staging', '--storage-receipt', str(self.receipt), '--receipt-sha256', self.receipt_sha,
+            '--input', str(self.input), '--manifest', str(self.manifest), '--sha256', FIXTURE_BUNDLE_SHA,
             '--expect-active-id', 'none',
         ]
         with patch('import_hosted_catalogue.psql') as psql, contextlib.redirect_stdout(io.StringIO()) as stdout:
@@ -95,8 +137,8 @@ class CatalogueReleaseTest(unittest.TestCase):
 
     def test_hosted_apply_verifies_readback(self):
         args = [
-            'hosted-import', '--target', 'staging', '--storage-receipt', str(RECEIPT),
-            '--input', str(self.input), '--manifest', str(self.manifest), '--sha256', STAGING_SHA,
+            'hosted-import', '--target', 'staging', '--storage-receipt', str(self.receipt), '--receipt-sha256', self.receipt_sha,
+            '--input', str(self.input), '--manifest', str(self.manifest), '--sha256', FIXTURE_BUNDLE_SHA,
             '--expect-active-id', 'none', '--apply', '--confirm-project', PROJECTS['staging'],
         ]
         with patch('import_hosted_catalogue.psql', return_value=None) as psql:
@@ -159,12 +201,13 @@ class CatalogueReleaseSQLTest(unittest.TestCase):
         previous = upstream.release_id(previous_data), previous_sha
         empty = (None, None)
         qa_seed = upstream.import_sql(previous_data, previous_sha, activate=True)
-        raw, manifest, _ = build('staging', RECEIPT.read_bytes())
+        receipt_bytes = fixture_receipt()
+        raw, manifest, _ = build('staging', receipt_bytes, sha256(receipt_bytes).hexdigest())
         bundle = json.loads(raw)
         desired = manifest['releaseId'], manifest['bundleSha256']
         sql = switch_sql(desired, previous, bundle=bundle, target='staging')
 
-        # Prepare a fresh isolated DB with migrations through 0066 before this test.
+        # Prepare a fresh isolated DB with the consolidated migrations 0001–0014.
         self.assertEqual(query(readback_sql()), 'null')
         self.assertEqual(query("select count(*) from dish_v3_private.catalogues;"), '0')
         releases = ','.join(upstream.food.literal(item[0]) for item in (previous, desired))
@@ -173,7 +216,7 @@ class CatalogueReleaseSQLTest(unittest.TestCase):
         before = json.loads(query(readback_sql()))
         self.assertEqual((before['releaseId'], before['sourceSha256'], before['testOnly']), (*previous, True))
         query(sql, 'catalogues_test_only_check')
-        migration = ROOT / 'supabase/migrations/0067_gm51_hosted_catalogue.sql'
+        migration = ROOT / 'supabase/migrations/0015_dish_catalogue_hosted.sql'
         query(migration.read_text(encoding='utf-8'))
         self.assertEqual(before, json.loads(query(readback_sql())))
         self.assertEqual(query("select contract_id from public.schema_versions where schema_version='0.31.10';"),
@@ -187,7 +230,7 @@ class CatalogueReleaseSQLTest(unittest.TestCase):
 
         receipt = json.loads(query(sql))
         self.assertEqual(receipt, {
-            'releaseId': desired[0], 'sourceSha256': STAGING_SHA, 'testOnly': False,
+            'releaseId': desired[0], 'sourceSha256': FIXTURE_BUNDLE_SHA, 'testOnly': False,
             'active': True, 'count': 253, 'coverage': COVERAGE,
         })
         self.assertEqual(receipt, json.loads(query(readback_sql())))
