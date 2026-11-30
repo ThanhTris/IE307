@@ -8,7 +8,7 @@ import {
   type LocationPermissionStatus,
 } from '../../context/services/location/types';
 import { calculateDistanceM } from '../../context/services/location/geoAndTimeMath';
-import { NativeLocationAdapter } from '../../context/services/location/NativeLocationAdapter';
+import { createDefaultLocationAdapter } from '../../context/services/location/LocationService';
 import { MockLocationAdapter } from '../../context/services/location/MockLocationAdapter';
 import type { NearbyPlace, NearbyState, NearbyStatus } from './resultPresentation';
 import type { FetchNearbyPlacesParams } from './resultRepository';
@@ -79,6 +79,7 @@ export interface PlacesRepository {
 
 const DEFAULT_PLACES_RADIUS_M = 5000;
 const DEFAULT_MAX_PLACES = 5;
+const POSITION_TIMEOUT_MS = 12_000;
 const GOOGLE_PLACES_API_URL = 'https://places.googleapis.com/v1/places:searchText';
 const SIMULATED_ATTRIBUTION = 'Dữ liệu mô phỏng trên máy ảo AVD · Google Places thật cần billing key';
 const GOOGLE_ATTRIBUTION = 'Dữ liệu quán từ Google Places API';
@@ -121,7 +122,8 @@ export class LivePlacesRepository implements PlacesRepository {
     this.config = options.config ?? {};
     this.locationAdapter =
       options.locationAdapter ??
-      (this.config.isDevSimulated ? new MockLocationAdapter('granted') : new NativeLocationAdapter());
+      // The default adapter passes expo-location in; a bare NativeLocationAdapter can never read a position.
+      (this.config.isDevSimulated ? new MockLocationAdapter('granted') : createDefaultLocationAdapter());
   }
 
   async getLocationPermission(): Promise<LocationPermissionStatus> {
@@ -232,8 +234,15 @@ export class LivePlacesRepository implements PlacesRepository {
 
     // Permission granted: acquire coordinates
     let coords: LocationCoordinates | null = null;
+    let positionTimer: ReturnType<typeof setTimeout> | undefined;
     try {
-      coords = await this.locationAdapter.getCurrentCoordinates();
+      // A phone with no fix can leave this pending for good, and the result actions stay disabled while it is.
+      coords = await Promise.race([
+        this.locationAdapter.getCurrentCoordinates(),
+        new Promise<never>((_resolve, reject) => {
+          positionTimer = setTimeout(() => reject(new Error('GPS_POSITION_TIMEOUT')), POSITION_TIMEOUT_MS);
+        }),
+      ]);
     } catch {
       if (!isCurrent()) return { ok: false, error: { messageKey: 'CONTEXT_CHANGED' } };
       return {
@@ -246,6 +255,8 @@ export class LivePlacesRepository implements PlacesRepository {
           fetchedAt: new Date().toISOString(),
         },
       };
+    } finally {
+      clearTimeout(positionTimer);
     }
 
     if (!isCurrent()) {
