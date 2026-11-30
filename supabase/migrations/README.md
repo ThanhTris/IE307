@@ -22,6 +22,13 @@ lịch sử; Supabase CLI không áp thư mục đó.
 | `0013_app_release_support.sql` | Cổng phiên bản tối thiểu và báo lỗi từ app |
 | `0014_reference_data.sql` | Dữ liệu nền: sổ schema_versions và cấu hình mặc định |
 
+Các file thêm sau bản gộp (không thuộc phép so baseline):
+
+| File | Chức năng |
+| --- | --- |
+| `0015_history_hide_per_member.sql` | Xóa một bữa trong Lịch sử chỉ ẩn ở người xóa (xóa mềm); thành viên khác vẫn giữ |
+| `0016_results_enable_new_sessions.sql` | Bật tạo phòng theo hợp đồng hiện hành, để database dựng mới tạo được phòng |
+
 ## Sau khi pull bản gộp (một lần)
 
 Database local dựng từ bộ cũ vẫn giữ sổ migration 0001–0070, nên Supabase CLI không áp được bộ mới lên đó.
@@ -40,7 +47,7 @@ Không chạy `db push` lên `gcd-staging`/`gcd-production` cho tới khi hai pr
 
 ## Thay đổi sau này
 
-- Thêm file mới nối tiếp số cuối, tên theo chức năng, ví dụ `0015_voting_<việc>.sql`. Không chèn số ở giữa.
+- Thêm file mới nối tiếp số cuối, tên theo chức năng, ví dụ `0017_voting_<việc>.sql`. Không chèn số ở giữa.
 - Khi đã áp lên Supabase hosted đang phục vụ app trên store, không sửa file đã áp. Migration mới phải
   tương thích với app bản cũ hoặc đi kèm cổng phiên bản tối thiểu (GM-54).
 - Hàm có nhiều lớp bọc (ví dụ `dish_session_before_gm44`) vẫn giữ tên, vì phiên cũ đã ghim vào chúng.

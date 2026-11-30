@@ -37,6 +37,17 @@ class MigratedDefinitions:
                 else:
                     self.bodies[name] = body
 
+    def apply_forward_migrations(self, after=14):
+        """Files added after the ADR-032 baseline redefine functions on top of it; replay them too."""
+        pattern = re.compile(r'create or replace function ([\w.]+)\(.*?\bas\s+(\$\w*\$)(.*?)\2;', re.I | re.S)
+        for path in sorted((ROOT / 'supabase/migrations').glob('*.sql')):
+            if int(path.name[:4]) <= after:
+                continue
+            sql = path.read_text(encoding='utf-8')
+            self.versions.update(re.findall(r"\(\s*'([0-9]+\.[0-9]+\.[0-9]+)'\s*,", sql))
+            for name, _, body in pattern.findall(sql):
+                self.bodies[name.lower()] = body
+
     def psql(self, query):
         if 'to_regclass' in query:
             return 't'
@@ -63,8 +74,10 @@ class WorkerSourceVersionsTests(unittest.TestCase):
 
     def test_consolidated_files_match_the_replayed_history(self):
         # A database built from the ADR-032 set is checked against the active files; its function
-        # bodies must equal the ones replayed independently from the archived history.
+        # bodies must equal the ones replayed independently from the archived history, then the later files.
         database = MigratedDefinitions(9999, ledger_name='foundation')
+        database.apply_forward_migrations()
+        self.assertIn('0.35.0', database.versions)
         self.assertEqual(worker.detect_source_set(database), 'baseline')
         self.assertTrue(worker.verify(database))
         self.assertIn('public.dish_session_before_gm46', database.checked)

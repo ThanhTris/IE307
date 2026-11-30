@@ -520,6 +520,16 @@ expectOk(await api(h,'deleteHistory',{requestId:requestId('delete-personal'),his
 pass('deleted payload receipt survives','1',sql("select count(*) from gm06_canonical.history_receipts where result_id='"+hr.resultId+"' and scope='personal' and owner_user_id='"+h.id+"'"));
 pass('reconnect does not recreate history',false,expectOk(await api(h,'history'),'history after delete').items.some(i=>i.historyId===personal.historyId));
 pass('deleted history does not affect terminal',hr,await result(h,historyRoom));
+// 0015 soft delete: the app's delete_history hides a group meal only for the person who deleted it.
+const hideGroup={requestId:requestId('hide-group'),history_id:group.historyId};
+const hiddenAck=await legacyRpc(m,'delete_history',hideGroup);expectOk(hiddenAck,'member deletes the group meal');
+pass('the deleter no longer sees the group meal',false,expectOk(await api(m,'history'),'member after delete').items.some(i=>i.historyId===group.historyId));
+pass('the other member keeps the group meal',true,expectOk(await api(h,'history'),'host after delete').items.some(i=>i.historyId===group.historyId));
+pass('the shared group row stays stored','1',sql("select count(*) from gm06_canonical.histories where history_id='"+group.historyId+"'"));
+pass('the delete is recorded for the deleter only','1',sql("select count(*) from gm21_private.canonical_history_hidden where history_id='"+group.historyId+"' and user_id='"+m.id+"'"));
+pass('repeating the delete replays the same answer',hiddenAck,await legacyRpc(m,'delete_history',hideGroup));
+expectOk(await api(m,'deleteHistory',{requestId:requestId('hide-group-again'),historyId:group.historyId}),'deleting it again is a no-op');
+pass('a second delete changes nothing for others',true,expectOk(await api(h,'history'),'host after second delete').items.some(i=>i.historyId===group.historyId));
 await consent(m,'group',false);
 pass('group revoke hides history live',false,expectOk(await api(h,'history'),'history after revoke').items.some(i=>i.historyId===group.historyId));
 // Operational room cleanup leaves retained canonical projection available via history.
@@ -550,7 +560,14 @@ if(withHistoryNames){
  const deletionRequest={requestId:requestId('delete-group'),historyId:deletableGroup.historyId};
  const deletion=expectOk(await api(historyHost,'deleteHistory',deletionRequest),'group history delete');
  pass('GM-42 group delete replay keeps the same ACK',deletion,expectOk(await api(historyHost,'deleteHistory',deletionRequest),'group history replay'));
- pass('GM-42 group delete physically removes the snapshot','0',sql("select count(*) from gm42_private.history_names where history_id='"+deletableGroup.historyId+"'"));
+ // 0015: the host's delete only hides it for the host, so the other member keeps the entry with its names.
+ const keptForMember=expectOk(await api(historyMember,'history'),'member after group delete').items.find(i=>i.historyId===deletableGroup.historyId);
+ pass('GM-42 group delete keeps the entry and names for the other member',[false,true,'1'],[
+  expectOk(await api(historyHost,'history'),'host after group delete').items.some(i=>i.historyId===deletableGroup.historyId),
+  Object.hasOwn(keptForMember??{},'participants'),
+  sql("select count(*) from gm42_private.history_names where history_id='"+deletableGroup.historyId+"'")]);
+ pass('GM-42 hidden group entry also drops the roster from the deleter\'s personal entry',[['personal',false]],
+  expectOk(await api(historyHost,'history'),'host personal after group delete').items.filter(i=>i.roomId===deletable.id).map(i=>[i.scope,Object.hasOwn(i,'participants')]));
  const expiring=await room(historyPair);await send(historyHost,expiring,()=> 'WANT');await send(historyMember,expiring,()=> 'WANT');await allWait(expiring);
  const expiringGroup=expectOk(await api(historyHost,'history'),'group before expiry').items.find(i=>i.roomId===expiring.id&&i.scope==='group');
  sql("begin; update public.consents set expires_at=clock_timestamp(),version=version+1 where id in (select consent_id from gm06_canonical.history_audience where history_id='"+expiringGroup.historyId+"'); select gm17_private.cleanup(); commit;");

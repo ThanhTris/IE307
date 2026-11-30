@@ -4,6 +4,7 @@ import sys
 import hashlib
 import re
 import gm20_canonical_check as qa
+from dish_policy_worker import current_definitions
 
 qa.OUTPUT=qa.ROOT/'.work/gm21-canonical'
 qa.PRIVATE=qa.OUTPUT/'runtime.private.json'
@@ -15,8 +16,12 @@ def verify_consumer(db):
     functions=re.findall(r'create function ([a-z0-9_.]+)\(.*? as \$\$(.*?)\$\$;',source,re.S)
     if len(functions)!=6:
         raise RuntimeError('GM21_FUNCTION_INVENTORY_MISMATCH')
+    latest=current_definitions()
     for name,body in functions:
         schema,function=name.split('.')
+        # A function redefined after the baseline (for example by 0015) is checked against that newer source.
+        if latest.get(name.lower(),body).replace('\r\n','\n')!=body.replace('\r\n','\n'):
+            body=latest[name.lower()]
         # PostgreSQL preserves the migration file's platform line endings in
         # prosrc. Normalize CRLF/CR to LF before comparing with Python's
         # universal-newline text read, otherwise Windows reports false drift.

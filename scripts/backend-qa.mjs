@@ -712,10 +712,12 @@ async function doStart(runId, ports, gmailSmtp, releaseBundle) {
     const catalogues = await stageAndSeedCatalogues(state);
     if (releaseBundle) catalogues.release = await seedReleaseBundle(state, releaseBundle);
     state.phase = 'catalogues-seeded'; await saveJson(state.stateFile, state);
-    // ADR-021: new GM-07.B-supplement sessions are gated by a private flag that defaults off.
-    // The app creates rooms through the supplement contract, so this owned QA database enables it.
+    // The app creates rooms through the GM-07.B-supplement contract. Migration 0016 enables it, so QA does not turn
+    // it on itself: a fresh database that cannot create rooms must show here, as it would on hosted.
     await assertQaOwnership(state);
-    await psql(state, 'update gm20_canonical_private.configuration set allow_new_sessions=true where singleton;', 'QA_SUPPLEMENT_CREATION_ENABLE_FAILED');
+    if ((await psql(state, 'select allow_new_sessions::text from gm20_canonical_private.configuration where singleton;', 'QA_SUPPLEMENT_CREATION_READ_FAILED')).trim() !== 'true') {
+      throw new Error('QA_SUPPLEMENT_CREATION_DISABLED');
+    }
     const manifest = await sealManifest(state, status, catalogues);
     state.phase = 'manifest-sealed'; await saveJson(state.stateFile, state);
     await spawnWorker(state);
