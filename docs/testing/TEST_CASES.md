@@ -1007,8 +1007,8 @@ Tổng cộng 194 test case, 15 module.
 - **Tiền điều kiện:** Phòng có kết quả DECIDED.
 - **Các bước:**
   1. Mở màn kết quả.
-- **Kết quả mong đợi:** Hiện winner, tối đa 3 món trên bục kèm điểm và giá (nếu có).
-- **Tự động hóa:** `mobile/tests/component/liveDishResultScreen.test.tsx::renders DECIDED result with Top 3 podium, winner and price`, `mobile/tests/component/dishResultPodium.test.tsx::podium %s shows one dish on each pedestal, in server order`
+- **Kết quả mong đợi:** Hiện winner, tối đa 3 món trên bục kèm điểm. Màn kết quả không có dòng giá; giá hiện ở góc ảnh thẻ bình chọn.
+- **Tự động hóa:** `mobile/tests/component/liveDishResultScreen.test.tsx::renders DECIDED result with Top 3 podium and winner, without a price line`, `mobile/tests/component/dishResultPodium.test.tsx::podium %s shows one dish on each pedestal, in server order`
 
 ### TC-RES-002 — Đồng hạng: cùng hạng, bục riêng theo thứ tự server
 
@@ -1062,7 +1062,7 @@ Tổng cộng 194 test case, 15 module.
 - **Tiền điều kiện:** Người dùng từ chối quyền vị trí.
 - **Các bước:**
   1. Mở kết quả.
-- **Kết quả mong đợi:** Hiện lời nhắc cấp quyền; winner và Top 3 không đổi.
+- **Kết quả mong đợi:** Hiện lời nhắc cấp quyền kèm "Cho phép vị trí" (sau khi từ chối có thêm "Mở cài đặt vị trí"); winner và Top 3 không đổi.
 - **Tự động hóa:** `mobile/tests/component/gm30FigmaParity.test.tsx::Figma 622:8962 — Location permission prompt shown when location is not granted`, `mobile/tests/unit/placesRepository.test.ts::denied permission returns status denied`
 
 ### TC-RES-008 — Places lỗi, 403 hoặc hết quota không phá kết quả
@@ -1088,8 +1088,8 @@ Tổng cộng 194 test case, 15 module.
 - **Yêu cầu:** REQ-RES-05 · **Ưu tiên:** P1 · **Loại:** boundary · **Tầng:** unit · **Môi trường:** ci
 - **Tiền điều kiện:** Món có nhiều observation giá, một số có amount null hoặc trùng timestamp.
 - **Các bước:**
-  1. Mở kết quả.
-- **Kết quả mong đợi:** Hiện giá mới nhất hợp lệ; amount null hoặc timestamp trùng thì ẩn giá, không dùng giá cũ.
+  1. Xem thẻ bình chọn của món đó.
+- **Kết quả mong đợi:** Góc ảnh thẻ hiện giá mới nhất hợp lệ; amount null hoặc timestamp trùng thì không hiện giá, không dùng giá cũ.
 - **Tự động hóa:** `mobile/tests/unit/resultRepository.test.ts::rejects malformed raw price with null amount`, `mobile/tests/unit/voteSessionState.test.ts::hides a price if amount, currency, or unit is unknown`
 
 ### TC-RES-011 — Mở Google Maps chỉ là hỗ trợ
@@ -1288,7 +1288,7 @@ Tổng cộng 194 test case, 15 module.
 | TC-HIS-001 | P0 | privacy | component | Lưu lịch sử mặc định tắt, chỉ bật khi người dùng đồng ý | REQ-HIS-01 | 2 | Pass |
 | TC-HIS-002 | P0 | privacy | api | Consent cá nhân và nhóm độc lập | REQ-HIS-01 | 3 | Not run |
 | TC-HIS-003 | P0 | negative | api | Không lưu lịch sử khi thiếu consent | REQ-HIS-01 | 2 | Not run |
-| TC-HIS-004 | P0 | functional | api | Xóa lịch sử cá nhân | REQ-HIS-02 | 2 | Not run |
+| TC-HIS-004 | P0 | functional | api | Xóa lịch sử cá nhân | REQ-HIS-02 | 3 | Not run |
 | TC-HIS-005 | P0 | functional | api | Thu hồi consent và hết hạn | REQ-HIS-02 | 2 | Not run |
 | TC-HIS-006 | P0 | security | unit | Cache lịch sử không vượt sang tài khoản khác | REQ-HIS-02 | 2 | Pass |
 | TC-HIS-007 | P1 | functional | component | Lịch sử mở lại kết quả đã lưu, không đọc lại thao tác | REQ-HIS-02 | 1 | Pass |
@@ -1332,10 +1332,10 @@ Tổng cộng 194 test case, 15 module.
 - **Yêu cầu:** REQ-HIS-02 · **Ưu tiên:** P0 · **Loại:** functional · **Tầng:** api · **Môi trường:** qa-local, ci
 - **Tiền điều kiện:** Có lịch sử cá nhân.
 - **Các bước:**
-  1. Xóa một mục (vuốt hoặc nút).
+  1. Xóa một mục (vuốt hoặc nút), rồi xác nhận trong hộp thoại.
   2. Đọc lại lịch sử.
-- **Kết quả mong đợi:** Mục đã xóa không còn ở mọi lần đọc; xóa theo ngưỡng một nửa hàng thì xóa đúng một lần.
-- **Tự động hóa:** `supabase/tests/http/GM-21.http`, `mobile/tests/component/historyCard.test.tsx::a swipe deletes once it passes half of the row`
+- **Kết quả mong đợi:** Đóng hộp thoại thì mục còn nguyên. Sau khi xác nhận, mục không còn ở mọi lần đọc của người xóa; thành viên khác vẫn thấy mục nhóm đó. Vuốt quá nửa hàng chỉ mở hộp thoại một lần.
+- **Tự động hóa:** `supabase/tests/http/GM-21.http`, `mobile/tests/component/historyCard.test.tsx::a swipe deletes once it passes half of the row`, `mobile/tests/component/socialAndHistoryScreens.test.tsx::deleting a history card asks first: closing keeps it, confirming deletes it`
 
 ### TC-HIS-005 — Thu hồi consent và hết hạn
 

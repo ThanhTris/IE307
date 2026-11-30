@@ -100,7 +100,7 @@ Sinh bằng `python scripts/test_cases.py --write`; không sửa tay. Yêu cầu
 | TC-HIS-001 | `mobile/tests/component/permissionsWelcome.test.tsx::keeping the meal history is off until ticked and is saved on the account when ticked`<br>`mobile/tests/component/permissionsWelcome.test.tsx::history is not saved when the box stays unticked` |
 | TC-HIS-002 | `supabase/tests/http/GM-21.http`<br>`supabase/tests/http/GM-21-canonical.http`<br>`supabase/tests/history.sql` |
 | TC-HIS-003 | `supabase/tests/http/GM-21-canonical.http`<br>`supabase/tests/history.sql` |
-| TC-HIS-004 | `supabase/tests/http/GM-21.http`<br>`mobile/tests/component/historyCard.test.tsx::a swipe deletes once it passes half of the row` |
+| TC-HIS-004 | `supabase/tests/http/GM-21.http`<br>`mobile/tests/component/historyCard.test.tsx::a swipe deletes once it passes half of the row`<br>`mobile/tests/component/socialAndHistoryScreens.test.tsx::deleting a history card asks first: closing keeps it, confirming deletes it` |
 | TC-HIS-005 | `supabase/tests/http/GM-21-canonical.http`<br>`supabase/tests/history.sql` |
 | TC-HIS-006 | `mobile/tests/unit/socialInboxHistoryRepositories.test.ts::history cache is scoped to the authenticated identity and cleared after consent or logout cleanup`<br>`mobile/tests/unit/socialInboxHistoryRepositories.test.ts::drops a late A history response after switching to B` |
 | TC-HIS-007 | `mobile/tests/component/socialAndHistoryScreens.test.tsx::live history opens the saved projection without re-reading the operational room` |
@@ -132,7 +132,7 @@ Sinh bằng `python scripts/test_cases.py --write`; không sửa tay. Yêu cầu
 | TC-REL-004 | `mobile/tests/unit/minimumVersion.test.ts (tag)` |
 | TC-REL-008 | `mobile/tests/component/releaseSafetyAndMap.test.tsx (tag)`<br>`mobile/tests/unit/releaseConfigSafety.test.ts (tag)` |
 | TC-REL-009 | `mobile/tests/component/releaseSafetyAndMap.test.tsx (tag)` |
-| TC-RES-001 | `mobile/tests/component/liveDishResultScreen.test.tsx::renders DECIDED result with Top 3 podium, winner and price`<br>`mobile/tests/component/dishResultPodium.test.tsx::podium %s shows one dish on each pedestal, in server order` |
+| TC-RES-001 | `mobile/tests/component/liveDishResultScreen.test.tsx::renders DECIDED result with Top 3 podium and winner, without a price line`<br>`mobile/tests/component/dishResultPodium.test.tsx::podium %s shows one dish on each pedestal, in server order` |
 | TC-RES-002 | `mobile/tests/unit/resultRepository.test.ts::maps valid tied podium (dense ranks 1, 1, 2)`<br>`mobile/tests/component/liveDishResultScreen.test.tsx::puts tied dishes on separate pedestals in server order`<br>`mobile/tests/unit/podiumOrder.test.ts::keeps score order and the server order for equal scores` |
 | TC-RES-003 | `supabase/tests/http/GM-20-canonical.http`<br>`supabase/tests/http/GM-21-canonical.http`<br>`supabase/tests/http/GM-57.http (tag)`<br>`scripts/e2e/two_client_flow.mjs (tag)` |
 | TC-RES-004 | `mobile/tests/unit/resultRepository.test.ts::rejects payload missing policyVersion`<br>`mobile/tests/unit/resultRepository.test.ts::rejects score exceeding 2 * round1BallotCount`<br>`mobile/tests/unit/resultRepository.test.ts::rejects dish missing description key` |

@@ -15,9 +15,9 @@
    "steps": [
     "Mở màn kết quả."
    ],
-   "expected": "Hiện winner, tối đa 3 món trên bục kèm điểm và giá (nếu có).",
+   "expected": "Hiện winner, tối đa 3 món trên bục kèm điểm. Màn kết quả không có dòng giá; giá hiện ở góc ảnh thẻ bình chọn.",
    "automation": [
-    "mobile/tests/component/liveDishResultScreen.test.tsx::renders DECIDED result with Top 3 podium, winner and price",
+    "mobile/tests/component/liveDishResultScreen.test.tsx::renders DECIDED result with Top 3 podium and winner, without a price line",
     "mobile/tests/component/dishResultPodium.test.tsx::podium %s shows one dish on each pedestal, in server order"
    ],
    "env": [
@@ -153,7 +153,7 @@
    "steps": [
     "Mở kết quả."
    ],
-   "expected": "Hiện lời nhắc cấp quyền; winner và Top 3 không đổi.",
+   "expected": "Hiện lời nhắc cấp quyền kèm \"Cho phép vị trí\" (sau khi từ chối có thêm \"Mở cài đặt vị trí\"); winner và Top 3 không đổi.",
    "automation": [
     "mobile/tests/component/gm30FigmaParity.test.tsx::Figma 622:8962 — Location permission prompt shown when location is not granted",
     "mobile/tests/unit/placesRepository.test.ts::denied permission returns status denied"
@@ -218,9 +218,9 @@
    "level": "unit",
    "preconditions": "Món có nhiều observation giá, một số có amount null hoặc trùng timestamp.",
    "steps": [
-    "Mở kết quả."
+    "Xem thẻ bình chọn của món đó."
    ],
-   "expected": "Hiện giá mới nhất hợp lệ; amount null hoặc timestamp trùng thì ẩn giá, không dùng giá cũ.",
+   "expected": "Góc ảnh thẻ hiện giá mới nhất hợp lệ; amount null hoặc timestamp trùng thì không hiện giá, không dùng giá cũ.",
    "automation": [
     "mobile/tests/unit/resultRepository.test.ts::rejects malformed raw price with null amount",
     "mobile/tests/unit/voteSessionState.test.ts::hides a price if amount, currency, or unit is unknown"
