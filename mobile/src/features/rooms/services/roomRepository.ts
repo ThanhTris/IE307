@@ -37,6 +37,7 @@ import type {
   WriteResult,
 } from '../../../data/api/contracts';
 import { mapErrorHelper } from '../../../data/api/client/helpers';
+import { logSafeWarning } from '../../../shared/observability/crashReporting';
 import { isCanonicalRoomSnapshot, isRoomSnapshot } from '../../../data/api/responseGuards';
 import type { SessionApi, SessionStorage } from '../../../data/auth/types';
 import type { RoomEntryRepository } from './roomEntry';
@@ -589,10 +590,10 @@ export class LiveRoomRepository implements RoomRepository {
         return { ok: true, data: raw.data as T };
       }
       const errCode = (raw?.error?.messageKey || raw?.error?.code || 'UNKNOWN_ERROR') as ErrorCode;
-      if (__DEV__) console.warn(`[dish_session:${command}] failed`, JSON.stringify(raw).slice(0, 600));
+      logSafeWarning(`dish_session:${command}`, `failed:${errCode}`);
       return { ok: false, error: { messageKey: errCode, details: raw?.error?.details } };
     } catch (err: unknown) {
-      if (__DEV__) console.warn(`[dish_session:${command}] threw`, err instanceof Error ? `${err.name}: ${err.message}` : JSON.stringify(err).slice(0, 600));
+      logSafeWarning(`dish_session:${command}`, err instanceof Error ? `${err.name}: ${err.message}` : 'threw');
       return { ok: false, error: mapErrorHelper(err) };
     }
   }

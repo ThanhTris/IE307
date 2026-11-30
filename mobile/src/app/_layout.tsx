@@ -1,12 +1,33 @@
 import { useEffect, useState } from 'react';
-import { Stack, useSegments } from 'expo-router';
+import { Stack, useSegments, type ErrorBoundaryProps } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppProviders } from '../bootstrap/AppProviders';
 import { PushLifecycle } from '../features/inbox/components/PushLifecycle';
 import { UpdateRequiredScreen } from '../features/release/screens/UpdateRequiredScreen';
 import { checkMinimumVersionFromServer, type MinimumVersionDecision } from '../features/release/services/minimumVersion';
+import { AppPreferencesProvider } from '../shared/lib/AppPreferences';
 import { useShellTheme } from '../shared/lib/useShellTheme';
+import { ToastProvider } from '../shared/ui/feedback/Toast';
 import { HelpProvider } from '../features/support/HelpProvider';
+import { ErrorFallback } from '../shared/ui/feedback/ErrorFallback';
+import { initCrashReporting } from '../shared/observability/crashReporting';
+
+initCrashReporting();
+
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  return (
+    <SafeAreaProvider>
+      <AppPreferencesProvider>
+        <ToastProvider>
+          <HelpProvider segments={['root']}>
+            <ErrorFallback error={error} retry={retry} screen="root" />
+          </HelpProvider>
+        </ToastProvider>
+      </AppPreferencesProvider>
+    </SafeAreaProvider>
+  );
+}
 
 export default function RootLayout() {
   return <AppProviders><RootNavigation /></AppProviders>;

@@ -3,6 +3,8 @@ import type { ExpoConfig } from 'expo/config';
 const easProjectId = process.env.EXPO_PUBLIC_EAS_PROJECT_ID?.trim();
 const appEnv = process.env.EXPO_PUBLIC_APP_ENV?.trim();
 const androidCertSha1 = process.env.EXPO_PUBLIC_ANDROID_CERT_SHA1?.trim();
+const sentryOrg = process.env.SENTRY_ORG?.trim();
+const sentryProject = process.env.SENTRY_PROJECT?.trim();
 
 const extra: Record<string, unknown> = {};
 if (appEnv) extra.appEnv = appEnv;
@@ -48,6 +50,10 @@ const config: ExpoConfig = {
     'expo-notifications',
     'expo-system-ui',
     'expo-sqlite',
+    'expo-image',
+    ...(sentryOrg && sentryProject
+      ? [['@sentry/react-native/expo', { organization: sentryOrg, project: sentryProject }] as [string, Record<string, string>]]
+      : []),
     [
       'expo-splash-screen',
       {
