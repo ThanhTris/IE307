@@ -55,7 +55,7 @@ export function AppBottomNavigation({
             style={({ pressed }) => [styles.bottomNavItem, { opacity: pressed ? 0.42 : selected ? 1 : 0.6 }]}
           >
             <AppIcon name={item.icon} size={24} color={colors?.text} strokeWidth={selected ? 2.4 : 2} />
-            <Text numberOfLines={allowLabelWrap ? undefined : 1} style={[styles.bottomNavLabel, allowLabelWrap && styles.bottomNavLabelWrapped, { color: colors?.text }, labelTextStyle]}>
+            <Text maxFontSizeMultiplier={1.3} numberOfLines={allowLabelWrap ? undefined : 1} style={[styles.bottomNavLabel, allowLabelWrap && styles.bottomNavLabelWrapped, { color: colors?.text }, labelTextStyle]}>
               {item.label}
             </Text>
           </Pressable>

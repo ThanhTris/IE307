@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, Share, StyleSheet, View } from 'react-native';
+import { Pressable, Share, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import * as Clipboard from 'expo-clipboard';
 import * as Linking from 'expo-linking';
@@ -29,6 +29,7 @@ const FRIEND_CODE = /^[A-HJ-NP-Z2-9]{10}$/;
 
 export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome, onAuthExpired, onBack, initialSearch = '' }: Props) {
   const { colors } = useShellTheme();
+  const largeText = useWindowDimensions().fontScale >= 1.3;
   const [identity, setIdentity] = useState<SocialIdentity | null>(null);
   const [friends, setFriends] = useState<Friend[]>([]);
   const [incoming, setIncoming] = useState<InboxItem[]>([]);
@@ -228,8 +229,8 @@ export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome,
         </View>
 
         {identity?.friendCode ? <View style={styles.myCode}>
-          <Text numberOfLines={1} style={[styles.myCodeText, { color: colors.muted }]}>
-            Mã của bạn: <Text selectable style={[styles.myCodeValue, { color: colors.text }]}>{identity.friendCode}</Text>
+          <Text numberOfLines={largeText ? undefined : 1} style={[styles.myCodeText, { color: colors.muted }]}>
+            Mã của bạn:{largeText ? '\n' : ' '}<Text selectable style={[styles.myCodeValue, { color: colors.text }]}>{identity.friendCode}</Text>
           </Text>
           <IconAction label={copied ? 'Đã sao chép mã' : 'Sao chép mã'} icon={copied ? 'check' : 'copy'} tint={copied ? colors.primary : colors.text} onPress={copyCode} colors={colors} />
           <IconAction label="Chia sẻ link kết bạn" icon="share" tint={colors.text} onPress={() => { void shareLink(); }} colors={colors} />
@@ -260,7 +261,7 @@ export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome,
             <View style={[styles.avatar, { backgroundColor: avatarTint(item.title) }]}><Text style={[styles.avatarText, { color: colors.text }]}>{initialFrom(item.title)}</Text></View>
             <View style={styles.rowCopy}>
               <Text numberOfLines={1} style={[styles.name, { color: colors.text }]}>{item.title}</Text>
-              <Text numberOfLines={1} style={[styles.caption, { color: colors.muted }]}>{`${item.body.charAt(0).toLocaleUpperCase('vi')}${item.body.slice(1)} · ${shortAgo(item.createdAt)}`}</Text>
+              <Text numberOfLines={largeText ? undefined : 2} style={[styles.caption, { color: colors.muted }]}>{`${item.body.charAt(0).toLocaleUpperCase('vi')}${item.body.slice(1)} · ${shortAgo(item.createdAt)}`}</Text>
             </View>
             <View style={styles.inviteActions}>
               <PillButton label="Từ chối" variant="secondary" onPress={() => { void answerIncoming(item, 'reject'); }} disabled={busy} colors={colors} />
@@ -279,7 +280,7 @@ export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome,
             <SwipeToDeleteRow key={friend.id} accessibilityLabel={`Xóa ${friend.displayName}`} disabled={busy} onDelete={() => setAction({ kind: 'unfriend', friend })} colors={colors}>
               <View style={styles.row}>
                 <View style={[styles.avatar, { backgroundColor: avatarTint(friend.displayName) }]}><Text style={[styles.avatarText, { color: colors.text }]}>{initialFrom(friend.displayName)}</Text></View>
-                <View style={styles.rowCopy}><Text numberOfLines={1} style={[styles.name, { color: colors.text }]}>{friend.displayName}</Text></View>
+                <View style={styles.rowCopy}><Text numberOfLines={largeText ? 3 : 1} style={[styles.name, { color: colors.text }]}>{friend.displayName}</Text></View>
                 <PillButton label="Rủ ăn" onPress={() => onNavigate(`/room/setup?invite=${encodeURIComponent(friend.friendUserId)}`)} disabled={busy} colors={colors} />
               </View>
             </SwipeToDeleteRow>

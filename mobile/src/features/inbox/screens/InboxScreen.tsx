@@ -364,7 +364,7 @@ export function InboxScreen({ repository, displayName, onNavigate, onHome, onAut
     const invitationId = invitation ? readInvitationId(item) : undefined;
     const resultReference = item.type === 'room_result' ? readRoomResultReference(item) : undefined;
     const sender = item.title;
-    const content = <View style={[styles.item, !last && { borderBottomColor: colors.line, borderBottomWidth: StyleSheet.hairlineWidth }]}>
+    const content = <View style={[styles.item, invitation && largeText && styles.itemStacked, !last && { borderBottomColor: colors.line, borderBottomWidth: StyleSheet.hairlineWidth }]}>
       <View style={[styles.itemIcon, { backgroundColor: item.type === 'room_result' || item.type === 'friend_accepted' ? colors.soft : colors.warm }]}>
         {item.type === 'friend_accepted'
           ? <AppIcon name="friends" size={20} color={colors.text} />
@@ -375,8 +375,8 @@ export function InboxScreen({ repository, displayName, onNavigate, onHome, onAut
       <View style={styles.itemCopy}>
         {invitation
           ? <>
-            <Text numberOfLines={1} style={[styles.name, { color: colors.text }]}>{sender}</Text>
-            <Text numberOfLines={1} style={[styles.sub, { color: colors.muted }]}>{`${capitalize(item.body)} · ${timeAgo(item.createdAt)}`}</Text>
+            <Text numberOfLines={largeText ? undefined : 1} style={[styles.name, { color: colors.text }]}>{sender}</Text>
+            <Text numberOfLines={largeText ? undefined : 2} style={[styles.sub, { color: colors.muted }]}>{`${capitalize(item.body)} · ${timeAgo(item.createdAt)}`}</Text>
           </>
           : <>
             <Text numberOfLines={largeText ? undefined : 2} style={[item.read ? styles.body : styles.bodyUnread, { color: colors.text }]}>{item.title}</Text>
@@ -385,7 +385,7 @@ export function InboxScreen({ repository, displayName, onNavigate, onHome, onAut
         {invitation && !invitationId ? <Text style={[styles.sub, { color: colors.warning }]}>Thiếu mã lời mời từ máy chủ; không thể xử lý mục này.</Text> : null}
         {item.type === 'room_result' && !resultReference ? <Text style={[styles.sub, { color: colors.warning }]}>Thiếu tham chiếu kết quả từ máy chủ.</Text> : null}
       </View>
-      {invitation ? <View style={styles.actions}>
+      {invitation ? <View style={[styles.actions, largeText && styles.actionsStacked]}>
         <Pressable accessibilityRole="button" accessibilityLabel="Từ chối" accessibilityState={{ disabled: busy || !invitationId }} disabled={busy || !invitationId} onPress={() => { void answer(item, 'reject'); }}
           style={({ pressed }) => [styles.pill, { backgroundColor: pressed ? colors.soft : colors.surface, borderColor: colors.line, opacity: busy ? 0.5 : 1 }]}>
           <Text style={[styles.pillText, { color: colors.text }]}>Từ chối</Text>
@@ -479,6 +479,8 @@ const styles = StyleSheet.create({
   sub: { fontFamily: 'InterRegular', fontSize: 12, lineHeight: 18 },
   unreadDot: { width: 10, height: 10, borderRadius: 5 },
   actions: { flexDirection: 'row', gap: 8, flexShrink: 0 },
+  itemStacked: { flexWrap: 'wrap' },
+  actionsStacked: { width: '100%', flexWrap: 'wrap', paddingLeft: 56 },
   pill: { minHeight: 34, minWidth: 64, paddingHorizontal: 12, borderRadius: 17, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   pillText: { fontFamily: 'InterSemiBold', fontSize: 13, lineHeight: 18 },
   avatarInitial: { fontFamily: 'InterSemiBold', fontSize: 13, lineHeight: 18 },
