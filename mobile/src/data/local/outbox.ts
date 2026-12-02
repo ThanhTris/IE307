@@ -596,9 +596,12 @@ async function openDefaultPrivateDatabase(): Promise<SqlitePrivateDatabase> {
       : true;
     if (hasNativeSqlite) {
       // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const SQLite = require('expo-sqlite') as { openDatabaseAsync?: (name: string) => Promise<SqlitePrivateDatabase> };
+      const SQLite = require('expo-sqlite') as { openDatabaseAsync?: (name: string) => Promise<SqlitePrivateDatabase | undefined> };
       if (typeof SQLite?.openDatabaseAsync === 'function') {
-        return await SQLite.openDatabaseAsync(PRIVATE_DATABASE_NAME);
+        const opened = await SQLite.openDatabaseAsync(PRIVATE_DATABASE_NAME);
+        if (opened && typeof opened.getAllAsync === 'function' && typeof opened.runAsync === 'function') {
+          return opened;
+        }
       }
     }
   } catch {

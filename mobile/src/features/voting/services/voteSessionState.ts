@@ -27,17 +27,34 @@ export interface StoredWaitingIntent extends VoteScope {
   expectedVersion: number;
 }
 
+export interface DurableVoteDraft {
+  round: 1;
+  poolVersion: number;
+  votes: Record<string, string>;
+  pace?: Record<string, number>;
+}
+
 const ballotIntents = new Map<string, StoredBallotIntent>();
 const voteDrafts = new Map<string, Record<string, string>>();
+const votePaceDrafts = new Map<string, Record<string, number>>();
 const submissionReceipts = new Map<string, SubmissionReceipt>();
 const waitingIntents = new Map<string, StoredWaitingIntent>();
+let durableOpsChain: Promise<void> = Promise.resolve();
+
+function enqueueDurableOp(op: () => Promise<void>): void {
+  durableOpsChain = durableOpsChain.then(op, op).catch(() => undefined);
+}
 
 function scopeKey(scope: VoteScope): string {
   return JSON.stringify([scope.identityId, scope.roomId, scope.round, scope.poolVersion]);
 }
 
 function hasScopedIdentity(scope: VoteScope): boolean {
-  return scope.identityId !== 'anonymous' && scope.identityId !== 'unresolved';
+  return Boolean(scope.identityId) && scope.identityId !== 'anonymous' && scope.identityId !== 'unresolved';
+}
+
+function draftContractVersion(scope: VoteScope): string {
+  return `vote-draft-r${scope.round}-p${scope.poolVersion}`;
 }
 
 export function getBallotIntent(scope: VoteScope): StoredBallotIntent | null {
@@ -58,13 +75,105 @@ export function getVoteDraft(scope: VoteScope): Record<string, string> | null {
   return draft ? { ...draft } : null;
 }
 
-export function saveVoteDraft(scope: VoteScope, draft: Record<string, string>): void {
+export function getVotePaceDraft(scope: VoteScope): Record<string, number> | null {
+  if (!hasScopedIdentity(scope)) return null;
+  const pace = votePaceDrafts.get(scopeKey(scope));
+  return pace ? { ...pace } : null;
+}
+
+export function saveVoteDraft(
+  scope: VoteScope,
+  draft: Record<string, string>,
+  pace?: Record<string, number>,
+): void {
   if (!hasScopedIdentity(scope)) return;
-  voteDrafts.set(scopeKey(scope), { ...draft });
+  const key = scopeKey(scope);
+  const votesCopy = { ...draft };
+  const paceCopy = pace && Object.keys(pace).length > 0 ? { ...pace } : undefined;
+  if (Object.keys(votesCopy).length === 0) {
+    voteDrafts.delete(key);
+    votePaceDrafts.delete(key);
+    if (scope.round === 1) {
+      const contractVersion = draftContractVersion(scope);
+      enqueueDurableOp(async () => {
+        await getDurableOutbox().clearSnapshotCache?.(scope.identityId, scope.roomId, contractVersion);
+      });
+    }
+    return;
+  }
+  voteDrafts.set(key, votesCopy);
+  if (paceCopy) votePaceDrafts.set(key, paceCopy);
+  else votePaceDrafts.delete(key);
+
+  if (scope.round === 1) {
+    const contractVersion = draftContractVersion(scope);
+    const payload: DurableVoteDraft = {
+      round: 1,
+      poolVersion: scope.poolVersion,
+      votes: votesCopy,
+      ...(paceCopy ? { pace: paceCopy } : {}),
+    };
+    enqueueDurableOp(async () => {
+      await getDurableOutbox().cacheSnapshot?.({
+        identityId: scope.identityId,
+        roomId: scope.roomId,
+        contractVersion,
+        value: payload,
+      });
+    });
+  }
+}
+
+export async function loadDurableVoteDraft(scope: VoteScope): Promise<DurableVoteDraft | null> {
+  if (!hasScopedIdentity(scope) || scope.round !== 1) return null;
+  await durableOpsChain;
+  try {
+    const outbox = getDurableOutbox();
+    if (typeof outbox.readSnapshotCache !== 'function') return null;
+    const cached = await outbox.readSnapshotCache<DurableVoteDraft>(
+      scope.identityId,
+      scope.roomId,
+      draftContractVersion(scope),
+    );
+    const draft = cached?.value;
+    if (
+      !draft
+      || draft.round !== 1
+      || draft.poolVersion !== scope.poolVersion
+      || !draft.votes
+      || typeof draft.votes !== 'object'
+      || Object.keys(draft.votes).length === 0
+    ) {
+      return null;
+    }
+    const key = scopeKey(scope);
+    if (!voteDrafts.has(key)) {
+      voteDrafts.set(key, { ...draft.votes });
+      if (draft.pace && typeof draft.pace === 'object') {
+        votePaceDrafts.set(key, { ...draft.pace });
+      }
+    }
+    return {
+      round: 1,
+      poolVersion: draft.poolVersion,
+      votes: { ...draft.votes },
+      ...(draft.pace && typeof draft.pace === 'object' ? { pace: { ...draft.pace } } : {}),
+    };
+  } catch {
+    return null;
+  }
 }
 
 export function clearVoteDraft(scope: VoteScope): void {
-  voteDrafts.delete(scopeKey(scope));
+  const key = scopeKey(scope);
+  voteDrafts.delete(key);
+  votePaceDrafts.delete(key);
+  if (hasScopedIdentity(scope) && scope.round === 1) {
+    const contractVersion = draftContractVersion(scope);
+    enqueueDurableOp(async () => {
+      await getDurableOutbox().clearSnapshotCache?.(scope.identityId, scope.roomId, contractVersion);
+    });
+  }
 }
 
 export function getSubmissionReceipt(scope: VoteScope): SubmissionReceipt | null {
@@ -103,12 +212,18 @@ export function clearVoteSession(identityId: string, clearDurable = true): void 
     const [storedIdentity] = JSON.parse(key) as [string];
     if (storedIdentity === identityId) voteDrafts.delete(key);
   }
+  for (const key of [...votePaceDrafts.keys()]) {
+    const [storedIdentity] = JSON.parse(key) as [string];
+    if (storedIdentity === identityId) votePaceDrafts.delete(key);
+  }
   for (const key of [...submissionReceipts.keys()]) {
     const [storedIdentity] = JSON.parse(key) as [string];
     if (storedIdentity === identityId) submissionReceipts.delete(key);
   }
   if (clearDurable && identityId && identityId !== 'anonymous' && identityId !== 'unresolved') {
-    void getDurableOutbox().clearIdentity(identityId).catch(() => undefined);
+    enqueueDurableOp(async () => {
+      await getDurableOutbox().clearIdentity?.(identityId);
+    });
   }
 }
 

@@ -31,7 +31,9 @@ import {
   getBallotIntent,
   getSubmissionReceipt,
   getVoteDraft,
+  getVotePaceDraft,
   getWaitingIntent,
+  loadDurableVoteDraft,
   saveBallotIntent,
   saveSubmissionReceipt,
   saveVoteDraft,
@@ -39,6 +41,28 @@ import {
   type VoteContextToken,
   type VoteScope,
 } from '../services/voteSessionState';
+
+const VALID_R1_VOTES = new Set<VoteValue>(['WANT', 'OK', 'NO']);
+
+function firstUnvotedCardIndex(pool: PoolDish[], draftVotes: Record<string, VoteValue>): number {
+  if (pool.length === 0 || Object.keys(draftVotes).length === 0) return 0;
+  const nextIdx = pool.findIndex(dish => !draftVotes[dish.roundDishId]);
+  return nextIdx >= 0 ? nextIdx : pool.length - 1;
+}
+
+function filterValidPoolVotes(
+  pool: PoolDish[],
+  rawVotes: Record<string, string>,
+): Record<string, VoteValue> {
+  const validIds = new Set(pool.map(dish => dish.roundDishId));
+  const filtered: Record<string, VoteValue> = {};
+  for (const [dishId, choice] of Object.entries(rawVotes)) {
+    if (validIds.has(dishId) && VALID_R1_VOTES.has(choice as VoteValue)) {
+      filtered[dishId] = choice as VoteValue;
+    }
+  }
+  return filtered;
+}
 
 export interface UseRoundOneVotingParams {
   pool?: PoolDish[];
@@ -88,6 +112,9 @@ export function useRoundOneVoting({
   onExit,
 }: UseRoundOneVotingParams) {
   const initialScope: VoteScope = { identityId, roomId, round: 1, poolVersion: 1 };
+  const initialDraftVotes = initialVotes === undefined
+    ? (getVoteDraft(initialScope) as Record<string, VoteValue> | null)
+    : null;
   const [localPool, setLocalPool] = useState<PoolDish[]>(initialPool || []);
   const [isLoadingSnapshot, setIsLoadingSnapshot] = useState<boolean>(() =>
     Boolean(repository && (!initialPool || initialPool.length === 0))
@@ -98,13 +125,14 @@ export function useRoundOneVoting({
   const [snapshotRetryCount, setSnapshotRetryCount] = useState(0);
 
   const [votes, setVotes] = useState<Record<string, VoteValue>>(() =>
-    initialVotes ?? (getVoteDraft(initialScope) as Record<string, VoteValue> | null) ?? {}
+    initialVotes ?? initialDraftVotes ?? {}
   );
   const votesRef = useRef(votes);
   const [scenario, setScenario] = useState<VoteScreenScenario>(initialScenario);
   const [submissionState, setSubmissionState] = useState<'idle' | 'pending' | 'ack' | 'error'>(() =>
     getSubmissionReceipt(initialScope) ? 'ack' : 'idle'
   );
+  const submissionStateRef = useRef(submissionState);
   const [errorMessage, setErrorMessage] = useState('');
   const [receipt, setReceipt] = useState<SubmissionReceipt | null>(() => getSubmissionReceipt(initialScope));
   const [isWaitingForMembers, setIsWaitingForMembers] = useState(false);
@@ -116,10 +144,15 @@ export function useRoundOneVoting({
   const [lastActionNotice, setLastActionNotice] = useState<string>('');
 
   // Flashcard specific state
-  const [activeCardIndex, setActiveCardIndex] = useState(0);
+  const [activeCardIndex, setActiveCardIndex] = useState(() =>
+    initialVotes === undefined && initialDraftVotes
+      ? firstUnvotedCardIndex(initialPool ?? [], initialDraftVotes)
+      : 0
+  );
+  const activeCardIndexRef = useRef(activeCardIndex);
   const [viewMode, setViewMode] = useState<'flashcard' | 'list'>(initialViewMode);
   // How long the person looked at each card before choosing. It only breaks ties on the result.
-  const paceRef = useRef<Record<string, number>>({});
+  const paceRef = useRef<Record<string, number>>(getVotePaceDraft(initialScope) ?? {});
   const shownRef = useRef<{ id: string | null; at: number }>({ id: null, at: 0 });
 
   // Waiting countdown & Host control state
@@ -180,6 +213,9 @@ export function useRoundOneVoting({
   const mountedRef = useRef(true);
   const snapshotOrderRef = useRef(new SnapshotReadOrder());
   const autoWaitingAttemptsRef = useRef(new Set<string>());
+  const hydratedDurableScopesRef = useRef(new Set<string>());
+  const hasSyncedInitialCardIndexRef = useRef(Boolean(initialPool && initialPool.length > 0));
+  const poolVersionRef = useRef(poolVersion);
   const activeScope = useCallback((poolVersionForScope = poolVersion): VoteScope => ({
     identityId,
     roomId,
@@ -189,7 +225,7 @@ export function useRoundOneVoting({
   const replaceVotes = useCallback((next: Record<string, VoteValue>) => {
     votesRef.current = next;
     setVotes(next);
-    saveVoteDraft(activeScope(), next);
+    saveVoteDraft(activeScope(), next, paceRef.current);
   }, [activeScope]);
 
   const captureContext = useCallback((): VoteContextToken => ({
@@ -213,6 +249,84 @@ export function useRoundOneVoting({
   }, [contextKey]);
 
   const pool = localPool.length > 0 ? localPool : (initialPool || []);
+  const poolRef = useRef(pool);
+  useLayoutEffect(() => {
+    submissionStateRef.current = submissionState;
+    activeCardIndexRef.current = activeCardIndex;
+    poolVersionRef.current = poolVersion;
+    poolRef.current = pool;
+  });
+
+  // V09: Hydrate partial Round 1 draft votes & next unvoted card index from DurableOutbox after app restart / force-stop
+  useEffect(() => {
+    if (
+      initialVotes !== undefined
+      || !identityId
+      || identityId === 'anonymous'
+      || identityId === 'unresolved'
+      || pool.length === 0
+      || submissionState !== 'idle'
+      || isWaitingForMembers
+      || needsRoundTwo
+    ) {
+      return;
+    }
+    const scope: VoteScope = { identityId, roomId, round: 1, poolVersion };
+    if (
+      Object.keys(votesRef.current).length > 0
+      || getBallotIntent(scope)
+      || getSubmissionReceipt(scope)
+    ) {
+      return;
+    }
+    const scopeHydrationKey = `${identityId}:${roomId}:${poolVersion}`;
+    if (hydratedDurableScopesRef.current.has(scopeHydrationKey)) return;
+    let cancelled = false;
+    const requestedContext = captureContext();
+    void loadDurableVoteDraft(scope).then(durable => {
+      if (cancelled || !isCurrentContext(requestedContext)) return;
+      hydratedDurableScopesRef.current.add(scopeHydrationKey);
+      if (
+        !durable
+        || poolVersionRef.current !== scope.poolVersion
+        || submissionStateRef.current !== 'idle'
+        || Object.keys(votesRef.current).length > 0
+        || getBallotIntent(scope)
+        || getSubmissionReceipt(scope)
+      ) {
+        return;
+      }
+      const restoredVotes = filterValidPoolVotes(poolRef.current, durable.votes);
+      if (Object.keys(restoredVotes).length === 0) return;
+      if (durable.pace) {
+        const validIds = new Set(Object.keys(restoredVotes));
+        const restoredPace: Record<string, number> = {};
+        for (const [dishId, ms] of Object.entries(durable.pace)) {
+          if (validIds.has(dishId) && typeof ms === 'number' && Number.isFinite(ms) && ms >= 0) {
+            restoredPace[dishId] = ms;
+          }
+        }
+        paceRef.current = { ...restoredPace, ...paceRef.current };
+      }
+      votesRef.current = restoredVotes;
+      setVotes(restoredVotes);
+      setActiveCardIndex(firstUnvotedCardIndex(poolRef.current, restoredVotes));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    initialVotes,
+    identityId,
+    roomId,
+    poolVersion,
+    pool.length,
+    submissionState,
+    isWaitingForMembers,
+    needsRoundTwo,
+    captureContext,
+    isCurrentContext,
+  ]);
   const activeCardId = pool[activeCardIndex]?.roundDishId ?? null;
   // The clock for a card starts when it is shown.
   useEffect(() => { shownRef.current = { id: activeCardId, at: Date.now() }; }, [activeCardId]);
@@ -247,8 +361,11 @@ export function useRoundOneVoting({
     }
     setServerCanHostEarlyFinish(Boolean(snap.canEndWaiting));
 
-    if (Array.isArray(snap.pool) && snap.pool.length > 0) {
-      setLocalPool(mapSnapshotPoolToPoolDishes(snap.pool));
+    const mappedPool = Array.isArray(snap.pool) && snap.pool.length > 0
+      ? mapSnapshotPoolToPoolDishes(snap.pool)
+      : [];
+    if (mappedPool.length > 0) {
+      setLocalPool(mappedPool);
     }
 
     setIsHost(snap.hostUserId === identityId);
@@ -371,13 +488,26 @@ export function useRoundOneVoting({
       } else if (scopeChanged) {
         const scopedDraft = getVoteDraft(snapshotScope);
         const nextVotes = (scopedDraft as Record<string, VoteValue> | null) ?? {};
+        paceRef.current = getVotePaceDraft(snapshotScope) ?? {};
         votesRef.current = nextVotes;
         setVotes(nextVotes);
+        if (mappedPool.length > 0) {
+          hasSyncedInitialCardIndexRef.current = true;
+          setActiveCardIndex(firstUnvotedCardIndex(mappedPool, nextVotes));
+        } else {
+          setActiveCardIndex(0);
+        }
         setSubmissionState(storedReceipt ? 'ack' : 'idle');
         setReceipt(storedReceipt);
         setErrorMessage('');
         setNeedsWaitingTransition(Boolean(storedReceipt) && (snap.state === 'ROUND_1' || snap.state === 'WAITING_1') && !snap.ownWaiting);
       } else {
+        if (!hasSyncedInitialCardIndexRef.current && mappedPool.length > 0) {
+          hasSyncedInitialCardIndexRef.current = true;
+          if (initialVotes === undefined && Object.keys(votesRef.current).length > 0 && activeCardIndexRef.current === 0) {
+            setActiveCardIndex(firstUnvotedCardIndex(mappedPool, votesRef.current));
+          }
+        }
         if (storedReceipt) {
           setReceipt(storedReceipt);
           setSubmissionState('ack');
@@ -388,7 +518,7 @@ export function useRoundOneVoting({
       }
       setIsWaitingForMembers(false);
     }
-  }, [computeRemainingFromDeadline, identityId, roomId, leaveIfGone]);
+  }, [computeRemainingFromDeadline, identityId, initialVotes, roomId, leaveIfGone]);
 
   // Snapshot fetching method (R1: only depends on repository and roomId)
   const fetchSnapshot = useCallback(async (shouldApply?: () => boolean) => {

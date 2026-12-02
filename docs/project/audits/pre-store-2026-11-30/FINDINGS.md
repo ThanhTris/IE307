@@ -31,7 +31,7 @@ Trạng thái: `mở` · `đã sửa <commit>` · `chờ Trí`.
 | V06 | FE | Mất kết nối hiện "Có lỗi xảy ra" thay vì báo lỗi mạng (vào phòng, lịch sử). | E09 | đã sửa (chờ commit & kiểm AVD) |
 | V07 | FE | Ngày kiểu Mỹ "11/30/2026, 2:48:59 AM" ở chi tiết lịch sử và toast ngoại tuyến. | E09-03 | đã sửa `054ccf07` |
 | V08 | FE | Người bị mời ra còn ở phòng chờ 13–25 giây. | Phase D | đã sửa (`MEMBERSHIP_LEASE_MS` 30s→5s; chờ commit & kiểm AVD) |
-| V09 | FE | Force-stop giữa vòng 1 mất các thẻ đã quẹt chưa gửi (0/15). | Phase D | chờ Trí |
+| V09 | FE | Force-stop giữa vòng 1 mất các thẻ đã quẹt chưa gửi (0/15). | Phase D | đã sửa (lưu nháp bền vững Vòng 1 qua `DurableOutbox` theo `(identityId, roomId, poolVersion)` và nhảy tới thẻ chưa chọn kế tiếp; chờ kiểm lại trên AVD) |
 | V10 | FE | Chữ 200%: tab "Bạn bè" còn "Bạn", mã bạn bè và tên bạn bị cắt. | a11y | đã sửa `2f6bb988` (G10) |
 | V11 | FE | Phiên hết hạn rồi đăng nhập lại (có chuyển qua Đăng ký): các màn đăng nhập còn nằm dưới Trang chủ. Nút Back quay lại màn đăng nhập, chữ thanh trạng thái trắng trên nền kem. Có từ trước. | H31–H34 | đã sửa `f4be23cb` |
 | V12 | FE | Chữ để bấm mới (U07) ở chế độ tối chỉ đạt tương phản 3,9:1; đổi sang token `link` (7,9:1). | H27 | đã sửa `1a23759d` |
