@@ -1,0 +1,35 @@
+% =========================================================================
+% CHƯƠNG 5: KẾT LUẬN VÀ KHUYẾN NGHỊ / HƯỚNG PHÁT TRIỂN
+% Phụ trách chính: Minh Tuấn (@mtuan2491) — Task GM-70
+% Nguồn tham chiếu bắt buộc trong repo:
+%   - docs/project/RELEASE_V1_SCOPE.md
+%   - docs/project/COURSE_SKILLS_MAP.md
+%   - tasks/backlog/GM-36.md, GM-37.md, GM-38.md, GM-60.md
+% =========================================================================
+\chapter{Kết luận và khuyến nghị}
+\label{chap:conclusion}
+
+\section{Kết luận}
+Đồ án môn học \textbf{Gì Cũng Được} đã hoàn thành mục tiêu nghiên cứu, thiết kế và xây dựng một ứng dụng di động thực tế giải quyết bài toán đồng thuận chọn món ăn cho nhóm từ 2 đến 20 người. Các kết quả trọng tâm đạt được bao gồm:
+\begin{enumerate}
+  \item \textbf{Mô hình đồng thuận nhóm 2 vòng thực tiễn:} Kết hợp lọc loại trừ cứng ở Vòng 1, quyền loại có trần $\max(1, \lceil 0.30 \times N \rceil)$ ở Vòng 2 và xếp hạng Top 3 đồng hạng theo điểm ủng hộ ($2 \times \texttt{WANT} + \texttt{OK}$), giúp nhóm tìm được phương án thỏa hiệp tốt nhất mà vẫn bảo mật lựa chọn thô của từng cá nhân.
+  \item \textbf{Trải nghiệm đặc trưng thiết bị di động (\textit{mobile-first}):} Tích hợp đầy đủ mời phòng bằng mã QR và liên kết sâu, thao tác quẹt thẻ một tay đi kèm chế độ danh sách trợ năng, cập nhật tiến độ thời gian thực qua Supabase Realtime, lưu trữ ngoại tuyến và khôi phục nháp bền vững bằng SQLite + SecureStore, cùng định vị tìm quán ăn thực tế qua Google Places và bản đồ sau khi chốt món.
+  \item \textbf{Nền tảng dữ liệu và quy trình kỹ thuật chỉn chu:} Xây dựng bộ danh mục 253 món Việt đa nhãn có bản quyền hình ảnh rõ ràng; triển khai hệ thống kiểm soát chất lượng đa tầng từ kiểm thử SQL/HTTP, Jest/RNTL, Maestro E2E đến giám sát lỗi Sentry và đóng gói bản dựng Android sẵn sàng bàn giao đăng tải cửa hàng ứng dụng.
+\end{enumerate}
+
+\section{Hạn chế hiện tại}
+Bên cạnh các kết quả đạt được trong phạm vi phát hành v1, hệ thống vẫn còn một số giới hạn đã được nhận diện rõ:
+\begin{itemize}
+  \item Khi ứng dụng bị đóng hoàn toàn khỏi nền hệ điều hành, thành viên chưa nhận được thông báo đẩy từ xa qua FCM (hiện tại thông báo đẩy thời gian thực hoạt động ngay khi mở ứng dụng và tự động đồng bộ hộp thư khi kết nối lại).
+  \item Nhánh phát hành lên Apple App Store (\texttt{GM-60}) tạm hoãn trong học kỳ do chi phí tài khoản nhà phát triển Apple, dù mã nguồn kiến trúc Expo/React Native đã giữ tính tương thích đa nền tảng.
+  \item Ngữ cảnh thời tiết (mưa/nắng) hiện mới dừng ở việc chọn nhiệt độ món ăn thủ công (\textit{Nóng/Lạnh}) thay vì tự động đọc dữ liệu khí tượng theo tọa độ.
+\end{itemize}
+
+\section{Khuyến nghị và Hướng phát triển}
+Trong các phiên bản tiếp theo sau học kỳ, nhóm đề xuất bốn hướng mở rộng có lộ trình kỹ thuật sẵn sàng trên nền kiến trúc hiện tại:
+\begin{enumerate}
+  \item \textbf{Tích hợp thông báo đẩy từ xa (FCM / APNs) và hoàn tất bản phát hành iOS (\texttt{GM-60}):} Kích hoạt Edge Function gửi thông báo đẩy khi có lời mời vào phòng hoặc khi phòng tự động chốt kết quả lúc người dùng đã tắt màn hình, đồng thời kiểm thử và phát hành đồng bộ trên TestFlight/App Store.
+  \item \textbf{Mở rộng ngữ cảnh tự động theo thời tiết và thói quen nhóm (\texttt{GM-38}):} Kết nối dịch vụ thời tiết theo khu vực để tự động tăng trọng số ưu tiên mềm cho món nước nóng khi trời mưa hoặc món giải nhiệt khi trời nắng gắt, kết hợp học trọng số từ lịch sử đồng thuận dài hạn của từng nhóm bạn thân.
+  \item \textbf{Số hóa thực đơn quán ăn bằng OCR (\texttt{GM-36}) và gợi ý khẩu vị thông minh (\texttt{GM-37}):} Cho phép nhóm chụp nhanh thực đơn giấy tại một quán cụ thể để tạo ngay phòng bình chọn trên chính các món của quán đó, hỗ trợ cả kịch bản \textit{đã ngồi tại quán nhưng chưa biết gọi món gì chung}.
+  \item \textbf{Tối ưu phân vùng khóa phiên cho quy mô lớn:} Tách khóa đồng bộ cấp phiên theo từng \texttt{room\_id} độc lập để mở rộng thông lượng xử lý hàng nghìn phòng bình chọn đồng thời trên môi trường đám mây.
+\end{enumerate}

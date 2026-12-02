@@ -2760,6 +2760,262 @@
         "expected": "Người dùng luôn biết chuyện gì xảy ra, làm gì tiếp và nhờ ai; báo lỗi tới được server.",
         "cases": "503, mất mạng, hết giờ chờ, 401, 409, 429, phản hồi sai định dạng, gửi báo lỗi, giới hạn tần suất, trợ năng, dark mode trên Android."
       }
+    },
+    {
+      "new_id": "GM-66",
+      "previous_ids": [],
+      "title": "Báo cáo cuối kỳ Chương 1 & Chương 2 (Giới thiệu & Công nghệ liên quan)",
+      "track": "PLAN",
+      "stage": "baseline",
+      "outputs": [
+        "report/chapters/ch01_introduction.tex",
+        "report/chapters/ch02_related_work.tex",
+        "report/references.bib",
+        "docs/evidence/roadmap-v2/GM-66/CHECKS.md"
+      ],
+      "inputs": [
+        {
+          "task": "GM-05",
+          "artifact": "docs/design/COMPONENT_MAP.md",
+          "gate": "start"
+        },
+        {
+          "task": "GM-50",
+          "artifact": "docs/legal/PRIVACY_POLICY.md",
+          "gate": "merge"
+        },
+        {
+          "task": "GM-62",
+          "artifact": "docs/ops/CRASH_REPORTING.md",
+          "gate": "merge"
+        }
+      ],
+      "verification": {
+        "mode": "docs",
+        "tool": "`pdflatex` + `bibtex` (hoặc Overleaf TeX Live) và `python scripts/validate_repository.py`.",
+        "entrypoint": "`report/main.tex` nạp `ch01_introduction.tex`, `ch02_related_work.tex` và `references.bib`.",
+        "expected": "Chương 1 & Chương 2 biên dịch sạch sang PDF, súc tích đúng trọng tâm góp ý của giảng viên.",
+        "cases": "Đủ 8 ứng dụng khảo sát, bảng áp dụng công nghệ, trích dẫn hợp lệ và ranh giới phạm vi trung thực."
+      }
+    },
+    {
+      "new_id": "GM-67",
+      "previous_ids": [],
+      "title": "Báo cáo cuối kỳ Chương 3A (Backend/API, Database, Danh mục 253 món & Auth/RLS)",
+      "track": "PLAN",
+      "stage": "baseline",
+      "outputs": [
+        "report/chapters/ch03_backend_data.tex",
+        "docs/evidence/roadmap-v2/GM-67/CHECKS.md"
+      ],
+      "inputs": [
+        {
+          "task": "GM-06",
+          "artifact": "docs/data/DATABASE_MAPPING.md",
+          "gate": "start"
+        },
+        {
+          "task": "GM-47",
+          "artifact": "docs/data/DISH_DESCRIPTIONS_ARTWORK.md",
+          "gate": "merge"
+        },
+        {
+          "task": "GM-48",
+          "artifact": "supabase/tests/http/GM-48.http",
+          "gate": "merge"
+        },
+        {
+          "task": "GM-51",
+          "artifact": "docs/data/CATALOGUE_RELEASE.md",
+          "gate": "merge"
+        }
+      ],
+      "verification": {
+        "mode": "docs",
+        "tool": "`pdflatex` (hoặc Overleaf TeX Live), `scripts/release_catalogue_check.py` và `python scripts/validate_repository.py`.",
+        "entrypoint": "`report/main.tex` nạp `ch03_backend_data.tex`.",
+        "expected": "Phần Backend, Database, Danh mục 253 món và Auth/RLS khớp 100% với schema và RPC trên `main`.",
+        "cases": "ERD, RPC idempotency, `pg_cron`, RLS, thống kê 253 món và giấy phép ảnh."
+      }
+    },
+    {
+      "new_id": "GM-68",
+      "previous_ids": [],
+      "title": "Báo cáo cuối kỳ Chương 3B (Kiến trúc tổng thể, Luồng dữ liệu, Mobile Client & Dịch vụ bên thứ ba)",
+      "track": "PLAN",
+      "stage": "baseline",
+      "outputs": [
+        "report/chapters/ch03_system_design.tex",
+        "report/chapters/ch03_mobile_client.tex",
+        "docs/evidence/roadmap-v2/GM-68/CHECKS.md"
+      ],
+      "inputs": [
+        {
+          "task": "GM-07",
+          "artifact": "docs/architecture/API_CONTRACT.md",
+          "gate": "start"
+        },
+        {
+          "task": "GM-30",
+          "artifact": "mobile/src/features/result/services/placesRepository.ts",
+          "gate": "start"
+        },
+        {
+          "task": "GM-31",
+          "artifact": "mobile/src/data/local/outbox.ts",
+          "gate": "start"
+        },
+        {
+          "task": "GM-54",
+          "artifact": "mobile/app.config.ts",
+          "gate": "merge"
+        }
+      ],
+      "verification": {
+        "mode": "docs",
+        "tool": "`pdflatex` (hoặc Overleaf TeX Live) và `python scripts/validate_repository.py`.",
+        "entrypoint": "`report/main.tex` nạp `ch03_system_design.tex` và `ch03_mobile_client.tex`.",
+        "expected": "Sơ đồ, công thức đồng thuận và thiết kế Mobile Client mạch lạc, khớp mã nguồn thực tế.",
+        "cases": "Kiến trúc 3 tầng, luồng dữ liệu Realtime, đồng thuận 2 vòng, cử chỉ/trợ năng, `DurableOutbox` + `V09`, Google Places và Sentry."
+      }
+    },
+    {
+      "new_id": "GM-69",
+      "previous_ids": [],
+      "title": "Báo cáo cuối kỳ Chương 4 (Kết quả, Kiểm thử, Thảo luận) & quay Video DEMO",
+      "track": "PLAN",
+      "stage": "baseline",
+      "outputs": [
+        "report/chapters/ch04_results_discussion.tex",
+        "docs/deliverables/DEMO_SCRIPT.md",
+        "docs/deliverables/DEMO_MANIFEST.md",
+        "docs/evidence/roadmap-v2/GM-69/CHECKS.md"
+      ],
+      "inputs": [
+        {
+          "task": "GM-55",
+          "artifact": "docs/testing/TEST_PLAN.md",
+          "gate": "start"
+        },
+        {
+          "task": "GM-58",
+          "artifact": "docs/testing/results/release-candidate.json",
+          "gate": "merge"
+        },
+        {
+          "task": "GM-63",
+          "artifact": "mobile/.maestro/README.md",
+          "gate": "merge"
+        },
+        {
+          "task": "GM-64",
+          "artifact": "docs/evidence/roadmap-v2/GM-64/PERFORMANCE.md",
+          "gate": "merge"
+        }
+      ],
+      "verification": {
+        "mode": "docs",
+        "tool": "`pdflatex`, thiết bị Android/AVD quay màn hình 1080p và `python scripts/validate_repository.py`.",
+        "entrypoint": "`report/chapters/ch04_results_discussion.tex` và `docs/deliverables/DEMO_MANIFEST.md`.",
+        "expected": "Chương 4 có đủ ảnh thật + số liệu kiểm thử, kèm video DEMO 2 thiết bị có SHA-256 hợp lệ.",
+        "cases": "Ảnh giao diện Android, số liệu 15 mô-đun test + Maestro + hiệu năng, thảo luận học thuật và video DEMO 6 phân cảnh."
+      }
+    },
+    {
+      "new_id": "GM-70",
+      "previous_ids": [],
+      "title": "Báo cáo cuối kỳ Chương 5 (Kết luận), Phụ lục phân công & thiết kế Slide PPTX",
+      "track": "PLAN",
+      "stage": "baseline",
+      "outputs": [
+        "report/chapters/ch05_conclusion.tex",
+        "report/chapters/appendix_contributions.tex",
+        "docs/deliverables/SLIDES_OUTLINE.md",
+        "docs/deliverables/SLIDES_MANIFEST.md",
+        "docs/evidence/roadmap-v2/GM-70/CHECKS.md"
+      ],
+      "inputs": [
+        {
+          "task": "GM-35",
+          "artifact": "mobile/src/features/account/index.ts",
+          "gate": "start"
+        },
+        {
+          "task": "GM-53",
+          "artifact": "mobile/src/features/account/screens/DeleteAccountScreen.tsx",
+          "gate": "merge"
+        },
+        {
+          "task": "GM-64",
+          "artifact": "docs/evidence/roadmap-v2/GM-64/PERFORMANCE.md",
+          "gate": "merge"
+        }
+      ],
+      "verification": {
+        "mode": "docs",
+        "tool": "`pdflatex`, PowerPoint / LibreOffice Impress và `python scripts/validate_repository.py`.",
+        "entrypoint": "`report/chapters/ch05_conclusion.tex`, `report/chapters/appendix_contributions.tex` và `docs/deliverables/SLIDES_MANIFEST.md`.",
+        "expected": "Chương 5 + Phụ lục biên dịch sạch, kèm tệp `PPTX` 18 slide hoàn chỉnh có SHA-256 hợp lệ.",
+        "cases": "Kết luận/hạn chế/hướng phát triển, bảng đóng góp 6 thành viên và bộ slide thuyết trình không lỗi font tiếng Việt."
+      }
+    },
+    {
+      "new_id": "GM-71",
+      "previous_ids": [],
+      "title": "Biên tập tổng hợp PDF, nghiệm thu PPTX/DEMO & đóng gói nộp cuối kỳ IE307",
+      "track": "RELEASE",
+      "stage": "release",
+      "outputs": [
+        "report/README.md",
+        "report/main.tex",
+        "docs/deliverables/README.md",
+        "docs/deliverables/FINAL_SUBMISSION_MANIFEST.md",
+        "docs/evidence/roadmap-v2/GM-71/CHECKS.md"
+      ],
+      "inputs": [
+        {
+          "task": "GM-34",
+          "artifact": "docs/evidence/roadmap-v2/GM-34/RELEASE.md",
+          "gate": "start"
+        },
+        {
+          "task": "GM-61",
+          "artifact": "docs/release/RELEASE_V1_STATUS.md",
+          "gate": "merge"
+        },
+        {
+          "task": "GM-66",
+          "artifact": "report/chapters/ch01_introduction.tex",
+          "gate": "merge"
+        },
+        {
+          "task": "GM-67",
+          "artifact": "report/chapters/ch03_backend_data.tex",
+          "gate": "merge"
+        },
+        {
+          "task": "GM-68",
+          "artifact": "report/chapters/ch03_system_design.tex",
+          "gate": "merge"
+        },
+        {
+          "task": "GM-69",
+          "artifact": "report/chapters/ch04_results_discussion.tex",
+          "gate": "merge"
+        },
+        {
+          "task": "GM-70",
+          "artifact": "report/chapters/ch05_conclusion.tex",
+          "gate": "merge"
+        }
+      ],
+      "verification": {
+        "mode": "release",
+        "tool": "`pdflatex` + `bibtex`, kiểm kê SHA-256 gói nộp và `python scripts/validate_repository.py`.",
+        "entrypoint": "`report/main.tex` và `docs/deliverables/FINAL_SUBMISSION_MANIFEST.md`.",
+        "expected": "Đủ 4 thành phần nộp cuối kỳ (`PDF`, `PPTX`, `CODE+LATEX`, `DEMO`) đồng nhất số liệu và có mã băm đối chiếu.",
+        "cases": "Biên dịch PDF sạch, khớp bảng phân công, không chứa secret, đủ manifest nộp cho giảng viên."
+      }
     }
   ]
 }

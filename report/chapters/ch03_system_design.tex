@@ -1,0 +1,52 @@
+% =========================================================================
+% CHƯƠNG 3 (PHẦN 3.1 - 3.3): KIẾN TRÚC TỔNG THỂ, THÀNH PHẦN CHÍNH & LUỒNG DỮ LIỆU
+% Phụ trách chính: Nguyễn Thị Thu Trang (@rosy179) — Task GM-68
+% Nguồn tham chiếu bắt buộc trong repo:
+%   - docs/architecture/SYSTEM_ARCHITECTURE.md
+%   - docs/architecture/DISH_SESSION_API_CONTRACT_B.md
+%   - docs/architecture/decisions/ADR-019, ADR-020, ADR-023, ADR-026, ADR-028
+% =========================================================================
+
+\section{Kiến trúc hệ thống tổng thể}
+Hệ thống \textbf{Gì Cũng Được} được thiết kế theo mô hình \textbf{Client -- Managed Backend-as-a-Service (Supabase) -- External Location Services}, phân tách rạch ròi trách nhiệm hiển thị, lưu trữ ngoại tuyến cục bộ và thẩm quyền tính toán kết quả trên máy chủ:
+\begin{itemize}
+  \item \textbf{Tầng ứng dụng di động (Mobile Client):} Xây dựng bằng React Native (Expo) theo kiến trúc phân lớp theo tính năng (\texttt{features/}, \texttt{data/}, \texttt{shared/}), tuân thủ kiểm tra ranh giới import tự động (\texttt{npm run check:architecture}).
+  \item \textbf{Tầng máy chủ và cơ sở dữ liệu (Supabase Hosted):} Gồm PostgreSQL 15+ đóng vai trò nguồn chân lý duy nhất (\textit{single source of truth}) cho trạng thái phòng, phiếu bầu, kết quả Top 3 và lịch sử; GoTrue quản lý xác thực JWT (cả phiên khách ẩn danh và tài khoản email); Supabase Realtime phân phối tín hiệu thay đổi trạng thái phòng và thông báo hộp thư; Edge Function \texttt{delete-account} xử lý xóa tài khoản toàn vẹn; và \texttt{pg\_cron} điều phối hết hạn vòng chờ 60 giây trên máy chủ.
+  \item \textbf{Tầng dịch vụ bên thứ ba:} Google Places API (New) và bản đồ chỉ được gọi trực tiếp từ ứng dụng sau khi máy chủ đã chốt món thắng, giữ cho bước lọc món hoàn toàn độc lập với hạn ngạch hay độ trễ của dịch vụ bản đồ. Sentry thu thập báo cáo sự cố đã được lọc sạch thông tin cá nhân (\texttt{scrubReport}).
+\end{itemize}
+
+% TODO (@rosy179 - GM-68): Chèn hình sơ đồ kiến trúc tổng thể vào report/figures/ch03_system_architecture.png
+% \begin{figure}[H]
+%   \centering
+%   \includegraphics[width=0.92\textwidth]{ch03_system_architecture.png}
+%   \caption{Kiến trúc tổng thể hệ thống Gì Cũng Được}
+%   \label{fig:system-arch}
+% \end{figure}
+
+\section{Các thành phần chính của hệ thống}
+Hệ thống được chia thành năm cụm mô-đun nghiệp vụ chính:
+\begin{enumerate}
+  \item \textbf{Mô-đun Định danh và Tài khoản (\texttt{auth}, \texttt{account}):} Khởi tạo phiên khách tức thì một chạm, đăng ký/đăng nhập email kèm xác minh mã OTP, khôi phục mật khẩu, nâng cấp phiên khách lên tài khoản chính thức mà không mất dữ liệu phòng đang chơi, và xóa tài khoản vĩnh viễn.
+  \item \textbf{Mô-đun Ngữ cảnh, Khẩu vị và Phòng chờ (\texttt{context}, \texttt{preferences}, \texttt{rooms}):} Thiết lập bữa ăn, số lượng món ban đầu (10--20 món, hoặc chấp nhận 5--9 món khi bộ lọc hẹp theo \texttt{ADR-024}), quản lý khẩu vị cá nhân mặc định và khẩu vị chụp riêng theo phòng, theo dõi trạng thái sẵn sàng của từng thành viên (\texttt{ADR-028}) trước khi khóa danh sách thành viên (\textit{roster}) và tạo bộ món.
+  \item \textbf{Mô-đun Bình chọn Đồng thuận 2 Vòng (\texttt{voting} \& Engine \texttt{dish\_v4}):} Điều phối Vòng 1 (đánh giá nhanh toàn bộ bộ món), hàng chờ 60 giây có đồng bộ độ lệch đồng hồ máy chủ (\textit{clock skew}), quyền kết thúc chờ sớm của chủ phòng khi quá nửa thành viên đã xác nhận ($A_r > M/2$), và Vòng 2 (loại tối đa $\max(1, \lceil 0.30 \times N \rceil)$ món còn trụ lại).
+  \item \textbf{Mô-đun Kết quả Top 3 và Địa điểm (\texttt{result}):} Công bố món thắng cuộc kèm bục Top 3 đồng hạng (\textit{dense ranking} theo \texttt{ADR-020}) hoặc màn hình giải thích lý do chưa đạt đồng thuận (\texttt{EMPTY\_INTERSECTION} / \texttt{ALL\_REMOVED}), kết nối tìm quán ăn gần vị trí hiện tại.
+  \item \textbf{Mô-đun Xã hội, Hộp thư và Lịch sử (\texttt{friends}, \texttt{inbox}, \texttt{history}):} Kết bạn bằng mã định danh, mời bạn vào phòng ăn uống với thông báo banner thời gian thực trong ứng dụng, và lưu lịch sử bữa ăn theo sự đồng ý rõ ràng (\textit{opt-in}) phục vụ tiêu chí ``Tránh món ăn gần đây''.
+\end{enumerate}
+
+\section{Luồng dữ liệu đầu-cuối của một phiên chọn món}
+Luồng dữ liệu của một phiên chọn món điển hình diễn ra qua 6 bước tuần tự có kiểm soát phiên bản (\texttt{version} và \texttt{poolVersion}):
+\begin{enumerate}
+  \item \textbf{Khởi tạo ngữ cảnh và vào phòng:} Chủ phòng chọn bữa ăn và số món $\rightarrow$ máy chủ sinh phòng ở trạng thái \texttt{LOBBY} kèm mã phòng 6 ký tự và liên kết mời/mã QR. Thành viên quét QR hoặc mở liên kết sâu $\rightarrow$ xem bản xem trước phòng và xác nhận tham gia.
+  \item \textbf{Đồng bộ khẩu vị và tạo bộ món:} Mỗi thành viên lưu khẩu vị riêng (chỉ cá nhân đó đọc được lựa chọn thô). Khi tất cả thành viên ở trạng thái sẵn sàng, chủ phòng bấm \textit{Bắt đầu} $\rightarrow$ máy chủ khóa danh sách $M$ thành viên, chấm điểm ưu tiên mềm trên danh mục 253 món theo khẩu vị chung của nhóm và mở \texttt{ROUND\_1}.
+  \item \textbf{Bình chọn Vòng 1 và lưu nháp bền vững:} Trên mỗi thiết bị, thao tác quẹt thẻ được lưu tức thì vào \texttt{DurableOutbox} cục bộ theo khóa \texttt{(identityId, roomId, poolVersion)}. Khi hoàn tất đủ thẻ, thiết bị gửi phiếu kèm \texttt{requestId} và \texttt{intentId} bất biến để nhận biên nhận xác nhận (\texttt{ACK}) rồi chuyển sang bước vào phòng chờ (\texttt{WAITING\_1}).
+  \item \textbf{Đồng bộ thời gian thực và chuyển vòng:} Mỗi khi một thành viên hoàn tất lượt, Supabase Realtime phát tín hiệu tăng \texttt{version} giúp các máy còn lại hiển thị ngay tiến độ $A_1 / M$ người và đồng hồ đếm ngược 60 giây. Khi đủ $M/M$ người, chủ phòng bấm \textit{Chốt ngay} (khi $A_1 \ge \lfloor M/2 \rfloor + 1$), hoặc khi \texttt{pg\_cron} quét hết 60 giây, máy chủ tính toán kết quả Vòng 1:
+    \begin{itemize}
+      \item Nếu có món đạt đồng thuận tuyệt đối theo luật thắng sớm Vòng 1: chuyển thẳng sang \texttt{DECIDED}.
+      \item Nếu tập món sống sót sau khi trừ hợp các phiếu \texttt{NO} rỗng ($N = 0$): kết thúc \texttt{NO\_CONSENSUS} (\texttt{EMPTY\_INTERSECTION}).
+      \item Nếu $N \ge 1$: mở \texttt{ROUND\_2} với trần loại $\max(1, \lceil 0.30 \times N \rceil)$.
+    \end{itemize}
+  \item \textbf{Bình chọn Vòng 2 và chốt Top 3:} Thành viên chọn loại (\texttt{REMOVE}) hoặc giữ các món ứng viên. Sau khi kết thúc Vòng 2, nếu mọi ứng viên đều bị loại thì trả \texttt{NO\_CONSENSUS} (\texttt{ALL\_REMOVED}); ngược lại máy chủ xếp hạng các món còn lại theo điểm Vòng 1 và thời gian phản hồi trung bình để chốt món thắng cùng bục \textbf{Top 3} (\texttt{DECIDED}).
+  \item \textbf{Gợi ý quán ăn và ghi nhận lịch sử:} Mọi thiết bị tự động chuyển sang màn hình Kết quả; ứng dụng lấy tọa độ GPS (nếu được cấp quyền) gọi Google Places API hiển thị danh sách quán phù hợp gần nhóm, đồng thời ghi mục lịch sử cho những thành viên đã bật tùy chọn lưu lịch sử.
+\end{enumerate}
+
+% TODO (@rosy179 - GM-68): Bổ sung sơ đồ tuần tự (Sequence Diagram) cho luồng 2 client + Realtime + pg_cron.
