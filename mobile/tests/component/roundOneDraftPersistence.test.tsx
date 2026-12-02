@@ -1,4 +1,5 @@
-import { act, renderHook, waitFor } from '@testing-library/react-native';
+import { act, render, renderHook, screen, waitFor } from '@testing-library/react-native';
+import { VoteScreen } from '../../src/features/voting/screens/VoteScreen';
 import { useRoundOneVoting } from '../../src/features/voting/hooks/useRoundOneVoting';
 import { mapSnapshotPoolToPoolDishes } from '../../src/features/voting/services/voteRepository';
 import { clearVoteSession } from '../../src/features/voting/services/voteSessionState';
@@ -265,5 +266,47 @@ describe('V09 durable Round 1 partial vote draft persistence', () => {
     await waitFor(() => expect(freshCheck.result.current.pool.length).toBe(10));
     expect(freshCheck.result.current.votes).toEqual({});
     await freshCheck.unmount();
+  });
+
+  it('surfaces the Retry card on VoteScreen when all 10/10 cards were swiped before force-stop without server ACK', async () => {
+    const snap = makeSnapshot();
+    const repo = makeRepository(snap);
+    const dishes = mapSnapshotPoolToPoolDishes(snap.pool);
+
+    const first = await renderHook(() =>
+      useRoundOneVoting({
+        repository: repo,
+        roomId,
+        identityId: userId,
+        initialViewMode: 'flashcard',
+      })
+    );
+    await waitFor(() => expect(first.result.current.pool.length).toBe(10));
+
+    await act(async () => {
+      for (const dish of dishes) {
+        first.result.current.handleSwipeVote(dish.roundDishId, 'OK');
+      }
+    });
+    await first.unmount();
+
+    // Force-stop before submitBallot received server ACK
+    clearVoteSession(userId, false);
+
+    const reopenedRepo = makeRepository(snap);
+    const view = await render(
+      <VoteScreen
+        repository={reopenedRepo}
+        roomId={roomId}
+        identityId={userId}
+        initialViewMode="flashcard"
+      />
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('10/10 món')).toBeTruthy();
+      expect(screen.getByTestId('round-one-retry-btn')).toBeTruthy();
+    });
+    await view.unmount();
   });
 });

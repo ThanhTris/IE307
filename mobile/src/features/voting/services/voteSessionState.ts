@@ -37,6 +37,7 @@ export interface DurableVoteDraft {
 const ballotIntents = new Map<string, StoredBallotIntent>();
 const voteDrafts = new Map<string, Record<string, string>>();
 const votePaceDrafts = new Map<string, Record<string, number>>();
+const clearedDurableScopes = new Set<string>();
 const submissionReceipts = new Map<string, SubmissionReceipt>();
 const waitingIntents = new Map<string, StoredWaitingIntent>();
 let durableOpsChain: Promise<void> = Promise.resolve();
@@ -93,7 +94,8 @@ export function saveVoteDraft(
   if (Object.keys(votesCopy).length === 0) {
     voteDrafts.delete(key);
     votePaceDrafts.delete(key);
-    if (scope.round === 1) {
+    if (scope.round === 1 && !clearedDurableScopes.has(key)) {
+      clearedDurableScopes.add(key);
       const contractVersion = draftContractVersion(scope);
       enqueueDurableOp(async () => {
         await getDurableOutbox().clearSnapshotCache?.(scope.identityId, scope.roomId, contractVersion);
@@ -101,6 +103,7 @@ export function saveVoteDraft(
     }
     return;
   }
+  clearedDurableScopes.delete(key);
   voteDrafts.set(key, votesCopy);
   if (paceCopy) votePaceDrafts.set(key, paceCopy);
   else votePaceDrafts.delete(key);
@@ -136,6 +139,7 @@ export async function loadDurableVoteDraft(scope: VoteScope): Promise<DurableVot
       draftContractVersion(scope),
     );
     const draft = cached?.value;
+    const key = scopeKey(scope);
     if (
       !draft
       || draft.round !== 1
@@ -144,9 +148,10 @@ export async function loadDurableVoteDraft(scope: VoteScope): Promise<DurableVot
       || typeof draft.votes !== 'object'
       || Object.keys(draft.votes).length === 0
     ) {
+      clearedDurableScopes.add(key);
       return null;
     }
-    const key = scopeKey(scope);
+    clearedDurableScopes.delete(key);
     if (!voteDrafts.has(key)) {
       voteDrafts.set(key, { ...draft.votes });
       if (draft.pace && typeof draft.pace === 'object') {
@@ -168,7 +173,8 @@ export function clearVoteDraft(scope: VoteScope): void {
   const key = scopeKey(scope);
   voteDrafts.delete(key);
   votePaceDrafts.delete(key);
-  if (hasScopedIdentity(scope) && scope.round === 1) {
+  if (hasScopedIdentity(scope) && scope.round === 1 && !clearedDurableScopes.has(key)) {
+    clearedDurableScopes.add(key);
     const contractVersion = draftContractVersion(scope);
     enqueueDurableOp(async () => {
       await getDurableOutbox().clearSnapshotCache?.(scope.identityId, scope.roomId, contractVersion);
@@ -215,6 +221,10 @@ export function clearVoteSession(identityId: string, clearDurable = true): void 
   for (const key of [...votePaceDrafts.keys()]) {
     const [storedIdentity] = JSON.parse(key) as [string];
     if (storedIdentity === identityId) votePaceDrafts.delete(key);
+  }
+  for (const key of [...clearedDurableScopes]) {
+    const [storedIdentity] = JSON.parse(key) as [string];
+    if (storedIdentity === identityId) clearedDurableScopes.delete(key);
   }
   for (const key of [...submissionReceipts.keys()]) {
     const [storedIdentity] = JSON.parse(key) as [string];

@@ -84,35 +84,49 @@ env:
       - doubleTapOn:
           id: "swipe-dish-card"
 
-# Handle optional Round 2 transition notice and Round 2 submission
-- runFlow:
-    when:
-      visible:
-        id: "round-two-continue-btn"
+# Advance through server ACK / waiting / optional Round 2 until the final Dish Result screen arrives
+- repeat:
+    times: 15
+    while:
+      notVisible:
+        id: "dish-result-screen"
     commands:
-      - tapOn:
-          id: "round-two-continue-btn"
-
-- runFlow:
-    when:
-      visible:
-        id: "round-waiting-round2-btn"
-    commands:
-      - tapOn:
-          id: "round-waiting-round2-btn"
-
-- runFlow:
-    when:
-      visible:
-        id: "round-two-screen"
-    commands:
-      - tapOn:
-          id: "round-two-submit-btn"
+      - runFlow:
+          when:
+            visible:
+              id: "round-two-continue-btn"
+          commands:
+            - tapOn:
+                id: "round-two-continue-btn"
+      - runFlow:
+          when:
+            visible:
+              id: "round-waiting-round2-btn"
+          commands:
+            - tapOn:
+                id: "round-waiting-round2-btn"
+      - runFlow:
+          when:
+            visible:
+              id: "round-two-submit-btn"
+          commands:
+            - tapOn:
+                id: "round-two-submit-btn"
+      - runFlow:
+          when:
+            notVisible:
+              id: "dish-result-screen"
+          commands:
+            - extendedWaitUntil:
+                visible:
+                  id: "dish-result-screen"
+                timeout: 4000
+                optional: true
 
 - extendedWaitUntil:
     visible:
       id: "dish-result-screen"
-    timeout: 70000
+    timeout: 30000
 
 - assertVisible:
     id: "dish-result-close-btn"

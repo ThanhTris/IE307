@@ -236,6 +236,7 @@ export function VoteScreen({
 
   if (viewMode === 'flashcard' && !shouldShowScenarioPicker) {
     const sent = submissionState === 'pending' || submissionState === 'ack';
+    const isDeckComplete = deckFinished || allVoted;
     return (
       <SafeAreaView style={[styles.root, { backgroundColor: colors.background }]}>
         {sentSubmitToast}
@@ -264,9 +265,9 @@ export function VoteScreen({
             pool={pool}
             votes={votes}
             index={activeCardIndex}
-            retry={deckFinished && submissionState === 'error'}
+            retry={isDeckComplete && submissionState === 'error'}
             locked={isLocked}
-            canUndo={(deckFinished && submissionState === 'idle') || canUndo}
+            canUndo={(isDeckComplete && (submissionState === 'idle' || submissionState === 'error')) || canUndo}
             failureCode={submitFailureCode}
             retryCount={submitRetryCount}
             onVote={(dish, vote) => {
@@ -275,7 +276,7 @@ export function VoteScreen({
             }}
             onUndo={() => {
               // Undo takes back the answer of the card you return to, so the progress bar goes down too.
-              if (deckFinished) { setDeckFinished(false); handleClearVote(pool[activeCardIndex]!.roundDishId); return; }
+              if (isDeckComplete) { setDeckFinished(false); handleClearVote(pool[activeCardIndex]!.roundDishId); return; }
               const previous = pool[activeCardIndex - 1];
               if (previous) handleClearVote(previous.roundDishId);
               handleUndoCard();

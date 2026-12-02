@@ -311,6 +311,10 @@ export function useRoundOneVoting({
       votesRef.current = restoredVotes;
       setVotes(restoredVotes);
       setActiveCardIndex(firstUnvotedCardIndex(poolRef.current, restoredVotes));
+      if (Object.keys(restoredVotes).length === poolRef.current.length) {
+        setSubmissionState('error');
+        setErrorMessage('Phiếu của bạn đã được giữ lại. Bấm Thử lại để gửi.');
+      }
     });
     return () => {
       cancelled = true;
@@ -763,6 +767,11 @@ export function useRoundOneVoting({
     delete next[dishId];
     delete paceRef.current[dishId];
     replaceVotes(next);
+    if (submissionState === 'error') {
+      clearBallotIntent(activeScope());
+      setSubmissionState('idle');
+      setErrorMessage('');
+    }
     const dish = pool.find(d => d.roundDishId === dishId);
     setLastActionNotice(`Đã hoàn tác phiếu của ${dish?.name || dishId} về UNSET`);
   };

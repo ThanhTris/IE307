@@ -45,7 +45,7 @@ Thay vì liệt kê lý thuyết tổng quan, Bảng~\ref{tab:tech-application} 
 \midrule
 React Native + Expo SDK \& Expo Router \cite{react_native_docs,expo_sdk_docs} & Điều hướng phân tách luồng xác thực, tab chính và phòng bình chọn kèm xử lý liên kết sâu (\textit{deep link}). & Tổ chức cây định tuyến tại \texttt{mobile/src/app/}; kiểm tra phiên và cổng phiên bản tối thiểu (\texttt{GM-54}) trước khi vào phòng qua mã QR hoặc URL chia sẻ. \\
 \midrule
-React Native Gesture Handler \& Animated & Thao tác bình chọn một tay nhanh khi đang di chuyển ngoài đường. & Xây dựng thẻ quẹt Vòng 1 (quẹt phải \texttt{WANT}, quẹt lên \texttt{OK}, quẹt trái \texttt{NO}, chạm đúp) kết hợp chế độ xem danh sách và hoàn tác thẻ trước để đảm bảo trợ năng. \\
+React Native PanResponder \& Animated & Thao tác bình chọn một tay nhanh khi đang di chuyển ngoài đường. & Xây dựng thẻ quẹt Vòng 1 theo phong cách flashcard (vuốt phải \texttt{OK -- Ăn được}, vuốt trái \texttt{NO -- Không ăn}, chạm đúp \texttt{WANT -- Muốn ăn}, nút hoàn tác thẻ trước) kết hợp hành động trợ năng \texttt{accessibilityActions} cho người dùng TalkBack. \\
 \midrule
 \texttt{expo-sqlite} + \texttt{expo-secure-store} & Giữ an toàn phiên đăng nhập, nháp thẻ đang quẹt và phiếu chờ gửi khi mạng yếu hoặc ứng dụng bị \texttt{force-stop}. & Triển khai \texttt{DurableOutbox} lưu chỉ mục trong SQLite và dữ liệu nhạy cảm theo từng định danh trong SecureStore; tự động khôi phục thẻ đang quẹt dở (\texttt{V09}) và phát lại có khóa chống trùng (\texttt{intentId}/\texttt{requestId}). \\
 \midrule

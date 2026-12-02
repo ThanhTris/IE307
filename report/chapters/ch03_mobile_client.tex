@@ -31,7 +31,7 @@
 
 \subsection{Tương tác Mobile-First, cử chỉ một tay và Trợ năng}
 \begin{itemize}
-  \item \textbf{Cử chỉ thẻ món (Swipe Gesture) \& chế độ Danh sách:} Ở Vòng 1, mỗi món hiển thị dưới dạng thẻ trực quan gồm ảnh WebP, tên món, mô tả ngắn, mức giá tham khảo và các nhãn ngữ cảnh (\textit{bữa ăn, vùng miền, hương vị}). Người dùng có thể thao tác một tay (quẹt phải $\rightarrow$ \texttt{WANT}, quẹt lên $\rightarrow$ \texttt{OK}, quẹt trái $\rightarrow$ \texttt{NO}, chạm đúp $\rightarrow$ \texttt{WANT}, hoàn tác thẻ liền trước) hoặc chuyển sang chế độ \textbf{Danh sách} có các nút bấm rõ ràng kích thước chạm $\ge 48\text{dp}$ cho người dùng TalkBack và cỡ chữ 200\%.
+  \item \textbf{Cử chỉ thẻ món (Swipe Gesture) \& Trợ năng TalkBack:} Ở Vòng 1, mỗi món hiển thị dưới dạng thẻ trực quan gồm ảnh WebP, tên món, mô tả ngắn, mức giá tham khảo và các nhãn ngữ cảnh (\textit{bữa ăn, vùng miền, hương vị}). Người dùng thao tác nhanh bằng một tay: vuốt phải $\rightarrow$ \texttt{OK} (\textit{Ăn được}), vuốt trái $\rightarrow$ \texttt{NO} (\textit{Không ăn}), chạm đúp $\rightarrow$ \texttt{WANT} (\textit{Muốn ăn}) kèm hiệu ứng lật thẻ và nút hoàn tác thẻ liền trước; đồng thời thẻ gắn đầy đủ \texttt{accessibilityActions} chuẩn TalkBack và hỗ trợ cỡ chữ hệ thống lên tới 200\% (các nút tương tác đạt kích thước chạm $\ge 48\text{dp}$).
   \item \textbf{Mời phòng qua Camera QR, Deep Link và Hộp thư thời gian thực:} Chủ phòng chia sẻ mã QR ngay tại phòng chờ; thành viên quét bằng camera gốc (\texttt{expo-camera}) hoặc chạm vào banner thông báo đẩy qua Supabase Realtime để vào thẳng màn xem trước phòng.
 \end{itemize}
 
@@ -48,4 +48,4 @@
   \item \textbf{Sentry Crash Reporting có lọc dữ liệu nhạy cảm (\texttt{GM-62}):} Mọi lỗi không mong muốn ở tầng giao diện được chặn bởi \texttt{ErrorBoundary} gốc kèm màn hình khôi phục thân thiện; hàm \texttt{scrubReport} loại bỏ hoàn toàn token, email, mã phòng và nội dung phiếu bầu trước khi gửi sự cố lên Sentry.
 \end{itemize}
 
-% TODO (@rosy179 - GM-68): Chèn ảnh chụp thẻ quẹt Vòng 1, chế độ Danh sách, phòng chờ QR và màn kết quả Google Places.
+% TODO (@rosy179 - GM-68): Chèn ảnh chụp thẻ quẹt Vòng 1, hộp thoại hướng dẫn cử chỉ, phòng chờ QR và màn kết quả Google Places.
