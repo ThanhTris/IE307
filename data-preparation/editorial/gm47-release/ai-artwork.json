@@ -1,8 +1,8 @@
 {
   "type": "gm47-ai-artwork",
-  "baseArtworkSha256": "cede952e8b182ab7619bea21ca1edff9fc0ee0e6f5756ffbcc064f26c7acf8ff",
+  "baseArtworkSha256": "b025ea48a8d83c7ec52a95c891490163cf55aff893bc45c1f1b86e7e526e4b39",
   "photoAdditions": "photo-additions-batch3-2026-11-28.json",
-  "photoAdditionsSha256": "da066d175483e139234ffcf5e37a796d22ae31d9b09087e601d6c4e43c5305ae",
+  "photoAdditionsSha256": "2ce7d57e501aff8cc9873d7a5eb5879fd7fe878d75074d800128f30c752870ec",
   "totalBytes": 9792904,
   "images": [
     {
