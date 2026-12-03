@@ -57,7 +57,7 @@ class RealBundleGuardTests(unittest.TestCase):
                 runner.candidate(path)
 
     def test_migration_matches_all_food_contract_provenance_keys_and_types(self):
-        migration = (ROOT/'supabase/migrations/0003_food_provenance_description.sql').read_text()
+        migration = (ROOT/'supabase/archive/migrations-2026-11/0003_food_provenance_description.sql').read_text()
         match = re.search(r"shape jsonb := '([^']+)'::jsonb;", migration)
         shape = json.loads(match[1])
         contract = runner.importer.load_json(ROOT/'supabase/seed/templates/food-v1.schema.json')

@@ -217,16 +217,19 @@ await setActive(syntheticReleaseId);
 const own=bothRows.find(i=>i.scope==='personal'),group=bothRows.find(i=>i.scope==='group');
 const deletion={requestId:randomUUID(),history_id:own.historyId};
 const deleted=await legacyRpc(h,'delete_history',deletion);expectOk(deleted,'common canonical delete');
-pass('common delete removes correct canonical payload',false,existing(own.historyId));
+// Migration 0015: a delete hides the entry for its deleter; the stored row stays until retention or revocation.
+const listed=async(user,room,id)=>(await items(user,room)).some(i=>i.historyId===id);
+pass('common delete hides the entry from its owner',[false,true],[await listed(h,both,own.historyId),existing(own.historyId)]);
 pass('common delete retains receipt and other personal owner',[2,1],[receiptCount(terminal,'personal'),(await items(m,both)).filter(i=>i.scope==='personal').length]);
 pass('common delete retries preserve stable ACK',deleted,await legacyRpc(h,'delete_history',deletion));
 expectOk(await api(h,'submit',completed.receipts[0]),'old producer ACK after deletion');
-pass('terminal retry cannot rewrite deleted canonical history',false,existing(own.historyId));
+pass('terminal retry cannot bring the deleted entry back',false,await listed(h,both,own.historyId));
 const badReuse=await legacyRpc(h,'delete_history',{...deletion,history_id:memberPersonal.historyId});
 pass('common delete request reuse returns declared conflict',[409,'REQUEST_ID_REUSED'],[badReuse.status,badReuse.body.messageKey]);
 const groupDelete={requestId:requestId('group-delete'),historyId:group.historyId};
 const groupAck=await api(m,'deleteHistory',groupDelete);expectOk(groupAck,'capability group delete');
-pass('capability delete removes group for every participant',[false,1],[existing(group.historyId),receiptCount(terminal)]);
+pass('capability delete hides the group entry from the deleter only',[false,true,true,1],
+ [await listed(m,both,group.historyId),await listed(h,both,group.historyId),existing(group.historyId),receiptCount(terminal)]);
 pass('capability delete retry returns same ACK',groupAck,await api(m,'deleteHistory',groupDelete));
 pass('deleted history never changes saved result',terminal,expectOk(await api(h,'result',{roomId:both.id}),'result'));
 const wrongCursor=await api(h,'history',{cursor:randomUUID()},{requestValid:false});
@@ -324,7 +327,7 @@ for(const cleanupFirst of [true,false]){
  if(!cleanupFirst){
   expectOk(await legacyRpc(pair.people[0],'delete_history',{requestId:randomUUID(),history_id:pair.p.historyId}),'common delete after operational cleanup');
   pass('common delete after room cleanup keeps receipt and other owner',[false,2,1],
-   [existing(pair.p.historyId),receiptCount(pair.saved,'personal'),(await items(pair.people[1],pair.retained)).filter(i=>i.scope==='personal').length]);
+   [await listed(pair.people[0],pair.retained,pair.p.historyId),receiptCount(pair.saved,'personal'),(await items(pair.people[1],pair.retained)).filter(i=>i.scope==='personal').length]);
  }
  await consent(pair.people[0],'personal',false);
  pass('personal revoke after cleanup purges correct owner order='+cleanupFirst,false,existing(pair.p.historyId));
@@ -364,8 +367,8 @@ pass('creation flag off does not orphan retained readers',true,(await items(m)).
 sql(readFileSync(resolve(root,'supabase/rollback/0036_gm21_canonical_history.down.sql'),'utf8'));
 pass('QA down removes only integration ledger and namespace','t',sql("select to_regnamespace('gm21_canonical_private') is null and not exists(select 1 from public.schema_versions where schema_version='0.13.0')"));
 pass('QA down retains actual writer result',terminal,expectOk(await api(h,'result',{roomId:both.id}),'result after down'));
-sql(readFileSync(resolve(root,'supabase/migrations/0036_gm21_canonical_history.sql'),'utf8'));
-pass('forward reapply restores ledger and no deleted history','t',sql("select exists(select 1 from public.schema_versions where schema_version='0.13.0') and not exists(select 1 from gm06_canonical.histories where history_id='"+own.historyId+"')"));
+sql(readFileSync(resolve(root,'supabase/archive/migrations-2026-11/0036_gm21_canonical_history.sql'),'utf8'));
+pass('forward reapply restores ledger and no deleted history','t',sql("select exists(select 1 from public.schema_versions where schema_version='0.13.0') and not exists(select 1 from gm06_canonical.histories s where s.history_id='"+own.historyId+"' and not exists(select 1 from gm21_private.canonical_history_hidden x where x.history_id=s.history_id and x.user_id='"+h.id+"'))"));
 }
 
 // Friend invitations stay inbox-only, and a cursor cannot cross caller ownership.
@@ -510,7 +513,7 @@ try{
 if(process.env.GM23_BRUNO==='1')await prepareBruno();
 const validated=spawnSync(process.env.GM_V4_PYTHON||'python',['scripts/validate_dish_v4_schema.py','--schema','docs/architecture/schemas/dish-session-v4b-supplement.schema.json','--stdin'],{cwd:root,encoding:'utf8',input:'['+contractSamples.join(',')+']',maxBuffer:2*1024*1024});
 assert.equal(validated.status,0,'received GM07 schema mismatch: '+validated.stderr.slice(0,1000));
-const paths=['scripts/gm23_canonical_http.mjs','scripts/gm23_canonical_check.py','supabase/tests/notifications_canonical.sql','supabase/functions/push-sender/payload.mjs','supabase/functions/push-sender/index.ts','scripts/gm23_sender_worker.mjs','scripts/gm21_canonical_http.mjs','scripts/gm21_canonical_check.py','scripts/gm20_canonical_check.py','scripts/dish_policy_worker.py','supabase/rollback/0036_gm21_canonical_history.down.sql','docs/architecture/schemas/dish-session-v4b-supplement.schema.json',...readdirSync(resolve(root,'supabase/migrations')).filter(n=>n.endsWith('.sql')).map(n=>'supabase/migrations/'+n)];
+const paths=['scripts/gm23_canonical_http.mjs','scripts/gm23_canonical_check.py','supabase/tests/notifications_canonical.sql','supabase/functions/push-sender/payload.mjs','supabase/functions/push-sender/index.ts','scripts/gm23_sender_worker.mjs','scripts/gm21_canonical_http.mjs','scripts/gm21_canonical_check.py','scripts/gm20_canonical_check.py','scripts/dish_policy_worker.py','supabase/rollback/0036_gm21_canonical_history.down.sql','docs/architecture/schemas/dish-session-v4b-supplement.schema.json',...readdirSync(resolve(root,'supabase/archive/migrations-2026-11')).filter(n=>n.endsWith('.sql')).map(n=>'supabase/archive/migrations-2026-11/'+n)];
 const report={result:'Pass',scope:senderOnly?'GM23.2 sender HTTP transport subset':'GM23.2 canonical notification integration plus received GM21 regression',caseCount:results.length,cases:results,
  schema:JSON.parse(validated.stdout),contractVersion,schemaVersion:'0.15.0',applicationDatabaseChanged:false,credentialsInEvidence:false,
  sourceHashes:Object.fromEntries(paths.map(p=>[p,createHash('sha256').update(readFileSync(p)).digest('hex')]))};

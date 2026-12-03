@@ -27,7 +27,7 @@ const namespace=randomUUID(),guests=[],cases=[];
 const container='gm21-lifecycle-'+namespace.replaceAll('-','').slice(0,16);
 let status,key,authBase,dbInfo,ids,base,gateway,started=false;
 const sources=['scripts/gm21_lifecycle_check.mjs','scripts/gm20_http_fixture.py','scripts/gm19_http_fixture.py','scripts/gm18_http_fixture.py',
- ...['0001_core_schema','0002_food_import_receipts','0003_food_provenance_description','0004_access_policies','0005_gm18_discovery_rpc','0018_food_eligibility','0019_room_lifecycle','0021_history','0022_social','0023_finalize','0024_history_integration'].map(p=>'supabase/migrations/'+p+'.sql')];
+ ...['0001_core_schema','0002_food_import_receipts','0003_food_provenance_description','0004_access_policies','0005_gm18_discovery_rpc','0018_food_eligibility','0019_room_lifecycle','0021_history','0022_social','0023_finalize','0024_history_integration'].map(p=>'supabase/archive/migrations-2026-11/'+p+'.sql')];
 const hashes=()=>Object.fromEntries(sources.map(p=>[p,createHash('sha256').update(readFileSync(resolve(root,p))).digest('hex')]));
 const report={result:'Fail',contract:'GM-21.2',schemaVersion:'0.6.0',checkedAt:new Date().toISOString(),
  environment:'local GoTrue JWT + isolated PostgreSQL/PostgREST + actual GM07 client',fixtureOnly:true,publicationPerformed:false,cases,artifactHashes:hashes()};

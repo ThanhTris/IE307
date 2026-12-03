@@ -1,0 +1,51 @@
+% =========================================================================
+% CHƯƠNG 3 (PHẦN 3.7 - 3.8): MOBILE CLIENT, THUẬT TOÁN ĐỒNG THUẬN & DỊCH VỤ BÊN THỨ BA
+% Phụ trách chính: Nguyễn Thị Thu Trang (@rosy179) — Task GM-68
+% Nguồn tham chiếu bắt buộc trong repo:
+%   - docs/architecture/decisions/ADR-019, ADR-020, ADR-023, ADR-024, ADR-025, ADR-026
+%   - mobile/src/data/local/outbox.ts & mobile/src/features/voting/hooks/useRoundOneVoting.ts
+%   - mobile/src/features/result/services/placesRepository.ts
+% =========================================================================
+
+\section{Thiết kế ứng dụng di động (Mobile Client)}
+
+\subsection{Thuật toán đồng thuận nhóm 2 vòng có cơ chế thỏa hiệp}
+Để khắc phục hạn chế ``chỉ lấy giao của các lựa chọn \textit{Muốn ăn}'' khiến nhóm dễ rơi vào bế tắc, hệ thống kết hợp xếp hạng ưu tiên mềm đầu vào và cơ chế quyết định 2 vòng:
+\begin{enumerate}
+  \item \textbf{Nhận thức ngữ cảnh và ưu tiên mềm khi tạo bộ món (\textit{Context-aware Pool Generation}):} Khi tạo phòng, hệ thống gợi ý khung bữa ăn theo thời điểm hiện tại (\textit{Sáng, Trưa, Tối, Ăn vặt}), đối chiếu khẩu vị cá nhân của cả $M$ thành viên (nhóm món, vùng miền, vị, nhiệt độ, ngân sách, cờ \texttt{avoidRecent} từ lịch sử) để chọn ra $K \in [10, 20]$ món khả thi nhất (hoặc cho phép chủ phòng xác nhận dùng $5$--$9$ món khi điều kiện lọc quá hẹp theo \texttt{ADR-024}).
+  \item \textbf{Vòng 1 -- Đánh giá nhanh \& loại trừ cứng:} Mỗi thành viên đánh giá từng món theo ba mức:
+  \[
+    v_{u, d} \in \{\texttt{WANT}\ (+2),\ \texttt{OK}\ (+1),\ \texttt{NO}\ (\text{loại trừ})\}
+  \]
+  Tổng điểm ủng hộ Vòng 1 của món $d$ trên tập thành viên có phiếu hoàn chỉnh đã xác nhận là:
+  \[
+    S_1(d) = 2 \cdot |\{u : v_{u,d} = \texttt{WANT}\}| + 1 \cdot |\{u : v_{u,d} = \texttt{OK}\}|
+  \]
+  Nếu chưa có món thắng tuyệt đối ngay tại Vòng 1, tập ứng viên sống sót sang Vòng 2 là tập các món không bị bất kỳ thành viên nào đánh dấu \texttt{NO}. Khi tập này rỗng ($N = 0$), hệ thống trả trạng thái \texttt{NO\_CONSENSUS / EMPTY\_INTERSECTION} kèm gợi ý điều chỉnh bộ lọc hoặc thử bộ món mới.
+  \item \textbf{Vòng 2 -- Thỏa hiệp có trần loại 30\% (\texttt{ADR-023}):} Với mọi $N \ge 1$, hệ thống mở Vòng 2 để mỗi thành viên được quyền loại tối đa:
+  \[
+    C(N) = \max\!\left(1,\ \lceil 0.30 \times N \rceil\right)
+  \]
+  Trần 30\% ngăn một cá nhân loại sạch mọi phương án thỏa hiệp nhưng vẫn bảo vệ quyền từ chối món mình thực sự không muốn ăn hôm đó. Các món còn trụ lại sau Vòng 2 được xếp hạng theo $S_1(d)$ (phá hòa bằng số phiếu \texttt{WANT}, thời gian phản hồi trung bình trên thẻ và thứ tự định sẵn) để công bố món thắng cùng \textbf{bục Top 3 đồng hạng} (\texttt{ADR-020}).
+\end{enumerate}
+
+\subsection{Tương tác Mobile-First, cử chỉ một tay và Trợ năng}
+\begin{itemize}
+  \item \textbf{Cử chỉ thẻ món (Swipe Gesture) \& Trợ năng TalkBack:} Ở Vòng 1, mỗi món hiển thị dưới dạng thẻ trực quan gồm ảnh WebP, tên món, mô tả ngắn, mức giá tham khảo và các nhãn ngữ cảnh (\textit{bữa ăn, vùng miền, hương vị}). Người dùng thao tác nhanh bằng một tay: vuốt phải $\rightarrow$ \texttt{OK} (\textit{Ăn được}), vuốt trái $\rightarrow$ \texttt{NO} (\textit{Không ăn}), chạm đúp $\rightarrow$ \texttt{WANT} (\textit{Muốn ăn}) kèm hiệu ứng lật thẻ và nút hoàn tác thẻ liền trước; đồng thời thẻ gắn đầy đủ \texttt{accessibilityActions} chuẩn TalkBack và hỗ trợ cỡ chữ hệ thống lên tới 200\% (các nút tương tác đạt kích thước chạm $\ge 48\text{dp}$).
+  \item \textbf{Mời phòng qua Camera QR, Deep Link và Hộp thư thời gian thực:} Chủ phòng chia sẻ mã QR ngay tại phòng chờ; thành viên quét bằng camera gốc (\texttt{expo-camera}) hoặc chạm vào banner thông báo đẩy qua Supabase Realtime để vào thẳng màn xem trước phòng.
+\end{itemize}
+
+\subsection{Lưu trữ ngoại tuyến, khôi phục sau Force-Stop (\texttt{V09}) và Đồng bộ chống trùng}
+Để đảm bảo trải nghiệm liền mạch khi di chuyển ngoài đường hoặc mạng di động chập chờn (\texttt{GM-31} \& bản vá \texttt{V09}):
+\begin{itemize}
+  \item \textbf{Lưu nháp thẻ đang quẹt bền vững (\texttt{V09}):} Mỗi thao tác chọn thẻ ở Vòng 1 được nối hàng đợi ghi bất đồng bộ vào \texttt{DurableOutbox} (chỉ mục SQLite + payload mã hóa trong \texttt{SecureStore}) theo phạm vi \texttt{(identityId, roomId, poolVersion)}. Nếu ứng dụng bị hệ điều hành thu hồi bộ nhớ hoặc người dùng \texttt{force-stop} ở thẻ thứ $k/N$, khi mở lại phòng ứng dụng tự động khôi phục đúng $k$ lựa chọn đã quẹt và đặt người dùng ngay tại thẻ thứ $k+1$ chưa chọn.
+  \item \textbf{Hàng đợi phiếu chờ gửi \& hiển thị trạng thái Pending/Retry:} Trước khi gọi mạng, toàn bộ lá phiếu được đóng gói thành \texttt{StoredBallotIntent} bất biến với \texttt{requestId} và \texttt{intentId} duy nhất. Khi mất mạng, giao diện giữ nguyên lựa chọn, hiển thị thông báo trạng thái chờ/lỗi mạng rõ ràng và cho phép gửi lại an toàn khi có mạng mà không bao giờ nhân đôi phiếu trên máy chủ; khi đăng xuất, toàn bộ dữ liệu cục bộ của định danh đó được xóa sạch (\texttt{clearIdentity}).
+\end{itemize}
+
+\section{Tích hợp các dịch vụ bên thứ ba}
+\begin{itemize}
+  \item \textbf{Google Places API (New) \& Google Maps (\texttt{GM-30}, \texttt{GM-54}):} Tuân thủ triệt để nguyên tắc \textit{chọn món trước -- chọn quán sau}: chỉ khi phòng đã chốt món thắng (\texttt{DECIDED}), ứng dụng mới xin quyền vị trí (\texttt{expo-location}) và truy vấn các quán phục vụ món đó trong bán kính gần người dùng, hiển thị bản đồ trực quan kèm ghi công Google chuẩn chính sách và nút mở chỉ đường sang ứng dụng Google Maps gốc.
+  \item \textbf{Sentry Crash Reporting có lọc dữ liệu nhạy cảm (\texttt{GM-62}):} Mọi lỗi không mong muốn ở tầng giao diện được chặn bởi \texttt{ErrorBoundary} gốc kèm màn hình khôi phục thân thiện; hàm \texttt{scrubReport} loại bỏ hoàn toàn token, email, mã phòng và nội dung phiếu bầu trước khi gửi sự cố lên Sentry.
+\end{itemize}
+
+% TODO (@rosy179 - GM-68): Chèn ảnh chụp thẻ quẹt Vòng 1, hộp thoại hướng dẫn cử chỉ, phòng chờ QR và màn kết quả Google Places.

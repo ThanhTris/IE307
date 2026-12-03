@@ -1,0 +1,70 @@
+appId: vn.gicungduoc.mobile
+name: "GM-63: Delete guest account -> Return to Welcome"
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+
+- extendedWaitUntil:
+    visible:
+      id: "welcome-screen"
+    timeout: 15000
+
+- tapOn:
+    id: "welcome-guest-btn"
+
+- extendedWaitUntil:
+    visible:
+      id: "guest-name-input"
+    timeout: 10000
+
+- tapOn:
+    id: "guest-name-input"
+- inputText: "Khach Xoa"
+- hideKeyboard
+- tapOn:
+    id: "guest-continue-btn"
+
+- extendedWaitUntil:
+    visible:
+      id: "permissions-welcome-screen"
+    timeout: 15000
+
+- tapOn:
+    id: "permissions-skip-btn"
+
+- extendedWaitUntil:
+    visible:
+      id: "home-screen"
+    timeout: 15000
+
+- tapOn:
+    id: "nav-tab-profile"
+
+- scrollUntilVisible:
+    element:
+      id: "profile-delete-account-btn"
+    direction: DOWN
+    timeout: 15000
+
+- tapOn:
+    id: "profile-delete-account-btn"
+
+- extendedWaitUntil:
+    visible:
+      id: "delete-account-screen"
+    timeout: 10000
+
+- tapOn:
+    id: "delete-account-confirm-input"
+- inputText: "XÓA"
+- hideKeyboard
+
+- tapOn:
+    id: "delete-account-submit-btn"
+
+- extendedWaitUntil:
+    visible:
+      id: "welcome-screen"
+    timeout: 20000

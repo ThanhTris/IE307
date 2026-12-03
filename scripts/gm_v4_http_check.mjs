@@ -62,7 +62,7 @@ async function setActive(id){sql("update dish_v3_private.catalogues set active=f
 
 await waitWorker();
 const settingsMigration=sql("select exists(select 1 from public.schema_versions where schema_version='0.25.0')")==='t'
- ? 'supabase/migrations/0049_round_two_cap_ceil.sql' : 'supabase/migrations/0034_gm19_settings_stability.sql';
+ ? 'supabase/archive/migrations-2026-11/0049_round_two_cap_ceil.sql' : 'supabase/archive/migrations-2026-11/0034_gm19_settings_stability.sql';
 const settingsMigrationText=readFileSync(settingsMigration,'utf8');
 const expectedDispatchBody=settingsMigrationText.match(/create(?: or replace)? function dish_v4_private\.dispatch\(command text,payload jsonb\)[\s\S]*?as \$\$([\s\S]*?)\$\$;/i)?.[1];
 assert.ok(expectedDispatchBody,'Selected migration must contain the dispatcher');
@@ -475,14 +475,14 @@ const inboxBody=await inbox.json();pass('inbox API callable for authenticated me
 // Exercise a real 0039 -> 0040 upgrade with account and room preferences
 // already stored. The old helper is restored only inside this owned QA DB;
 // the forward migration is then applied from its checked-in source.
-const migration0040='supabase/migrations/0040_v4_preference_validation.sql';
+const migration0040='supabase/archive/migrations-2026-11/0040_v4_preference_validation.sql';
 const migration0040Text=readFileSync(migration0040,'utf8');
 const fixedPreferenceFunctionBody=migration0040Text.match(/create or replace function dish_v4_private\.valid_preferences\(value jsonb\)[\s\S]*?as \$\$([\s\S]*?)\$\$;/i)?.[1];
 assert.ok(fixedPreferenceFunctionBody,'Migration 0040 must define the updated preference validator');
 const expectedPreferenceBodyHash=createHash('sha256').update(fixedPreferenceFunctionBody.replaceAll('\r\n','\n').trim()).digest('hex');
 const currentPreferenceDefinition=sql("select pg_get_functiondef('dish_v4_private.valid_preferences(jsonb)'::regprocedure)");
 try {
-const oldPreferenceFunction=readFileSync('supabase/migrations/0027_dish_session_v4.sql','utf8')
+const oldPreferenceFunction=readFileSync('supabase/archive/migrations-2026-11/0027_dish_session_v4.sql','utf8')
  .match(/create function dish_v4_private\.valid_preferences\(value jsonb\)[\s\S]*?\$\$;/i)?.[0];
 assert.ok(oldPreferenceFunction,'The original GM-07.B preference validator must be available for the upgrade fixture');
 assert.match(oldPreferenceFunction,/select key,value from jsonb_each\(value->'flavor'\)/,'Upgrade fixture must stage the actual pre-fix function body');

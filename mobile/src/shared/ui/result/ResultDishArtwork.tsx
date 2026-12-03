@@ -1,16 +1,19 @@
 import { useState } from 'react';
-import { Image, StyleSheet, View, type ImageSourcePropType } from 'react-native';
+import { StyleSheet, View, type ImageSourcePropType } from 'react-native';
+import { Image as ExpoImage, type ImageProps as ExpoImageProps } from 'expo-image';
 import type { ComponentThemeProps } from '../types';
 import { ChoiceIconView } from '../icons/ChoiceIcon';
+import { dishImageSource } from '../media/DishImage';
+
+export { dishImageSource };
 
 export function ResultDishArtwork({ source, uri, label, size = 88, winner, imageScale = 1, compact = false, colors }: ComponentThemeProps & { source?: ImageSourcePropType; uri?: string; label: string; size?: number; winner?: boolean; imageScale?: number; compact?: boolean }) {
   const [failed, setFailed] = useState<string>();
   const identity = uri ?? String(source);
-  const remote = uri?.startsWith('https://') ? { uri } : undefined;
-  const actual = source ?? remote;
+  const actual = source ?? dishImageSource(uri);
   const artworkLabel = actual && failed !== identity ? label : `${label} · Chưa có ảnh`;
   return <View accessible accessibilityLabel={winner ? `${artworkLabel} · Món chiến thắng` : artworkLabel} style={[styles.frame, { width: size, height: size, borderRadius: size / 2, borderColor: winner ? colors?.primary : colors?.line, backgroundColor: colors?.warm }]}>
-    {actual && failed !== identity ? <View style={[styles.clip, { borderRadius: size / 2 }]}><Image source={actual} accessible={false} resizeMode="contain" onError={() => setFailed(identity)} style={[styles.image, { transform: [{ scale: imageScale }] }]} /></View> : (
+    {actual && failed !== identity ? <View style={[styles.clip, { borderRadius: size / 2 }]}><ExpoImage source={actual as ExpoImageProps['source']} accessible={false} contentFit="contain" cachePolicy="memory-disk" transition={150} onError={() => setFailed(identity)} style={[styles.image, { transform: [{ scale: imageScale }] }]} /></View> : (
       <ChoiceIconView icon={{ food: 'silverware-fork-knife' }} size={Math.round(size * 0.42)} color={colors?.primary ?? '#2E9A3C'} />
     )}
   </View>;

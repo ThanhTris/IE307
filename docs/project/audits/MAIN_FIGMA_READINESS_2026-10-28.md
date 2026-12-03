@@ -52,7 +52,7 @@ Path rút gọn trong bảng thuộc `mobile/src/features/` nếu là tên scree
 | Host gửi settings y hệt, requestId mới | Pool/roundDishIds/poolVersion giữ nguyên | PoolVersion2→3, món và roundDishIds đổi | Fail/P2 |
 | Host chỉ sửa desiredAt | Chỉ giờ/room version đổi; pool giữ nguyên | PoolVersion3→4, món và roundDishIds đổi | Fail/P2 |
 
-Nguyên nhân: [0027 dispatch](../../../supabase/migrations/0027_dish_session_v4.sql) guard host chỉ gồm start/cancel/finalize; nhánh updateSettings luôn tạo pool với seed gắn room version và tăng poolVersion. Viết migration tiến, không sửa0027 đã merge. GM-19 bổ sung guard/no-op/input pool; GM-32 nhận regression. GM-17 nhận kiểm quyền khi review nhưng không tự mở thêm task bảo mật trùng lỗi.
+Nguyên nhân: [0027 dispatch](../../../supabase/archive/migrations-2026-11/0027_dish_session_v4.sql) guard host chỉ gồm start/cancel/finalize; nhánh updateSettings luôn tạo pool với seed gắn room version và tăng poolVersion. Viết migration tiến, không sửa0027 đã merge. GM-19 bổ sung guard/no-op/input pool; GM-32 nhận regression. GM-17 nhận kiểm quyền khi review nhưng không tự mở thêm task bảo mật trùng lỗi.
 
 Evidence local: `review-results/main-ui-audit-20261028/gm19-findings.json`, script `review-results/audit-ui-main-20261028.py`. Bộ compatibility HTTP có sẵn vẫn đạt27/27, legacy SQL parity140vectors; nó chưa phủ các ca GM-19 bổ sung. Cleanup xác nhận chỉ network/container/tmpfs QA vừa tạo đã được dọn. Không tuyên bố đã sửa lỗi runtime trong lượt này.
 

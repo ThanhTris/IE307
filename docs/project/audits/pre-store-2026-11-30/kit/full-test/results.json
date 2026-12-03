@@ -1,0 +1,299 @@
+[
+ {
+  "flow": 1,
+  "name": "Mở lần đầu, xin quyền, hướng dẫn",
+  "status": "issue",
+  "cases": [
+   "REL-001",
+   "ENTRY-001",
+   "ENTRY-002"
+  ],
+  "note": "Chào mừng, xin quyền (ẩn mục Thông báo), hướng dẫn 2 bước chạy được. Hướng dẫn không còn lối vào trong app (chỉ mở bằng deep link)."
+ },
+ {
+  "flow": 2,
+  "name": "Vào bằng khách, mở lại, khách bị chặn",
+  "status": "pass",
+  "cases": [
+   "AUTH-002",
+   "AUTH-003",
+   "AUTH-011"
+  ],
+  "note": "Tên trống báo lỗi; mở lại giữ phiên; Bạn bè/Lịch sử yêu cầu đăng nhập."
+ },
+ {
+  "flow": 3,
+  "name": "Đăng ký, liên kết, đăng nhập, quên mật khẩu",
+  "status": "pass",
+  "cases": [
+   "AUTH-007",
+   "AUTH-008",
+   "AUTH-009",
+   "AUTH-010"
+  ],
+  "note": "Đủ mã qua Mailpit; liên kết giữ UUID; sai mật khẩu báo đúng. Lỗi nhỏ: logo ở đầu màn đăng nhập mất nền."
+ },
+ {
+  "flow": 4,
+  "name": "Sửa tên, đổi mật khẩu, đăng xuất",
+  "status": "pass",
+  "cases": [
+   "AUTH-012",
+   "AUTH-013"
+  ],
+  "note": "Toast Đã lưu hồ sơ; mật khẩu mới đăng nhập được. Phần lỗi của AUTH-012/013 kiểm ở Phase E."
+ },
+ {
+  "flow": 5,
+  "name": "Xóa tài khoản và liên kết pháp lý",
+  "status": "pass",
+  "cases": [
+   "AUTH-014"
+  ],
+  "note": "Chạy trọn với mã hàm delete-account (qua cổng Node vì stack QA không có edge runtime). Lần đầu 503 giữ requestId, thử lại thành công."
+ },
+ {
+  "flow": 6,
+  "name": "Khẩu vị",
+  "status": "pass",
+  "cases": [
+   "PREF-001"
+  ],
+  "note": "Lưu mặc định được. Nút ghi Lưu thay đổi khi đang tạo phòng."
+ },
+ {
+  "flow": 7,
+  "name": "Tạo phòng",
+  "status": "partial",
+  "cases": [
+   "ROOM-001"
+  ],
+  "note": "Tạo được phòng 15 món. Hộp thoại thiếu món không tái hiện được với 253 món."
+ },
+ {
+  "flow": 8,
+  "name": "Mời và vào phòng",
+  "status": "partial",
+  "cases": [
+   "ROOM-005",
+   "ROOM-008",
+   "ROOM-020"
+  ],
+  "note": "Mã, link, QR hiển thị được; vào bằng mã và link đạt. Quét QR bằng camera chưa thử (máy ảo)."
+ },
+ {
+  "flow": 9,
+  "name": "Phòng chờ, rời, hủy",
+  "status": "issue",
+  "cases": [
+   "ROOM-013",
+   "ROOM-014",
+   "ROOM-019"
+  ],
+  "note": "Sẵn sàng, thành viên chờ chủ phòng, hủy phòng đạt. Bắt đầu một mình hiện toast đỏ thay vì vàng."
+ },
+ {
+  "flow": 10,
+  "name": "Vòng 1 và phòng chờ 60 giây",
+  "status": "issue",
+  "cases": [
+   "VOTE1-001",
+   "VOTE1-015"
+  ],
+  "note": "Quẹt và chạm đôi đúng; Chốt ngay khóa khi 1/2. VOTE1-001 đòi ba nút WANT/OK/NO nhưng thẻ chỉ có thao tác quẹt; nhãn viết thường, không ghi công ảnh."
+ },
+ {
+  "flow": 11,
+  "name": "Vòng 2 và giới hạn loại",
+  "status": "pass",
+  "cases": [
+   "VOTE2-001"
+  ],
+  "note": "Còn 12 món, loại tối đa 4, món thứ 5 bị khóa."
+ },
+ {
+  "flow": 12,
+  "name": "Kết quả, giá, quán gần đây",
+  "status": "issue",
+  "cases": [
+   "RES-001",
+   "RES-002",
+   "RES-006"
+  ],
+  "note": "Top 3 đúng, Places mô phỏng chạy. Giá hiện UUID và đơn vị chưa rõ; ghi công làm rối bục; ảnh có dải trống trong vòng tròn."
+ },
+ {
+  "flow": 13,
+  "name": "Không chốt được",
+  "status": "pass",
+  "cases": [
+   "VOTE1-012",
+   "VOTE2-006",
+   "VOTE2-010"
+  ],
+  "note": "EMPTY_INTERSECTION và ALL_REMOVED đúng, có cảnh báo khi loại hết."
+ },
+ {
+  "flow": 14,
+  "name": "Lịch sử",
+  "status": "issue",
+  "cases": [
+   "HIS-001",
+   "HIS-004",
+   "HIS-007"
+  ],
+  "note": "Lưu, lọc, chi tiết đạt. Bộ lọc Đã chốt bị cắt chữ; ngày kiểu Mỹ; vuốt xóa ngay không hỏi lại."
+ },
+ {
+  "flow": 15,
+  "name": "Bạn bè",
+  "status": "pass",
+  "cases": [
+   "SOC-001",
+   "SOC-003"
+  ],
+  "note": "Đồng ý, mã không tồn tại, hộp thoại xóa bạn đúng."
+ },
+ {
+  "flow": 16,
+  "name": "Hộp thư và banner",
+  "status": "issue",
+  "cases": [
+   "SOC-007",
+   "SOC-008"
+  ],
+  "note": "Hộp thư và banner Realtime đạt; dòng phụ bị cắt mất thời gian."
+ },
+ {
+  "flow": 17,
+  "name": "Ép dừng và tiếp tục phòng",
+  "status": "issue",
+  "cases": [
+   "VOTE1-009"
+  ],
+  "note": "Giữ phiên và phòng, có Quay lại phòng. Các thẻ đã quẹt chưa gửi bị mất."
+ },
+ {
+  "flow": 18,
+  "name": "Cổng phiên bản tối thiểu",
+  "status": "pass",
+  "cases": [
+   "REL-003"
+  ],
+  "note": "Đặt 99.0.0 hiện màn Cần cập nhật; đã trả về 1.0.0."
+ },
+ {
+  "flow": "E01",
+  "name": "Đăng nhập và phiên",
+  "status": "fixed",
+  "cases": [
+   "AUTH-004"
+  ],
+  "note": "Sai mật khẩu, chưa xác minh, mã sai, 429, mất mạng báo đúng; phiên bị thu hồi khi mở tab về đăng nhập đúng. Lỗi C02 (đăng nhập hỏng sau khi tạo khách lỗi mạng) đã sửa."
+ },
+ {
+  "flow": "E02",
+  "name": "Vào bằng khách",
+  "status": "pass",
+  "cases": [
+   "AUTH-002"
+  ],
+  "note": "503, 429, 401, dữ liệu lỗi, mất kết nối, treo. Nút Báo lỗi hiện từ lần lỗi thứ hai."
+ },
+ {
+  "flow": "E03",
+  "name": "Trang chủ khi mất mạng",
+  "status": "fixed",
+  "cases": [
+   "AUTH-004"
+  ],
+  "note": "C01: hai nút bị khóa mà không còn giải thích. Đã sửa và chụp lại (thông báo ở lại trang, tự khôi phục khi quay lại app)."
+ },
+ {
+  "flow": "E04",
+  "name": "Vào phòng",
+  "status": "fixed",
+  "cases": [
+   "ROOM-007",
+   "ROOM-009"
+  ],
+  "note": "Phòng đầy, hết hạn, đã bắt đầu, mã sai, link chứa token đạt. C03 (từ chối camera ra ô đen) đã sửa."
+ },
+ {
+  "flow": "E05",
+  "name": "Tạo phòng lỗi",
+  "status": "issue",
+  "cases": [
+   "ROOM-001"
+  ],
+  "note": "V01: chỉ có toast, không có Báo lỗi."
+ },
+ {
+  "flow": "E06",
+  "name": "Phòng chờ",
+  "status": "issue",
+  "cases": [
+   "ROOM-013"
+  ],
+  "note": "503, VERSION_CONFLICT đạt. NO_ELIGIBLE_FOOD hiện hai toast (V05). Màu toast khi thiếu người đã sửa."
+ },
+ {
+  "flow": "E07",
+  "name": "Bình chọn",
+  "status": "issue",
+  "cases": [
+   "VOTE1-014"
+  ],
+  "note": "Gửi phiếu lỗi vòng 1, vòng 2 và thử lại đạt; phòng hết hạn khi gửi về Trang chủ. Lỗi hiện hai lần (V05). Server không cho hủy phòng giữa vòng."
+ },
+ {
+  "flow": "E08",
+  "name": "Kết quả lỗi",
+  "status": "partial",
+  "cases": [
+   "RES-007",
+   "RES-012"
+  ],
+  "note": "503 và chờ kết quả quá lâu đạt. C04: không có nút cấp vị trí (chờ Trí). Not run: Places lỗi, ngoại tuyến, quyền bị chặn, vị trí tắt (cần key Places)."
+ },
+ {
+  "flow": "E09",
+  "name": "Bạn bè, lịch sử, hộp thư lỗi",
+  "status": "issue",
+  "cases": [
+   "HIS-007"
+  ],
+  "note": "Tải lỗi và lịch sử ngoại tuyến đạt. V05, V06 còn mở; ngày kiểu Mỹ (V07) đã sửa."
+ },
+ {
+  "flow": "E10",
+  "name": "Banner và thông báo",
+  "status": "pass",
+  "cases": [
+   "SOC-006",
+   "SOC-008",
+   "UI-009"
+  ],
+  "note": "Kết bạn, được chấp nhận, hàng đợi +2, thông báo chưa đọc, rủ đi ăn, đã chốt, chưa chốt, dự phòng khi tắt Realtime, lời mời hết hạn."
+ },
+ {
+  "flow": "E11",
+  "name": "Báo lỗi",
+  "status": "partial",
+  "cases": [
+   "RT-007"
+  ],
+  "note": "Gửi thành công, xếp hàng khi mất mạng rồi gửi lại đạt. V03, V04. Not run: giới hạn số lần, chép mã."
+ },
+ {
+  "flow": "E12",
+  "name": "Quyền",
+  "status": "partial",
+  "cases": [
+   "ROOM-009",
+   "RES-007",
+   "REL-011"
+  ],
+  "note": "Camera đạt sau khi sửa. Vị trí: xem C04. Not run: lời nhắc bật thông báo (Expo Go ẩn), TalkBack."
+ }
+]

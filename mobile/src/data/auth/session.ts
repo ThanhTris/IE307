@@ -9,7 +9,7 @@ export interface SessionConfig {
   /** Required: clear ALL private cache/draft/outbox for the previous identity. */
   clearPrivateData: () => Promise<void>;
   onTokenChange?: (token: string | null) => void;
-  onAccountSessionChange?: (user: SessionUser | null, previousUser: SessionUser | null) => void;
+  onAccountSessionChange?: (user: SessionUser | null, previousUser: SessionUser | null, deletionStatus?: 'empty' | 'blocked') => void;
   now?: () => number;
   sleep?: (ms: number) => Promise<void>;
   random?: () => number;
@@ -21,6 +21,7 @@ interface AccountOperationContext {
   assertCurrent: () => void;
   requireSession: () => Promise<StoredSession>;
   adopt: (session: StoredSession, mode: 'sign-in' | 'link' | 'profile') => Promise<void>;
+  completeDeletion: (userId: string, clearDeletedData: () => Promise<void>) => Promise<void>;
 }
 
 /** Serialized token rotation + immediate logout invalidation; no implicit signup. */
@@ -28,8 +29,11 @@ export class SessionManager implements SessionApi {
   private config: SessionConfig;
   private current: StoredSession | null = null;
   private status: SessionStatus = 'empty';
+  /** Blocked only because a guest signup got no answer: no token exists, so email account actions may continue. */
+  private uncertainSignup = false;
   private generation = 0;
   private queue: Promise<unknown> = Promise.resolve();
+  private pendingDeletedDataCleanup?: () => Promise<void>;
   constructor(config: SessionConfig) {
     if (typeof config.clearPrivateData !== 'function') throw new Error('Private cache cleanup is required');
     this.config = config;
@@ -51,19 +55,23 @@ export class SessionManager implements SessionApi {
   }
   private now() { return (this.config.now ?? Date.now)(); }
   private async cleanup(next: SessionStatus): Promise<void> {
+    this.uncertainSignup = false;
     ++this.generation; // Also invalidate business responses after server-detected auth loss.
     this.current = null;
     this.status = 'blocked';
     this.publish(null);
+    const clearDeletedData = this.pendingDeletedDataCleanup;
     const results = await Promise.allSettled([
       Promise.resolve().then(() => this.config.storage.clear()),
       Promise.resolve().then(() => this.config.clearPrivateData()),
+      Promise.resolve().then(clearDeletedData).then(() => { this.pendingDeletedDataCleanup = undefined; }),
     ]);
     if (results.some(result => result.status === 'rejected')) throw new AuthFailure({ messageKey: 'UNKNOWN_ERROR' });
     this.status = next;
   }
   private async commit(session: StoredSession, generation: number) {
     this.check(generation);
+    this.uncertainSignup = false;
     if (!isStoredSession(session) || Date.parse(session.expiresAt) <= this.now()) {
       throw new AuthFailure({ messageKey: 'MALFORMED_RESPONSE' });
     }
@@ -155,6 +163,7 @@ export class SessionManager implements SessionApi {
           if (generation === this.generation && ['NETWORK_ERROR', 'TIMEOUT', 'MALFORMED_RESPONSE'].includes(authError(error).messageKey)) {
             ++this.generation;
             this.status = 'blocked'; // Unknown signup outcome needs explicit logout before another creation.
+            this.uncertainSignup = true;
           }
           throw error;
         }
@@ -217,14 +226,35 @@ export class SessionManager implements SessionApi {
     let generation = this.generation;
     return this.exclusive(async () => {
       const assertCurrent = () => this.check(generation);
-      const notify = (user: SessionUser | null, previousUser: SessionUser | null) => {
-        try { this.config.onAccountSessionChange?.(user, previousUser); } catch { /* Observer only. */ }
+      const notify = (user: SessionUser | null, previousUser: SessionUser | null, deletionStatus?: 'empty' | 'blocked') => {
+        try {
+          if (deletionStatus) this.config.onAccountSessionChange?.(user, previousUser, deletionStatus);
+          else this.config.onAccountSessionChange?.(user, previousUser);
+        } catch { /* Observer only. */ }
       };
       try {
         assertCurrent();
-        if (this.status === 'blocked') throw new AuthFailure({ messageKey: 'UNKNOWN_ERROR' });
+        // Signing in or up with email creates no second guest; only another guest signup needs the explicit reset.
+        if (this.status === 'blocked' && !this.uncertainSignup) throw new AuthFailure({ messageKey: 'UNKNOWN_ERROR' });
         const data = await work({
           assertCurrent,
+          completeDeletion: async (userId, clearDeletedData) => {
+            assertCurrent();
+            const previous = this.current?.user;
+            if (!previous || previous.id !== userId || this.status !== 'active') {
+              throw new AuthFailure({ messageKey: 'AUTH_REQUIRED' });
+            }
+            this.pendingDeletedDataCleanup = clearDeletedData;
+            const cleanup = this.cleanup('empty');
+            generation = this.generation;
+            try { await cleanup; }
+            catch {
+              if (this.generation === generation) notify(null, previous, 'blocked');
+              throw new AuthFailure({ messageKey: 'UNKNOWN_ERROR', details: { reason: 'LOCAL_CLEANUP' } });
+            }
+            assertCurrent();
+            notify(null, previous, 'empty');
+          },
           requireSession: async () => {
             assertCurrent();
             if (!this.current || this.status !== 'active') throw new AuthFailure({ messageKey: 'AUTH_REQUIRED' });

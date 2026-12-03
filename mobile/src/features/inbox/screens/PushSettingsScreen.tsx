@@ -1,11 +1,19 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Linking, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Linking, ScrollView, StyleSheet, View } from 'react-native';
+import { Text, TextInput } from '../../../shared/ui/forms/ScaledText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppButton, AppHeader, StatusNotice } from '../../../shared/ui';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import type { RoomRepository } from '../../rooms/services/roomRepository';
 import { createNativePushService } from '../services/nativePush';
-import { clearPushRegistrationSecrets, getActivePushDriver, getPushDeviceId, isGm29QaPushEnabled, pushSetupIssue } from '../services/expoPushDriver';
+import {
+  clearPushRegistrationSecrets,
+  getActivePushDriver,
+  getPushDeviceId,
+  isGm29QaPushEnabled,
+  isPushFeatureConfigured,
+  pushSetupIssue,
+} from '../services/expoPushDriver';
 import { ToastNotice } from '../../../shared/ui/feedback/Toast';
 import { CONTAINER_STYLE, CONTAINER_GUTTER } from '../../../shared/ui/layout/ScreenContainer';
 
@@ -17,6 +25,7 @@ export function PushSettingsScreen({ repository, onHome, onInbox }: {
   const { colors } = useShellTheme();
   const driver = getActivePushDriver();
   const qaPushEnabled = isGm29QaPushEnabled();
+  const pushConfigured = isPushFeatureConfigured();
   const setupIssue = pushSetupIssue();
   const [permission, setPermission] = useState<'granted' | 'denied' | 'unknown'>('unknown');
   const [busy, setBusy] = useState(false);
@@ -161,6 +170,23 @@ export function PushSettingsScreen({ repository, onHome, onInbox }: {
     }
   };
 
+  if (!pushConfigured) {
+    return (
+      <SafeAreaView style={[styles.root, { backgroundColor: colors.background }]}>
+        <AppHeader title="Hộp thư" onPressBrand={onHome} colors={colors} />
+        <ScrollView contentContainerStyle={styles.content}>
+          <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+            <Text style={[styles.title, { color: colors.text }]}>Hộp thư trong ứng dụng đang hoạt động</Text>
+            <Text style={[styles.body, { color: colors.muted }]}>
+              Lời mời và kết quả mới vẫn hiển thị trong Hộp thư và thanh thông báo khi mở ứng dụng.
+            </Text>
+            <AppButton label="Mở Hộp thư" onPress={onInbox} colors={colors} />
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView style={[styles.root, { backgroundColor: colors.background }]}>
       <AppHeader title="Thông báo" onPressBrand={onHome} colors={colors} />
@@ -179,8 +205,8 @@ export function PushSettingsScreen({ repository, onHome, onInbox }: {
             tone="info" colors={colors}
           /> : null}
           <AppButton label={qaPushEnabled ? 'Bật thông báo QA trên thiết bị' : 'Bật thông báo'} onPress={() => void enable()} loading={busy} disabled={driver.availability() !== 'available'} colors={colors} />
-          {permission === 'denied' ? <AppButton label="Mở cài đặt thiết bị" variant="secondary" onPress={() => { void Linking.openSettings(); }} colors={colors} /> : null}
-          <AppButton label="Tắt thông báo trên thiết bị này" variant="danger" onPress={() => void disable()} loading={busy} colors={colors} />
+          {permission === 'denied' ? <AppButton label="Mở cài đặt thiết bị" variant="text" onPress={() => { void Linking.openSettings(); }} colors={colors} /> : null}
+          <AppButton label="Tắt thông báo trên thiết bị này" variant="dangerText" onPress={() => void disable()} loading={busy} colors={colors} />
           {qaPushEnabled ? <View style={[styles.qaCard, { borderColor: colors.line, backgroundColor: colors.warm }]}>
             <Text accessibilityRole="header" style={[styles.qaTitle, { color: colors.text }]}>QA · Thông báo mô phỏng trên thiết bị</Text>
             <Text style={[styles.body, { color: colors.muted }]}>Tạo thông báo cục bộ có eventId. Khi chạm, ứng dụng tra Inbox có quyền trên máy chủ; không tự chấp nhận lời mời.</Text>
@@ -203,7 +229,7 @@ export function PushSettingsScreen({ repository, onHome, onInbox }: {
             }} colors={colors} />
             {qaMessage ? <Text accessibilityLiveRegion="polite" style={[styles.body, { color: colors.text }]}>{qaMessage}</Text> : null}
           </View> : null}
-          <AppButton label="Mở Hộp thư" variant="quiet" onPress={onInbox} colors={colors} />
+          <AppButton label="Mở Hộp thư" variant="text" onPress={onInbox} colors={colors} />
         </View>
         {message ? <ToastNotice title={messageTone === 'success' ? 'Đã lưu cài đặt' : messageTone === 'warning' ? 'Chưa bật thông báo' : 'Chưa lưu được'} message={message} tone={messageTone} /> : null}
       </ScrollView>

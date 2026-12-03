@@ -1,0 +1,63 @@
+% =========================================================================
+% CHƯƠNG 4: KẾT QUẢ THỰC HIỆN VÀ THẢO LUẬN
+% Phụ trách chính: Nguyễn Quang Vinh (@Vinh5905) — Task GM-69
+% Nguồn tham chiếu bắt buộc trong repo:
+%   - docs/testing/TEST_PLAN.md & docs/testing/REQUIREMENTS.md (194 test cases GM-55..58)
+%   - mobile/.maestro/*.yaml (GM-63) & docs/evidence/roadmap-v2/GM-64/PERFORMANCE.md
+%   - docs/project/audits/pre-store-2026-11-30/FINDINGS.md
+% =========================================================================
+\chapter{Kết quả thực hiện và thảo luận}
+\label{chap:results}
+
+\section{Kết quả triển khai Backend và Cơ sở dữ liệu}
+Hệ thống Backend và bộ dữ liệu đã hoàn thiện đầy đủ các thành phần phục vụ vận hành thực tế:
+\begin{itemize}
+  \item \textbf{Cơ sở dữ liệu và chuỗi Migration chuẩn hóa:} 17 tệp migration theo chức năng trong \texttt{supabase/migrations/} (từ \texttt{0001} đến \texttt{0017}) khởi tạo trọn vẹn schema danh mục món, máy trạng thái phòng v4, RLS, hộp thư Realtime, lịch \texttt{pg\_cron}, xóa tài khoản, cổng phiên bản tối thiểu và thu thập báo lỗi; vượt qua kiểm tra đối chiếu tương đương \texttt{migration\_baseline\_check.py}.
+  \item \textbf{Danh mục món ăn cấp phát hành:} Đạt 253 món Việt đa nhãn với đầy đủ mô tả, giá tham khảo hợp lệ và ảnh WebP có giấy phép sử dụng minh bạch.
+\end{itemize}
+
+\section{Kết quả giao diện và chức năng trên thiết bị di động}
+Ứng dụng đã hoàn thiện xuyên suốt các màn hình sản phẩm theo thiết kế Figma đã chốt trên Android (kiểm chứng trên máy ảo Android AVD và thiết bị thật):
+\begin{enumerate}
+  \item \textbf{Luồng vào ứng dụng và tài khoản:} Màn hình Chào mừng (vào nhanh bằng Khách hoặc Đăng nhập/Đăng ký Email), xác thực OTP, quản lý hồ sơ, xem nguồn ảnh bản quyền, báo lỗi kỹ thuật và xóa tài khoản vĩnh viễn.
+  \item \textbf{Luồng tạo phòng, ngữ cảnh và mời thành viên:} Chọn bữa ăn theo thời điểm, chọn số lượng món, thiết lập khẩu vị cá nhân đa chiều, mời bạn qua mã QR, liên kết sâu hoặc danh sách bạn bè với thông báo banner thời gian thực.
+  \item \textbf{Luồng bình chọn 2 vòng và kết quả:} Thẻ quẹt cử chỉ Vòng 1 (vuốt phải \texttt{OK}, vuốt trái \texttt{NO}, chạm đúp \texttt{WANT}) tích hợp hành động trợ năng TalkBack, khôi phục nháp bền vững sau \texttt{force-stop} (\texttt{V09}), phòng chờ đếm ngược 60 giây đồng bộ thời gian thực, Vòng 2 loại tối đa 30\%, bục kết quả Top 3 đồng hạng, màn hình giải thích khi không đạt đồng thuận và gợi ý quán ăn gần vị trí hiện tại trên bản đồ.
+\end{enumerate}
+
+% TODO (@Vinh5905 - GM-69): Chèn lưới ảnh chụp màn hình thực tế trên Android vào report/figures/ch04_*.png
+% (Welcome/Home, Khẩu vị, Lobby QR, Thẻ quẹt Vòng 1, Chờ 60s Realtime, Vòng 2, Top 3 + Google Places, Lịch sử).
+
+\section{Kết quả kiểm thử đa tầng và Tối ưu hiệu năng}
+Chất lượng hệ thống được kiểm chứng định lượng qua bốn tầng kiểm thử độc lập (Bảng~\ref{tab:testing-summary}):
+
+\begin{table}[H]
+\centering
+\caption{Tổng hợp các tầng kiểm thử tự động và thực nghiệm của dự án}
+\label{tab:testing-summary}
+\footnotesize
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Tầng kiểm thử} & \textbf{Công cụ / Bộ kiểm thử} & \textbf{Phạm vi và kết quả đạt được} \\
+\midrule
+Bộ đặc tả kiểm thử truy vết (\texttt{GM-55..58}) & \texttt{scripts/test\_cases.py} (15 mô-đun nghiệp vụ) & Đặc tả và truy vết đầy đủ các ca kiểm thử bao phủ xác thực, phòng, khẩu vị, bình chọn 2 vòng, kết quả, xã hội, lịch sử, thời gian thực, bảo mật, dữ liệu, trợ năng (chữ 200\%, 320dp) và phát hành. \\
+\midrule
+Kiểm thử SQL, HTTP \& E2E 2 máy khách (\texttt{GM-32}, \texttt{GM-57}) & PostgreSQL SQL suites, HTTP compatibility \& \texttt{two\_client\_flow.mjs} & Kiểm chứng tính đúng đắn của thuật toán đồng thuận, khóa phiên bản lạc quan, RLS chống lộ phiếu, hết hạn 60 giây và luồng hai người chơi song song nhận cùng kết quả. \\
+\midrule
+Kiểm thử Đơn vị \& Thành phần (\texttt{GM-56}, \texttt{GM-62}, \texttt{GM-64}, \texttt{V09}) & Jest + React Native Testing Library & Kiểm chứng logic hàng đợi \texttt{DurableOutbox}, khôi phục nháp Vòng 1 sau \texttt{force-stop}, lọc dữ liệu nhạy cảm \texttt{scrubReport}, ảo hóa danh sách \texttt{FlatList} và luồng xử lý lỗi mạng/401/409. \\
+\midrule
+Kiểm thử Giao diện E2E trên APK (\texttt{GM-63}) & Maestro CLI (\texttt{mobile/.maestro/*.yaml}) & 4 kịch bản YAML định danh qua \texttt{testID} ổn định: khách tạo phòng, bình chọn tới kết quả, xử lý từ chối quyền thiết bị và xóa tài khoản. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Bên cạnh kiểm thử chức năng, nhóm thực hiện tối ưu hiệu năng hiển thị danh sách và ảnh món (\texttt{GM-64}): chuyển sang \texttt{expo-image} có bộ nhớ đệm hai tầng và thay danh sách tĩnh bằng \texttt{FlatList} có cấu hình cửa sổ hiển thị hợp lý cho màn hình Vòng 2 cũng như trang ghi công 253 ảnh món ăn.
+
+\section{Thảo luận và Đánh giá theo tiêu chí ứng dụng di động}
+\begin{itemize}
+  \item \textbf{Giá trị của triết lý ``Chọn món trước -- Chọn quán sau'':} Việc tách quyết định ẩm thực khỏi ràng buộc địa điểm ở hai vòng đầu giúp bộ món gọn nhẹ, tải tức thì ngay cả khi chưa bật GPS hoặc mạng yếu, đồng thời giảm mạnh tỷ lệ bất đồng của nhóm đông người trước khi gọi Google Places cho đúng món thắng.
+  \item \textbf{Cân bằng giữa tính riêng tư và khả năng giải thích kết quả:} Hệ thống không tiết lộ ai đã gạch món nào (\texttt{NO}/\texttt{REMOVE}) để giữ sự thoải mái tâm lý trong nhóm bạn/đồng nghiệp, nhưng vẫn minh bạch hóa lý do đề xuất thông qua nhãn khớp ngữ cảnh bữa ăn, tổng điểm ủng hộ trên bục Top 3 và mã nguyên nhân rõ ràng khi không đạt đồng thuận.
+  \item \textbf{Thách thức kỹ thuật trên môi trường di động thực tế:} Đợt kiểm thử tổng thể trước phát hành (30/11) đã giúp nhóm phát hiện và xử lý triệt để các tình huống biên đặc thù của thiết bị di động như: mất kết nối lúc khởi động, lệch đồng hồ giữa điện thoại và máy chủ trong 60 giây chờ, vỡ bố cục ở màn hình hẹp 320dp với cỡ chữ 200\%, và mất tiến độ quẹt thẻ khi ứng dụng bị buộc dừng giữa Vòng 1.
+\end{itemize}
+
+% TODO (@Vinh5905 - GM-69): Điền số liệu thực thi cuối cùng từ release-candidate.json (GM-58),
+% số đo FPS/render time từ docs/evidence/roadmap-v2/GM-64/PERFORMANCE.md và đường dẫn video DEMO.

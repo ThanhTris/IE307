@@ -1,12 +1,18 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { AppState } from 'react-native';
 import {
   type ApiClient,
   type BallotVoteItem,
+  type ErrorCode,
   type PoolDish,
   type RoomResult,
   type SubmissionReceipt,
 } from '../../../data/api';
 import type { VoteValue } from '../../../shared/ui';
+import { describeError } from '../../../shared/errors/describeError';
+import { destinationFor, type FailureExit } from '../../../shared/errors/failure';
+import { recordLastFailure } from '../../../shared/errors/incident';
+import { httpStatusOf } from '../../../shared/errors/errorReport';
 import {
   FIXTURE_ROUND_TWO_CANDIDATES,
   simulateDeferredRequest,
@@ -26,7 +32,10 @@ import {
   getBallotIntent,
   getSubmissionReceipt,
   getVoteDraft,
+  flushVoteDrafts,
+  getVotePaceDraft,
   getWaitingIntent,
+  loadDurableVoteDraft,
   saveBallotIntent,
   saveSubmissionReceipt,
   saveVoteDraft,
@@ -34,6 +43,28 @@ import {
   type VoteContextToken,
   type VoteScope,
 } from '../services/voteSessionState';
+
+const VALID_R1_VOTES = new Set<VoteValue>(['WANT', 'OK', 'NO']);
+
+function firstUnvotedCardIndex(pool: PoolDish[], draftVotes: Record<string, VoteValue>): number {
+  if (pool.length === 0 || Object.keys(draftVotes).length === 0) return 0;
+  const nextIdx = pool.findIndex(dish => !draftVotes[dish.roundDishId]);
+  return nextIdx >= 0 ? nextIdx : pool.length - 1;
+}
+
+function filterValidPoolVotes(
+  pool: PoolDish[],
+  rawVotes: Record<string, string>,
+): Record<string, VoteValue> {
+  const validIds = new Set(pool.map(dish => dish.roundDishId));
+  const filtered: Record<string, VoteValue> = {};
+  for (const [dishId, choice] of Object.entries(rawVotes)) {
+    if (validIds.has(dishId) && VALID_R1_VOTES.has(choice as VoteValue)) {
+      filtered[dishId] = choice as VoteValue;
+    }
+  }
+  return filtered;
+}
 
 export interface UseRoundOneVotingParams {
   pool?: PoolDish[];
@@ -50,6 +81,7 @@ export interface UseRoundOneVotingParams {
   onRoundTwo?: (survivorCandidates: PoolDish[]) => void;
   onGoToResult?: (result: RoomResult) => void;
   onGoToNoConsensus?: (result: RoomResult) => void;
+  onExit?: (exit: FailureExit) => void;
 }
 
 interface InFlightIntentR1 {
@@ -79,22 +111,30 @@ export function useRoundOneVoting({
   onRoundTwo,
   onGoToResult,
   onGoToNoConsensus,
+  onExit,
 }: UseRoundOneVotingParams) {
   const initialScope: VoteScope = { identityId, roomId, round: 1, poolVersion: 1 };
+  const initialDraftVotes = initialVotes === undefined
+    ? (getVoteDraft(initialScope) as Record<string, VoteValue> | null)
+    : null;
   const [localPool, setLocalPool] = useState<PoolDish[]>(initialPool || []);
   const [isLoadingSnapshot, setIsLoadingSnapshot] = useState<boolean>(() =>
     Boolean(repository && (!initialPool || initialPool.length === 0))
   );
   const [snapshotError, setSnapshotError] = useState<string | null>(null);
+  const [submitFailureCode, setSubmitFailureCode] = useState<ErrorCode | undefined>();
+  const [submitRetryCount, setSubmitRetryCount] = useState(0);
+  const [snapshotRetryCount, setSnapshotRetryCount] = useState(0);
 
   const [votes, setVotes] = useState<Record<string, VoteValue>>(() =>
-    initialVotes ?? (getVoteDraft(initialScope) as Record<string, VoteValue> | null) ?? {}
+    initialVotes ?? initialDraftVotes ?? {}
   );
   const votesRef = useRef(votes);
   const [scenario, setScenario] = useState<VoteScreenScenario>(initialScenario);
   const [submissionState, setSubmissionState] = useState<'idle' | 'pending' | 'ack' | 'error'>(() =>
     getSubmissionReceipt(initialScope) ? 'ack' : 'idle'
   );
+  const submissionStateRef = useRef(submissionState);
   const [errorMessage, setErrorMessage] = useState('');
   const [receipt, setReceipt] = useState<SubmissionReceipt | null>(() => getSubmissionReceipt(initialScope));
   const [isWaitingForMembers, setIsWaitingForMembers] = useState(false);
@@ -106,10 +146,15 @@ export function useRoundOneVoting({
   const [lastActionNotice, setLastActionNotice] = useState<string>('');
 
   // Flashcard specific state
-  const [activeCardIndex, setActiveCardIndex] = useState(0);
+  const [activeCardIndex, setActiveCardIndex] = useState(() =>
+    initialVotes === undefined && initialDraftVotes
+      ? firstUnvotedCardIndex(initialPool ?? [], initialDraftVotes)
+      : 0
+  );
+  const activeCardIndexRef = useRef(activeCardIndex);
   const [viewMode, setViewMode] = useState<'flashcard' | 'list'>(initialViewMode);
   // How long the person looked at each card before choosing. It only breaks ties on the result.
-  const paceRef = useRef<Record<string, number>>({});
+  const paceRef = useRef<Record<string, number>>(getVotePaceDraft(initialScope) ?? {});
   const shownRef = useRef<{ id: string | null; at: number }>({ id: null, at: 0 });
 
   // Waiting countdown & Host control state
@@ -133,12 +178,26 @@ export function useRoundOneVoting({
   const onRoundTwoRef = useRef(onRoundTwo);
   const onGoToResultRef = useRef(onGoToResult);
   const onGoToNoConsensusRef = useRef(onGoToNoConsensus);
+  const onExitRef = useRef(onExit);
+  const exitedRoomRef = useRef<string | null>(null);
 
   useEffect(() => {
     onRoundTwoRef.current = onRoundTwo;
     onGoToResultRef.current = onGoToResult;
     onGoToNoConsensusRef.current = onGoToNoConsensus;
-  }, [onRoundTwo, onGoToResult, onGoToNoConsensus]);
+    onExitRef.current = onExit;
+  }, [onRoundTwo, onGoToResult, onGoToNoConsensus, onExit]);
+
+  const leaveIfGone = useCallback((code: ErrorCode, customTitle?: string): boolean => {
+    const dest = destinationFor(code, 'room');
+    if (dest !== 'home' && dest !== 'signIn') return false;
+    if (!onExitRef.current) return false;
+    if (exitedRoomRef.current !== roomId) {
+      exitedRoomRef.current = roomId;
+      onExitRef.current({ code, ...(customTitle ? { title: customTitle } : {}) });
+    }
+    return true;
+  }, [roomId]);
 
   // Navigation guards (prevent repeated navigation on every 2.5s poll)
   const hasNavigatedRoundTwoRef = useRef(false);
@@ -156,6 +215,9 @@ export function useRoundOneVoting({
   const mountedRef = useRef(true);
   const snapshotOrderRef = useRef(new SnapshotReadOrder());
   const autoWaitingAttemptsRef = useRef(new Set<string>());
+  const hydratedDurableScopesRef = useRef(new Set<string>());
+  const hasSyncedInitialCardIndexRef = useRef(Boolean(initialPool && initialPool.length > 0));
+  const poolVersionRef = useRef(poolVersion);
   const activeScope = useCallback((poolVersionForScope = poolVersion): VoteScope => ({
     identityId,
     roomId,
@@ -165,7 +227,7 @@ export function useRoundOneVoting({
   const replaceVotes = useCallback((next: Record<string, VoteValue>) => {
     votesRef.current = next;
     setVotes(next);
-    saveVoteDraft(activeScope(), next);
+    saveVoteDraft(activeScope(), next, paceRef.current);
   }, [activeScope]);
 
   const captureContext = useCallback((): VoteContextToken => ({
@@ -189,6 +251,97 @@ export function useRoundOneVoting({
   }, [contextKey]);
 
   const pool = localPool.length > 0 ? localPool : (initialPool || []);
+  const poolRef = useRef(pool);
+  useLayoutEffect(() => {
+    submissionStateRef.current = submissionState;
+    activeCardIndexRef.current = activeCardIndex;
+    poolVersionRef.current = poolVersion;
+    poolRef.current = pool;
+  });
+
+  // Write the waiting draft right away when the app leaves the foreground or the screen closes,
+  // so the short write delay never loses a swipe before a force-stop.
+  useEffect(() => {
+    const listener = AppState.addEventListener('change', state => {
+      if (state !== 'active') void flushVoteDrafts();
+    });
+    return () => { listener.remove(); void flushVoteDrafts(); };
+  }, []);
+
+  // V09: Hydrate partial Round 1 draft votes & next unvoted card index from DurableOutbox after app restart / force-stop
+  useEffect(() => {
+    if (
+      initialVotes !== undefined
+      || !identityId
+      || identityId === 'anonymous'
+      || identityId === 'unresolved'
+      || pool.length === 0
+      || submissionState !== 'idle'
+      || isWaitingForMembers
+      || needsRoundTwo
+    ) {
+      return;
+    }
+    const scope: VoteScope = { identityId, roomId, round: 1, poolVersion };
+    if (
+      Object.keys(votesRef.current).length > 0
+      || getBallotIntent(scope)
+      || getSubmissionReceipt(scope)
+    ) {
+      return;
+    }
+    const scopeHydrationKey = `${identityId}:${roomId}:${poolVersion}`;
+    if (hydratedDurableScopesRef.current.has(scopeHydrationKey)) return;
+    let cancelled = false;
+    const requestedContext = captureContext();
+    void loadDurableVoteDraft(scope).then(durable => {
+      if (cancelled || !isCurrentContext(requestedContext)) return;
+      hydratedDurableScopesRef.current.add(scopeHydrationKey);
+      if (
+        !durable
+        || poolVersionRef.current !== scope.poolVersion
+        || submissionStateRef.current !== 'idle'
+        || Object.keys(votesRef.current).length > 0
+        || getBallotIntent(scope)
+        || getSubmissionReceipt(scope)
+      ) {
+        return;
+      }
+      const restoredVotes = filterValidPoolVotes(poolRef.current, durable.votes);
+      if (Object.keys(restoredVotes).length === 0) return;
+      if (durable.pace) {
+        const validIds = new Set(Object.keys(restoredVotes));
+        const restoredPace: Record<string, number> = {};
+        for (const [dishId, ms] of Object.entries(durable.pace)) {
+          if (validIds.has(dishId) && typeof ms === 'number' && Number.isFinite(ms) && ms >= 0) {
+            restoredPace[dishId] = ms;
+          }
+        }
+        paceRef.current = { ...restoredPace, ...paceRef.current };
+      }
+      votesRef.current = restoredVotes;
+      setVotes(restoredVotes);
+      setActiveCardIndex(firstUnvotedCardIndex(poolRef.current, restoredVotes));
+      if (Object.keys(restoredVotes).length === poolRef.current.length) {
+        setSubmissionState('error');
+        setErrorMessage('Phiếu của bạn đã được giữ lại. Bấm Thử lại để gửi.');
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    initialVotes,
+    identityId,
+    roomId,
+    poolVersion,
+    pool.length,
+    submissionState,
+    isWaitingForMembers,
+    needsRoundTwo,
+    captureContext,
+    isCurrentContext,
+  ]);
   const activeCardId = pool[activeCardIndex]?.roundDishId ?? null;
   // The clock for a card starts when it is shown.
   useEffect(() => { shownRef.current = { id: activeCardId, at: Date.now() }; }, [activeCardId]);
@@ -223,8 +376,11 @@ export function useRoundOneVoting({
     }
     setServerCanHostEarlyFinish(Boolean(snap.canEndWaiting));
 
-    if (Array.isArray(snap.pool) && snap.pool.length > 0) {
-      setLocalPool(mapSnapshotPoolToPoolDishes(snap.pool));
+    const mappedPool = Array.isArray(snap.pool) && snap.pool.length > 0
+      ? mapSnapshotPoolToPoolDishes(snap.pool)
+      : [];
+    if (mappedPool.length > 0) {
+      setLocalPool(mappedPool);
     }
 
     setIsHost(snap.hostUserId === identityId);
@@ -273,6 +429,17 @@ export function useRoundOneVoting({
         navigatedOutcomeRef.current = finalRes.resultId;
         onGoToNoConsensusRef.current?.(finalRes);
       }
+      return;
+    }
+
+    if (snap.state === 'CANCELLED' || snap.state === 'EXPIRED') {
+      clearBallotIntent(snapshotScope);
+      clearVoteDraft(snapshotScope);
+      clearWaitingIntent(snapshotScope);
+      leaveIfGone(
+        snap.state === 'EXPIRED' ? 'ROOM_EXPIRED' : 'ROOM_TERMINAL',
+        snap.state === 'EXPIRED' ? 'Phòng đã hết hạn' : (snap.hostUserId === identityId ? 'Phòng đã bị hủy' : 'Chủ phòng đã hủy phòng'),
+      );
       return;
     }
 
@@ -336,13 +503,26 @@ export function useRoundOneVoting({
       } else if (scopeChanged) {
         const scopedDraft = getVoteDraft(snapshotScope);
         const nextVotes = (scopedDraft as Record<string, VoteValue> | null) ?? {};
+        paceRef.current = getVotePaceDraft(snapshotScope) ?? {};
         votesRef.current = nextVotes;
         setVotes(nextVotes);
+        if (mappedPool.length > 0) {
+          hasSyncedInitialCardIndexRef.current = true;
+          setActiveCardIndex(firstUnvotedCardIndex(mappedPool, nextVotes));
+        } else {
+          setActiveCardIndex(0);
+        }
         setSubmissionState(storedReceipt ? 'ack' : 'idle');
         setReceipt(storedReceipt);
         setErrorMessage('');
         setNeedsWaitingTransition(Boolean(storedReceipt) && (snap.state === 'ROUND_1' || snap.state === 'WAITING_1') && !snap.ownWaiting);
       } else {
+        if (!hasSyncedInitialCardIndexRef.current && mappedPool.length > 0) {
+          hasSyncedInitialCardIndexRef.current = true;
+          if (initialVotes === undefined && Object.keys(votesRef.current).length > 0 && activeCardIndexRef.current === 0) {
+            setActiveCardIndex(firstUnvotedCardIndex(mappedPool, votesRef.current));
+          }
+        }
         if (storedReceipt) {
           setReceipt(storedReceipt);
           setSubmissionState('ack');
@@ -353,7 +533,7 @@ export function useRoundOneVoting({
       }
       setIsWaitingForMembers(false);
     }
-  }, [computeRemainingFromDeadline, identityId, roomId]);
+  }, [computeRemainingFromDeadline, identityId, initialVotes, roomId, leaveIfGone]);
 
   // Snapshot fetching method (R1: only depends on repository and roomId)
   const fetchSnapshot = useCallback(async (shouldApply?: () => boolean) => {
@@ -367,22 +547,33 @@ export function useRoundOneVoting({
       applySnapshot(res.data);
       setIsLoadingSnapshot(false);
       setSnapshotError(null);
+      setSnapshotRetryCount(0);
       return res.data;
     } else {
       if (snapshotOrderRef.current.isLatest(ticket)) {
         setIsLoadingSnapshot(false);
-        setSnapshotError(res.error.messageKey);
+        if (!leaveIfGone(res.error.messageKey)) {
+          if (describeError(res.error).reportable) {
+            recordLastFailure({ errorCode: res.error.messageKey, httpStatus: httpStatusOf(res.error), screen: 'room/vote', action: 'load_round_one' });
+          }
+          setSnapshotError(res.error.messageKey);
+          setSnapshotRetryCount(count => count + 1);
+        }
       }
       return null;
     }
-  }, [repository, roomId, applySnapshot, captureContext, isCurrentContext]);
+  }, [repository, roomId, applySnapshot, captureContext, isCurrentContext, leaveIfGone]);
 
   // R1 & R8: Initial mount load (stable, runs once, cleanup guard)
   useEffect(() => {
     if (!repository || (initialPool && initialPool.length > 0)) {
       return;
     }
-    void fetchSnapshot();
+    let cancelled = false;
+    void Promise.resolve().then(() => {
+      if (!cancelled) void fetchSnapshot(() => !cancelled);
+    });
+    return () => { cancelled = true; };
   }, [repository, roomId, initialPool, fetchSnapshot]);
 
   // R3 & R6: Countdown follows the server deadline.
@@ -415,9 +606,10 @@ export function useRoundOneVoting({
     isCurrent: () => !hasNavigatedRoundTwoRef.current && !navigatedOutcomeRef.current,
     read: guard => submissionState === 'pending' ? Promise.resolve(null) : fetchSnapshot(guard),
     onError: error => {
+      if (leaveIfGone(error.messageKey)) return;
+      if (localPool.length > 0) return;
       setSnapshotError(error.messageKey);
       setIsLoadingSnapshot(false);
-      setLocalPool([]);
     },
   });
 
@@ -466,16 +658,17 @@ export function useRoundOneVoting({
             await send(fresh.version, false);
             return;
           }
-          if (!fresh) setWaitingError('Không thể xác nhận trạng thái phòng. Tải lại rồi thử vào hàng chờ.');
+          if (!fresh) setWaitingError('Chưa xác nhận được trạng thái phòng. Thử lại sau giây lát.');
           else if ((fresh.state === 'ROUND_1' || fresh.state === 'WAITING_1') && fresh.poolVersion === scope.poolVersion && !fresh.ownWaiting) {
-            setWaitingError('Snapshot chưa xác nhận đủ phiếu đã ACK. Hãy tải lại trạng thái rồi thử tiếp; không cần gửi lại phiếu.');
+            setWaitingError('Phiếu của bạn đã được ghi nhận. Bấm thử lại để vào hàng chờ.');
           }
           return;
         }
-        setWaitingError(`Không thể vào hàng chờ: ${waitRes.error.messageKey}`);
+        if (leaveIfGone(waitRes.error.messageKey)) return;
+        setWaitingError(describeError(waitRes.error).message);
       } catch {
         if (isCurrentContext(requestedContext)) {
-          setWaitingError('Lỗi kết nối khi vào hàng chờ. Vui lòng thử lại.');
+          setWaitingError('Chưa kết nối được máy chủ. Vui lòng thử lại.');
         }
       }
     };
@@ -485,7 +678,7 @@ export function useRoundOneVoting({
     } finally {
       if (isCurrentContext(requestedContext)) setIsRetryingWaiting(false);
     }
-  }, [repository, activeScope, roomVersion, fetchSnapshot, computeRemainingFromDeadline, captureContext, isCurrentContext]);
+  }, [repository, activeScope, roomVersion, fetchSnapshot, computeRemainingFromDeadline, captureContext, isCurrentContext, leaveIfGone]);
 
   useEffect(() => {
     if (!repository || !needsWaitingTransition) return;
@@ -585,6 +778,11 @@ export function useRoundOneVoting({
     delete next[dishId];
     delete paceRef.current[dishId];
     replaceVotes(next);
+    if (submissionState === 'error') {
+      clearBallotIntent(activeScope());
+      setSubmissionState('idle');
+      setErrorMessage('');
+    }
     const dish = pool.find(d => d.roundDishId === dishId);
     setLastActionNotice(`Đã hoàn tác phiếu của ${dish?.name || dishId} về UNSET`);
   };
@@ -636,7 +834,8 @@ export function useRoundOneVoting({
         }
         return;
       } else {
-        setErrorMessage(`Không thể kết thúc chờ: ${res.error.messageKey}`);
+        if (leaveIfGone(res.error.messageKey)) return;
+        setErrorMessage(describeError(res.error).message);
         return;
       }
     }
@@ -708,6 +907,8 @@ export function useRoundOneVoting({
         if (res.ok) {
           clearBallotIntent(scope);
           clearVoteDraft(scope);
+          setSubmitFailureCode(undefined);
+          setSubmitRetryCount(0);
           setSubmissionState('ack');
           const acknowledgedReceipt = res.data.receipt ?? {
             round: 1,
@@ -726,6 +927,10 @@ export function useRoundOneVoting({
           }
           // A successful ballot and entering the result wait are separate acknowledged steps.
           setNeedsWaitingTransition(true);
+        } else if (leaveIfGone(res.error.messageKey)) {
+          clearBallotIntent(scope);
+          clearVoteDraft(scope);
+          return;
         } else if (['INVALID_ROOM_STATE', 'ROOM_TERMINAL', 'ROOM_EXPIRED'].includes(res.error.messageKey)) {
           // The room moved on without this ballot (e.g. the 60 s window ended while the cards were still being
           // answered). Retrying can never work, so drop the stale ballot and show where the room is now.
@@ -734,7 +939,12 @@ export function useRoundOneVoting({
           void fetchSnapshot();
         } else {
           setSubmissionState('error');
-          setErrorMessage(res.error.message || `Lỗi từ server: ${res.error.messageKey}`);
+          setSubmitFailureCode(res.error.messageKey);
+          setSubmitRetryCount(count => count + 1);
+          if (describeError(res.error).reportable) {
+            recordLastFailure({ errorCode: res.error.messageKey, httpStatus: httpStatusOf(res.error), screen: 'room/vote', action: 'submit_ballot', requestId: intent.requestId });
+          }
+          setErrorMessage(describeError(res.error).message);
         }
       } else if (api) {
         const req = {
@@ -751,6 +961,8 @@ export function useRoundOneVoting({
         if (res.ok) {
           clearBallotIntent(scope);
           clearVoteDraft(scope);
+          setSubmitFailureCode(undefined);
+          setSubmitRetryCount(0);
           setSubmissionState('ack');
           const acknowledgedReceipt = res.data.receipt ?? {
             round: 1,
@@ -777,7 +989,7 @@ export function useRoundOneVoting({
           }
         } else {
           setSubmissionState('error');
-          setErrorMessage(res.error.message || 'Lỗi gửi phiếu');
+          setErrorMessage(describeError(res.error).message);
         }
       } else {
         // Pure mock fallback
@@ -817,7 +1029,10 @@ export function useRoundOneVoting({
     } catch {
       if (!isCurrentContext(requestedContext)) return;
       setSubmissionState('error');
-      setErrorMessage('Đã xảy ra lỗi không xác định khi gửi phiếu.');
+      setSubmitFailureCode('NETWORK_ERROR');
+      setSubmitRetryCount(count => count + 1);
+      recordLastFailure({ errorCode: 'NETWORK_ERROR', screen: 'room/vote', action: 'submit_ballot' });
+      setErrorMessage('Không kết nối được máy chủ. Vui lòng thử lại.');
     }
   };
 
@@ -848,6 +1063,9 @@ export function useRoundOneVoting({
     lastActionNotice,
     isLoadingSnapshot,
     snapshotError,
+    snapshotRetryCount,
+    submitFailureCode,
+    submitRetryCount,
     pool,
     allVoted,
     isLocked,

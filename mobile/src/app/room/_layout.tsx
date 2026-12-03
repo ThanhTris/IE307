@@ -1,5 +1,10 @@
 import { useEffect } from 'react';
-import { Stack, useNavigation, usePathname } from 'expo-router';
+import { Stack, useNavigation, usePathname, type ErrorBoundaryProps } from 'expo-router';
+import { ErrorFallback } from '../../shared/ui/feedback/ErrorFallback';
+
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  return <ErrorFallback error={error} retry={retry} screen="room" />;
+}
 
 export default function RoomLayout() {
   const navigation = useNavigation();

@@ -1,0 +1,502 @@
+{
+  "type": "gm47-ai-owner-attestation",
+  "attestedBy": "Trí",
+  "reportedReviewers": [
+    "Tâm",
+    "Trí"
+  ],
+  "recordedAt": "2026-11-29T04:30:00Z",
+  "messages": [
+    "Tâm và trí đã duyệt rồi mà",
+    "phiền vậy tui bảo xác nhận rồi là xác nhận rồi, kiểm tra hợp lệ phần data rồi thì tiến hành merge để thực hiện các task khác]",
+    "Nhập ảnh ẢNh vào repo cho tui rồi push lên main, không tạo Pr nữa. Để đảm bảo sử dụng data mới có ảnh AI minh họa rồi"
+  ],
+  "scope": "Chỉ 79 ảnh WebP dưới đây, của các món chưa có ảnh chụp sau lô 3.",
+  "notStated": [
+    "tool",
+    "toolVersion",
+    "termsUrl",
+    "prompt",
+    "referenceUrls",
+    "imageInputs",
+    "generatedBy",
+    "generatedAt"
+  ],
+  "limits": "Đây là lời xác nhận của chủ dự án trong chat, không phải xác nhận do Tâm tự gửi. Bản được xem là JPEG đính kèm trên PR #226 (sourceSha256); WebP được nén lại từ chính JPEG đó.",
+  "images": [
+    {
+      "dishId": "019a510e-2f95-5726-a448-fd3d9d67731d",
+      "name": "Bánh bẻng",
+      "sha256": "142350c15ca1a359d789cc9f8c156c46814eb6627b6fd6809b9c7db0b85df434",
+      "sourceSha256": "e0d05a0811d616165c1fa8c1e177e553dc155656ed788e58c3fd060117c68b77"
+    },
+    {
+      "dishId": "024b5cdf-cb07-5c94-8b34-5dcdebc0d5e4",
+      "name": "Cơm trái dừa",
+      "sha256": "81a8cf2e489924e6279aac694d367339de89bec5a1078156cbd9a736a3239a27",
+      "sourceSha256": "33e5a1da07ef3334b2ae680813d400212c921a104960507f46a42dce5c2eddba"
+    },
+    {
+      "dishId": "08a55df5-ac1a-5cbd-a717-fd08b640a4b1",
+      "name": "Lẩu cá linh điên điển",
+      "sha256": "0b32a5248109cc5f6b0f2fe5e46556ec5abd40ffbc5a154837ce574f6020e623",
+      "sourceSha256": "4cec837dd4dcd7c0c7b1d6c69c9a84f2a67b15081c56ead3e62d4788788e946a"
+    },
+    {
+      "dishId": "0af7f719-4c54-55a7-a21a-8bd339e52704",
+      "name": "Lẩu bò sa tế",
+      "sha256": "ab556a2a2d89d036a4255eae1fd05839024098fe2636540192d2a05f657fc9ea",
+      "sourceSha256": "db37feeca3f71ee7b690b9f28619f144a0c1fcfd810ad406001df01e3e81363b"
+    },
+    {
+      "dishId": "0c62a5d8-b122-587b-b3d2-3a601dbfd956",
+      "name": "Phở cuốn",
+      "sha256": "a90c613d4308c62b0bcbdae6d80ecad170e364a7ec2a4b70c2912c129fd43d5a",
+      "sourceSha256": "f64fe48ac7fe6290b35fcd9c9245e00402b0005f8263288d1c6fa8e6145bdac6"
+    },
+    {
+      "dishId": "0c98fd13-c60c-59f3-b45f-6c8b815b38f7",
+      "name": "Gà nướng ống tre",
+      "sha256": "ca05f91b905106731d2d2e8c416987ed15c84efc8421f62dbe50452b592e93e4",
+      "sourceSha256": "c82b31a511c02b81cedc63f9b580b63a761459e3487be36bda982c4826e8a0ff"
+    },
+    {
+      "dishId": "0ca9d7a3-5140-56b0-a989-eb52516054e8",
+      "name": "Lẩu gà lá giang",
+      "sha256": "912d85d22ba3ff9185db71806804d148d744661060113984d94445b291bb69eb",
+      "sourceSha256": "be75b34231ba30637c2c121b5fb14fe5130907f2d1e4ec77d17beb6da6764e85"
+    },
+    {
+      "dishId": "0cc389f6-b46f-5efe-828a-fe057bc23a7d",
+      "name": "Mận Hà Nội chua ngọt",
+      "sha256": "ba8f767e812b12cbf509e927e80a06eeb23bb17157ffe4537ab879480566a125",
+      "sourceSha256": "1b87a8aedda43e980dfa3cd7ae72ea92335e60bebcbb5430736aecde647281bf"
+    },
+    {
+      "dishId": "10432ab2-7c9d-56d1-978c-38509208921a",
+      "name": "Cơm thịt xào mắm ruốc",
+      "sha256": "a496a5d88f9fd18832115410a33cc2f8afd1485ae030c4ef448e590130528a20",
+      "sourceSha256": "6771cafc020bc4fcdfcd66d100654465f58ac5ee987679549003ad5dc6ebf3b8"
+    },
+    {
+      "dishId": "10982699-a9bc-57c7-b732-7c08011f5dc5",
+      "name": "Trái cây trộn muối ớt",
+      "sha256": "7260b04cbb38b902c91782bdc48c7b532b1763177d156bb27c695e7170fdc6b8",
+      "sourceSha256": "7afb8c9ed9dfadd1f101248ef298ef56df2e6f38569207a2aae375a77b721247"
+    },
+    {
+      "dishId": "10b6a08e-efce-58f5-a106-b8894401f15a",
+      "name": "Mận lắc",
+      "sha256": "20ff41b45b583c1ed3d24c5a31dafc28f1f2cb64752da172bfa57c9d72d08120",
+      "sourceSha256": "43045239e4d296430583452c9c04d40249375fd9060ab6a3d548b0009751e8c5"
+    },
+    {
+      "dishId": "12719300-f165-5c44-b136-b02eb9ab668d",
+      "name": "Cơm mực rim mắm",
+      "sha256": "0ed6bc4aa8c4e2ab1d954db5dfea0d088059476257cd1ee7a930749aff5e0219",
+      "sourceSha256": "bdd9e2d930771e38594001f5af6e38af1bd302a94948d2e9f2ac413c26be4d8d"
+    },
+    {
+      "dishId": "13439139-746e-57ca-8235-16e2b4ad720f",
+      "name": "Chè bột lọc heo quay",
+      "sha256": "42d957140de31dcfaee52761e2a1764212103eeddf94c9d2c18e6b78498864ff",
+      "sourceSha256": "6ff7c8dc8eb4fd981875b358984e8563435dad2ed19ca06ea95b6ffc171b7017"
+    },
+    {
+      "dishId": "134ac9d7-2a52-5b47-98bd-3651f1c4f9c8",
+      "name": "Bánh trôi tàu",
+      "sha256": "a040674b7641359c4311575c6f3577da38b08724f711d7e381c015b36464af07",
+      "sourceSha256": "f7adf4ff6fa666e86d93be2f3b521e963075989caa9c51d514774cca08e2902c"
+    },
+    {
+      "dishId": "15b467a0-7614-5bda-a9f5-b6082901d6d8",
+      "name": "Bánh ép",
+      "sha256": "6c38ae6406cd06af1c7d4dfb340aa7a1d9a46b998fff1bcff127032528514d46",
+      "sourceSha256": "f008d252afe87d45086b78fe382272332ab9355181f72560fd41c8d933dbdb0a"
+    },
+    {
+      "dishId": "16f195a6-33a0-54d8-95ab-df1decd9cd10",
+      "name": "Khô cá chỉ vàng nướng",
+      "sha256": "d2b060fecbf7f99967ba47bdbad3873c6a085936143b07a681533b6fda4c0b77",
+      "sourceSha256": "a794ba57d3ec39b3d3c75805bbae06347f251e459b8a83d6f5468d9cb93142b7"
+    },
+    {
+      "dishId": "1eeba7ab-7b12-590b-994a-06adbe47ec63",
+      "name": "Lẩu cua đồng",
+      "sha256": "8fbcd6c994bb919a4e4feeda257e65261f0e5f939b14c6835814c002bf9066bb",
+      "sourceSha256": "bd266ac308832cbf26db6255402447ca0e8319c9d73156bd6a5079e7b47b53d1"
+    },
+    {
+      "dishId": "20f9a023-5013-5956-a228-8ce3da13bcf5",
+      "name": "Cháo bò Tri Tôn",
+      "sha256": "e347204f722fc9745bb874369c62dbb6c463ae01924dbfd87319bb65992547d6",
+      "sourceSha256": "ecd210cd845e7a31ca7718b83a4c149c4cb214b979bd8595101157fd12b0cd48"
+    },
+    {
+      "dishId": "244c6669-391f-5d22-90b1-002fddf9e894",
+      "name": "Súp bồ câu tứ thần",
+      "sha256": "272cf3283c591d0f0475b5f719f1676080a3b0a33d4fe5a1d5113d5451b6fb65",
+      "sourceSha256": "5b6dddbc49001dbed44bdec60ac51dd3cbcd9019ab77deaee2b9c6e7ce818cd3"
+    },
+    {
+      "dishId": "247f0ab9-f1f4-54a3-87cd-99a635be19f6",
+      "name": "Bún tôm Bình Định",
+      "sha256": "718773489be7c962ad409a0f02855ca8c213180333c1c4a5129c4e82db989b08",
+      "sourceSha256": "c6030b8333d0e955b14527a759fc77bce0df1dd3d9d426ca92dff5846cfef1c9"
+    },
+    {
+      "dishId": "2fa4b413-e5c2-50c8-81d0-f037bcf2d286",
+      "name": "Bún rạm",
+      "sha256": "29cfc9b56ce1d5e9e2ee001f0df8cd870d65f9ae50366f4c25d684bee82a453a",
+      "sourceSha256": "73b320bfaa6026813c7355485c055ef8ec8d4a1c7e31b0b87d27d84d16619701"
+    },
+    {
+      "dishId": "31f5f811-7fcc-56f6-9862-694b2f6307e7",
+      "name": "Bánh tằm bì",
+      "sha256": "232822bd4331cbc750e3f7ac2fce08ba90fd2266fb3800323ec27a11e3f26233",
+      "sourceSha256": "0cf2490b73096fc6cb88890f3f6be4975aa7f27a7749f7f0bd1923618fe1eeec"
+    },
+    {
+      "dishId": "35fa1ae5-9253-5d3d-b525-87b853b13e2c",
+      "name": "Bánh đa cá",
+      "sha256": "3992d6353dec8d922c2062b619b02db09c66adf9a5e5e407cbcf1f2114122fd4",
+      "sourceSha256": "0f754a4508c1d440b2319899e6f9fe694273f21612e05cbb9c525ba0e9a106ae"
+    },
+    {
+      "dishId": "3a4021fa-454d-5b31-a8bc-49e864013dda",
+      "name": "Cơm gà kho sả ớt",
+      "sha256": "d993aec763beb013e4ac345e9b66615d34b8917896fc8cb6529937e70416186a",
+      "sourceSha256": "e668d657594b43c9215abec19d76677833d5ea8a7aadfe3add7606b2d17907ba"
+    },
+    {
+      "dishId": "3aa3fb8c-3bad-51ac-abb6-c71e64397283",
+      "name": "Cơm canh chua cá",
+      "sha256": "0b740c240ce2db7f8210f6cca002b21d9f7b494a0d99ab9e3718ab0130d34f45",
+      "sourceSha256": "908df32dc33321c982819729df50a4c673fb10e010e04cb57244fa23652f3af2"
+    },
+    {
+      "dishId": "3d7bf018-ab49-514b-9023-8334786f8e21",
+      "name": "Thơm chấm muối tôm",
+      "sha256": "8c59790239c6719cf0a1f2d7ef65909d448a9ff0b57b8b6cf2fb0ad4ff49acf0",
+      "sourceSha256": "4f9e35ba96ad7bd06e29cde8ad0b865871ad95f987873117dc64f8c084914374"
+    },
+    {
+      "dishId": "3e6e96db-d3c0-59ee-a16d-2a56227ac5b2",
+      "name": "Mè láo",
+      "sha256": "be3cf6a4e6fe8c54a26f0049f33d8767af68b57aad2bca50cc994a08613718db",
+      "sourceSha256": "af6105b4a5976605773ea7897508a9ab65f6fac3c233b30ea16482efa38ce2ed"
+    },
+    {
+      "dishId": "402f6f92-8cc8-5397-adb7-14a9a3dfe6e3",
+      "name": "Bò bía mặn",
+      "sha256": "78033978111045b83bc72a0802bc0bc6dde01b7c18d1a4897568ca25d9a83f77",
+      "sourceSha256": "a0e916ea199c56c7bf873aaffa043da5665c6d680efebfbd4111703ecb5472ad"
+    },
+    {
+      "dishId": "443b19d1-73de-53a7-9812-e02ce32779c1",
+      "name": "Bánh hỏi lòng heo",
+      "sha256": "7b783a99dc10071d521890edee69af9af8e1aa504743d76e21930eacd81d3f43",
+      "sourceSha256": "5dfd11ec89c5507093cb04f168ff014da67ebe8a823f346062206664cf148519"
+    },
+    {
+      "dishId": "46818c04-7d88-5314-9391-e4b46784c54b",
+      "name": "Lẩu gà ớt hiểm",
+      "sha256": "f5a139e24493032d435e6d558ed1840daba140b738ec90e6d4120f53aa2449d9",
+      "sourceSha256": "36522ed5c293e7fb925b0361978bdfe56cc6b617fd8569a3a13362bea0e50b3d"
+    },
+    {
+      "dishId": "46a284ae-4fcc-506f-a657-74d5254723de",
+      "name": "Giá bể xào",
+      "sha256": "a8a6d8d524f7d9f0a2fd2b6308f87026c3ca2d333e96d7533b6b5a4059f9eb77",
+      "sourceSha256": "323da91c06df5ddc38123332a5fd3b563f174d73729cd135f2b1f6cf880517fc"
+    },
+    {
+      "dishId": "535fe47b-d26a-5c05-ba94-88e5e1562df0",
+      "name": "Gà nướng lá chúc",
+      "sha256": "6bdd37fbe34fbe191f723aedfed77103903cd5b1b8f7d4f87031c1af4b4c9dfc",
+      "sourceSha256": "3128394c24b582b2a91ba04f89fd0bf2541674c594256eddb648cd4acd227ee1"
+    },
+    {
+      "dishId": "55ca326a-97d5-500d-87bd-8030cb74f63a",
+      "name": "Bún gạo xào",
+      "sha256": "bf776b1450544538b9ebc43ec3a9a4e3827472ba7bfe68c5e1a3d140178e0c22",
+      "sourceSha256": "1141fcbc62ee5cbe3c03691f2d377b621f258c930c1f92f47764da6b4629c03c"
+    },
+    {
+      "dishId": "5bc35095-fdc9-5b91-8b7e-e323cdb896d2",
+      "name": "Lẩu cá kèo",
+      "sha256": "c3c840ded43abbae232c5172b7fc03b487e4232e96692f6ea0f67dd56ccfea7e",
+      "sourceSha256": "c4f9661b11c26954ece40bcef47ca0bd9aa61046ca183800e06acc263d1167f8"
+    },
+    {
+      "dishId": "61c304bb-3ebc-5952-8b8d-7ba9cd5b1955",
+      "name": "Bánh phồng nổ",
+      "sha256": "6ea8ece97006b4d007ecb6eaaa215874b1005e399d65e8fab0a1c8af62ab337e",
+      "sourceSha256": "abd81942126417bc8958ab719b6b5035d3e86213777ac8252f76517226041f7a"
+    },
+    {
+      "dishId": "63bcbff1-5b2d-5b69-9927-274abb0c9005",
+      "name": "Hủ tiếu sa tế",
+      "sha256": "a65c364f36076b7b1aa97ace9f36f3961d4fb3b0a98e49ca4149e78560fa1871",
+      "sourceSha256": "524608b202fe0b99b09ee8db326be72a59dcbca2a5ca403d7ed73dd62a055caf"
+    },
+    {
+      "dishId": "693daba6-9af8-51a6-a626-16ce4ff2d330",
+      "name": "Ốc tỏi nướng muối ớt",
+      "sha256": "30ab0042b67f05d20612ad44f9e93f1b044dee164c492cb9ae579cb931fdf033",
+      "sourceSha256": "82c96dbe523035e81f4289832d02a1c43672b35e4d00ac1a6ba8ac28624db8a8"
+    },
+    {
+      "dishId": "733d1f2f-ae6d-5d6e-b97f-7abf3e549938",
+      "name": "Bún bung",
+      "sha256": "1c3cd0293cfe72e4f8ab7a3cf250010931ee074b976661034e1be2df13c261f3",
+      "sourceSha256": "4a293cfebfcbc1b72b1aece0f41cbcd24a2038922fce1d2801cc3d28dc04597c"
+    },
+    {
+      "dishId": "746c5eeb-9550-513b-9959-20f3c9be396b",
+      "name": "Cháo trai",
+      "sha256": "1eaf082e168a2a33daaf9f2bb08c82c13c0308404b1c7b8c69bb9d8f7839aa4f",
+      "sourceSha256": "88120e3218e896152871680b83f2ae2b1bdae9c179d1ee13b72d981f8d5c6c50"
+    },
+    {
+      "dishId": "74b29cbc-a4f3-5011-9954-8c56e4977455",
+      "name": "Lẩu cá điêu hồng",
+      "sha256": "96eb2990a8e96966192efd68272a41d1d5a5aa560acc074b36f29b98f90403db",
+      "sourceSha256": "f6747344143838484fd818f53054b4ba1c0ab1601404644c9df6f905713cd6d2"
+    },
+    {
+      "dishId": "75df571f-8fe5-5a93-819b-de5c8ae15085",
+      "name": "Kem bơ",
+      "sha256": "a92d48fed9f8eebd3a13ba021e44c5166232d097d1121c2a45d6293ef4c0f43a",
+      "sourceSha256": "876edbed1456cb8586b6d641d6b302adbf45f2dcddd3781146bfd97dce0f41e5"
+    },
+    {
+      "dishId": "807a5dfe-64b0-5137-ac00-6f95882830d6",
+      "name": "Bún gạo lứt",
+      "sha256": "e809ba9a068a93f26776f4a633dbc25d7a4515e61bafd5363394eba3040b2f9c",
+      "sourceSha256": "917e1c28f3f2aa0c1796b684c8bb198bbabf315c90e0194ce133e22d125195ee"
+    },
+    {
+      "dishId": "8418bb13-f782-51b9-a8de-24490840ff24",
+      "name": "Cá sòng nướng",
+      "sha256": "fd2c158bf20c16723a572b1406369d72b36fcd5a8c30c2fc16e539602775eff6",
+      "sourceSha256": "6fd755cfa5aa1b0087097ac935624b012685949f4261ec5a0cdf9f91792f4abe"
+    },
+    {
+      "dishId": "89ae5f2e-0f1e-55b8-8225-e230861737a6",
+      "name": "Lẩu dê",
+      "sha256": "9e8a92c3df1abd6b55c585cbf85b8995eba274f48dd2d2863c3a973ee3ab4bb5",
+      "sourceSha256": "3ba154e019f0f86f723c6b1cd4b129a705811455e98c5adc8e7b6c7575022344"
+    },
+    {
+      "dishId": "8bb425b7-6943-564a-aec0-731cf6ad9263",
+      "name": "Khô gà lá chanh",
+      "sha256": "94405ab99bca53f4a038314bd1b8c2d6291c1ed2aec4dadf91312dd89367c723",
+      "sourceSha256": "81ebed7b16ae810f3705fb09f00c6ae5843181bd577acda32d309f59c32defed"
+    },
+    {
+      "dishId": "8c7a855f-7d09-5a3e-808b-a7a73ff9332c",
+      "name": "Súp gà đậu ván ý dĩ",
+      "sha256": "5de7b1308fe0e8a1b915af9ac0ac40b8cd7fc0c5ee6439af2e7565ae62a389b8",
+      "sourceSha256": "8862b7f1544281848a90d6622edf8cd15408a07a7fc8d477eac9f0bf2e96657e"
+    },
+    {
+      "dishId": "8d60e0e5-e038-5441-8223-58a3de33d366",
+      "name": "Ốc giác cà ri",
+      "sha256": "0f2cc42fa043903a055265d1ad9ef483b91a49b8d33bd4ce3016ad8f72ef1b93",
+      "sourceSha256": "34355794546a9114a758872766727500d1595beae82e8131cd4611d17d68f775"
+    },
+    {
+      "dishId": "988b3131-073b-5a11-bfae-408cebb1761e",
+      "name": "Lẩu mắm",
+      "sha256": "5f2fd50032c38fdbd0eec8e10cf049e0dc61bc68eb0e354e5ecefe941a682331",
+      "sourceSha256": "f78c4c058594aa990e8c26217742b6788659907ab8fea96f0a832ec4ff00a4c1"
+    },
+    {
+      "dishId": "9b23bc0c-a8d6-5725-b84f-48e6f276d959",
+      "name": "Bánh ram ít",
+      "sha256": "2f40fd10051c797d8282cdaed46559c5006c7c948b8d340f5ba01580b27a07de",
+      "sourceSha256": "1458abb9ac3b3477a0b4937540650b685b0fa1e6028e9d54c3ff77731e8dbf82"
+    },
+    {
+      "dishId": "9f12342d-c0be-559d-87a1-6ca84c307b39",
+      "name": "Tàu hũ đá sầu riêng",
+      "sha256": "2137a5521283d322d5e1d07c7e092c1c891eefd79308859c4816154089381afc",
+      "sourceSha256": "a0959ee5cbab285c7c0191f997fbfdf0c97a04321174592e505bd4cd249bd214"
+    },
+    {
+      "dishId": "9f217554-649c-5a63-901e-1ca27dd6ef8b",
+      "name": "Ổi lắc",
+      "sha256": "3873d99f46e5b98d1020b4af0d2c4a8f92a52cfeb0dc588c25f2aba5bba63f25",
+      "sourceSha256": "397b554e344125b59d56d0119ac8d1ed6d37b50363d120d8e60b2e86a4bb170b"
+    },
+    {
+      "dishId": "a38f84cd-f594-55c0-8d4b-77d9cf392a79",
+      "name": "Dừa dầm",
+      "sha256": "455a0548f8e2cc69a18414ab65adc43d81c41b16f3ceebbd55ae1908a4b19567",
+      "sourceSha256": "b9b22365b292512685907b464e963e63d6249dc4bf816b0d43b8107211ab594b"
+    },
+    {
+      "dishId": "a7619de7-cecd-558c-9e8a-dcdedd82465a",
+      "name": "Cơm thịt kho",
+      "sha256": "c032e653054839297827f09ba32e8537763aa948c60a371ccc7c30470513c5ca",
+      "sourceSha256": "3cb5bf26b6dbc2755c6e7e86a61404ed02d8e961a97062cc89b5a7a96c4b283c"
+    },
+    {
+      "dishId": "afd8050f-e7cc-5a4a-8df3-07031cec9000",
+      "name": "Caramen hoa quả",
+      "sha256": "dcd98fa4900b7073a074474444dabb5adb4c82cd6c7f34131254993815556e2e",
+      "sourceSha256": "04563a936aef9dd6ddeb4491398bedd7477482fc1f2ad12850772a3b03a649a5"
+    },
+    {
+      "dishId": "afecb2ef-01f9-58ec-b2ca-586cc7083ed7",
+      "name": "Phở hải sản",
+      "sha256": "713d1dab0b2c9d0da3d2ff7bf529cdce80bebeeed0685e2429ca12c65ae69467",
+      "sourceSha256": "21ea57578ee842b9455337a2edbd8747774f59d973dd4938e92e271b77476afb"
+    },
+    {
+      "dishId": "b2403d29-55ab-5f56-872f-e05badfb3a7a",
+      "name": "Lẩu cá thác lác khổ qua",
+      "sha256": "310e1f4c4d89b1cc41bbdea209f4e757d32c96aca31925b58760b1cdaf0e1863",
+      "sourceSha256": "bf262c32e553f6d22bf61cf9dc72f2eff20fd8846112c29e40972016213b6fce"
+    },
+    {
+      "dishId": "b2f345e2-bc4c-5529-9c45-02e4aae11d31",
+      "name": "Lẩu vịt nấu chao",
+      "sha256": "dc6811f38e73226001d3fc6ef734061388af7b464bc114fb1989d11d6e0f0c01",
+      "sourceSha256": "2d7bb642f8bfe255c6d050201b146c573eef3f1acf64451beaaf874a348fba04"
+    },
+    {
+      "dishId": "b67209be-62bf-5c9d-ac84-40a59952df3c",
+      "name": "Đậu hũ ky cuộn tôm",
+      "sha256": "21e842bae75f44e3c5c08a0e8761eca61b358afd8a754ddef250834bad0e2e94",
+      "sourceSha256": "f974ea93ce94097bb0ade026bcca383568010b11d7bdac8cdab7f92545102e6d"
+    },
+    {
+      "dishId": "c26ae9d8-fee9-5074-8ad7-5a575bf830a5",
+      "name": "Bánh mì lagu",
+      "sha256": "c03c17639487be9dfcdc1aae3b835ece59c67ac5caa5295a31597756d2840f9f",
+      "sourceSha256": "1a2ea69fc06d46f8de0905986088c951e3ff29b5076380db1830e78a8953f2bc"
+    },
+    {
+      "dishId": "c487fe2b-3fc6-5e83-9052-5b3bb7423d52",
+      "name": "Cơm lươn xào sả ớt",
+      "sha256": "0b7e849bed7394305a8272de20cc850234dd3867d39c53bff2a85b37965955fc",
+      "sourceSha256": "95089068d28ec5919ebd94143b2cc695b76d5803b2692c409812340c648d3a9e"
+    },
+    {
+      "dishId": "c646a7f3-59b9-503c-ae87-0faad4824dda",
+      "name": "Lẩu gà lá é",
+      "sha256": "63802c88e8f91133d80042c0db0500a4717ca03e93c1a633c7deb05472da9d31",
+      "sourceSha256": "40fd083d0b87ca54fa68f53d0267dc3b459b11a6c6e069b83a6d1b33305891be"
+    },
+    {
+      "dishId": "cab36f16-8235-5d43-a1c2-bf708e1f7b92",
+      "name": "Cơm mắm kho",
+      "sha256": "2263e5f2b3f0a9852cf24f293a055f25baa842934b30fefbc7d3ddcc32faef8e",
+      "sourceSha256": "cd81b061eff89318c62e9e4211a81a4dc012a51eead3471856335d0574e15a89"
+    },
+    {
+      "dishId": "d52b0a63-dd89-50f5-8680-d7ed53c1d1d9",
+      "name": "Bò bía ngọt",
+      "sha256": "3c8e64ed750f91f526d6b65f50877dea4ba9c4bc3fd85935b36b768fe59a57f9",
+      "sourceSha256": "a6db8e84869bbc4663938b38e948fc478d580b6cb4227b92c817523d2b178233"
+    },
+    {
+      "dishId": "d9a0d73b-d494-5c99-b384-48e8c60b56c9",
+      "name": "Nem chua rán",
+      "sha256": "2c2dab5a78ef0e4d48d4f4f8c7a55143f9a0cc97eaaf3630cbf97ffd6bc2a7bf",
+      "sourceSha256": "a1cf341cdb94d199c05143d01acc08eb6e0585e1b5f3130238ac2c0603ff0b6a"
+    },
+    {
+      "dishId": "da94ed2a-5919-53c3-8398-813a4c444096",
+      "name": "Bánh canh ghẹ",
+      "sha256": "92cdcfd0b04d68567595cd0c91b57467bffaf25a71864dd3901d9e3460311bee",
+      "sourceSha256": "45ebf82276be8c962409a1ea49873e1a7bc90a579c5d73a44390c7aeb980f31e"
+    },
+    {
+      "dishId": "da9ffefd-c102-51f4-92d4-49869088636e",
+      "name": "Cơm canh gà lá giang",
+      "sha256": "97b147ec98f38b3ed6aa2dff84bcfebe61ddac72dadffc818971341f468354cb",
+      "sourceSha256": "812189fba622c45529845066e3d328154b745c7554f9694802674fa169e37912"
+    },
+    {
+      "dishId": "e150f612-6774-54fe-9094-da1bff83bb32",
+      "name": "Bánh phồng xứ Lạng",
+      "sha256": "34f79648870a6315a781d62c4211062614f63a91467cdf8dbdd6ae4a8ce46b25",
+      "sourceSha256": "179c775c7debdb20632924e7a0a1ba7b42c10d5a595b8bc69dc4ac6970475a00"
+    },
+    {
+      "dishId": "e15c8cf8-34da-5d73-aced-31cd6d5eea7c",
+      "name": "Cơm cháy chà bông",
+      "sha256": "a8bce64e08caa8c733eb6533ec2a3fe0dece555192c7521b19f1960d7caf6766",
+      "sourceSha256": "5f7167016a721f638174f574b811ffb4ea11c6ce1281f3ba1e46ee22de5c8664"
+    },
+    {
+      "dishId": "e1cc98bb-34f0-5b3d-aceb-ebf5df5bd184",
+      "name": "Mực rim me",
+      "sha256": "a62429c3570cfed63e65bf98c867a33271f112e7dabbd373a2df1a36b2fdcb52",
+      "sourceSha256": "33d7de14a552de0b43bdc6ab1cd8e0e481745a66f613b5c6728b9cb6766802a8"
+    },
+    {
+      "dishId": "e4568243-3075-5983-8a6c-b260005a2157",
+      "name": "Cháo thịt bò cải bó xôi",
+      "sha256": "213e6e19ea92804953ad40ea941cf24b88e20ee0588560b2e2c12ef4913919a3",
+      "sourceSha256": "52a0198cb524e9ab267e374b75b7eb9f046c10afa381b22fddd789d7195edc82"
+    },
+    {
+      "dishId": "e760bb05-c76d-5939-90de-dfe78c20691d",
+      "name": "Bưởi chấm muối tôm",
+      "sha256": "a6f546061329f4f2a24e00154cd8c4811bbe867c3e8939ca187a416e1fdb1b9f",
+      "sourceSha256": "eee18bcaa2e37b8f0ec071028c989435312dc6b9dc9a35e0f7566a8df247853b"
+    },
+    {
+      "dishId": "e8904cbc-0c76-5aec-ab78-3f5d2ae12cb3",
+      "name": "Bún kèn",
+      "sha256": "f849a4f5f6ab8b321b1212f3ec36c2eb255aff7428b638c4a4889e15b0a6b3ae",
+      "sourceSha256": "fc223479c118a80d0370c394698de592373394ce953b35b9ec72d92ddb4e7345"
+    },
+    {
+      "dishId": "e9829de3-2878-5392-8c2c-e1894eacc829",
+      "name": "Lẩu ếch",
+      "sha256": "a0bcc47ead656240571e1ebf1596057f00958996781602854f2c469847437d6d",
+      "sourceSha256": "bf85f2cc0d6c05f6f3baef0f9b60fa31e90f500417d7c2d06e595fa5e38d4059"
+    },
+    {
+      "dishId": "e9d4bec0-677c-5af2-878b-6fa1031fb5de",
+      "name": "Cháo sườn",
+      "sha256": "c903f55e9b17acb946cf1d91e1810d6d3331d18978a24a4366db12d70a755ba4",
+      "sourceSha256": "b0cdd92deeb533ba4db059598540122f9f3b68e61f24636a8fe969af6e4c33fa"
+    },
+    {
+      "dishId": "f0807bce-0c65-5bc9-9091-26222bacc147",
+      "name": "Cơm canh sườn hầm bí đỏ",
+      "sha256": "98b4147cdba3358abe18334a2d4f53b0beaa5be13765ff2f934203613cc93e9d",
+      "sourceSha256": "9d9ffc404a62fe1ca77f696e881babba94bc3bcae62d2dc3304838dfac1a6489"
+    },
+    {
+      "dishId": "f50473c3-0b6e-52b4-8218-781d74c4fc46",
+      "name": "Cháo Tiều",
+      "sha256": "8b3bd12dc57b43dae376d5184f6eb80cf5210898c53f5536779f7bee7999d4ea",
+      "sourceSha256": "c54933ead5528f207a8bcea7cadef611ab3a575c50f679bbe2e8a665abfaa8dd"
+    },
+    {
+      "dishId": "f518af1a-6744-545a-83b4-4fa14d590a43",
+      "name": "Cơm cá kho",
+      "sha256": "5b7359e9e278e4212ef705ea537962daa413fd8a7955b314c7fc172cee694296",
+      "sourceSha256": "b80087ae8b28cb863b497256b91989468441a3678c2cb665272192979db143ef"
+    },
+    {
+      "dishId": "fdf67f00-3830-5df5-8d76-f4debcd0c085",
+      "name": "Cơm canh sườn hầm đu đủ",
+      "sha256": "fe8ae86736c1c982cc471fbcf5a8f29014d58c1859f5bf8effaca1f104a6a2af",
+      "sourceSha256": "23ab75c629065678387ede950ca6915934a23372f36c54d672cfc66db013e318"
+    },
+    {
+      "dishId": "fe39887f-b79c-5981-8f0a-6e50c4a5dc54",
+      "name": "Bún bò chay",
+      "sha256": "849ea02e05e7672def52634093931b8d1112b07aee058af40110c1fdf8e11cc9",
+      "sourceSha256": "af7dd61e05fe20ef57df761313a391873657d1ddb5bbcf7c687dc1e565642167"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+% =========================================================================
+% CHƯƠNG 1: GIỚI THIỆU ĐỀ TÀI
+% Phụ trách chính: Nguyễn Quốc Trung (@TrungNQ2645) — Task GM-66
+% Nguồn tham chiếu bắt buộc trong repo:
+%   - docs/product/PRODUCT_REQUIREMENTS.md
+%   - docs/project/RELEASE_V1_SCOPE.md
+%   - docs/architecture/decisions/ADR-019-two-round-dish-decision.md
+% =========================================================================
+\chapter{Giới thiệu đề tài}
+\label{chap:intro}
+
+\section{Lý do chọn đề tài}
+Trong sinh hoạt hằng ngày của sinh viên, nhân viên văn phòng và các nhóm bạn tại Việt Nam, câu hỏi \textit{``Hôm nay ăn gì?''} kèm câu trả lời quen thuộc \textit{``Gì cũng được''} thường dẫn đến tình trạng bế tắc kéo dài 15--30 phút trước mỗi bữa ăn. Nguyên nhân cốt lõi không nằm ở việc thiếu địa điểm ăn uống, mà nằm ở bài toán \textbf{đồng thuận nhóm dưới ràng buộc khẩu vị ẩn} (\textit{group consensus under heterogeneous preferences}):
+\begin{itemize}
+  \item Mỗi thành viên có ngưỡng loại trừ riêng (dị ứng, ăn chay, không ăn cay, ngân sách, tránh món vừa ăn hôm qua) nhưng ngại nói thẳng trong cuộc trò chuyện chung.
+  \item Bình chọn tự do trên ứng dụng nhắn tin dễ bị hiệu ứng đám đông (\textit{anchoring bias}), trôi tin nhắn, và không có cơ chế thỏa hiệp công bằng khi không tồn tại món nào tất cả cùng thích nhất.
+  \item Các ứng dụng đặt món phổ biến tại Việt Nam tập trung vào chọn quán và giao hàng cho một người đặt, chưa giải quyết bước \textbf{chọn món trước -- chọn quán sau} cho cả nhóm ngay tại thời điểm chuẩn bị đi ăn.
+\end{itemize}
+
+Từ thực tế đó, nhóm xây dựng ứng dụng di động \textbf{Gì Cũng Được} theo hướng \textit{mobile-first}, hỗ trợ nhóm từ 2 đến 20 người chốt nhanh món ăn phù hợp trong vòng dưới 2 phút thông qua tương tác thời gian thực, cử chỉ quẹt thẻ một tay và thuật toán đồng thuận hai vòng có cơ chế thỏa hiệp rõ ràng.
+
+\section{Mục đích nghiên cứu và xây dựng ứng dụng}
+Đề tài hướng tới bốn mục tiêu cụ thể:
+\begin{enumerate}
+  \item \textbf{Giải quyết bài toán đồng thuận nhóm nhiều mức:} Thiết kế quy trình bình chọn 2 vòng kết hợp lọc cứng lựa chọn loại trừ (\texttt{NO}), xếp hạng điểm yêu thích ($2 \times \texttt{WANT} + 1 \times \texttt{OK}$) và quyền loại có trần $\max(1, \lceil 0.30 \times N \rceil)$ ở Vòng 2 để tìm ra món thắng cùng bục \textbf{Top 3} thay vì chỉ lấy giao đơn thuần.
+  \item \textbf{Tận dụng đặc trưng thiết bị di động (\textit{mobile-first}):} Tích hợp quét mã QR bằng camera, liên kết sâu (\textit{deep link}), cử chỉ quẹt thẻ (\textit{swipe gesture}) kèm lựa chọn trợ năng, đồng bộ thời gian thực qua Supabase Realtime, lưu trữ cục bộ bền vững khi mất mạng hoặc bị buộc dừng ứng dụng (\texttt{force-stop}), và định vị GPS để gợi ý quán ăn gần nhóm sau khi chốt món.
+  \item \textbf{Chuẩn hóa bộ dữ liệu món ăn Việt Nam có bản quyền rõ ràng:} Xây dựng danh mục 253 món ăn đa nhãn (bữa ăn, nhóm món, vùng miền, hương vị, nhiệt độ, giá tham khảo, mô tả và hình ảnh có giấy phép minh bạch).
+  \item \textbf{Đảm bảo độ hoàn thiện kỹ thuật cấp phát hành thực tế:} Áp dụng kiểm soát truy cập mức dòng (RLS), tự động hóa chuyển vòng trên máy chủ bằng \texttt{pg\_cron}, giám sát lỗi (Sentry), kiểm thử đơn vị/thành phần (Jest, React Native Testing Library) và kiểm thử đầu-cuối (Maestro, kịch bản hai thiết bị).
+\end{enumerate}
+
+\section{Đối tượng sử dụng}
+\begin{itemize}
+  \item \textbf{Nhóm sinh viên, bạn bè (2--10 người):} Cần chốt nhanh bữa trưa, ăn tối hoặc ăn vặt sau giờ học với thao tác một tay khi đang di chuyển và không bắt buộc tạo tài khoản phức tạp (hỗ trợ phiên khách \textit{Guest Session}).
+  \item \textbf{Nhóm đồng nghiệp văn phòng (4--20 người):} Cần gom khẩu vị cá nhân có sẵn theo tài khoản, giới hạn thời gian chờ 60 giây rõ ràng để chủ phòng hoặc hệ thống tự động chốt đúng giờ nghỉ trưa.
+\end{itemize}
+
+\section{Phạm vi đề tài}
+\subsection{Phạm vi thực hiện trong phiên bản phát hành v1}
+\begin{itemize}
+  \item \textbf{Nền tảng mục tiêu:} Kiến trúc đa nền tảng React Native (Expo SDK) theo định hướng \textit{Android-first}, đóng gói hoàn chỉnh APK/AAB sẵn sàng bàn giao đăng tải Google Play, giao diện thích ứng nhiều kích thước màn hình (từ 320dp) và cỡ chữ hệ thống lên tới 200\%.
+  \item \textbf{Luồng nghiệp vụ chính:} Xác thực khách và tài khoản email; quản lý bạn bè và hộp thư thời gian thực; tạo phòng theo ngữ cảnh bữa ăn (\textit{Sáng, Trưa, Tối, Ăn vặt}) và khẩu vị nhóm; mời thành viên qua mã phòng, QR code, deep link hoặc danh sách bạn bè; bình chọn 2 vòng thời gian thực; công bố kết quả Top 3 kèm tìm quán gần vị trí hiện tại qua Google Places API (New) và bản đồ; lưu lịch sử có xin phép (\textit{opt-in}) để tránh lặp món gần đây; xóa tài khoản và dữ liệu cá nhân đúng chuẩn cửa hàng ứng dụng.
+\end{itemize}
+
+\subsection{Giới hạn phạm vi có chủ đích (hoãn sang giai đoạn sau)}
+Để tập trung đảm bảo chất lượng kiểm thử và độ ổn định của luồng cốt lõi trong học kỳ, các hạng mục sau được ghi nhận rõ trong lộ trình mở rộng (Chương~\ref{chap:conclusion}):
+\begin{itemize}
+  \item Đóng gói phát hành lên Apple App Store (\texttt{GM-60}) do yêu cầu tài khoản Apple Developer trả phí.
+  \item Thông báo đẩy từ xa qua FCM khi ứng dụng bị đóng hoàn toàn ở cấp hệ điều hành (phiên bản v1 sử dụng thông báo đẩy thời gian thực trong ứng dụng qua Supabase Realtime kết hợp đọc bù khi mất kết nối).
+  \item Các tính năng mở rộng P2 dùng dịch vụ ngoài: quét thực đơn bằng OCR (\texttt{GM-36}), gợi ý khẩu vị bằng AI sinh (\texttt{GM-37}) và tích hợp API thời tiết trực tiếp (\texttt{GM-38}).
+\end{itemize}
+
+\section{Bố cục báo cáo}
+Ngoài phần Mở đầu, Kết luận và Phụ lục phân công công việc, báo cáo gồm 5 chương: Chương~\ref{chap:intro} giới thiệu bài toán và phạm vi; Chương~\ref{chap:related} khảo sát các ứng dụng tương tự và cách áp dụng công nghệ trong đề tài; Chương~\ref{chap:system} trình bày chi tiết kiến trúc hệ thống, cơ sở dữ liệu, API và ứng dụng di động; Chương~\ref{chap:results} trình bày kết quả thực nghiệm, kiểm thử và thảo luận; Chương~\ref{chap:conclusion} tổng kết đóng góp và hướng phát triển.

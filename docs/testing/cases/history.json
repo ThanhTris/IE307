@@ -84,13 +84,14 @@
    "level": "api",
    "preconditions": "Có lịch sử cá nhân.",
    "steps": [
-    "Xóa một mục (vuốt hoặc nút).",
+    "Xóa một mục (vuốt hoặc nút), rồi xác nhận trong hộp thoại.",
     "Đọc lại lịch sử."
    ],
-   "expected": "Mục đã xóa không còn ở mọi lần đọc; xóa theo ngưỡng một nửa hàng thì xóa đúng một lần.",
+   "expected": "Đóng hộp thoại thì mục còn nguyên. Sau khi xác nhận, mục không còn ở mọi lần đọc của người xóa; thành viên khác vẫn thấy mục nhóm đó. Vuốt quá nửa hàng chỉ mở hộp thoại một lần.",
    "automation": [
     "supabase/tests/http/GM-21.http",
-    "mobile/tests/component/historyCard.test.tsx::a swipe deletes once it passes half of the row"
+    "mobile/tests/component/historyCard.test.tsx::a swipe deletes once it passes half of the row",
+    "mobile/tests/component/socialAndHistoryScreens.test.tsx::deleting a history card asks first: closing keeps it, confirming deletes it"
    ],
    "env": [
     "qa-local",

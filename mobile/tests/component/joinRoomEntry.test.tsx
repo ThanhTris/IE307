@@ -42,7 +42,12 @@ test.each(['full', 'locked', 'expired', 'lost-session', 'network'] as const)('pr
   const p = props(); p.preview = createJoinPreviewFixture(scenario);
   const join = jest.spyOn(p.repository, 'joinRoom');
   await render(<JoinRoomScreen {...p} />); await settled();
-  expect(await screen.findByText(scenario === 'full' ? 'Phòng đã đủ 20 người' : scenario === 'expired' ? 'Phòng đã hết hạn' : /^(Không vào được phòng|Chưa kết nối được)$/)).toBeOnTheScreen();
+  const expectedTitle = scenario === 'full' ? 'Phòng đã đủ 20 người'
+    : scenario === 'expired' ? 'Phòng đã hết hạn'
+      : scenario === 'locked' ? 'Phòng đã bắt đầu'
+        : scenario === 'lost-session' ? 'Đăng nhập lại để tiếp tục.'
+          : 'Không kết nối được máy chủ';
+  expect(await screen.findByText(expectedTitle)).toBeOnTheScreen();
   await press('Quay lại');
   expect(displayedCode()).toBe('GCD234');
   expect(screen.queryByRole('button', { name: 'Xác nhận vào phòng' })).toBeNull(); expect(join).not.toHaveBeenCalled();
@@ -109,7 +114,7 @@ test.each([
 ])('malformed preview $code/$memberCount/$capacity never enables join', async data => {
   const p = props(); p.preview = jest.fn().mockResolvedValue({ ok: true, data });
   await render(<JoinRoomScreen {...p} />); await settled();
-  expect(await screen.findByText('Không vào được phòng')).toBeOnTheScreen();
+  expect(await screen.findByText('Máy chủ trả về dữ liệu lỗi')).toBeOnTheScreen();
   expect(screen.queryByRole('button', { name: 'Xác nhận vào phòng' })).toBeNull();
 });
 
@@ -144,7 +149,7 @@ test('a guest without a received name can enter it; failed reads preserve the dr
   await render(<JoinRoomScreen {...p} />);
   await fireEvent.changeText(screen.getByLabelText('Tên của bạn'), 'Tên khách');
   await fireEvent.changeText(screen.getByLabelText('Ký tự 1 của mã phòng'), 'gcd234');
-  await settled(); await screen.findByText(/^(Không vào được phòng|Chưa kết nối được)$/);
+  await settled(); await screen.findByText('Không kết nối được máy chủ');
   await press('Nhập mã khác');
   // The name draft is kept; the failed code is cleared so a different one can be typed.
   expect(screen.getByLabelText('Tên của bạn')).toHaveDisplayValue('Tên khách');
@@ -230,4 +235,20 @@ test('live camera: asks for permission when opened, then a scanned join link fil
   await press('giả lập quét'); await settled();
   expect(p.preview).toHaveBeenCalledWith('GCD234');
   expect(await screen.findByRole('button', { name: 'Xác nhận vào phòng' })).toBeOnTheScreen();
+});
+
+test('a first refusal on Android (can ask again) shows the denied view with Settings, never a black preview', async () => {
+  const p = props(); p.initialCode = '';
+  const adapter = new SimulatedQrScannerAdapter('granted');
+  jest.spyOn(adapter, 'getPermissionStatus').mockResolvedValue('undetermined');
+  // What mapCameraPermission returns after "Don't allow" while Android may still ask again.
+  jest.spyOn(adapter, 'requestPermission').mockResolvedValue('undetermined');
+  p.qrScannerAdapter = Object.assign(adapter, { isSimulated: false });
+  const scanner = jest.fn(() => null);
+  p.renderScanner = scanner;
+  await render(<JoinRoomScreen {...p} />);
+  await press('Quét mã QR');
+  expect(screen.getByText('Camera bị từ chối')).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Mở Cài đặt' })).toBeOnTheScreen();
+  expect(scanner).not.toHaveBeenCalled();
 });

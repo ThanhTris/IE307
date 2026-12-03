@@ -5,13 +5,31 @@ import type { ReadResult, RoomSnapshot, SessionUser } from '../../src/data/api/c
 import { HomeScreen, type HomeLiveSession } from '../../src/features/home/screens/HomeScreen';
 import { ContinueSessionScreen } from '../../src/features/home/screens/ContinueSessionScreen';
 import { GuestSessionExpiredScreen } from '../../src/features/home/screens/GuestSessionExpiredScreen';
+import { ToastHost, ToastProvider } from '../../src/shared/ui/feedback/Toast';
 
-const user: SessionUser = { id: 'gm09-home-test-user', displayName: 'Minh', isGuest: true, createdAt: '2026-11-01T00:00:00Z' };
+const user: SessionUser = { id: 'gm09-home-test-user', displayName: 'Minh', isGuest: false, createdAt: '2026-11-01T00:00:00Z' };
 const receipt = { roomId: 'room_mock_001', code: MOCK_DEFAULT_ROOM_CODE, version: 1, role: 'host' as const };
 const client = () => createMockApiClient({ currentUser: user, delayMs: 0 });
 const session = (): HomeLiveSession => ({ status: 'active', issue: 'none', user, isInitializing: false, ensureSession: jest.fn(), restoreSession: jest.fn(), logout: jest.fn() });
 const press = async (label: string) => { await fireEvent.press(screen.getByRole('button', { name: label })); };
 function deferred<T>() { let resolve!: (result: T) => void; const promise = new Promise<T>(done => { resolve = done; }); return { promise, resolve }; }
+
+test('guests see footer tabs and can enter rooms without loading quick-invite friends', async () => {
+  const repository = client();
+  const friends = jest.spyOn(repository, 'listFriends');
+  const guest = { ...session(), user: { ...user, isGuest: true } };
+  const openFriends = jest.fn();
+  await render(<HomeScreen repository={repository} liveSession={guest}
+    onCreate={jest.fn()} onJoin={jest.fn()} onResume={jest.fn()} onFriends={openFriends} />);
+  expect(screen.getByText('Đăng nhập để mở kèo nhanh với bạn bè.')).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Tất cả bạn bè' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Tạo phòng' })).toBeEnabled();
+  expect(screen.getByRole('button', { name: 'Tham gia phòng' })).toBeEnabled();
+  expect(screen.getByText('Lịch sử')).toBeOnTheScreen();
+  await fireEvent.press(screen.getByText('Bạn bè'));
+  expect(openFriends).toHaveBeenCalledTimes(1);
+  expect(friends).not.toHaveBeenCalled();
+});
 
 test.each(['loading', 'error', 'empty'] as const)('friends %s does not block create/join or invent presence', async state => {
   const repository = client();
@@ -163,4 +181,59 @@ test('expired guest requires explicit reset, retains an error and locks duplicat
   expect(onReset).toHaveBeenCalledTimes(2); expect(onHome).not.toHaveBeenCalled();
   await act(async () => pending.resolve(true));
   expect(screen.getByRole('button', { name: 'Nhập tên' })).toBeDisabled();
+});
+
+test('a revoked email account never falls into GuestSessionExpiredScreen and offers Đăng nhập lại', async () => {
+  const repository = client();
+  const onSignIn = jest.fn();
+  const revokedAccount: HomeLiveSession = {
+    status: 'lost',
+    issue: 'session-revoked',
+    user: null,
+    lastKnownGuest: false,
+    isInitializing: false,
+    ensureSession: jest.fn(),
+    restoreSession: jest.fn(),
+    logout: jest.fn(),
+  };
+  await render(<HomeScreen repository={repository} liveSession={revokedAccount}
+    onCreate={jest.fn()} onJoin={jest.fn()} onResume={jest.fn()} onSignIn={onSignIn} />);
+  expect(screen.queryByText('Phiên khách đã hết hạn')).toBeNull();
+  expect(screen.getByText('Phiên đăng nhập đã hết hạn')).toBeOnTheScreen();
+  await press('Đăng nhập lại');
+  expect(onSignIn).toHaveBeenCalledTimes(1);
+});
+
+test('friends error on Home shows floating toast and keeps only the retry button in-card without dev links', async () => {
+  const repository = client();
+  jest.spyOn(repository, 'listFriends').mockResolvedValue({ ok: false, error: { messageKey: 'NETWORK_ERROR' } });
+  await render(
+    <ToastProvider>
+      <HomeScreen repository={repository} liveSession={session()} onCreate={jest.fn()} onJoin={jest.fn()} onResume={jest.fn()} />
+      <ToastHost />
+    </ToastProvider>,
+  );
+  await screen.findByRole('button', { name: 'Tải lại bạn bè' });
+  expect(screen.getAllByText('Chưa tải được bạn bè')).toHaveLength(1);
+  expect(screen.queryByText(/chỉ bản dev/i)).toBeNull();
+});
+
+test.each([
+  ['restore-unavailable', 'Chưa kết nối được máy chủ', 'Thử lại'],
+  ['session-recovery-required', 'Cần mở lại phiên làm việc', 'Thử kết nối lại'],
+] as const)('%s keeps its explanation and retry on Home after toasts are gone', async (issue, title, action) => {
+  jest.useFakeTimers();
+  try {
+    const restoreSession = jest.fn().mockResolvedValue(false);
+    const blocked: HomeLiveSession = { status: 'lost', issue, user: null, lastKnownGuest: false, isInitializing: false, ensureSession: jest.fn(), restoreSession, logout: jest.fn() };
+    await render(<ToastProvider><HomeScreen repository={client()} liveSession={blocked} onCreate={jest.fn()} onJoin={jest.fn()} onResume={jest.fn()} /><ToastHost /></ToastProvider>);
+    // Long after every toast duration, the disabled buttons are still explained and can be recovered.
+    await act(async () => { jest.advanceTimersByTime(60_000); });
+    expect(screen.getByRole('button', { name: 'Tạo phòng' })).toBeDisabled();
+    expect(screen.getByText(title)).toBeOnTheScreen();
+    await press(action);
+    expect(restoreSession).toHaveBeenCalledTimes(1);
+  } finally {
+    jest.useRealTimers();
+  }
 });

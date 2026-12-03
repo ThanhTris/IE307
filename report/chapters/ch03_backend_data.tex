@@ -1,0 +1,44 @@
+% =========================================================================
+% CHƯƠNG 3 (PHẦN 3.4 - 3.6): BACKEND/API, CƠ SỞ DỮ LIỆU & PHÂN QUYỀN
+% Phụ trách chính: Nguyễn Hoài Tâm (@HoaiTam) — Task GM-67
+% Nguồn tham chiếu bắt buộc trong repo:
+%   - supabase/migrations/0001..0017_*.sql & ADR-032-consolidated-migrations.md
+%   - docs/data/RELEASE_V1_CATALOGUE_SPEC.md & docs/data/DISH_DESCRIPTIONS_ARTWORK.md
+%   - docs/architecture/DISH_SESSION_API_CONTRACT_B.md & ADR-029-account-deletion.md
+% =========================================================================
+
+\section{Thiết kế Backend và hệ thống API}
+Backend của hệ thống được triển khai trên nền tảng Supabase (môi trường \texttt{staging} và \texttt{production} tách biệt), kết hợp PostgREST RPC, Edge Functions và bộ lập lịch nội bộ:
+\begin{itemize}
+  \item \textbf{Giao diện RPC phiên bản hóa (\texttt{Contract B / dish\_v4}):} Các thao tác tạo phòng, cập nhật thiết lập, lưu khẩu vị, bắt đầu phiên, gửi phiếu (\texttt{submit\_ballot}), vào phòng chờ (\texttt{enter\_waiting}), kết thúc chờ sớm (\texttt{finalize}) và đọc ảnh chụp trạng thái phòng (\texttt{get\_snapshot}) đều trả về cấu trúc phong bì chuẩn hóa kèm \texttt{contractVersion}, \texttt{policyVersion}, \texttt{version} và mã lỗi tường minh (\texttt{VERSION\_CONFLICT}, \texttt{INVALID\_ROOM\_STATE}, \texttt{ROOM\_EXPIRED}, \dots).
+  \item \textbf{Tính bất biến khi thử lại (\textit{Idempotency}) và kiểm soát tranh chấp:} Mọi yêu cầu ghi phiếu đều đi kèm khóa \texttt{(identity\_id, room\_id, round, pool\_version, request\_id)}. Khi mạng chập chờn khiến ứng dụng gửi lại yêu cầu cũ, máy chủ nhận diện đúng biên nhận đã xử lý thay vì ghi đúp hoặc báo lỗi giả; đồng thời khóa hàng phiên phòng chống xung đột giữa thao tác chủ phòng và tiến trình tự động hết giờ.
+  \item \textbf{Tự động chuyển vòng trên máy chủ bằng \texttt{pg\_cron} (\texttt{GM-48}):} Thay vì phụ thuộc vào một máy khách giữ màn hình mở hay tiến trình worker bên ngoài, tác vụ định kỳ trên PostgreSQL tự động quét các phòng quá hạn chờ 60 giây để tính toán chuyển vòng hoặc đóng phòng hết hạn theo quorum tối thiểu 1 phiếu hợp lệ.
+  \item \textbf{Edge Function xóa tài khoản (\texttt{delete-account}, \texttt{GM-49}):} Xác thực JWT của chính người gọi, thu hồi quyền thành viên trong các phòng đang mở, ẩn/xóa dữ liệu cá nhân (hồ sơ, khẩu vị, kết bạn, hộp thư, lịch sử cá nhân) mà vẫn giữ toàn vẹn kết quả lịch sử chung của các thành viên khác trong nhóm.
+\end{itemize}
+
+\section{Thiết kế Cơ sở dữ liệu và Bộ dữ liệu món ăn}
+\subsection{Lược đồ cơ sở dữ liệu theo chức năng}
+Theo quyết định kiến trúc \texttt{ADR-032}, toàn bộ lược đồ PostgreSQL được tổ chức mạch lạc thành chuỗi migration theo miền nghiệp vụ trong \texttt{supabase/migrations/} (kiểm chứng tương đương 100\% với lịch sử phát triển bằng \texttt{scripts/migration\_baseline\_check.py}), bao gồm bốn phân vùng dữ liệu chính:
+\begin{enumerate}
+  \item \textbf{Nhóm Danh mục món ăn (\texttt{catalogue}):} Lưu phiên bản bộ dữ liệu (\texttt{catalogues}), danh sách món (\texttt{dishes}), đa nhãn phân loại theo bữa ăn, nhóm món, vùng miền, hương vị (\texttt{ADR-025}), thông tin ảnh kèm giấy phép bản quyền và bản ghi giá tham khảo theo thời điểm khảo sát.
+  \item \textbf{Nhóm Phiên bình chọn riêng tư (\texttt{dish\_v4\_private}):} Lưu phòng ăn uống, danh sách thành viên khóa theo phiên, khẩu vị chụp riêng từng phòng, bộ món theo \texttt{pool\_version}, phiếu bầu từng vòng, biên nhận bất biến và kết quả chuẩn hóa Top 3.
+  \item \textbf{Nhóm Xã hội và Hộp thư (\texttt{social}, \texttt{inbox}):} Lưu quan hệ bạn bè hai chiều, lời mời vào phòng có thời hạn, hàng đợi sự kiện thông báo đẩy qua Realtime (\texttt{FRIEND\_REQUEST}, \texttt{FRIEND\_ACCEPTED}, \texttt{ROOM\_INVITE}, \texttt{RESULT\_DECIDED}, \texttt{RESULT\_NO\_CONSENSUS}).
+  \item \textbf{Nhóm Vận hành và Lịch sử (\texttt{history}, \texttt{ops}):} Lưu lịch sử theo sự đồng ý của tài khoản (hỗ trợ xóa mềm cá nhân ở migration \texttt{0015}), cấu hình cổng phiên bản ứng dụng tối thiểu (\texttt{app\_min\_version}) và bảng thu thập báo cáo lỗi người dùng có giới hạn tần suất (\texttt{GM-65}).
+\end{enumerate}
+
+\subsection{Chuẩn hóa bộ dữ liệu 253 món ăn Việt Nam (\texttt{GM-41}, \texttt{GM-47}, \texttt{GM-51})}
+Bộ dữ liệu phục vụ phát hành đạt đầy đủ các ngưỡng kiểm định tự động của \texttt{scripts/release\_catalogue\_check.py}:
+\begin{itemize}
+  \item \textbf{Độ phủ đa chiều:} Tổng cộng \textbf{253 món ăn} ($\ge 250$), đảm bảo mỗi bữa ăn chính (Sáng, Trưa, Tối) có $\ge 60$ món, nhóm Ăn vặt có $\ge 80$ món, mỗi nhóm món $\ge 10$ món, mỗi vùng miền $\ge 25$ món và mỗi sắc thái vị $\ge 15$ món.
+  \item \textbf{Minh bạch nguồn gốc và bản quyền:} 100\% món có mô tả tiếng Việt tự nhiên và hình ảnh WebP tối ưu dung lượng kèm thông tin tác giả, nguồn và giấy phép sử dụng hợp lệ; giá hiển thị chỉ lấy khảo sát mới nhất hợp lệ, tự động ẩn khi thiếu dữ liệu thay vì tự suy diễn giá giả.
+\end{itemize}
+
+\section{Xác thực, Phân quyền và Bảo vệ quyền riêng tư}
+\begin{itemize}
+  \item \textbf{Xác thực linh hoạt:} Hỗ trợ đồng thời đăng nhập ẩn danh (\textit{Anonymous/Guest Auth}) cho người mới vào phòng qua QR code và đăng nhập Email/Mật khẩu có xác thực OTP, cho phép liên kết nâng cấp tài khoản giữ nguyên định danh người dùng.
+  \item \textbf{Bảo mật mức dòng (Row Level Security -- RLS):} Mọi bảng dữ liệu nhạy cảm đều bật RLS và thu hồi quyền truy cập trực tiếp từ vai trò công khai; dữ liệu khẩu vị thô và lá phiếu cá nhân trong \texttt{dish\_v4\_private} tuyệt đối không lộ cho thành viên khác trong cùng phòng (chỉ công bố tổng hợp kết quả Top 3 khi phiên đã kết thúc theo \texttt{ADR-020}).
+  \item \textbf{Quyền riêng tư theo lựa chọn (\textit{Privacy by Design}):} Lưu lịch sử ăn uống mặc định tắt (\textit{opt-in}); chính sách lưu giữ tự động dọn dẹp dữ liệu phiên tạm sau thời hạn quy định (\texttt{GM-17}).
+\end{itemize}
+
+% TODO (@HoaiTam - GM-67): Chèn sơ đồ ERD rút gọn các bảng chính vào report/figures/ch03_erd.png
+% và bảng thống kê chi tiết phân bố 253 món theo bữa/nhóm/miền/vị.

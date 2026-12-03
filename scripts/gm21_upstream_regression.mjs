@@ -7,7 +7,8 @@ import {fileURLToPath} from 'node:url';
 const suite=process.argv[2];
 if(!['gm19','gm20'].includes(suite)||process.argv.length!==3)throw Error('Choose gm19 or gm20');
 const task=suite==='gm19'?'GM-19':'GM-20';
-const original=await readFile(new URL(`./${suite}_http_check.mjs`,import.meta.url),'utf8');
+// A Windows checkout with autocrlf has CRLF; the adapter templates below are always LF.
+const original=(await readFile(new URL(`./${suite}_http_check.mjs`,import.meta.url),'utf8')).replaceAll('\r\n','\n');
 let adapted=original.replaceAll(`docs/evidence/roadmap-v2/${task}/`,`docs/evidence/roadmap-v2/GM-21/gm20-integration/upstream-${suite}/`);
 // GM21 deliberately invalidates all ready flags on a room-consent edit.
 // Prepare the whole roster's preferences before any member confirms readiness;

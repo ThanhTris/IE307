@@ -16,6 +16,7 @@ export type RoomSubscription = (
   onSignal: (signal: RoomSignal) => void,
   onStatus: (status: RoomRealtimeStatus) => void,
   onError: (error: ApiError) => void,
+  options?: { membershipLeaseMs?: number },
 ) => () => void;
 
 export function isRoomSignal(value: unknown, roomId: string): value is RoomSignal {
@@ -25,10 +26,14 @@ export function isRoomSignal(value: unknown, roomId: string): value is RoomSigna
     && typeof row.version === 'number' && Number.isSafeInteger(row.version) && row.version > 0;
 }
 
-// A 30s SELECT lease detects revoked membership even when RLS suppresses the kick's final event.
+// A SELECT lease detects revoked membership even when RLS suppresses the kick's final event.
 // It reads two public fields. Snapshot reads are driven by changes, reconnect or transport fallback.
+// The lobby asks every 5s so a removed member leaves quickly (V08); voting keeps 30s to save requests.
+export const LOBBY_MEMBERSHIP_LEASE_MS = 5_000;
+export const DEFAULT_MEMBERSHIP_LEASE_MS = 30_000;
 export function createRoomSubscription(config: RoomRealtimeConfig): RoomSubscription {
-  return (roomId, onSignal, onStatus, onError) => {
+  return (roomId, onSignal, onStatus, onError, options) => {
+    const leaseMs = options?.membershipLeaseMs ?? DEFAULT_MEMBERSHIP_LEASE_MS;
     let active = true;
     let socket: WebSocketLike | undefined;
     let epoch = 0;
@@ -112,7 +117,7 @@ export function createRoomSubscription(config: RoomRealtimeConfig): RoomSubscrip
     const checkLease = (generation: number) => {
       lease = setTimeout(() => {
         void probe(generation).then(token => { if (token && current(generation)) checkLease(generation); });
-      }, 30_000);
+      }, leaseMs);
     };
     const beat = (generation: number) => {
       heartbeat = setTimeout(() => {

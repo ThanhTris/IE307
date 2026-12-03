@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { Animated, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Animated, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Text } from '../forms/ScaledText';
 import { DIALOG_MAX_WIDTH } from '../layout/ScreenContainer';
 import { NotificationHost } from '../feedback/NotificationBanner';
 import { ToastHost } from '../feedback/Toast';
@@ -54,13 +55,13 @@ export function SheetDialog({
             {title}
           </Text> : null}
           {children}
-          {showClose ? <AppButton label={closeLabel} variant="quiet" onPress={onClose} colors={colors} style={styles.close} /> : null}
+          {showClose ? <AppButton label={closeLabel} variant="text" onPress={onClose} colors={colors} /> : null}
         </Animated.View>
         </KeyboardAvoidingView>
       </SafeAreaView>
       </View>
-      <ToastHost />
-      <NotificationHost />
+      {visible ? <ToastHost /> : null}
+      {visible ? <NotificationHost /> : null}
     </Modal>
   );
 }
@@ -81,7 +82,6 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   dialog: { borderRadius: radii.xl },
-  close: { backgroundColor: 'transparent', borderWidth: 0 },
   sheetHandle: { width: 40, height: 4, borderRadius: 2, backgroundColor: '#94A3B8', alignSelf: 'center' },
   contextTitle: { ...typography.titleMedium },
 });

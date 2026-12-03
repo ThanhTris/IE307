@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { BackHandler, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { BackHandler, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { Text } from '../../../shared/ui/forms/ScaledText';
 import * as Clipboard from 'expo-clipboard';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
@@ -8,7 +9,6 @@ import type { ErrorCode, Friend, RoomSnapshot } from '../../../data/api';
 import { AppButton, AppIcon, LoadingState, SheetDialog, StatusNotice, SwipeToDeleteRow, type AppIconName } from '../../../shared/ui';
 import { ChoiceIconView } from '../../../shared/ui/icons/ChoiceIcon';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
-import { errorCopy } from '../services/roomEntry';
 import { createJoinRoomShareMessage } from '../services/joinLinks';
 import { createJoinRoomOpenLink } from '../services/joinLinkUrl';
 import { lobbyMealSummary, lobbyPreferenceRows } from '../services/lobbyPresentation';
@@ -17,6 +17,10 @@ import { RoomQrModal } from '../components/RoomQrModal';
 import { LobbyMealEditor, type MealField } from '../components/LobbyMealEditor';
 import type { DishSetupGateway } from '../../context/services/dishSetupGateway';
 import { ToastNotice } from '../../../shared/ui/feedback/Toast';
+import { ErrorRecovery } from '../../../shared/ui/feedback/ErrorRecovery';
+import { useHelp } from '../../../shared/help/HelpContext';
+import { describeError } from '../../../shared/errors/describeError';
+import type { FailureExit } from '../../../shared/errors/failure';
 import { CONTAINER_STYLE, CONTAINER_GUTTER, ICON_BUTTON_INSET } from '../../../shared/ui/layout/ScreenContainer';
 
 type Colors = ReturnType<typeof useShellTheme>['colors'];
@@ -24,6 +28,8 @@ type Colors = ReturnType<typeof useShellTheme>['colors'];
 export type LobbyScreenProps = {
   onNavigate?: (path: string) => void;
   onHome: () => void;
+  /** Leave the room because this person cannot use it any more. */
+  onExit?: (exit: FailureExit) => void;
   repository: LobbyRepository;
   roomId?: string;
   currentUserId?: string;
@@ -34,12 +40,14 @@ export type LobbyScreenProps = {
   onEditPreferences?: (snapshot: RoomSnapshot) => void;
   /** Friends chosen while creating the room: invited once, one at a time, when the lobby is ready. */
   autoInvite?: string[];
+  canInviteFriends?: boolean;
 };
 
 /** Figma 68:429 (chủ phòng), 368:11865 (thành viên), 368:12840 (menu chủ phòng). */
 export function LobbyScreen({
   onNavigate,
   onHome,
+  onExit,
   repository,
   roomId,
   currentUserId,
@@ -48,6 +56,7 @@ export function LobbyScreen({
   settingsGateway,
   onEditPreferences,
   autoInvite,
+  canInviteFriends = true,
 }: LobbyScreenProps) {
   const { colors } = useShellTheme();
   const { textStyle } = useAppFonts();
@@ -56,7 +65,8 @@ export function LobbyScreen({
   const [editField, setEditField] = useState<MealField | null>(null);
   const [inviteOpen, setInviteOpen] = useState(false);
   const [copied, setCopied] = useState(false);
-  const lobby = useLobby({ repository, roomId, currentUserId, createRequestId, onStartRound, onHome });
+  const lobby = useLobby({ repository, roomId, currentUserId, createRequestId, onStartRound, onHome, onExit });
+  const help = useHelp();
   const { snapshot, displaySnapshot, loadError, loadState, confirm, setConfirm, notice, busy, busyRef, eligibilityError, viewer, isHost, reload, runWrite } = lobby;
 
   useEffect(() => {
@@ -89,12 +99,13 @@ export function LobbyScreen({
   const inLobby = room?.state === 'LOBBY';
   // Members who are still choosing their taste (ADR-028): the host can start only when nobody is.
   const waitingFor = room ? room.members.filter(member => member.userId !== room.hostUserId && (member as { ready?: boolean }).ready === false).length : 0;
+  const needsMoreMembers = Boolean(room && room.members.length < 2);
   const exitLabel = isHost ? 'Hủy phòng' : 'Rời phòng';
   const copyCode = () => { if (!room) return; void Clipboard.setStringAsync(room.code).catch(() => undefined); setCopied(true); };
   const share = () => { if (room) void Share.share({ message: createJoinRoomShareMessage(room.code, createJoinRoomOpenLink(room.code)) }).catch(() => undefined); };
 
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={[styles.root, { backgroundColor: colors.background }]}>
+    <SafeAreaView testID="lobby-screen" edges={['top', 'left', 'right']} style={[styles.root, { backgroundColor: colors.background }]}>
       <View style={styles.header}>
         <IconButton label={ready && inLobby ? exitLabel : 'Về trang chủ'} disabled={busy} onPress={() => { if (ready && inLobby) setConfirm(isHost ? 'cancel' : 'leave'); else onHome(); }} colors={colors}>
           <Svg width={20} height={20} viewBox="0 0 20 20"><Path d="M4 4l12 12M16 4L4 16" stroke={colors.text} strokeWidth={2} strokeLinecap="round" /></Svg>
@@ -105,7 +116,7 @@ export function LobbyScreen({
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         {loadState === 'loading' ? <LoadingState label="Đang tải phòng" colors={colors} /> : null}
-        {loadState === 'error' ? <StatusNotice title="Không tải được phòng" message={errorCopy[loadError as ErrorCode] ?? String(loadError)} tone="error" actionLabel="Thử lại" onAction={reload} colors={colors} /> : null}
+        {loadState === 'error' ? <LoadFailure code={loadError as ErrorCode} failureCount={lobby.loadFailureCount} onRetry={reload} colors={colors} /> : null}
         {room && loadState === 'ready' && !viewer ? (
           <StatusNotice
             title={currentUserId ? 'Bạn không thuộc phòng này' : 'Chưa xác định được danh tính phiên'}
@@ -119,7 +130,7 @@ export function LobbyScreen({
           <View style={[styles.codeCard, { backgroundColor: colors.warm, borderColor: colors.line }]}>
             <Text style={[styles.caption, { color: colors.muted }, textStyle(500)]}>Mã phòng</Text>
             <View style={styles.codeRow}>
-              <Text accessibilityLabel={`Mã phòng ${room.code}`} selectable style={[styles.code, { color: colors.text }, textStyle(700)]}>{room.code}</Text>
+              <Text testID="lobby-room-code" accessibilityLabel={`Mã phòng ${room.code}`} selectable style={[styles.code, { color: colors.text }, textStyle(700)]}>{room.code}</Text>
               <IconButton label={copied ? 'Đã sao chép mã' : 'Sao chép mã'} onPress={copyCode} colors={colors}>
                 <AppIcon name={copied ? 'check' : 'copy'} size={20} color={copied ? colors.primary : colors.text} />
               </IconButton>
@@ -134,7 +145,7 @@ export function LobbyScreen({
 
           <View style={styles.sectionHeader}>
             <Text accessibilityRole="header" style={[styles.sectionTitle, { color: colors.text }, textStyle(700)]}>{`Thành viên (${room.members.length})`}</Text>
-            {isHost && inLobby ? <Pressable accessibilityRole="button" accessibilityLabel="Mời thêm" disabled={busy || room.members.length >= 20} onPress={() => setInviteOpen(true)} style={styles.linkButton}>
+            {isHost && inLobby && canInviteFriends ? <Pressable accessibilityRole="button" accessibilityLabel="Mời thêm" disabled={busy || room.members.length >= 20} onPress={() => setInviteOpen(true)} style={styles.linkButton}>
               <Text style={[styles.link, { color: colors.text }, textStyle(600)]}>+  Mời thêm</Text>
             </Pressable> : null}
           </View>
@@ -159,16 +170,25 @@ export function LobbyScreen({
 
           <PreferencesCard room={room} disabled={busy || !inLobby || !onEditPreferences} onEdit={() => onEditPreferences?.(room)} colors={colors} />
 
-          {notice ? <ToastNotice title={notice.split(' · ')[0]!} message={notice.split(' · ').slice(1).join(' · ') || undefined} tone={lobby.noticeTone} /> : null}
-          {eligibilityError ? <ToastNotice title="Chưa thể bắt đầu" message={errorCopy[eligibilityError as ErrorCode] ?? 'Chưa đủ món để bắt đầu. Hãy kiểm tra thiết lập phòng rồi thử lại.'} tone="error" /> : null}
+          {notice ? <ToastNotice
+            title={notice.split(' · ')[0]!}
+            message={notice.split(' · ').slice(1).join(' · ') || undefined}
+            tone={lobby.noticeTone}
+            triggerKey={lobby.actionFailureCount}
+            actionLabel={lobby.actionFailure && help && (lobby.actionFailureCount >= 2 || lobby.actionFailure.errorCode === 'MALFORMED_RESPONSE' || lobby.actionFailure.errorCode === 'CONTRACT_MISMATCH') ? 'Báo lỗi' : undefined}
+            actionAccessibilityLabel="Báo lỗi hoặc cần trợ giúp"
+            onAction={lobby.actionFailure && help ? () => help.open(lobby.actionFailure) : undefined}
+          /> : null}
+          {eligibilityError ? <ToastNotice title="Chưa thể bắt đầu" message={describeError({ messageKey: eligibilityError as ErrorCode }).message} tone="error" /> : null}
         </> : null}
       </ScrollView>
 
       {room && ready ? <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16), backgroundColor: colors.background }]}>
         {isHost
           ? <View style={styles.startColumn}>
-            {inLobby && waitingFor > 0 ? <Text style={[styles.startHint, { color: colors.muted }, textStyle(500)]}>{`Chờ ${waitingFor} người chọn khẩu vị`}</Text> : null}
-            <AppButton label="Bắt đầu chọn món" onPress={() => void runWrite('start')} disabled={!inLobby || Boolean(eligibilityError) || waitingFor > 0} loading={busy} colors={colors} textStyle={textStyle(600)} />
+            {inLobby && needsMoreMembers ? <Text style={[styles.startHint, { color: colors.muted }, textStyle(500)]}>Cần ít nhất 2 người để bắt đầu</Text> : null}
+            {inLobby && !needsMoreMembers && waitingFor > 0 ? <Text style={[styles.startHint, { color: colors.muted }, textStyle(500)]}>{`Chờ ${waitingFor} người chọn khẩu vị`}</Text> : null}
+            <AppButton testID="lobby-start-btn" label="Bắt đầu chọn món" onPress={() => void runWrite('start')} disabled={!inLobby || Boolean(eligibilityError) || needsMoreMembers || waitingFor > 0} loading={busy} colors={colors} textStyle={textStyle(600)} />
           </View>
           : <AppButton label="Đang chờ chủ phòng" disabled onPress={() => undefined} colors={colors} textStyle={textStyle(600)} />}
       </View> : null}
@@ -177,7 +197,7 @@ export function LobbyScreen({
 
       {settingsGateway ? <LobbyMealEditor field={editField} gateway={settingsGateway} onClose={() => setEditField(null)} onSaved={reload} /> : null}
 
-      {room && isHost ? <RoomInviteSheet visible={inviteOpen} onClose={() => setInviteOpen(false)} repository={repository} snapshot={room} busy={busy} colors={colors} onInvite={partnerId => { setInviteOpen(false); void runWrite('invite', partnerId); }} onFindFriends={onNavigate ? () => { setInviteOpen(false); onNavigate('/friends?from=lobby'); } : undefined} /> : null}
+      {room && isHost && canInviteFriends ? <RoomInviteSheet visible={inviteOpen} onClose={() => setInviteOpen(false)} repository={repository} snapshot={room} busy={busy} colors={colors} onInvite={partnerId => { setInviteOpen(false); void runWrite('invite', partnerId); }} onFindFriends={onNavigate ? () => { setInviteOpen(false); onNavigate('/friends?from=lobby'); } : undefined} /> : null}
 
       <SheetDialog visible={confirm !== null} presentation="dialog" showClose={false} title={confirm === 'cancel' ? 'Xác nhận hủy phòng?' : 'Xác nhận rời phòng?'} onClose={() => setConfirm(null)} colors={colors}>
         <Text style={[styles.body, { color: colors.muted }, textStyle(400)]}>{confirm === 'cancel' ? 'Phòng sẽ đóng với mọi thành viên.' : 'Bạn có thể vào lại bằng mã phòng khi phòng còn mở.'}</Text>
@@ -188,6 +208,17 @@ export function LobbyScreen({
       </SheetDialog>
     </SafeAreaView>
   );
+}
+
+/** The lobby could not be read: stay here, offer the one next step, and report only after repeated server problems. */
+function LoadFailure({ code, failureCount, onRetry, colors }: { code: ErrorCode; failureCount: number; onRetry: () => void; colors: Colors }) {
+  const help = useHelp();
+  const description = describeError({ messageKey: code });
+  const showHelp = description.reportable && help && (failureCount >= 2 || code === 'MALFORMED_RESPONSE' || code === 'CONTRACT_MISMATCH');
+  return <ErrorRecovery variant="empty" heading="Không tải được phòng" title={description.title} message={description.message}
+    note={description.message} actionLabel="Thử lại" onAction={onRetry}
+    onHelp={showHelp ? () => help.open({ errorCode: description.code, screen: 'room/lobby', action: 'load_room' }) : undefined}
+    colors={colors} />;
 }
 
 function ReadyBadge({ ready, colors }: { ready: boolean; colors: Colors }) {
@@ -290,7 +321,7 @@ function RoomInviteSheet({ visible, onClose, repository, snapshot, busy, colors,
   const full = snapshot.members.length >= 20;
   return <SheetDialog visible={visible} title="Mời thêm bạn" onClose={() => { if (!busy) close(); }} showClose={false} colors={colors}>
     {loading ? <LoadingState label="Đang tải bạn bè" colors={colors} /> : null}
-    {error ? <StatusNotice title="Không tải được bạn bè" message={errorCopy[error as ErrorCode] ?? error} tone="error" actionLabel="Tải lại" onAction={reload} colors={colors} /> : null}
+    {error ? <StatusNotice title="Không tải được bạn bè" message={describeError({ messageKey: error as ErrorCode }).message} tone="error" actionLabel="Tải lại" onAction={reload} colors={colors} /> : null}
     {!loading && !error && eligible.length === 0 ? <View style={styles.inviteEmpty}>
       <View style={[styles.inviteEmptyIcon, { backgroundColor: colors.warm }]}><AppIcon name={full ? 'friends' : 'inviteUser'} size={28} color={colors.primary} /></View>
       <Text accessibilityRole="header" style={[styles.cardTitle, styles.centerText, { color: colors.text }, textStyle(700)]}>

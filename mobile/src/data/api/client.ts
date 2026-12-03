@@ -2,7 +2,7 @@
  * GM-07 — Supabase RPC client implementation with transport injection,
  * timeout handling, error mapping, and privacy-preserving error logging.
  * Spec: docs/architecture/API_CONTRACT.md
- * Database parity: supabase/migrations/0001_core_schema.sql
+ * Database parity: supabase/migrations/0002_food_catalogue_legacy.sql (ADR-032)
  */
 
 import {

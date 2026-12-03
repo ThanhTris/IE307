@@ -1,10 +1,10 @@
 import {
   Pressable,
   StyleSheet,
-  Text,
   View,
   type TextStyle,
 } from 'react-native';
+import { Text } from '../forms/ScaledText';
 import { spacing, typography } from '../../theme/tokens';
 import { AppIcon, type AppIconName } from '../icons/AppIcon';
 import type { ComponentThemeProps } from '../types';
@@ -48,6 +48,7 @@ export function AppBottomNavigation({
         return (
           <Pressable
             key={item.id}
+            testID={`nav-tab-${item.id}`}
             accessibilityRole="tab"
             accessibilityLabel={item.label}
             accessibilityState={{ selected }}
@@ -55,7 +56,7 @@ export function AppBottomNavigation({
             style={({ pressed }) => [styles.bottomNavItem, { opacity: pressed ? 0.42 : selected ? 1 : 0.6 }]}
           >
             <AppIcon name={item.icon} size={24} color={colors?.text} strokeWidth={selected ? 2.4 : 2} />
-            <Text numberOfLines={allowLabelWrap ? undefined : 1} style={[styles.bottomNavLabel, allowLabelWrap && styles.bottomNavLabelWrapped, { color: colors?.text }, labelTextStyle]}>
+            <Text maxFontSizeMultiplier={1.3} numberOfLines={allowLabelWrap ? undefined : 1} style={[styles.bottomNavLabel, allowLabelWrap && styles.bottomNavLabelWrapped, { color: colors?.text }, labelTextStyle]}>
               {item.label}
             </Text>
           </Pressable>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '../../../shared/ui/forms/ScaledText';
 import { useAppFonts } from '../../../bootstrap/AppFontProvider';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { AppButton, AppIcon, SheetDialog } from '../../../shared/ui';
@@ -32,7 +33,7 @@ export function RoundTwoNotice({ remaining, onContinue, seconds = ROUND_TWO_NOTI
       <Text accessibilityRole="header" style={[styles.title, { color: colors.text }, textStyle(700)]}>Chưa chốt được món</Text>
       <Text style={[styles.text, { color: colors.muted }, textStyle(400)]}>{`Còn ${remaining} món vào vòng 2.`}</Text>
       <Text style={[styles.text, { color: colors.muted }, textStyle(400)]}>{`Mỗi người loại tối đa ${cap} món.`}</Text>
-      <AppButton label={`Vào vòng 2 (${Math.max(0, left)})`} onPress={onContinue} colors={colors} singleLine style={styles.button} />
+      <AppButton testID="round-two-continue-btn" label={`Vào vòng 2 (${Math.max(0, left)})`} onPress={onContinue} colors={colors} singleLine style={styles.button} />
     </View>
   </SheetDialog>;
 }

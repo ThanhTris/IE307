@@ -1,11 +1,11 @@
 import {
   Pressable,
   StyleSheet,
-  Text,
   type StyleProp,
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
+import { Text } from '../forms/ScaledText';
 import { radii, spacing, typography } from '../../theme/tokens';
 import { AppIcon, type AppIconName } from '../icons/AppIcon';
 import type { ComponentThemeProps } from '../types';
@@ -13,7 +13,10 @@ import type { ComponentThemeProps } from '../types';
 export type AppButtonProps = ComponentThemeProps & {
   label: string;
   onPress?: () => void;
-  variant?: 'primary' | 'secondary' | 'quiet' | 'danger';
+  /** `text` and `dangerText` are tappable words (no box) for secondary and destructive-secondary actions. */
+  variant?: 'primary' | 'secondary' | 'quiet' | 'danger' | 'text' | 'dangerText';
+  /** Where a text variant sits in its row; boxed variants always stretch. */
+  align?: 'start' | 'center' | 'end';
   disabled?: boolean;
   loading?: boolean;
   accessibilityHint?: string;
@@ -25,6 +28,7 @@ export type AppButtonProps = ComponentThemeProps & {
   textStyle?: TextStyle;
   /** Keep the label on one line (shrinks slightly) so the button height never changes with the text. */
   singleLine?: boolean;
+  testID?: string;
 };
 
 export function AppButton({
@@ -42,7 +46,10 @@ export function AppButton({
   iconLayout = 'inline',
   iconSize = 24,
   textStyle,
+  align = 'center',
+  testID,
 }: AppButtonProps) {
+  const asText = variant === 'text' || variant === 'dangerText';
   const background =
     variant === 'primary'
       ? colors?.primary
@@ -51,9 +58,11 @@ export function AppButton({
         : variant === 'secondary'
           ? colors?.surface
           : colors?.soft;
-  const foreground = variant === 'primary' || variant === 'danger' ? colors?.onPrimary : colors?.text;
+  const foreground = variant === 'primary' || variant === 'danger' ? colors?.onPrimary
+    : variant === 'text' ? colors?.link : variant === 'dangerText' ? colors?.danger : colors?.text;
   return (
     <Pressable
+      testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityHint={accessibilityHint}
@@ -73,6 +82,7 @@ export function AppButton({
           opacity: disabled || loading ? 0.55 : pressed && variant === 'danger' ? 0.65 : 1,
         },
         variant === 'secondary' && styles.buttonSecondary,
+        asText && [styles.textButton, { alignSelf: TEXT_ALIGN[align], backgroundColor: 'transparent', opacity: disabled || loading ? 0.5 : pressed ? 0.6 : 1 }],
         icon && iconLayout === 'stacked' ? styles.iconButtonStacked : undefined,
         style,
       ]}
@@ -83,6 +93,7 @@ export function AppButton({
         {...(singleLine ? { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.8 } : null)}
         style={[
           styles.buttonText,
+          asText && styles.textLabel,
           icon && iconLayout === 'stacked' ? styles.iconButtonText : undefined,
           { color: foreground },
           textStyle,
@@ -94,7 +105,12 @@ export function AppButton({
   );
 }
 
+const TEXT_ALIGN = { start: 'flex-start', center: 'center', end: 'flex-end' } as const;
+
 const styles = StyleSheet.create({
+  // Still a 48dp target, only without the box.
+  textButton: { minHeight: 48, borderWidth: 0, borderRadius: radii.sm },
+  textLabel: { paddingHorizontal: spacing.sm },
   button: { minHeight: 52, borderRadius: radii.md, justifyContent: 'center', alignItems: 'stretch', borderWidth: 1 },
   buttonSecondary: { borderWidth: 1 },
   // The button itself keeps the minimum height and centres its label. A tall Text box with textAlignVertical only

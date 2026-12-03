@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Image, PanResponder, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Animated, PanResponder, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Text } from '../../../shared/ui/forms/ScaledText';
 import type { PoolDish } from '../../../data/api';
 import { AppIcon, type Palette, type VoteValue } from '../../../shared/ui';
 import { ChoiceIconView } from '../../../shared/ui/icons/ChoiceIcon';
+import { DishImage } from '../../../shared/ui/media';
 import { formatDishPrice } from '../services/priceLabel';
 import { dishCardFacts } from '../services/dishCardFacts';
 
@@ -13,15 +15,26 @@ const LABEL: Record<VoteValue, string> = { OK: 'ĂN ĐƯỢC', NO: 'KHÔNG ĂN',
 
 /**
  * Static card face: photo, name, short description, then every fact the server sent (dish family, cuisine, meals,
- * temperature, flavour, region) and the price. Anything the API does not return is left out, never guessed.
+ * temperature, flavour, region), with the price badge on the photo. Anything the API does not return is left out, never guessed.
  */
 export function DishCardFace({ dish, colors }: { dish: PoolDish; colors: Palette }) {
   const price = formatDishPrice(dish);
   const facts = dishCardFacts(dish);
   return <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-    {dish.artwork?.url
-      ? <Image source={{ uri: dish.artwork.url }} accessibilityIgnoresInvertColors resizeMode="cover" style={styles.image} />
-      : <View testID="dish-image-fallback" style={[styles.image, styles.fallback, { backgroundColor: colors.warm }]}><ChoiceIconView icon={{ food: 'silverware-fork-knife' }} size={56} color={colors.primary} /></View>}
+    <View>
+      <DishImage
+        uri={dish.artwork?.url}
+        contentFit="cover"
+        style={styles.image}
+        iconSize={56}
+        fallbackTestID="dish-image-fallback"
+        colors={colors}
+      />
+      {price ? <View testID="dish-price-badge" style={[styles.priceBadge, { backgroundColor: colors.surface }]}>
+        <AppIcon name="coins" size={16} color={colors.primary} />
+        <Text numberOfLines={1} style={[styles.price, { color: colors.text }]}>{price}</Text>
+      </View> : null}
+    </View>
     <View style={styles.info}>
       <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={[styles.name, { color: colors.text }]}>{dish.name}</Text>
       {dish.description ? <Text numberOfLines={2} textBreakStrategy="balanced" style={[styles.meta, { color: colors.muted }]}>{dish.description}</Text> : null}
@@ -31,7 +44,6 @@ export function DishCardFace({ dish, colors }: { dish: PoolDish; colors: Palette
           <Text numberOfLines={1} style={[styles.factText, { color: colors.text }]}>{fact.label}</Text>
         </View>)}
       </View> : null}
-      {price ? <Text numberOfLines={1} style={[styles.price, { color: colors.text }]}>{price}</Text> : null}
     </View>
   </View>;
 }
@@ -110,6 +122,7 @@ export function SwipeDishCard({ dish, currentVote, disabled, onVote, enterFlip, 
 
   return <Animated.View {...responder.panHandlers} style={{ transform: [{ perspective: 900 }, { translateX: pan.x }, { translateY: pan.y }, { rotate }, { scale: pulse }, { rotateY: flip.interpolate({ inputRange: [-1, 0, 1], outputRange: ['-90deg', '0deg', '90deg'] }) }] }}>
     <Pressable
+      testID="swipe-dish-card"
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="adjustable"
@@ -140,14 +153,16 @@ const styles = StyleSheet.create({
   image: { width: '100%', aspectRatio: 16 / 10 },
   fallback: { alignItems: 'center', justifyContent: 'center' },
   // Every card is the same height, so the layout never jumps between short and long dishes. Worst case: name (1 line), description (2),
-  // up to three rows of chips and the price all fit, so nothing is cut off.
+  // up to three rows of chips all fit, so nothing is cut off.
   info: { padding: 16, gap: 4, height: 236, overflow: 'hidden' },
   name: { fontFamily: 'InterBold', fontSize: 20, lineHeight: 28 },
   meta: { fontFamily: 'InterRegular', fontSize: 13, lineHeight: 18 },
   facts: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6, maxHeight: 84, overflow: 'hidden' },
   fact: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
   factText: { fontFamily: 'InterMedium', fontSize: 12, lineHeight: 16 },
-  price: { fontFamily: 'InterSemiBold', fontSize: 15, lineHeight: 22, marginTop: 4 },
+  // Bottom-right of the photo: the same spot on every card, taking no room from the text.
+  priceBadge: { position: 'absolute', right: 12, bottom: 12, maxWidth: '80%', flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7, elevation: 4, shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } },
+  price: { flexShrink: 1, fontFamily: 'InterBold', fontSize: 16, lineHeight: 22 },
   stampWrap: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   heart: { width: 84, height: 84, borderRadius: 42, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
   stamp: { borderWidth: 3, borderRadius: 16, paddingHorizontal: 20, paddingVertical: 4 },

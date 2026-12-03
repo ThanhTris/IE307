@@ -43,11 +43,11 @@ def safe_text(value: str) -> str:
 def source_hashes():
     paths=[
       'package.json','tasks/backlog/GM-22.md',
-      'supabase/migrations/0019_room_lifecycle.sql','supabase/migrations/0022_social.sql',
-      'supabase/migrations/0026_dish_session_policy.sql','supabase/migrations/0027_dish_session_v4.sql',
-      'supabase/migrations/0033_gm18_dish_catalogue.sql','supabase/migrations/0034_gm19_settings_stability.sql',
-      'supabase/migrations/0035_gm20_canonical_writer.sql','supabase/migrations/0036_gm21_canonical_history.sql',
-      'supabase/migrations/0037_gm22_invitation_admission.sql','scripts/gm21_canonical_check.py',
+      'supabase/archive/migrations-2026-11/0019_room_lifecycle.sql','supabase/archive/migrations-2026-11/0022_social.sql',
+      'supabase/archive/migrations-2026-11/0026_dish_session_policy.sql','supabase/archive/migrations-2026-11/0027_dish_session_v4.sql',
+      'supabase/archive/migrations-2026-11/0033_gm18_dish_catalogue.sql','supabase/archive/migrations-2026-11/0034_gm19_settings_stability.sql',
+      'supabase/archive/migrations-2026-11/0035_gm20_canonical_writer.sql','supabase/archive/migrations-2026-11/0036_gm21_canonical_history.sql',
+      'supabase/archive/migrations-2026-11/0037_gm22_invitation_admission.sql','scripts/gm21_canonical_check.py',
       'scripts/gm21_canonical_http.mjs','supabase/tests/http/GM-21-canonical.http',
       'supabase/tests/database/GM-22_social.test.sql','scripts/gm22_http_check.mjs','scripts/gm22_http_stop.mjs','scripts/gm22_admission_check.py',
       'scripts/dish_v4_ci.py','scripts/dish_policy_worker.py','scripts/gm18_http_fixture.py',

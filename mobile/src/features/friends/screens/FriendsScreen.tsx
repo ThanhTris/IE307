@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Share, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Text } from '../../../shared/ui/forms/ScaledText';
 import * as Clipboard from 'expo-clipboard';
 import * as Linking from 'expo-linking';
-import type { Friend, InboxItem, SocialIdentity } from '../../../data/api/contracts';
+import type { ErrorCode, Friend, InboxItem, SocialIdentity } from '../../../data/api/contracts';
+import { describeError } from '../../../shared/errors/describeError';
+import { recordLastFailure } from '../../../shared/errors/incident';
+import { httpStatusOf } from '../../../shared/errors/errorReport';
 import { useInboxBadge } from '../../../shared/lib/inboxBadge';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { AppButton, AppIcon, FormField, SkeletonBlock, type AppIconName, LoadingState, SheetDialog, StatusNotice, ApiFeatureFrame, SwipeToDeleteRow } from '../../../shared/ui';
@@ -15,16 +19,20 @@ type Props = {
   inboxRepository?: InboxRepository;
   onNavigate: (path: string) => void;
   onHome: () => void;
+  onAuthExpired?: () => void;
   /** Set when opened from the lobby so Back returns there. */
   onBack?: () => void;
   /** Pre-filled search, e.g. a friend code from a shared link. */
   initialSearch?: string;
 };
 type PendingAction = { kind: 'unfriend'; friend: Friend } | null;
+// Published by GM-50 on GitHub Pages; it carries the support email used to report another user.
+const SUPPORT_URL = 'https://thanhtris.github.io/IE307/support/';
 const FRIEND_CODE = /^[A-HJ-NP-Z2-9]{10}$/;
 
-export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome, onBack, initialSearch = '' }: Props) {
+export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome, onAuthExpired, onBack, initialSearch = '' }: Props) {
   const { colors } = useShellTheme();
+  const largeText = useWindowDimensions().fontScale >= 1.3;
   const [identity, setIdentity] = useState<SocialIdentity | null>(null);
   const [friends, setFriends] = useState<Friend[]>([]);
   const [incoming, setIncoming] = useState<InboxItem[]>([]);
@@ -35,6 +43,8 @@ export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome,
   const [search, setSearch] = useState(initialSearch.trim().toUpperCase());
   const [copied, setCopied] = useState(false);
   const [action, setAction] = useState<PendingAction>(null);
+  // The swiped row stays out until the confirm dialog is answered: true removes it, false slides it back.
+  const swipeAnswer = useRef<((removed: boolean) => void) | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   // Result of the last action: green for a done add/delete, red for a server problem.
@@ -61,9 +71,15 @@ export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome,
         repository.listFriends(),
         inboxRepository?.list(),
       ]);
-      if (!who.ok) { setIdentity(null); setFriends([]); setError(who.error.messageKey); }
-      else if (!list.ok) { setIdentity(who.data); setFriends([]); setError(list.error.messageKey); }
-      else {
+      if (!who.ok) {
+        if (who.error.messageKey === 'AUTH_REQUIRED' && onAuthExpired) { onAuthExpired(); return; }
+        setIdentity(null); setFriends([]); setError(who.error.messageKey);
+        recordLastFailure({ errorCode: who.error.messageKey, httpStatus: httpStatusOf(who.error), screen: 'friends', action: 'load', occurredAt: new Date().toISOString() });
+      } else if (!list.ok) {
+        if (list.error.messageKey === 'AUTH_REQUIRED' && onAuthExpired) { onAuthExpired(); return; }
+        setIdentity(who.data); setFriends([]); setError(list.error.messageKey);
+        recordLastFailure({ errorCode: list.error.messageKey, httpStatus: httpStatusOf(list.error), screen: 'friends', action: 'list_friends', occurredAt: new Date().toISOString() });
+      } else {
         setIdentity(who.data);
         setFriends(list.data);
         if (inbox) {
@@ -76,11 +92,12 @@ export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome,
       setFriends([]);
       setIncoming([]);
       setError('NETWORK_ERROR');
+      recordLastFailure({ errorCode: 'NETWORK_ERROR', screen: 'friends', action: 'load', occurredAt: new Date().toISOString() });
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [inboxRepository, repository]);
+  }, [inboxRepository, onAuthExpired, repository]);
 
   // A friend request arrived or was accepted while this list is open: refresh it.
   useEffect(() => {
@@ -103,6 +120,7 @@ export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome,
       if (await job()) { setMessage(okMessage); setMessageTone('success'); await load(true); }
     } catch {
       setMessage('Không kết nối được máy chủ. Hãy tải lại trước khi thử tiếp.'); setMessageTone('error');
+      recordLastFailure({ errorCode: 'NETWORK_ERROR', screen: 'friends', action: 'friend_action', occurredAt: new Date().toISOString() });
     } finally {
       lock.current = false;
       setBusy(false);
@@ -110,27 +128,56 @@ export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome,
   };
   const invite = (code: string, name: string) => run(async () => {
     const result = await repository.invite({ friendCode: code });
-    if (!result.ok) { setMessage(`Chưa hoàn tất · ${errorMessage(result.error.messageKey)}`); setMessageTone('error'); return false; }
+    if (!result.ok) {
+      if (result.error.messageKey === 'AUTH_REQUIRED' && onAuthExpired) { onAuthExpired(); return false; }
+      setMessage(`Chưa hoàn tất · ${errorMessage(result.error.messageKey)}`); setMessageTone('error');
+      recordLastFailure({ errorCode: result.error.messageKey, httpStatus: httpStatusOf(result.error), screen: 'friends', action: 'invite_friend', occurredAt: new Date().toISOString() });
+      return false;
+    }
     setSearch('');
     // Said straight away (not through the shared message state) so it always shows.
     toast?.show({ title: 'Đã gửi lời mời kết bạn', message: `${name} cần đồng ý lời mời của bạn.`, tone: 'success' });
     return true;
   }, '');
+  const answerSwipe = (removed: boolean) => {
+    swipeAnswer.current?.(removed);
+    swipeAnswer.current = null;
+  };
+  const askUnfriend = (friend: Friend) => new Promise<boolean>(resolve => {
+    answerSwipe(false);
+    swipeAnswer.current = resolve;
+    setAction({ kind: 'unfriend', friend });
+  });
+  const closeUnfriend = () => {
+    if (busy) return;
+    setAction(null);
+    answerSwipe(false);
+  };
+
   const confirm = () => {
     if (action?.kind !== 'unfriend') return;
     const friend = action.friend;
     setAction(null);
+    const answer = swipeAnswer.current;
+    swipeAnswer.current = null;
+    let removed = false;
     void run(async () => {
       const result = await repository.removeFriend(friend.friendUserId);
-      if (!result.ok) { setMessage(`Chưa hoàn tất · ${errorMessage(result.error.messageKey)}`); setMessageTone('error'); return false; }
+      if (!result.ok) {
+        if (result.error.messageKey === 'AUTH_REQUIRED' && onAuthExpired) { onAuthExpired(); return false; }
+        setMessage(`Chưa hoàn tất · ${errorMessage(result.error.messageKey)}`); setMessageTone('error');
+        recordLastFailure({ errorCode: result.error.messageKey, httpStatus: httpStatusOf(result.error), screen: 'friends', action: 'remove_friend', occurredAt: new Date().toISOString() });
+        return false;
+      }
+      removed = true;
       return true;
-    }, 'Đã xóa khỏi danh sách bạn bè.');
+    }, 'Đã xóa khỏi danh sách bạn bè.').finally(() => answer?.(removed));
   };
 
   const answerIncoming = async (item: InboxItem, kind: 'accept' | 'reject') => {
     if (!inboxRepository || lock.current) return;
     const invitationId = item.metadata?.invitationId;
-    if (typeof invitationId !== 'string') { setMessage('Lời mời thiếu mã từ máy chủ.'); setMessageTone('error'); return; }
+    if (typeof invitationId !== 'string') { setMessage('Lời mời này không còn hợp lệ. Hãy tải lại.'); setMessageTone('error'); return; }
     lock.current = true;
     setBusy(true);
     setMessage('');
@@ -138,12 +185,19 @@ export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome,
       const result = kind === 'accept'
         ? await inboxRepository.acceptFriend(invitationId)
         : await inboxRepository.rejectFriend(invitationId);
-      if (!result.ok) { setMessage(errorMessage(result.error.messageKey)); setMessageTone('error'); await load(true); return; }
+      if (!result.ok) {
+        if (result.error.messageKey === 'AUTH_REQUIRED' && onAuthExpired) { onAuthExpired(); return; }
+        setMessage(errorMessage(result.error.messageKey)); setMessageTone('error');
+        recordLastFailure({ errorCode: result.error.messageKey, httpStatus: httpStatusOf(result.error), screen: 'friends', action: `friend_${kind}`, occurredAt: new Date().toISOString() });
+        await load(true);
+        return;
+      }
       if (kind === 'accept') syncFriends();
       inboxRepository.markHandled(item.eventId);
       await load(true);
     } catch {
       setMessage('Chưa rõ máy chủ đã nhận thao tác chưa. Tải lại danh sách để kiểm tra.'); setMessageTone('error');
+      recordLastFailure({ errorCode: 'NETWORK_ERROR', screen: 'friends', action: `friend_${kind}`, occurredAt: new Date().toISOString() });
       await load(true);
     } finally {
       lock.current = false;
@@ -199,8 +253,8 @@ export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome,
         </View>
 
         {identity?.friendCode ? <View style={styles.myCode}>
-          <Text numberOfLines={1} style={[styles.myCodeText, { color: colors.muted }]}>
-            Mã của bạn: <Text selectable style={[styles.myCodeValue, { color: colors.text }]}>{identity.friendCode}</Text>
+          <Text numberOfLines={largeText ? undefined : 1} style={[styles.myCodeText, { color: colors.muted }]}>
+            Mã của bạn:{largeText ? '\n' : ' '}<Text selectable style={[styles.myCodeValue, { color: colors.text }]}>{identity.friendCode}</Text>
           </Text>
           <IconAction label={copied ? 'Đã sao chép mã' : 'Sao chép mã'} icon={copied ? 'check' : 'copy'} tint={copied ? colors.primary : colors.text} onPress={copyCode} colors={colors} />
           <IconAction label="Chia sẻ link kết bạn" icon="share" tint={colors.text} onPress={() => { void shareLink(); }} colors={colors} />
@@ -231,7 +285,7 @@ export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome,
             <View style={[styles.avatar, { backgroundColor: avatarTint(item.title) }]}><Text style={[styles.avatarText, { color: colors.text }]}>{initialFrom(item.title)}</Text></View>
             <View style={styles.rowCopy}>
               <Text numberOfLines={1} style={[styles.name, { color: colors.text }]}>{item.title}</Text>
-              <Text numberOfLines={1} style={[styles.caption, { color: colors.muted }]}>{`${item.body.charAt(0).toLocaleUpperCase('vi')}${item.body.slice(1)} · ${shortAgo(item.createdAt)}`}</Text>
+              <Text numberOfLines={largeText ? undefined : 2} style={[styles.caption, { color: colors.muted }]}>{`${item.body.charAt(0).toLocaleUpperCase('vi')}${item.body.slice(1)} · ${shortAgo(item.createdAt)}`}</Text>
             </View>
             <View style={styles.inviteActions}>
               <PillButton label="Từ chối" variant="secondary" onPress={() => { void answerIncoming(item, 'reject'); }} disabled={busy} colors={colors} />
@@ -247,22 +301,26 @@ export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome,
             <Text style={[styles.emptyTitle, { color: colors.text }]}>{emptyTitle}</Text>
             <Text style={[styles.emptyHint, { color: colors.muted }]}>{emptyHint}</Text>
           </View>) : visibleFriends.map(friend => (
-            <SwipeToDeleteRow key={friend.id} accessibilityLabel={`Xóa ${friend.displayName}`} disabled={busy} onDelete={() => setAction({ kind: 'unfriend', friend })} colors={colors}>
+            <SwipeToDeleteRow key={friend.id} accessibilityLabel={`Xóa ${friend.displayName}`} disabled={busy} onDelete={() => askUnfriend(friend)} colors={colors}>
               <View style={styles.row}>
                 <View style={[styles.avatar, { backgroundColor: avatarTint(friend.displayName) }]}><Text style={[styles.avatarText, { color: colors.text }]}>{initialFrom(friend.displayName)}</Text></View>
-                <View style={styles.rowCopy}><Text numberOfLines={1} style={[styles.name, { color: colors.text }]}>{friend.displayName}</Text></View>
+                <View style={styles.rowCopy}><Text numberOfLines={largeText ? 3 : 1} style={[styles.name, { color: colors.text }]}>{friend.displayName}</Text></View>
                 <PillButton label="Rủ ăn" onPress={() => onNavigate(`/room/setup?invite=${encodeURIComponent(friend.friendUserId)}`)} disabled={busy} colors={colors} />
               </View>
             </SwipeToDeleteRow>
           ))}
         </View> : null}
+        <Pressable accessibilityRole="link" accessibilityLabel="Báo cáo người dùng qua trang Hỗ trợ" style={styles.report}
+          onPress={() => { void Linking.openURL(SUPPORT_URL).catch(() => toast?.show({ title: 'Chưa mở được trang Hỗ trợ', message: SUPPORT_URL, tone: 'error' })); }}>
+          <Text style={[styles.reportText, { color: colors.muted }]}>Gặp người dùng quấy rối? Báo qua email hỗ trợ</Text>
+        </Pressable>
         {message ? <ToastNotice title={message} tone={messageTone} /> : null}
       </View>
 
-      <SheetDialog visible={action !== null} title={`Xóa ${action?.friend.displayName ?? 'bạn'} khỏi bạn bè?`} presentation="dialog" showHandle={false} showClose={false} onClose={() => { if (!busy) setAction(null); }} colors={colors}>
+      <SheetDialog visible={action !== null} title={`Xóa ${action?.friend.displayName ?? 'bạn'} khỏi bạn bè?`} presentation="dialog" showHandle={false} showClose={false} onClose={closeUnfriend} colors={colors}>
         <Text style={[styles.dialogText, { color: colors.muted }]}>Hai bạn sẽ không còn trong danh sách bạn bè của nhau. Phòng đang chơi không bị ảnh hưởng.</Text>
         <View style={styles.dialogActions}>
-          <AppButton label="Hủy" variant="secondary" disabled={busy} onPress={() => setAction(null)} colors={colors} style={styles.dialogButton} singleLine />
+          <AppButton label="Hủy" variant="secondary" disabled={busy} onPress={closeUnfriend} colors={colors} style={styles.dialogButton} singleLine />
           <AppButton label="Xác nhận xóa bạn" variant="danger" onPress={confirm} loading={busy} colors={colors} style={styles.dialogButton} singleLine />
         </View>
       </SheetDialog>
@@ -304,16 +362,7 @@ function initialFrom(value: string): string {
 }
 
 export function errorMessage(key: string): string {
-  const messages: Record<string, string> = {
-    AUTH_REQUIRED: 'Phiên không còn hợp lệ. Hãy khôi phục phiên rồi thử lại.',
-    NOT_PARTNER: 'Hai tài khoản chưa có quan hệ bạn bè phù hợp.',
-    NOT_RECIPIENT: 'Tài khoản hiện tại không phải người nhận lời mời.',
-    INVITE_EXPIRED: 'Lời mời đã hết hạn. Hãy tải lại hộp thư.',
-    NETWORK_ERROR: 'Không kết nối được máy chủ. Dữ liệu cũ không được dùng thay response mới.',
-    TIMEOUT: 'Máy chủ phản hồi quá thời gian. Tải lại để kiểm tra trạng thái trước khi thử lại.',
-    UNKNOWN_ERROR: 'Máy chủ chưa trả dữ liệu dùng được. Hãy thử tải lại.',
-  };
-  return messages[key] ?? `Máy chủ từ chối yêu cầu (${key}).`;
+  return describeError({ messageKey: key as ErrorCode }).message;
 }
 
 const styles = StyleSheet.create({
@@ -340,6 +389,8 @@ const styles = StyleSheet.create({
   inviteActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8 },
   pill: { minHeight: 36, minWidth: 72, paddingHorizontal: 14, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   pillText: { fontFamily: 'InterSemiBold', fontSize: 13, lineHeight: 18 },
+  report: { minHeight: 48, alignItems: 'center', justifyContent: 'center' },
+  reportText: { fontFamily: 'InterRegular', fontSize: 13, lineHeight: 19, textAlign: 'center', textDecorationLine: 'underline' },
   iconAction: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   dialogText: { fontFamily: 'InterRegular', fontSize: 14, lineHeight: 20 },
   dialogActions: { flexDirection: 'row', gap: 12 },

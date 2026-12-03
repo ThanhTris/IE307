@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from 'react';
-import { BackHandler, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { BackHandler, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../../../shared/ui/forms/ScaledText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppFonts } from '../../../bootstrap/AppFontProvider';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
@@ -9,8 +10,8 @@ import { CONTAINER_STYLE } from '../../../shared/ui/layout/ScreenContainer';
 export function DishResultFrame({ children, onHome }: { children: ReactNode; onHome: () => void; onNewSession?: () => void }) {
   const { colors } = useShellTheme(), { textStyle } = useAppFonts();
   useEffect(() => { const listener = BackHandler.addEventListener('hardwareBackPress', () => { onHome(); return true; }); return () => listener.remove(); }, [onHome]);
-  return <SafeAreaView style={[styles.root, { backgroundColor: colors.bg }]}>
-    <View style={styles.header}><Pressable accessibilityRole="button" accessibilityLabel="Đóng kết quả" onPress={onHome} style={styles.close}><Text style={[styles.cross, { color: colors.text }, textStyle(400)]}>×</Text></Pressable><Text accessibilityRole="header" style={[styles.title, { color: colors.text }, textStyle(700)]}>Kết quả</Text><View style={styles.close} /></View>
+  return <SafeAreaView testID="dish-result-screen" style={[styles.root, { backgroundColor: colors.bg }]}>
+    <View style={styles.header}><Pressable testID="dish-result-close-btn" accessibilityRole="button" accessibilityLabel="Đóng kết quả" onPress={onHome} style={styles.close}><Text style={[styles.cross, { color: colors.text }, textStyle(400)]}>×</Text></Pressable><Text accessibilityRole="header" style={[styles.title, { color: colors.text }, textStyle(700)]}>Kết quả</Text><View style={styles.close} /></View>
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
       {children}
     </ScrollView>

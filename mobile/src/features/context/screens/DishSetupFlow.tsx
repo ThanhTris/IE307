@@ -18,20 +18,36 @@ import type { DishSetupGateway } from '../services/dishSetupGateway';
 import { defaultScheduledTime, type SetupRoom, type SetupStage } from '../services/dishSetup';
 import { DishSetupScreen } from './DishSetupScreen';
 import { ToastNotice } from '../../../shared/ui/feedback/Toast';
+import { useHelp } from '../../../shared/help/HelpContext';
+import type { FailureExit } from '../../../shared/errors/failure';
 
-export function DishSetupFlow({ gateway, onExit, onLobby, controls, initialInvitees, initialStage = 'setup', initialPanel, initialSchedule, initialSearch, requestId, now = Date.now }: {
-  gateway: DishSetupGateway; onExit: () => void; onLobby?: (room: SetupRoom, inviteeIds: string[]) => void; initialInvitees?: string[]; controls?: (locked: boolean, stage: SetupStage) => ReactNode;
+export function DishSetupFlow({ gateway, onExit, onFailureExit, onLobby, controls, initialInvitees, initialStage = 'setup', initialPanel, initialSchedule, initialSearch, requestId, now = Date.now, canInviteFriends = true }: {
+  canInviteFriends?: boolean;
+  gateway: DishSetupGateway; onExit: () => void; onFailureExit?: (exit: FailureExit) => void; onLobby?: (room: SetupRoom, inviteeIds: string[]) => void; initialInvitees?: string[]; controls?: (locked: boolean, stage: SetupStage) => ReactNode;
   initialStage?: 'setup' | 'preferences'; initialPanel?: 'schedule' | 'calendar' | 'friends' | 'discard'; initialSchedule?: string; initialSearch?: string;
   requestId?: () => string; now?: () => number;
 }) {
   const flow = useDishSetupFlow(gateway, requestId, now, initialStage, initialInvitees), { colors } = useShellTheme();
+  const help = useHelp();
   const [schedule, setSchedule] = useState<string | undefined>(initialPanel === 'schedule' || initialPanel === 'calendar' ? initialSchedule : undefined), [friends, setFriends] = useState(initialPanel === 'friends'), [discard, setDiscard] = useState(initialPanel === 'discard');
   const [confirmExit, setConfirmExit] = useState(false);
   // Cancelling your own room goes straight back to the home screen once the server confirms it closed.
   const [cancelling, setCancelling] = useState(false);
   const closedNow = flow.data?.room?.state === 'CLOSED';
   const exited = useRef(false);
-  useEffect(() => { if (cancelling && closedNow && !exited.current) { exited.current = true; onExit(); } }, [cancelling, closedNow, onExit]);
+  useEffect(() => {
+    if (!closedNow || exited.current) return;
+    if (cancelling) { exited.current = true; onExit(); return; }
+    if (onFailureExit) {
+      exited.current = true;
+      onFailureExit({
+        code: 'ROOM_TERMINAL',
+        title: flow.data?.closedReason === 'cancelled'
+          ? (flow.data.canEditSettings ? 'Phòng đã bị hủy' : 'Chủ phòng đã hủy phòng')
+          : 'Phòng đã đóng',
+      });
+    }
+  }, [cancelling, closedNow, flow.data?.canEditSettings, flow.data?.closedReason, onExit, onFailureExit]);
   const locked = flow.phase !== 'idle';
   const mealGuard = useMealTimeGuard(next => { if (!locked && flow.data?.canEditSettings) flow.change(next); }, now);
   // Saving preferences goes straight to the lobby instead of an intermediate 'saved' screen.
@@ -87,18 +103,19 @@ export function DishSetupFlow({ gateway, onExit, onLobby, controls, initialInvit
   </DishSetupFrame>;
   if (flow.data.room?.state === 'CLOSED') return <DishSetupFrame title="Khẩu vị" onBack={onExit} footer={<><AppButton label="Về trang chủ" colors={colors} onPress={onExit} />{extra}</>}><StatusNotice title={flow.data.closedReason === 'cancelled' ? 'Phòng đã bị hủy' : 'Phòng đã đóng'} message={flow.data.closedReason === 'cancelled' ? 'Phòng đã kết thúc. Bạn có thể về trang chủ để tạo phòng khác.' : 'Phòng đã đóng. Thay đổi chưa được lưu.'} colors={colors} /></DishSetupFrame>;
   const exitDialog = confirmExit ? <SetupConfirmDialog title="Hủy phòng?" message={`Phòng ${flow.data.room?.code} đã được tạo. Hủy phòng để về trang chủ, hoặc ở lại để tiếp tục.`} confirmLabel="Xác nhận hủy phòng" continueLabel="Ở lại phòng" onConfirm={() => { setConfirmExit(false); setCancelling(true); flow.cancelRoom(); }} onContinue={() => setConfirmExit(false)} /> : null;
-  if (flow.stage === 'complete') return <><DishSetupFrame title="Đã lưu khẩu vị" onBack={back} busy={locked} footer={<><AppButton label="Sửa khẩu vị" colors={colors} disabled={locked} onPress={flow.editPreferences} />{flow.data.canEditSettings ? <AppButton label="Sửa thiết lập" colors={colors} disabled={locked} variant="secondary" onPress={flow.editSettings} /> : null}{onLobby && flow.data.room ? <AppButton label="Mở phòng chờ" colors={colors} disabled={locked} onPress={() => onLobby(flow.data!.room!, inviteeIds)} /> : <StatusNotice title="Đã hoàn tất thiết lập" message="Khẩu vị của bạn đã được lưu." colors={colors} />}<AppButton label={flow.data.canEditSettings ? "Hủy phòng" : "Về trang chủ"} colors={colors} disabled={locked} variant="secondary" onPress={leaveRoom} />{extra}</>}>
+  if (flow.stage === 'complete') return <><DishSetupFrame title="Đã lưu khẩu vị" onBack={back} busy={locked} footer={<>{onLobby && flow.data.room ? <AppButton label="Mở phòng chờ" colors={colors} disabled={locked} onPress={() => onLobby(flow.data!.room!, inviteeIds)} /> : <StatusNotice title="Đã hoàn tất thiết lập" message="Khẩu vị của bạn đã được lưu." colors={colors} />}<AppButton label="Sửa khẩu vị" colors={colors} disabled={locked} variant="text" onPress={flow.editPreferences} />{flow.data.canEditSettings ? <AppButton label="Sửa thiết lập" colors={colors} disabled={locked} variant="text" onPress={flow.editSettings} /> : null}<AppButton label={flow.data.canEditSettings ? "Hủy phòng" : "Về trang chủ"} colors={colors} disabled={locked} variant={flow.data.canEditSettings ? 'dangerText' : 'text'} onPress={leaveRoom} />{extra}</>}>
     <StatusNotice title={`Phòng ${flow.data.room?.code}`} message="Đã lưu khẩu vị của bạn. Vào phòng chờ để mời bạn bè hoặc chỉnh lại thiết lập." colors={colors} />
     {flow.notice ? <ToastNotice title={flow.notice} tone={flow.noticeTone} /> : null}
   </DishSetupFrame>{exitDialog}</>;
   const notice = flow.notice ?? (flow.data.connected ? undefined : 'Bạn đang ngoại tuyến. Nháp trên máy chưa đồng bộ.');
   const noticeTone = flow.notice ? flow.noticeTone : 'warning';
+  const onReportFailure = flow.reportable && flow.lastFailure && help ? () => help.open(flow.lastFailure) : undefined;
   return <>
-    {flow.stage === 'setup' ? <DishSetupScreen friends={withPreviewFriends(flow.data.friends)} hasRecentHistory={flow.data.hasRecentHistory} draft={flow.draft} guard={mealGuard.guard} onChange={patch => { if (!locked && flow.data?.canEditSettings) flow.change(patch); }} onBack={back} onContinue={flow.submitSettings} busy={locked} readOnly={!flow.data.canEditSettings} submitDisabled={flow.blocked} notice={notice} noticeTone={noticeTone} extra={extra} now={now} scheduleOpen={schedule !== undefined} onSchedule={() => setSchedule(flow.draft.timeMode === 'scheduled' && flow.draft.desiredAt && Number.isFinite(Date.parse(flow.draft.desiredAt)) ? flow.draft.desiredAt : defaultScheduledTime(now()))} onFriends={() => setFriends(true)} />
-      : <DishPreferencesScreen preferences={flow.preferences} catalogue={flow.data.catalogue} mealSlot={flow.draft.mealSlot} onChange={flow.changePreferences} onBack={back} onSave={flow.submitPreferences} busy={locked} submitDisabled={flow.blocked} notice={notice} noticeTone={noticeTone} editing={!!flow.data.ownRoomPreferences} extra={extra} />}
+    {flow.stage === 'setup' ? <DishSetupScreen friends={withPreviewFriends(flow.data.friends)} hasRecentHistory={flow.data.hasRecentHistory} draft={flow.draft} guard={mealGuard.guard} onChange={patch => { if (!locked && flow.data?.canEditSettings) flow.change(patch); }} onBack={back} onContinue={flow.submitSettings} busy={locked} readOnly={!flow.data.canEditSettings} submitDisabled={flow.blocked} notice={notice} noticeTone={noticeTone} noticeTriggerKey={flow.failureCount} onReportError={onReportFailure} extra={extra} now={now} scheduleOpen={schedule !== undefined} onSchedule={() => setSchedule(flow.draft.timeMode === 'scheduled' && flow.draft.desiredAt && Number.isFinite(Date.parse(flow.draft.desiredAt)) ? flow.draft.desiredAt : defaultScheduledTime(now()))} onFriends={canInviteFriends ? () => setFriends(true) : undefined} />
+      : <DishPreferencesScreen preferences={flow.preferences} catalogue={flow.data.catalogue} mealSlot={flow.draft.mealSlot} onChange={flow.changePreferences} onBack={back} onSave={flow.submitPreferences} busy={locked} submitDisabled={flow.blocked} notice={notice} noticeTone={noticeTone} noticeTriggerKey={flow.failureCount} onReportError={onReportFailure} editing={!!flow.data.ownRoomPreferences} extra={extra} />}
     {schedule ? <ScheduleSheet initial={schedule} initialCalendar={initialPanel === 'calendar'} now={now} onClose={() => setSchedule(undefined)} onConfirm={desiredAt => { mealGuard.guard({ ...flow.draft, desiredAt, timeMode: 'scheduled' }); setSchedule(undefined); }} /> : null}
     {mealGuard.dialog}
-    {friends ? <SetupFriendsSheet friends={withPreviewFriends(flow.data.friends)} initial={flow.draft.inviteeIds} initialQuery={initialSearch} onClose={() => setFriends(false)} onConfirm={inviteeIds => { flow.change({ inviteeIds }); setFriends(false); }} /> : null}
+    {friends && canInviteFriends ? <SetupFriendsSheet friends={withPreviewFriends(flow.data.friends)} initial={flow.draft.inviteeIds} initialQuery={initialSearch} onClose={() => setFriends(false)} onConfirm={inviteeIds => { flow.change({ inviteeIds }); setFriends(false); }} /> : null}
     {discard ? <SetupConfirmDialog title={flow.stage === 'preferences' ? 'Bỏ thay đổi khẩu vị?' : 'Bỏ thiết lập phòng?'} message="Thay đổi chưa lưu sẽ bị mất." confirmLabel="Bỏ thay đổi" continueLabel={flow.stage === 'preferences' ? 'Tiếp tục chọn' : 'Tiếp tục thiết lập'} onContinue={() => setDiscard(false)} onConfirm={() => { setDiscard(false); if (flow.stage === 'preferences') { flow.discardPreferences(); if (flow.data?.canEditSettings === false && flow.editorReturn !== 'complete') onExit(); else flow.returnFromEditor(); } else { flow.reset(); if (flow.editorReturn === 'complete') flow.returnFromEditor(); else onExit(); } }} /> : null}
     {exitDialog}
     {flow.shortage ? <SetupShortageDialog available={flow.shortage.available} requested={flow.shortage.requested} onConfirmReduction={flow.confirmReduction} onEdit={flow.dismissShortage}

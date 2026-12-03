@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../../../shared/ui/forms/ScaledText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppFonts } from '../../../bootstrap/AppFontProvider';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
@@ -39,12 +40,14 @@ export function PermissionsWelcomeScreen({ service, history, onDone }: { service
     return () => { active = false; };
   }, [service]);
 
+  const visibleKinds = KINDS.filter(kind => kind !== 'notifications' || states.notifications !== 'unavailable');
+
   const finish = async (askPermissions: boolean) => {
     if (busy) return;
     setBusy(true);
     try {
       if (askPermissions) {
-        for (const kind of KINDS) {
+        for (const kind of visibleKinds) {
           const outcome = await service.ensure(kind);
           setStates(current => ({ ...current, [kind]: outcome === 'granted' ? 'granted' : outcome === 'unavailable' ? 'unavailable' : 'denied' }));
         }
@@ -58,12 +61,12 @@ export function PermissionsWelcomeScreen({ service, history, onDone }: { service
     onDone();
   };
 
-  return <SafeAreaView style={[styles.root, { backgroundColor: colors.background }]}>
+  return <SafeAreaView testID="permissions-welcome-screen" style={[styles.root, { backgroundColor: colors.background }]}>
     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       <Text accessibilityRole="header" style={[styles.title, { color: colors.text }, textStyle(700)]}>Cho phép để dùng đầy đủ</Text>
       <Text style={[styles.subtitle, { color: colors.muted }, textStyle(400)]}>Bạn có thể đổi lại bất cứ lúc nào trong Cài đặt của điện thoại.</Text>
       <View style={styles.list}>
-        {KINDS.map(kind => {
+        {visibleKinds.map(kind => {
           const state = states[kind];
           const note = state === 'granted' ? 'Đã cho phép' : state === 'unavailable' ? 'Chưa hỗ trợ trên bản này' : '';
           return <View key={kind} style={[styles.row, { borderColor: colors.line, backgroundColor: colors.surface }]}>
@@ -78,8 +81,8 @@ export function PermissionsWelcomeScreen({ service, history, onDone }: { service
       </View>
       {history ? <SetupCheckboxRow label="Lưu lịch sử bữa ăn của tôi" helper="Chỉ bạn xem được. Có thể tắt trong màn Lịch sử." checked={keepHistory} disabled={busy} onPress={() => setKeepHistory(value => !value)} highlight /> : null}
       <View style={styles.actions}>
-        <AppButton label="Cho phép" loading={busy} disabled={busy} onPress={() => { void finish(true); }} colors={colors} />
-        <AppButton label="Để sau" variant="secondary" disabled={busy} onPress={() => { void finish(false); }} colors={colors} />
+        <AppButton testID="permissions-allow-btn" label="Cho phép" loading={busy} disabled={busy} onPress={() => { void finish(true); }} colors={colors} />
+        <AppButton testID="permissions-skip-btn" label="Để sau" variant="text" disabled={busy} onPress={() => { void finish(false); }} colors={colors} />
       </View>
     </ScrollView>
   </SafeAreaView>;

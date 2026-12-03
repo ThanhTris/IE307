@@ -12,8 +12,14 @@ test.each(nearbyCaseOptions.map(item => item.id))('Places state %s keeps result 
   await render(<DishResultFlow {...callbacks} input={{ capability: 'scored-v4', result }} nearby={nearbyFixture(result, status)} celebrate={false} />);
   expect(screen.getByText('6 điểm')).toBeOnTheScreen();
   expect(callbacks.onRequestLocation).not.toHaveBeenCalled(); expect(callbacks.onRetryPlaces).not.toHaveBeenCalled();
-  if (status === 'permission' || status === 'denied') { expect(screen.queryByText('Cho phép vị trí')).toBeNull(); expect(screen.getByText('Cần cấp quyền vị trí để tìm quán gần bạn')).toBeOnTheScreen(); }
-  if (status === 'blocked' || status === 'location-off') { await fireEvent.press(screen.getByText('Mở cài đặt vị trí')); expect(callbacks.onOpenSettings).toHaveBeenCalledTimes(1); }
+  // ADR-026 §5 (owner, 30/11): ask only when pressed, never on render; after a refusal Settings is offered too.
+  if (status === 'permission') expect(screen.queryByText('Mở cài đặt vị trí')).toBeNull();
+  if (status === 'permission' || status === 'denied') {
+    expect(screen.getByText('Cần cấp quyền vị trí để tìm quán gần bạn')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByText('Cho phép vị trí'));
+    expect(callbacks.onRequestLocation).toHaveBeenCalledTimes(1);
+  } else expect(screen.queryByText('Cho phép vị trí')).toBeNull();
+  if (status === 'denied' || status === 'blocked' || status === 'location-off') { await fireEvent.press(screen.getByText('Mở cài đặt vị trí')); expect(callbacks.onOpenSettings).toHaveBeenCalledTimes(1); }
   if (status === 'loading') { expect(screen.queryByText('Chưa tìm thấy quán phù hợp')).toBeNull(); expect(screen.getByLabelText('Đang tìm quán')).toBeOnTheScreen(); }
   if (status === 'error') expect(screen.queryByRole('button', { name: /^Thử lại/ })).toBeNull();
   expect(JSON.stringify(result)).toBe(original);

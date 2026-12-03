@@ -1,0 +1,64 @@
+appId: vn.gicungduoc.mobile
+name: "GM-63: Permissions denied -> App remains usable"
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+
+- extendedWaitUntil:
+    visible:
+      id: "welcome-screen"
+    timeout: 15000
+
+- tapOn:
+    id: "welcome-guest-btn"
+
+- extendedWaitUntil:
+    visible:
+      id: "guest-name-input"
+    timeout: 10000
+
+- tapOn:
+    id: "guest-name-input"
+- inputText: "Khach Quyen"
+- hideKeyboard
+- tapOn:
+    id: "guest-continue-btn"
+
+- extendedWaitUntil:
+    visible:
+      id: "permissions-welcome-screen"
+    timeout: 15000
+
+- tapOn:
+    id: "permissions-skip-btn"
+
+- extendedWaitUntil:
+    visible:
+      id: "home-screen"
+    timeout: 15000
+
+- tapOn:
+    id: "home-join-room-btn"
+
+- extendedWaitUntil:
+    visible:
+      id: "join-room-scan-qr-btn"
+    timeout: 10000
+
+- tapOn:
+    id: "join-room-scan-qr-btn"
+
+- extendedWaitUntil:
+    visible:
+      id: "join-room-camera-denied"
+    timeout: 10000
+
+- tapOn:
+    id: "join-room-manual-code-btn"
+
+- extendedWaitUntil:
+    visible:
+      id: "room-code-slot-0"
+    timeout: 10000

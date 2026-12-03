@@ -212,6 +212,29 @@ test('live history opens the saved projection without re-reading the operational
   expect(nav).not.toHaveBeenCalledWith(expect.stringContaining('/room/result'));
 });
 
+test('deleting a history card asks first: closing keeps it, confirming deletes it', async () => {
+  const user = userEvent.setup();
+  const entry = { historyId: '11111111-1111-4111-8111-111111111111', roomId: '22222222-2222-4222-8222-222222222222', resultId: '33333333-3333-4333-8333-333333333333', scope: 'personal', createdAt: '2026-11-07T11:00:00Z', expiresAt: '2026-12-07T11:00:00Z', memberCount: 2, result: { capability: 'legacy-unscored-v1', status: 'DECIDED', winner: { dishId: '44444444-4444-4444-8444-444444444444', roundDishId: '55555555-5555-4555-8555-555555555555', name: 'Bún bò Huế', description: null, artwork: null, priceReference: null }, finalizedAt: '2026-11-07T11:59:00Z' } };
+  const remove = jest.fn(async () => ({ ok: true as const }));
+  const repository = {
+    cached: () => undefined, cachedDurable: async () => undefined,
+    fetch: async () => ({ ok: true as const, data: { items: [entry], fetchedAt: '2026-11-08T00:00:00Z' } }),
+    readConsent: async () => ({ ok: false as const, error: { messageKey: 'NETWORK_ERROR' as const } }), updateConsent: jest.fn(), delete: remove, invalidate: jest.fn(),
+  };
+  await render(<HistoryScreen repository={repository as any} onNavigate={nav} onHome={home} />);
+  await user.press(await screen.findByRole('button', { name: 'Xóa Bún bò Huế' }));
+  expect(screen.getByText('Xóa mục lịch sử?')).toBeOnTheScreen();
+  expect(remove).not.toHaveBeenCalled();
+  await user.press(screen.getByRole('button', { name: 'Đóng' }));
+  expect(screen.queryByText('Xóa mục lịch sử?')).toBeNull();
+  expect(remove).not.toHaveBeenCalled();
+
+  await user.press(screen.getByRole('button', { name: 'Xóa Bún bò Huế' }));
+  await user.press(screen.getByRole('button', { name: 'Xác nhận xóa' }));
+  await waitFor(() => expect(remove).toHaveBeenCalledTimes(1));
+  expect(remove.mock.calls[0]).toContain(entry.historyId);
+});
+
 test('offline history cache hides group projections and keeps only personal rows', async () => {
   const personal = { historyId: '11111111-1111-4111-8111-111111111111', roomId: '22222222-2222-4222-8222-222222222222', resultId: '33333333-3333-4333-8333-333333333333', scope: 'personal', createdAt: '2026-11-07T11:00:00Z', expiresAt: '2026-12-07T11:00:00Z', memberCount: 2, result: { capability: 'legacy-unscored-v1', status: 'DECIDED', winner: { dishId: '44444444-4444-4444-8444-444444444444', roundDishId: '55555555-5555-4555-8555-555555555555', name: 'Riêng tư món', description: null, artwork: null, priceReference: null }, finalizedAt: '2026-11-07T11:59:00Z' } };
   const group = { ...personal, historyId: '66666666-6666-4666-8666-666666666666', scope: 'group', result: { ...personal.result, winner: { ...personal.result.winner, name: 'Không hiển thị nhóm offline' } } };

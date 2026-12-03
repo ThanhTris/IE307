@@ -8,6 +8,7 @@ export function startRoomSnapshotSync(options: {
   read(shouldApply: () => boolean): Promise<VersionedSnapshot | null>;
   isCurrent(): boolean;
   onError(error: ApiError): void;
+  membershipLeaseMs?: number;
 }) {
   let active = true;
   let live = false;
@@ -90,7 +91,7 @@ export function startRoomSnapshotSync(options: {
     if (!current()) return;
     options.onError(error);
     stop();
-  });
+  }, options.membershipLeaseMs === undefined ? undefined : { membershipLeaseMs: options.membershipLeaseMs });
   if (!active) stopSubscription();
   return stop;
 }

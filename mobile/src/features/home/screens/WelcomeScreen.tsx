@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '../../../shared/ui/forms/ScaledText';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppFonts } from '../../../bootstrap/AppFontProvider';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
@@ -35,7 +36,7 @@ export function WelcomeScreen({ onGuest, onSignIn, onSignUp, disabled, notice }:
   const { textStyle } = useAppFonts();
   const insets = useSafeAreaInsets();
 
-  return <SafeAreaView edges={['top', 'left', 'right']} style={[styles.root, { backgroundColor: heroColor }]}>
+  return <SafeAreaView testID="welcome-screen" edges={['top', 'left', 'right']} style={[styles.root, { backgroundColor: heroColor }]}>
     <View style={styles.content}>
       <View style={[styles.hero, { backgroundColor: heroColor }]}>
         <WelcomeArtwork />
@@ -44,9 +45,9 @@ export function WelcomeScreen({ onGuest, onSignIn, onSignUp, disabled, notice }:
       </View>
       <View style={[styles.panel, { backgroundColor: colors.background, paddingBottom: Math.max(insets.bottom, spacing.xxl) }]}>
         {notice}
-        <AppButton label="Đăng nhập" onPress={onSignIn} style={styles.accountButton} textStyle={{ fontSize: 17, lineHeight: 24, ...textStyle(600) }} colors={colors} />
-        <AppButton label="Đăng ký" variant="secondary" onPress={onSignUp} style={styles.accountButton} textStyle={{ fontSize: 17, lineHeight: 24, ...textStyle(600) }} colors={colors} />
-        <Pressable accessibilityRole="button" accessibilityLabel="Tham gia với tư cách khách" accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onGuest} style={({ pressed }) => [styles.guestButton, { opacity: disabled ? 0.55 : pressed ? 0.65 : 1 }]}>
+        <AppButton testID="welcome-sign-in-btn" label="Đăng nhập" onPress={onSignIn} style={styles.accountButton} textStyle={{ fontSize: 17, lineHeight: 24, ...textStyle(600) }} colors={colors} />
+        <AppButton testID="welcome-sign-up-btn" label="Đăng ký" variant="secondary" onPress={onSignUp} style={styles.accountButton} textStyle={{ fontSize: 17, lineHeight: 24, ...textStyle(600) }} colors={colors} />
+        <Pressable testID="welcome-guest-btn" accessibilityRole="button" accessibilityLabel="Tham gia với tư cách khách" accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onGuest} style={({ pressed }) => [styles.guestButton, { opacity: disabled ? 0.55 : pressed ? 0.65 : 1 }]}>
           <Text style={[styles.guestLabel, { color: dark ? colors.text : '#08765F' }, textStyle(700)]}>Tham gia với tư cách khách</Text>
         </Pressable>
       </View>

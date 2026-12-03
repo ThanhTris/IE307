@@ -20,7 +20,7 @@ require.extensions['.ts']=(module,path)=> {
 };
 const {createApiClient}=require(resolve(root,'mobile/src/data/api'));
 const sources=['scripts/gm21_http_check.mjs','scripts/gm21_http_fixture.py','scripts/gm21_history_check.py',
-  'supabase/migrations/0021_history.sql','supabase/migrations/0024_history_integration.sql','supabase/migrations/0004_access_policies.sql',
+  'supabase/archive/migrations-2026-11/0021_history.sql','supabase/archive/migrations-2026-11/0024_history_integration.sql','supabase/archive/migrations-2026-11/0004_access_policies.sql',
   'mobile/src/data/api/client.ts','mobile/src/data/api/contracts.ts','mobile/src/data/api/responseGuards.ts'];
 const hashes=()=>Object.fromEntries(sources.map(p=>[p,createHash('sha256').update(readFileSync(resolve(root,p))).digest('hex')]));
 const sourceHashes=hashes(),cases=[],guests=[];const namespace=randomUUID();

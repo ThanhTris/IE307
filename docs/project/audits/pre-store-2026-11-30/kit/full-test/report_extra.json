@@ -1,0 +1,292 @@
+{
+  "catalogue_url": "https://claude.ai/artifact/9tcyRURk6MwzB7zGc4h8Hd",
+  "verdict": "**Chưa bàn giao được ngay.** Đã sửa, push lên `main` và chụp lại trên máy ảo: góp ý giao diện 30/11, lỗi database dựng mới không tạo được phòng, và hai lỗi có từ trước (đăng nhập lại xong vẫn còn màn đăng nhập bên dưới; \"Quán ăn gần đây\" không đọc được vị trí). Còn 3 mục mức Cao: bộ ảnh cuối (D07), nhãn `test_demo` (D08), kiểm pg_cron khi reset hosted (B03). Sau đó còn khai báo dữ liệu (GM-50) và build APK/AAB (GM-59).",
+  "decide": [
+    [
+      "Bữa cá nhân đã xóa: xóa thật, hay giữ xóa mềm (B06)?",
+      "Bạn chọn xóa mềm để thành viên khác vẫn giữ bữa đó. Nhưng app hiện tại chỉ tạo mục cá nhân, không ai dùng chung; lúc lập kế hoạch mình đã báo sai chỗ này. Với người dùng thật, tác dụng duy nhất của 0015 là bữa họ đã xóa còn nằm trong database tới hết hạn 30 ngày, kể cả khi bấm \"Xóa lịch sử\" ở Cá nhân (app báo \"Đã xóa lịch sử cá nhân\"). **Đề xuất:** thêm `0017` để mục cá nhân bị xóa thật, chỉ ẩn mục nhóm. Cách còn lại: giữ nguyên và khai ở GM-50. Mình chưa làm vì bạn đã yêu cầu xóa mềm."
+    ],
+    [
+      "Khai báo dữ liệu (V04, GM-50).",
+      "Chính sách và Data safety cần thêm `platform`, phiên bản hệ điều hành, `install_id` khi báo lỗi. Nếu giữ xóa mềm cho mục cá nhân (mục đầu) thì ghi thêm: bữa đã xóa còn lưu tới hết hạn 30 ngày."
+    ],
+    [
+      "Nhãn ảnh AI trên thẻ bình chọn (V13).",
+      "Thẻ cắt mất chữ AI in sẵn trên ảnh, nên người chọn không biết đó là ảnh AI. Đề xuất: nhãn nhỏ \"Ảnh AI\" trên thẻ của món dùng ảnh AI. Mình chưa thêm vì đây là giao diện mới."
+    ],
+    [
+      "Bundle ảnh cuối (D07, GM-47/GM-51).",
+      "Cần tải 234 file ảnh lên Storage rồi dựng lại bundle. Đây là việc của Tâm và cần bạn duyệt. Chưa làm thì trên hosted còn 117 món dùng ảnh minh họa nhóm."
+    ],
+    [
+      "Nhãn `test_demo` (D08).",
+      "Schema bắt buộc `test_only`, còn spec §8 yêu cầu bỏ trước khi phát hành. Cần chọn sửa schema hay sửa spec."
+    ],
+    [
+      "Reset gcd-staging và gcd-production.",
+      "Bạn đã chọn xóa và áp bản mới (14 file gộp, thêm 0015 và 0016). Mình sẽ liệt kê dữ liệu đang có trên từng project rồi hỏi lại ngay trước khi làm; từ giờ tới lúc đó không chạy `db push`. Lúc reset phải kiểm job `ie307-gm48-tick` (B03)."
+    ],
+    [
+      "Hai điểm backend mức Vừa (B04, B05).",
+      "Giới hạn gửi báo lỗi ẩn danh lách được; hàm xóa tài khoản không tự kiểm mật khẩu ở server. Đề xuất sửa cả hai trước khi nộp."
+    ],
+    [
+      "Mất thẻ chưa gửi khi ép dừng app (V09).",
+      "Đề xuất lưu nháp vào outbox cục bộ đã có, hoặc chấp nhận và ghi vào giới hạn."
+    ],
+    [
+      "Key Google dùng chung.",
+      "Places, Maps Embed và Static Maps đang chung một key. Đề xuất tách key và giới hạn theo gói Android."
+    ]
+  ],
+  "release": [
+    [
+      "Build APK release trên máy này",
+      "Chưa xong: đường dẫn quá dài khi ninja biên dịch native của `react-native-reanimated` trên Windows. Đã thử gắn ổ ảo nhưng công cụ vẫn ghi theo đường dẫn ổ C, nên **chưa có cách sửa cục bộ nào được xác nhận** và **chưa mở APK release trên máy ảo**. Cách chắc chắn cho GM-59 là build bằng EAS."
+    ],
+    [
+      "Gói JS production",
+      "Dựng được (`expo export`, 8,3 MB) ở đợt kiểm đầu. Chỉ nhúng khóa anon, không có service_role."
+    ],
+    [
+      "Manifest gộp bản release",
+      "`vn.gicungduoc.mobile` 1.0.0, versionCode 1, minSdk 24, targetSdk 36"
+    ],
+    [
+      "Quyền app dùng",
+      "Camera, vị trí gần đúng và chính xác, `POST_NOTIFICATIONS`, Internet, rung; thư viện thêm quyền sinh trắc, FCM và huy hiệu launcher"
+    ],
+    [
+      "Quyền đã chặn",
+      "Không có `SYSTEM_ALERT_WINDOW`, `READ/WRITE_EXTERNAL_STORAGE`, `RECORD_AUDIO`, `ACCESS_BACKGROUND_LOCATION`, `FOREGROUND_SERVICE*`"
+    ],
+    [
+      "Sao lưu, debug, HTTP",
+      "`allowBackup=false`; không khai `debuggable` và `usesCleartextTraffic` (mặc định tắt)"
+    ],
+    [
+      "Cần biết",
+      "expo-location vẫn khai 2 service loại `location` dù không có quyền foreground service. Nếu Play Console hỏi, cần config plugin gỡ 2 service này."
+    ]
+  ],
+  "be_ok": [
+    [
+      "Quyền trên database:",
+      "171 hàm `SECURITY DEFINER` đều cố định `search_path`; mọi bảng `public` bật RLS. Bảng xóa mềm mới cũng bật RLS và client không có quyền trực tiếp."
+    ],
+    [
+      "Phiếu bầu:",
+      "không có đường đọc phiếu thô của người khác."
+    ],
+    [
+      "Xóa mềm (0015), kiểm qua HTTP thật:",
+      "người xóa không còn thấy; thành viên khác vẫn thấy kèm tên nhóm; gửi lại cùng yêu cầu trả cùng kết quả; xóa lần hai không đổi gì; mục cá nhân của người xóa không còn gắn tên nhóm. Hai bộ lọc \"có lịch sử gần đây\" và \"tránh món gần đây\" đã bỏ bữa đã xóa trong mã, **chưa có ca kiểm riêng**. Trên app: xóa mục của chủ phòng, mục của người kia còn nguyên. Tắt \"Lưu lịch sử\" xóa thật cả dòng đang ẩn."
+    ],
+    [
+      "Xóa tài khoản:",
+      "dọn đủ dữ liệu đã rà; dấu xóa mềm bị xóa theo tài khoản nhờ khóa ngoại cascade."
+    ],
+    [
+      "Thời hạn lưu:",
+      "lịch sử 30 ngày, phòng 24 giờ, hộp thư 7 ngày, báo lỗi 30 ngày."
+    ]
+  ],
+  "db_jobs": [
+    [
+      "Lịch sử, canonical writer, thông báo (gm20, gm21, gm23, nâng cấp gm23)",
+      "Đạt trên bản 0015 cuối cùng"
+    ],
+    [
+      "Lịch sử bản cũ (gm21 SQL, HTTP, lifecycle, hồi quy gm20) và quyền truy cập gm17",
+      "Đạt"
+    ],
+    [
+      "Chính sách chọn món (dish-policy) và dish-v4 API",
+      "Đạt"
+    ],
+    [
+      "Schema (gm06 smoke, schema, canonical, HTTP, pgTAP)",
+      "Đạt"
+    ],
+    [
+      "Import dữ liệu (gm08), eligibility (gm18), catalogue (gm40, 100 ca)",
+      "Đạt"
+    ],
+    [
+      "Hết giờ chạy bằng pg_cron (gm48)",
+      "Đạt"
+    ],
+    [
+      "Migration gộp so với bộ cũ (0001–0014)",
+      "`identical`"
+    ],
+    [
+      "GM-47 catalogue trên Storage staging",
+      "Phần đọc ảnh từ Storage staging **chưa chạy**: workflow này chỉ chạy trên pull request nên push thẳng không kích hoạt, trong khi `ai-artwork.json` đã đổi ở `8a932d83`. Test offline `test_gm47*` đạt trong bộ Python trên máy."
+    ]
+  ],
+  "data_numbers": [
+    [
+      "Tổng số món",
+      "253 (ngưỡng 250)"
+    ],
+    [
+      "Theo bữa (ngưỡng 60 / 60 / 60 / 80)",
+      "sáng 68, trưa 100, tối 72, ăn vặt 114"
+    ],
+    [
+      "Theo miền (ngưỡng 25)",
+      "Bắc 29, Trung 27, Nam 36, Tây 43"
+    ],
+    [
+      "Theo vị (ngưỡng 15)",
+      "Cay 21, Chua 18, Ngọt 48, Mặn 21, Thanh đạm 15, Béo 20"
+    ],
+    [
+      "Mô tả",
+      "253/253"
+    ],
+    [
+      "Ảnh",
+      "163 ảnh chụp và 79 ảnh AI. Trên máy này 242/253 món có file; 11 file ảnh chụp không có ở đây"
+    ],
+    [
+      "Giá quan sát",
+      "checker đếm 137 món (mục tiêu 202); trên app thực tế chỉ 118 món có giá"
+    ],
+    [
+      "Nhiệt độ món",
+      "36 món"
+    ]
+  ],
+  "environment": [
+    [
+      "Thiết bị:",
+      "máy ảo `Medium_Phone_API_37.0` (1080×2400, 420 dpi), Expo Go."
+    ],
+    [
+      "Backend đợt đầu:",
+      "stack QA `gcd-test` (14 migration gộp, 253 món, worker) qua proxy giả lỗi; người chơi thứ hai gọi REST."
+    ],
+    [
+      "Backend sau góp ý:",
+      "hai stack `gcd-test` và `gcd-main` dựng lại từ đầu với migration 0001–0016; script QA không còn tự bật tạo phòng."
+    ],
+    [
+      "Mã đã chạy:",
+      "luồng người dùng và lỗi chạy trên `main` sau khi gộp #223, #224, #221 (`c76a1649`); ảnh \"Sau góp ý 30/11\" chụp trên mã mới."
+    ],
+    [
+      "Kiểm tự động:",
+      "typecheck, lint, kiểm kiến trúc, Jest (1656 đạt, 1 bỏ qua), validator; 751 test Python, 1 lỗi đã biết vì Windows không cho tạo symlink. Mọi job CI dùng database đã chạy trên máy trước khi push; CI trên `main` ở `1a23759d`: mọi job đạt."
+    ]
+  ],
+  "not_run": [
+    [
+      "APK release:",
+      "chưa build được trên máy này nên chưa kiểm màn khởi động và hành vi bản release."
+    ],
+    [
+      "Điện thoại thật qua USB",
+      "và quét QR bằng camera thật."
+    ],
+    [
+      "Google Places với key thật:",
+      "lỗi Places, ngoại tuyến, danh sách quán và bản đồ. Máy ảo chỉ kiểm được phần quyền vị trí: từ chối, cấp quyền, lấy được vị trí. Hộp thoại \"Location Accuracy\" của Google mình bấm \"No thanks\"."
+    ],
+    [
+      "Gửi thư qua Gmail thật",
+      "(chưa có mật khẩu ứng dụng) và SMTP trên hosted (GM-52)."
+    ],
+    [
+      "Hosted:",
+      "chưa áp migration 0015, 0016 và chưa kiểm pg_cron."
+    ],
+    [
+      "Xóa mềm:",
+      "chưa có ca kiểm riêng cho bộ lọc \"tránh món gần đây\" sau khi xóa."
+    ],
+    [
+      "Push FCM",
+      "(ngoài phạm vi v1), lời nhắc bật thông báo (Expo Go ẩn)."
+    ],
+    [
+      "TalkBack:",
+      "chưa nghe giọng đọc."
+    ],
+    [
+      "Báo lỗi:",
+      "giới hạn số lần gửi và nút chép mã."
+    ],
+    [
+      "Hộp thoại thiếu món:",
+      "không tái hiện được với 253 món."
+    ],
+    [
+      "Ảnh 11 món",
+      "không có file trên máy này nên chưa soát."
+    ],
+    [
+      "Chữ 200% nền tối:",
+      "ảnh Đổi mật khẩu chụp trước khi sửa màu đã bỏ; màu mới chỉ chụp lại ở màn đăng nhập."
+    ]
+  ],
+  "follow_up": [
+    [
+      "Tài liệu bàn giao:",
+      "`docs/project/audits/PRE_STORE_HANDOFF_2026-11-30.md`, do phiên phụ \"btw\" của bạn viết và push; phiên này cập nhật phần trạng thái."
+    ],
+    [
+      "Cả nhóm sau khi pull:",
+      "reset DB local một lần: `npm run backend:start` rồi `npm run backend:reset:local -- --confirm-local` (ADR-032, gồm cả 0015 và 0016)."
+    ],
+    [
+      "PR đang mở #209 và #216",
+      "cần chỉnh theo bộ migration mới. Mình chưa comment lên PR."
+    ],
+    [
+      "Báo cho Tâm (GM-47):",
+      "chữ ghi công của 79 ảnh AI trong `ai-artwork.json` đã đổi thành \"Ảnh tạo bằng AI\". Công cụ và điều khoản tạo ảnh vẫn chưa khai (D09)."
+    ],
+    [
+      "Lệch Figma:",
+      "frame 622:8962 không có nút xin vị trí, app đã thêm theo quyết định ngày 30/11. Nên cập nhật frame."
+    ],
+    [
+      "Tài liệu còn yêu cầu cũ:",
+      "AGENTS.md và TC-VOTE1-005 vẫn đòi nút thay thao tác quẹt. Bạn đã quyết không làm; mình chưa sửa hai chỗ này."
+    ],
+    [
+      "Giấy phép ảnh:",
+      "ảnh CC BY và CC BY-SA đòi ghi công. App không có màn ghi công theo quyết định của bạn, nên điều khoản này chưa được đáp ứng trong app."
+    ],
+    [
+      "Bucket `dish-images`:",
+      "kiểm trước khi nộp là anon không ghi được."
+    ],
+    [
+      "Edge Function delete-account",
+      "không chạy trong stack cục bộ (đã kiểm qua gateway chạy đúng mã nguồn). Hàm đang ACTIVE trên staging và production."
+    ],
+    [
+      "`scripts/gm65_peer.mjs friend-setup`",
+      "đang lấy sai địa chỉ hộp thư thử nên lệnh này không chạy được."
+    ],
+    [
+      "File env cũ",
+      "`mobile/.env.development.local` (cổng 54455) đã đổi tên thành `.env.development.local.cu-20261119`."
+    ],
+    [
+      "Thư mục `.work/qa` cũ",
+      "chưa xóa vì bộ kiểm an toàn chặn lệnh xóa. Bạn có thể xóa tay các thư mục không phải `gcd-main`, `gcd-test`."
+    ],
+    [
+      "Build release (GM-59):",
+      "build bằng EAS. Build cục bộ trên Windows đang lỗi vì đường dẫn dài ở bước native; ổ ảo `subst` không giúp được. Máy 12 GB RAM còn phải tắt máy ảo và Metro, dùng `--max-workers=2`."
+    ],
+    [
+      "Máy của bạn sau đợt này:",
+      "`mobile/.env.local` trỏ lại `gcd-main`. Máy ảo, Metro, máy chủ ảnh, cổng xóa tài khoản và proxy giả lỗi đã tắt; hai stack Docker vẫn giữ. Lệnh bật lại ở `.work/stacks/README.md`."
+    ]
+  ]
+}

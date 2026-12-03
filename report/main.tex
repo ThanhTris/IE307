@@ -1,0 +1,126 @@
+\documentclass[12pt,a4paper]{report}
+
+% --- Hỗ trợ tiếng Việt chuẩn pdfLaTeX (tương thích Overleaf & TeX Live) ---
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+
+% --- Bố cục trang chuẩn báo cáo đồ án UIT ---
+\usepackage[top=2.5cm,bottom=2.5cm,left=3.0cm,right=2.0cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parindent}{1.27cm}
+\setlength{\parskip}{6pt}
+
+% --- Bảng biểu, hình ảnh, toán học và code ---
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figures/}}
+
+% --- Cấu hình header/footer ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small IE307 -- Công nghệ lập trình đa nền tảng cho ứng dụng di động}
+\fancyhead[R]{\small Gì Cũng Được}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% --- Cấu hình hiển thị mã nguồn ---
+\definecolor{codebg}{RGB}{248,249,250}
+\definecolor{codeframe}{RGB}{218,220,224}
+\lstset{
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  captionpos=b,
+  showstringspaces=false,
+  tabsize=2
+}
+
+\begin{document}
+
+% =========================================================================
+% TRANG BÌA ĐỒ ÁN MÔN HỌC (CHUẨN UIT)
+% =========================================================================
+\begin{titlepage}
+  \begin{center}
+    \textbf{\large ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH}\\
+    \textbf{\large TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN}\\
+    \textbf{\normalsize KHOA CÔNG NGHỆ PHẦN MỀM}\\[1.5cm]
+
+    \textbf{\Large BÁO CÁO ĐỒ ÁN MÔN HỌC}\\
+    \textbf{\large IE307 -- CÔNG NGHỆ LẬP TRÌNH ĐA NỀN TẢNG CHO ỨNG DỤNG DI ĐỘNG}\\[1.5cm]
+
+    \rule{\linewidth}{0.6pt}\\[0.4cm]
+    {\LARGE \textbf{GÌ CŨNG ĐƯỢC}}\\[0.2cm]
+    {\large \textbf{ỨNG DỤNG DI ĐỘNG HỖ TRỢ NHÓM ĐỒNG THUẬN CHỌN MÓN ĂN\\THEO NGỮ CẢNH VÀ TƯƠNG TÁC THỜI GIAN THỰC}}\\[0.2cm]
+    \rule{\linewidth}{0.6pt}\\[1.5cm]
+
+    % Lưu ý (GM-71): Điền đầy đủ Họ và tên + MSSV của 6 thành viên trước khi xuất bản PDF nộp cuối kỳ
+    \begin{tabular}{ll}
+      \textbf{Giảng viên hướng dẫn:} & Giảng viên môn IE307 \\[0.4cm]
+      \textbf{Nhóm sinh viên thực hiện:} & Trí \quad (\texttt{@ThanhTris} -- Nhóm trưởng) \\
+                                     & Trang \quad (\texttt{@rosy179}) \\
+                                     & Tâm \quad (\texttt{@HoaiTam}) \\
+                                     & Phạm Hoàng Vinh \quad (\texttt{@Vinh5905}) \\
+                                     & Trung \quad (\texttt{@TrungNQ2645}) \\
+                                     & Tuấn \quad (\texttt{@mtuan2491}) \\
+    \end{tabular}
+
+    \vfill
+    \textbf{TP. Hồ Chí Minh, Năm 2026}
+  \end{center}
+\end{titlepage}
+
+% =========================================================================
+% MỤC LỤC, DANH MỤC HÌNH VẼ VÀ BẢNG BIỂU
+% =========================================================================
+\pagenumbering{roman}
+\tableofcontents
+\newpage
+\listoffigures
+\listoftables
+\newpage
+
+\pagenumbering{arabic}
+
+% =========================================================================
+% NỘI DUNG 5 CHƯƠNG CHÍNH
+% =========================================================================
+\input{chapters/ch01_introduction}
+\input{chapters/ch02_related_work}
+
+\chapter{Hệ thống đề xuất}
+\label{chap:system}
+\input{chapters/ch03_system_design}
+\input{chapters/ch03_backend_data}
+\input{chapters/ch03_mobile_client}
+
+\input{chapters/ch04_results_discussion}
+\input{chapters/ch05_conclusion}
+
+% =========================================================================
+% TÀI LIỆU THAM KHẢO & PHỤ LỤC
+% =========================================================================
+\bibliographystyle{plain}
+\bibliography{references}
+
+\appendix
+\input{chapters/appendix_contributions}
+
+\end{document}

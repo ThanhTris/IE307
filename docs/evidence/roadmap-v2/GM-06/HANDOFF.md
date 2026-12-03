@@ -14,7 +14,7 @@ upstream GM-04.2 / food-core 1.1.0 / template dataset0.1.0 fixtureOnly.
 
 | Artifact | Cách đọc/chạy | Expected / người nhận |
 | --- | --- | --- |
-| [0001 schema](../../../../supabase/migrations/0001_core_schema.sql) | Supabase start hoặc runner DB riêng | 29 food/core + 2 public internal tables + private reference_epoch, schema0.1.0; GM-07/08/16/17/18..23 |
+| [0001 schema](../../../../supabase/archive/migrations-2026-11/0001_core_schema.sql) | Supabase start hoặc runner DB riêng | 29 food/core + 2 public internal tables + private reference_epoch, schema0.1.0; GM-07/08/16/17/18..23 |
 | [Migration README](../../../../supabase/migrations/README.md) | npm ci/start → Python runner | Guard local, numbering/rollback/upgrade; mọi task BE |
 | [Mapping](../../../data/DATABASE_MAPPING.md) / [machine](../../../data/database-mapping.json) | Lookup exact JSON path → physical column/nested CHECK | 596 paths /374 columns, units/privacy/null/refs; GM-07/08 |
 | [SQL suite](../../../../supabase/tests/schema_contract.sql) | Inject fixture bằng runner, không chạy marker bỏ trống | 67/67 pgTAP +16 reference races +2 schedule races Pass; Trí có thể chạy lại |

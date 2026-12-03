@@ -24,7 +24,7 @@ chạy checker với SSL_CERT_FILE=/etc/ssl/cert.pem, giữ verify TLS, không b
 | File | Cách dùng / expected | Người nhận |
 | --- | --- | --- |
 | [Importer](../../../../supabase/seed/import_food_data.py) / [README](../../../../supabase/seed/README.md) | validate/stage offline; trusted-local publish/query/rollback sau review/hash/expiry guards | Trí/GM-18 và BE |
-| [Journal0002](../../../../supabase/migrations/0002_food_import_receipts.sql) | Supabase migration up --local sau review; private RLS/revoke, no client policy/RPC/login | Trí/GM-06/17 |
+| [Journal0002](../../../../supabase/archive/migrations-2026-11/0002_food_import_receipts.sql) | Supabase migration up --local sau review; private RLS/revoke, no client policy/RPC/login | Trí/GM-06/17 |
 | [Draft adapter](../../../../scripts/gm08_prepare_draft.py) | copy frozen draft thành1.1.0, source SHA/counts/reject audit; không verify | Vinh/Tâm |
 | [Manifest](../../../../supabase/seed/verified/manifest.json) | state awaiting verification, actual verified counts0 | GM-18/19 không dùng draft làm seed |
 | [Dataset handoff](../../../data/DATASET_HANDOFF.md) | nguồn/coverage/version/giới hạn và trách nhiệm tiếp theo | Data/BE |

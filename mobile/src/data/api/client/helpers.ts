@@ -28,20 +28,21 @@ export interface RpcCallerContext {
   normalizeReadResponse<T>(raw: unknown, guard: ResponseGuard<T>): ReadResult<T>;
 }
 
-const KNOWN_ERROR_CODES: ErrorCode[] = [
-  'AUTH_REQUIRED', 'NOT_MEMBER', 'NOT_HOST', 'NOT_READY', 'NOT_PARTNER', 'NOT_RECIPIENT', 'CONSENT_REQUIRED',
-  'INVALID_INPUT', 'INVALID_DISH', 'INCOMPLETE_BALLOT',
-  'ROOM_NOT_FOUND', 'ROOM_FULL', 'ROOM_LOCKED', 'ROOM_EXPIRED', 'ROOM_TERMINAL', 'NOT_ENOUGH_MEMBERS',
-  'INVALID_ROOM_STATE', 'CONTEXT_CHANGED',
-  'ALREADY_SUBMITTED', 'VERSION_CONFLICT', 'REQUEST_ID_REUSED',
-  'OUT_OF_COVERAGE', 'NO_ELIGIBLE_FOOD', 'AVAILABILITY_UNKNOWN', 'DESIRED_TIME_PASSED',
-  'INSUFFICIENT_DISHES', 'CONTRACT_MISMATCH', 'UNSUPPORTED_FIELD',
-  'INVITE_EXPIRED', 'INVITE_REJECTED', 'INVITE_CANCELLED', 'RATE_LIMITED', 'NETWORK_ERROR', 'TIMEOUT',
-  'MALFORMED_RESPONSE', 'UNKNOWN_ERROR',
-];
+/** Keyed by the contract type, so a new error code cannot be left out and silently read as UNKNOWN_ERROR. */
+const KNOWN_ERROR_CODES: Record<ErrorCode, true> = {
+  AUTH_REQUIRED: true, NOT_MEMBER: true, NOT_HOST: true, NOT_READY: true, NOT_PARTNER: true, NOT_RECIPIENT: true, CONSENT_REQUIRED: true,
+  INVALID_INPUT: true, INVALID_DISH: true, INCOMPLETE_BALLOT: true,
+  ROOM_NOT_FOUND: true, ROOM_FULL: true, ROOM_LOCKED: true, ROOM_EXPIRED: true, ROOM_TERMINAL: true, NOT_ENOUGH_MEMBERS: true,
+  MEMBERS_NOT_READY: true, INVALID_ROOM_STATE: true, CONTEXT_CHANGED: true,
+  ALREADY_SUBMITTED: true, VERSION_CONFLICT: true, REQUEST_ID_REUSED: true, REMOVE_LIMIT: true,
+  OUT_OF_COVERAGE: true, NO_ELIGIBLE_FOOD: true, AVAILABILITY_UNKNOWN: true, DESIRED_TIME_PASSED: true,
+  INSUFFICIENT_DISHES: true, CONTRACT_MISMATCH: true, UNSUPPORTED_FIELD: true,
+  INVITE_EXPIRED: true, INVITE_REJECTED: true, INVITE_CANCELLED: true, RATE_LIMITED: true, NETWORK_ERROR: true, TIMEOUT: true,
+  MALFORMED_RESPONSE: true, UNKNOWN_ERROR: true,
+};
 
 export function isValidErrorCode(key: string): key is ErrorCode {
-  return KNOWN_ERROR_CODES.includes(key as ErrorCode);
+  return Object.prototype.hasOwnProperty.call(KNOWN_ERROR_CODES, key);
 }
 
 export function generateRequestIdHelper(): string {
@@ -72,6 +73,13 @@ export function mapErrorHelper(err: unknown): ApiError {
   }
   candidatePayloads.push(errObj);
 
+  const httpStatus = typeof errObj.status === 'number' && Number.isInteger(errObj.status) && errObj.status >= 100 && errObj.status <= 599
+    ? errObj.status
+    : undefined;
+  const withHttpStatus = (details?: Record<string, unknown>) => (
+    httpStatus !== undefined ? { ...(details ?? {}), httpStatus } : details
+  );
+
   for (const candidate of candidatePayloads) {
     if (!candidate || typeof candidate !== 'object') continue;
     const c = candidate as Record<string, unknown>;
@@ -79,7 +87,7 @@ export function mapErrorHelper(err: unknown): ApiError {
       return {
         messageKey: c.messageKey as ErrorCode,
         message: typeof c.message === 'string' ? c.message : undefined,
-        details: c.details as Record<string, unknown> | undefined,
+        details: withHttpStatus(c.details as Record<string, unknown> | undefined),
       };
     }
     if (typeof c.code === 'string') {
@@ -89,35 +97,40 @@ export function mapErrorHelper(err: unknown): ApiError {
           return {
             messageKey: match[0] as ErrorCode,
             message: c.message,
-            details: c.details as Record<string, unknown> | undefined,
+            details: withHttpStatus(c.details as Record<string, unknown> | undefined),
           };
         }
       } else if (isValidErrorCode(c.code)) {
         return {
           messageKey: c.code as ErrorCode,
           message: typeof c.message === 'string' ? c.message : undefined,
-          details: c.details as Record<string, unknown> | undefined,
+          details: withHttpStatus(c.details as Record<string, unknown> | undefined),
         };
       }
     }
   }
 
-  if (typeof errObj.status === 'number') {
-    if (errObj.status === 401 || errObj.status === 403) {
-      return { messageKey: 'AUTH_REQUIRED', message: 'Authentication required' };
+  if (httpStatus !== undefined) {
+    if (httpStatus === 401 || httpStatus === 403) {
+      return { messageKey: 'AUTH_REQUIRED', message: 'Authentication required', details: { httpStatus } };
     }
-    if (errObj.status === 404) {
-      return { messageKey: 'ROOM_NOT_FOUND', message: 'Resource not found' };
+    if (httpStatus === 404) {
+      return { messageKey: 'ROOM_NOT_FOUND', message: 'Resource not found', details: { httpStatus } };
     }
-    if (errObj.status === 409) {
-      return { messageKey: 'VERSION_CONFLICT', message: 'Resource version conflict' };
+    if (httpStatus === 409) {
+      return { messageKey: 'VERSION_CONFLICT', message: 'Resource version conflict', details: { httpStatus } };
     }
-    if (errObj.status === 429) {
-      return { messageKey: 'RATE_LIMITED', message: 'Too many requests' };
+    if (httpStatus === 429) {
+      return { messageKey: 'RATE_LIMITED', message: 'Too many requests', details: { httpStatus } };
+    }
+    // Same meaning as in the auth transport: the server did not serve the request, and its outcome is unknown.
+    if (httpStatus >= 500) {
+      return { messageKey: 'NETWORK_ERROR', message: 'Server unavailable', details: { httpStatus } };
     }
   }
 
-  if (errObj.message && typeof errObj.message === 'string' && errObj.message.includes('Network')) {
+  if (errObj.message && typeof errObj.message === 'string'
+    && /network|failed to fetch|fetch failed|econnrefused|enotfound|etimedout|err_network|offline|internet/i.test(errObj.message)) {
     return { messageKey: 'NETWORK_ERROR', message: 'Network connection error' };
   }
 

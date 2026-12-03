@@ -20,11 +20,11 @@ for revision review, not approval/Done. Agent did not commit/push/merge.
 
 ## Outputs and results
 
-- [API migration0005](../../../../supabase/migrations/0005_gm18_discovery_rpc.sql):
+- [API migration0005](../../../../supabase/archive/migrations-2026-11/0005_gm18_discovery_rpc.sql):
   discovery/preview/result endpoints, authenticated-only, policy10km/7days,
   bounded private read limiter and explicit projection. Calls frozen0018 only at
   runtime after all migrations. No prefix0019 conflict with GM-19.
-- [Kernel0018](../../../../supabase/migrations/0018_food_eligibility.sql) and
+- [Kernel0018](../../../../supabase/archive/migrations-2026-11/0018_food_eligibility.sql) and
   [TS kernel](../../../../mobile/src/domain/eligibility/index.ts): unchanged;
   complete parity60cases. Private invoker, no direct app access.
 - [Typed consumer](../../../../mobile/src/data/discovery/index.ts): compose with

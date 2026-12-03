@@ -3,7 +3,7 @@ on:
   pull_request:
     paths:
       - '.github/workflows/gm48-hosted-tick.yml'
-      - 'supabase/migrations/*_gm48_hosted_tick_schedule.sql'
+      - 'supabase/migrations/**'
       - 'supabase/rollback/*_gm48_hosted_tick_schedule.down.sql'
       - 'scripts/gm48_hosted_tick_check.py'
       - 'supabase/tests/http/GM-48.http'

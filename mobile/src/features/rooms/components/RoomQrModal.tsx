@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '../../../shared/ui/forms/ScaledText';
 import * as Clipboard from 'expo-clipboard';
 import Svg, { Rect } from 'react-native-svg';
 import { useAppFonts } from '../../../bootstrap/AppFontProvider';
@@ -104,14 +105,14 @@ export function RoomQrModal({ visible, code, onClose, onCopyLink }: RoomQrModalP
             />
             <AppButton
               label="Đóng"
-              variant="secondary"
+              variant="text"
               onPress={onClose}
               colors={colors}
             />
           </View>
         </Pressable>
       </Pressable>
-      <ToastHost />
+      {visible ? <ToastHost /> : null}
     </Modal>
   );
 }

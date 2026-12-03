@@ -1,0 +1,70 @@
+appId: vn.gicungduoc.mobile
+name: "GM-63: Guest entry -> Create room -> Preferences -> Lobby"
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+
+- extendedWaitUntil:
+    visible:
+      id: "welcome-screen"
+    timeout: 15000
+
+- tapOn:
+    id: "welcome-guest-btn"
+
+- extendedWaitUntil:
+    visible:
+      id: "guest-name-screen"
+    timeout: 10000
+
+- tapOn:
+    id: "guest-name-input"
+- inputText: "Khach Maestro"
+- hideKeyboard
+
+- tapOn:
+    id: "guest-continue-btn"
+
+- extendedWaitUntil:
+    visible:
+      id: "permissions-welcome-screen"
+    timeout: 15000
+
+- tapOn:
+    id: "permissions-skip-btn"
+
+- extendedWaitUntil:
+    visible:
+      id: "home-screen"
+    timeout: 15000
+
+- tapOn:
+    id: "home-create-room-btn"
+
+- extendedWaitUntil:
+    visible:
+      id: "dish-setup-continue-btn"
+    timeout: 15000
+
+- tapOn:
+    id: "dish-setup-continue-btn"
+
+- extendedWaitUntil:
+    visible:
+      id: "preferences-save-btn"
+    timeout: 15000
+
+- tapOn:
+    id: "preferences-save-btn"
+
+- extendedWaitUntil:
+    visible:
+      id: "lobby-screen"
+    timeout: 20000
+
+- assertVisible:
+    id: "lobby-room-code"
+- assertVisible:
+    id: "lobby-start-btn"

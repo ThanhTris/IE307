@@ -134,7 +134,7 @@ describe('LiveDishResultScreen & DishResultEntry Component Tests', () => {
     jest.useRealTimers();
   });
 
-  test('renders DECIDED result with Top 3 podium, winner and price', async () => {
+  test('renders DECIDED result with Top 3 podium and winner, without a price line', async () => {
     const repo = createMockResultRepository({
       initialResult: decidedResult,
     });
@@ -158,6 +158,8 @@ describe('LiveDishResultScreen & DishResultEntry Component Tests', () => {
     expect(screen.getByText('Cơm tấm sườn bì')).toBeOnTheScreen();
     expect(screen.getAllByText('6 điểm').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText('5 điểm')).toBeOnTheScreen();
+    // The fixture winner carries a price reference; the result screen must not print it or its source id.
+    expect(screen.queryByText(/VND|Menu/)).toBeNull();
   });
 
   test('renders NO_CONSENSUS round 1 (EMPTY_INTERSECTION)', async () => {
@@ -283,10 +285,8 @@ describe('LiveDishResultScreen & DishResultEntry Component Tests', () => {
     expect(screen.getByLabelText('Đang chốt kết quả')).toBeOnTheScreen();
     expect(repo.getResult).toHaveBeenCalledTimes(1);
 
-    // Wait for the short poll to tick
-    await new Promise(r => setTimeout(r, 80));
-
-    expect(repo.getResult).toHaveBeenCalledTimes(2);
+    // Wait for the short poll to tick (a fixed sleep failed on a loaded machine)
+    await waitFor(() => expect(repo.getResult).toHaveBeenCalledTimes(2), { timeout: 3000 });
 
     const dismiss = await screen.findByText('Chạm để bỏ qua');
     fireEvent.press(dismiss);
@@ -811,9 +811,9 @@ describe('LiveDishResultScreen & DishResultEntry Component Tests', () => {
       // Verifies winner and Top 3 are strictly preserved in real mode even with no key
       expect(screen.getAllByText('Phở bò tái nạm').length).toBeGreaterThan(0);
       expect(screen.getByText('Cơm tấm sườn bì')).toBeTruthy();
-      // No key: the embedded map shows instead, without a stray "no map" caption under it.
-      expect(await screen.findByTestId('embedded-dish-map')).toBeTruthy();
-      expect(screen.queryByText('Chưa thể hiển thị bản đồ')).toBeNull();
+      // No key: do not render legacy output=embed WebView; keep "Mở Google Maps" fallback button active.
+      expect(screen.queryByTestId('embedded-dish-map')).toBeNull();
+      expect(await screen.findByRole('button', { name: 'Mở Google Maps' })).toBeOnTheScreen();
     });
 
     test('DishResultEntry forwards placesConfig to LiveDishResultScreen in real mode', async () => {

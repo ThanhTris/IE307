@@ -1,5 +1,5 @@
 import Constants, { AppOwnership } from 'expo-constants';
-import { expoPushDriver } from '../../src/features/inbox/services/expoPushDriver';
+import { expoPushDriver, isPushFeatureConfigured, pushSetupIssue } from '../../src/features/inbox/services/expoPushDriver';
 import { createNativePushService } from '../../src/features/inbox/services/nativePush';
 
 const mockState: { appState?: (state: string) => void; tap?: (response: unknown) => void; lastResponse: unknown; permission: string; expoToken: string } = {
@@ -73,6 +73,20 @@ describe('GM-29 Expo native push driver', () => {
     mockState.permission = 'undetermined';
     expect(await expoPushDriver.requestPermission()).toBe('unknown');
     expect(mockCalls).toEqual(['channel', 'permission']);
+  });
+
+  test('keeps remote push off unless the build opts in', () => {
+    delete process.env.EXPO_PUBLIC_GM29_QA_PUSH;
+    delete process.env.EXPO_PUBLIC_REMOTE_PUSH;
+    expect(pushSetupIssue()).toBe('remote-push-disabled');
+    expect(isPushFeatureConfigured()).toBe(false);
+    expect(expoPushDriver.availability()).toBe('unsupported');
+
+    process.env.EXPO_PUBLIC_REMOTE_PUSH = '1';
+    expect(pushSetupIssue()).toBeUndefined();
+    expect(isPushFeatureConfigured()).toBe(true);
+    expect(expoPushDriver.availability()).toBe('available');
+    delete process.env.EXPO_PUBLIC_REMOTE_PUSH;
   });
 
   test('requires EAS project attribution and persists no raw token in logs', async () => {

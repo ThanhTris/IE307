@@ -331,7 +331,7 @@ class Source:
         else:
             # Scan only project sources, never dependencies/builds or .git metadata.
             self.files = set()
-            for top in ('docs', 'tasks', 'mobile', 'supabase', 'design', 'tests', 'scripts', 'data-preparation', '.github', '.githooks'):
+            for top in ('docs', 'tasks', 'mobile', 'supabase', 'design', 'tests', 'scripts', 'data-preparation', 'report', '.github', '.githooks'):
                 folder = ROOT / top
                 if folder.exists():
                     import os
@@ -371,7 +371,7 @@ def validate(src: Source, *, check_dependency_approvals=True) -> list[str]:
     for p in sorted(src.files):
         if p.startswith('legacy/'):
             continue
-        if p.endswith('.md') and (p.startswith(('docs/', 'tasks/', 'mobile/', 'supabase/', 'design/', 'tests/', 'data-preparation/', '.github/')) or p in {'README.md', 'AGENTS.md', 'CONTRIBUTING.md'}):
+        if p.endswith('.md') and (p.startswith(('docs/', 'tasks/', 'mobile/', 'supabase/', 'design/', 'tests/', 'data-preparation/', 'report/', '.github/')) or p in {'README.md', 'AGENTS.md', 'CONTRIBUTING.md'}):
             for match in LINK.finditer(src.read(p)):
                 target = unquote(match.group(1).strip().strip('<>').split('#')[0])
                 if not target or re.match(r'^[a-z]+:', target):

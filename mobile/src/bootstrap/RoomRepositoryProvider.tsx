@@ -1,10 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore, type PropsWithChildren } from 'react';
 import { router, type Href } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { AppState, StyleSheet, View } from 'react-native';
+import { Text } from '../shared/ui/forms/ScaledText';
 import * as SecureStore from 'expo-secure-store';
-import { createAuthenticatedApiClient, createSecureSessionStorage } from '../data/auth';
+import { createAuthenticatedApiClient, createSecureSessionStorage, type AccountService } from '../data/auth';
 import type { SessionIssue, SessionSnapshot, SessionStatus } from '../features/rooms/services/sessionState';
-import type { SessionUser } from '../data/api/contracts';
+import type { ApiError, SessionUser } from '../data/api/contracts';
+import { getDurableOutbox } from '../data/local/outbox';
+import { createAccountDeletion, type AccountDeletion } from '../features/account/services/accountDeletion';
 import { clearPrivateHistoryCache } from '../features/history/services/historyRepository';
 import { clearVoteSession } from '../features/voting/services/voteSessionState';
 import { createNativePushService } from '../features/inbox/services/nativePush';
@@ -20,17 +23,24 @@ import {
 
 export interface RoomRepositoryContextValue {
   repository: RoomRepository;
+  account?: AccountService;
+  accountDeletion?: AccountDeletion;
   status: SessionStatus;
   issue: SessionIssue;
   user: SessionUser | null;
+  lastKnownGuest?: boolean;
   /** Always 'real': the app has no mock mode. Kept so callers can assert the live path. */
   mode: 'real';
   isInitializing: boolean;
   restoreSession: () => Promise<boolean>;
   /** Called only from an explicit user action; never creates after a restore/network failure. */
   ensureSession: (displayName: string) => Promise<boolean>;
+  /** Same action, but says why it failed so the screen can tell the person what to do. */
+  ensureSessionDetailed?: (displayName: string) => Promise<EnsureSessionResult>;
   logout: () => Promise<boolean>;
 }
+
+export type EnsureSessionResult = { ok: true } | { ok: false; error?: ApiError };
 
 const RoomRepositoryContext = createContext<RoomRepositoryContextValue | null>(null);
 
@@ -72,28 +82,43 @@ function ConfiguredRoomRepositoryProvider({
 }: RoomRepositoryProviderProps) {
   const baseUrl = customBaseUrl ?? process.env.EXPO_PUBLIC_SUPABASE_URL ?? 'http://127.0.0.1:54321';
 
-  const repository = useMemo<RoomRepository>(() => {
-    if (customRepository) return customRepository;
-    {
-      const storage = createSecureSessionStorage();
-      const { session, client } = createAuthenticatedApiClient({
-        baseUrl,
-        publicKey,
-        storage,
-        clearPrivateData: async () => {
-          clearPrivateHistoryCache();
-          try {
-            await SecureStore.deleteItemAsync(PRIVATE_CACHE_KEY);
-          } catch {
-            // SecureStore may be unavailable in test environments without native modules.
-          }
-        },
-      });
-      return Object.assign(
-        new LiveRoomRepository({ client, session, sessionStorage: storage, requestIdGenerator: createDurableRequestId }),
-        createActiveRoomReader(client.callRpc.bind(client)),
-      );
-    }
+  const { repository, account, accountDeletion } = useMemo<{
+    repository: RoomRepository; account?: AccountService; accountDeletion?: AccountDeletion;
+  }>(() => {
+    if (customRepository) return { repository: customRepository };
+    const storage = createSecureSessionStorage();
+    const { session, client, auth, account } = createAuthenticatedApiClient({
+      baseUrl,
+      publicKey,
+      storage,
+      onAccountSessionChange: (user, previous, deletionStatus) => {
+        if (!deletionStatus && previous && previous.id !== user?.id) clearVoteSession(previous.id);
+        liveRepository.publishAccountSession(user, deletionStatus);
+      },
+      clearPrivateData: async () => {
+        clearPrivateHistoryCache();
+        try {
+          await SecureStore.deleteItemAsync(PRIVATE_CACHE_KEY);
+        } catch {
+          // SecureStore may be unavailable in test environments without native modules.
+        }
+      },
+    });
+    const liveRepository = new LiveRoomRepository({ client, session, sessionStorage: storage, requestIdGenerator: createDurableRequestId });
+    const repository = Object.assign(liveRepository, createActiveRoomReader(client.callRpc.bind(client)));
+    const accountDeletion = createAccountDeletion({
+      baseUrl, publicKey, session, auth,
+      clearDeletedData: async userId => {
+        clearVoteSession(userId, false);
+        const results = await Promise.allSettled([
+          getDurableOutbox().clearIdentity(userId),
+          clearPushRegistrationSecrets(),
+          SecureStore.deleteItemAsync(PRIVATE_CACHE_KEY),
+        ]);
+        if (results.some(result => result.status === 'rejected')) throw new Error('ACCOUNT_DATA_CLEANUP_FAILED');
+      },
+    });
+    return { repository, account, accountDeletion };
   }, [customRepository, baseUrl, publicKey]);
 
   const subscribe = useCallback((listener: () => void) => repository.subscribeSession(listener), [repository]);
@@ -107,21 +132,23 @@ function ConfiguredRoomRepositoryProvider({
     return result.ok;
   }, [repository]);
 
-  const ensureSession = useCallback(async (displayName: string): Promise<boolean> => {
+  const ensureSessionDetailed = useCallback(async (displayName: string): Promise<EnsureSessionResult> => {
     let current = repository.getSessionSnapshot();
-    if (current.status === 'active' && current.user) return true;
-    if (current.status === 'blocked' || current.status === 'lost') return false;
+    if (current.status === 'active' && current.user) return { ok: true };
+    if (current.status === 'blocked' || current.status === 'lost') return { ok: false };
 
     if (current.issue !== 'no-session') {
       const restored = await repository.restoreSession();
-      if (restored.ok) return true;
+      if (restored.ok) return { ok: true };
       current = repository.getSessionSnapshot();
-      if (current.issue !== 'no-session') return false;
+      if (current.issue !== 'no-session') return { ok: false, error: restored.error };
     }
 
     const created = await repository.createGuestSession(displayName);
-    return created.ok;
+    return created.ok ? { ok: true } : { ok: false, error: created.error };
   }, [repository]);
+  const ensureSession = useCallback(
+    async (displayName: string) => (await ensureSessionDetailed(displayName)).ok, [ensureSessionDetailed]);
 
   const logout = useCallback(async (): Promise<boolean> => {
     const identityId = repository.getSessionSnapshot().user?.id;
@@ -157,6 +184,16 @@ function ConfiguredRoomRepositoryProvider({
     });
     return () => { mounted = false; };
   }, [repository]);
+
+  // A launch without network leaves the saved session unconfirmed: try again whenever the app comes back,
+  // so reconnecting does not require the person to find a retry button or restart the app.
+  useEffect(() => {
+    if (snapshot.issue !== 'restore-unavailable' && snapshot.issue !== 'session-recovery-required') return;
+    const subscription = AppState.addEventListener('change', state => {
+      if (state === 'active') void repository.restoreSession().catch(() => undefined);
+    });
+    return () => subscription.remove();
+  }, [repository, snapshot.issue]);
 
   useEffect(() => {
     if (snapshot.status !== 'active' || !snapshot.user?.id) return;
@@ -202,15 +239,19 @@ function ConfiguredRoomRepositoryProvider({
 
   const value = useMemo<RoomRepositoryContextValue>(() => ({
     repository,
+    account,
+    accountDeletion,
     status: snapshot.status,
     issue: snapshot.issue,
     user: snapshot.user,
+    lastKnownGuest: snapshot.lastKnownGuest,
     mode: 'real',
     isInitializing,
     restoreSession,
     ensureSession,
+    ensureSessionDetailed,
     logout,
-  }), [repository, snapshot, isInitializing, restoreSession, ensureSession, logout]);
+  }), [repository, account, accountDeletion, snapshot, isInitializing, restoreSession, ensureSession, ensureSessionDetailed, logout]);
 
   const roomUpdates = useMemo(() => createRoomSubscription({
     baseUrl,

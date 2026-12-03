@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '../forms/ScaledText';
 import { radii, spacing, typography } from '../../theme/tokens';
 import { AppButton } from '../buttons/AppButton';
 import type { ComponentThemeProps } from '../types';
@@ -45,7 +46,7 @@ export function InsufficientDishes({
         />
       ) : null}
       <AppButton label="Sửa thiết lập" variant={!belowMinimum && onReduce ? 'secondary' : 'primary'} onPress={onEdit} disabled={disabled} colors={colors} />
-      {onBack ? <AppButton label="Quay lại" variant="quiet" onPress={onBack} disabled={disabled} colors={colors} /> : null}
+      {onBack ? <AppButton label="Quay lại" variant="text" onPress={onBack} disabled={disabled} colors={colors} /> : null}
     </View>
   );
 }

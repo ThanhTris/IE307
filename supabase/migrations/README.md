@@ -1,96 +1,66 @@
-# GM-06 — Migrations và SQL runner local
+# Migration theo chức năng (ADR-032)
 
-`0001_core_schema.sql`: schema 0.1.0, nhận food/core 1.1.0 (GM-04.2), 29 entity
-tables + schedule_groups/schema_versions. Đây là storage baseline, chưa API/RPC
-hoặc policy app. Không seed catalogue thật. [Mapping](../../docs/data/DATABASE_MAPPING.md).
+Mỗi file gom một nhóm chức năng. Chúng được sinh từ DB đã áp bộ migration cũ (0001–0070),
+và `scripts/migration_baseline_check.py` chứng minh hai bộ dựng ra database giống hệt nhau.
+Bộ cũ giữ ở [supabase/archive/migrations-2026-11](../archive/migrations-2026-11/) để đọc lại
+lịch sử; Supabase CLI không áp thư mục đó.
 
-Từ root repository, Node theo package.json, Python 3.12+, Docker Linux engine:
+| File | Chức năng |
+| --- | --- |
+| `0001_foundation.sql` | Nền chung: schema, role, extension và sổ phiên bản schema |
+| `0002_food_catalogue_legacy.sql` | Dữ liệu quán, món theo quán, lịch bán, coverage và import (luồng food-v1 cũ) |
+| `0003_access_policies_legacy.sql` | Tham chiếu quyền truy cập, retention và RLS của GM-17 |
+| `0004_profiles_social.sql` | Hồ sơ, bạn bè, mã bạn bè và lời mời kết bạn |
+| `0005_rooms.sql` | Phòng: tạo, vào, thiết lập, thành viên, sẵn sàng, vào lại và phòng đang mở |
+| `0006_dish_catalogue.sql` | Catalogue món độc lập, lọc đa nhãn và ưu tiên khẩu vị |
+| `0007_voting.sql` | Phiên chọn món dish_session v2/v3/v4: vòng, cap, tiebreak, phiếu kín |
+| `0008_results.sql` | Chốt kết quả, canonical result/writer và Top 3 |
+| `0009_history.sql` | Lịch sử bữa ăn, đồng ý lưu và người tham gia |
+| `0010_inbox_notifications.sql` | Hộp thư, thông báo, thiết bị và sự kiện |
+| `0011_realtime_schedules.sql` | Realtime publication và lịch pg_cron |
+| `0012_account_deletion.sql` | Xóa tài khoản và dữ liệu cá nhân |
+| `0013_app_release_support.sql` | Cổng phiên bản tối thiểu và báo lỗi từ app |
+| `0014_reference_data.sql` | Dữ liệu nền: sổ schema_versions và cấu hình mặc định |
 
-```sh
-npm ci
+Các file thêm sau bản gộp (không thuộc phép so baseline):
+
+| File | Chức năng |
+| --- | --- |
+| `0015_history_hide_per_member.sql` | Xóa một bữa trong Lịch sử chỉ ẩn ở người xóa (xóa mềm); thành viên khác vẫn giữ |
+| `0016_results_enable_new_sessions.sql` | Bật tạo phòng theo hợp đồng hiện hành, để database dựng mới tạo được phòng |
+| `0017_catalogue_allow_production_dataset.sql` | Bỏ ràng buộc `CHECK (test_only)` trên `dish_v3_private.catalogues` để nhận catalogue production (D08) |
+
+## Sau khi pull bản gộp (một lần)
+
+Database local dựng từ bộ cũ vẫn giữ sổ migration 0001–0070, nên Supabase CLI không áp được bộ mới lên đó.
+Dựng lại một lần (xóa dữ liệu local, không ảnh hưởng hosted):
+
+```powershell
 npm run backend:start
-npm run backend:smoke
-python3 scripts/gm06_schema_check.py --report /tmp/gm06-sql-results.json
 ```
 
-Expected: `result: Pass`, 67 SQL assertions, 596 mapped paths / 374 columns,
-hai schedule race cases và 16 JSON/array reference race cases (READ COMMITTED/REPEATABLE READ), fresh migration,
-rollback giữ unrelated data, upgrade/reapply. Runner kiểm đúng container local
-`supabase_db_gi-cung-duoc-local` / Postgres17, không nhận db-url hoặc remote ref,
-không reset database đang dùng. Nó tạo database `gm06_check_<random>`, copy **DDL**
-auth.users từ local Supabase, chạy migration/pgTAP và synthetic templates, rồi
-drop đúng DB nó vừa tạo. Không copy auth data/secret. pgTAP dùng extension đã có
-trong Supabase image, không thêm dependency package.
+```powershell
+npm run backend:reset:local -- --confirm-local
+```
 
-`supabase/tests/schema_contract.sql` có marker fixture để runner inject templates
-fixtureOnly=true. Không chạy file trực tiếp mà bỏ qua marker hoặc gọi là seed thật.
-Report không chứa credential/user thật. Rerun SQL suite nếu thay schema/test/runner.
-File input/report và subprocess SQL đều dùng UTF-8 tường minh; report dùng newline LF.
-Hai regression encoding kiểm template với default cp1252 mô phỏng và SQL Unicode
-qua subprocess. Linux locale ASCII đã kiểm trong container không mạng/socket;
-full SQL runner Ubuntu có workflow `.github/workflows/gm06-schema.yml`, artifact
-report tải từ run sau push. Không coi workflow chưa chạy là Pass hoặc thay Windows thật.
+Stack QA cũ: chạy `npm run qa:stop -- --run-id <id>` rồi `npm run qa:start` lại.
+Không chạy `db push` lên `gcd-staging`/`gcd-production` cho tới khi hai project được reset theo ADR-032.
 
-Nested FK dùng BEFORE STATEMENT UPDATE `gm06_private.reference_epoch` ở cả nguồn
-và parent, giữ hàng khóa đến commit để deferred check không bị write skew. Điều
-này serialize write liên quan, gồm auth.users có nested references. Giữ transaction
-ngắn; retry toàn transaction với `40001`/`40P01`. Đo throughput và review normalized
-FK trước tối ưu, không bỏ khóa chỉ vì SELECT/pgTAP đơn session đã xanh.
-Start CLI chạy mọi migration chưa áp dụng; local project đã giữ version0001 cũ
-trong lúc draft thì dùng DB riêng của runner cho kết quả revision hiện hành.
-Chỉ reset local khi đã xác nhận đó là môi trường disposable; reset không là lệnh
-cần thiết của runner và không tự reset DB có dữ liệu người dùng.
+## Thay đổi sau này
 
-## Numbering và thay đổi sau bàn giao
+- Thêm file mới nối tiếp số cuối, tên theo chức năng, ví dụ `0017_voting_<việc>.sql`. Không chèn số ở giữa.
+- Khi đã áp lên Supabase hosted đang phục vụ app trên store, không sửa file đã áp. Migration mới phải
+  tương thích với app bản cũ hoặc đi kèm cổng phiên bản tối thiểu (GM-54).
+- Hàm có nhiều lớp bọc (ví dụ `dish_session_before_gm44`) vẫn giữ tên, vì phiên cũ đã ghim vào chúng.
+- `public.schema_versions` giữ nguyên từng dòng, kể cả tên migration cũ trong cột `upstream_revision`.
 
-Numeric prefix duy nhất tăng dần: GM-06 giữ `0001`; task sau thêm `0002_<scope>.sql`
-trở lên theo lịch reviewer điều phối. Không dùng mã task làm migration version;
-không sửa file đã merge/applied vào môi trường dùng chung. Schema version tăng
-trong migration mới; contract/dataset version độc lập. Khi tạo migration mới,
-chạy upgrade có dữ liệu và integration tests cho task bị ảnh hưởng.
+## Kiểm tra
 
-`supabase/schema/gm06_helpers.sql` và `gm06_relations.sql` là bản nguồn dễ đọc
-được embedded trong 0001, không phải migration bổ sung. Không apply riêng các
-source đó. Sau bàn giao thay helper phải bằng migration mới.
+Cần Docker và `npm ci`:
 
-## Rollback
+```powershell
+python scripts/migration_baseline_check.py
+```
 
-[0001_core_schema.down.sql](../rollback/0001_core_schema.down.sql) nằm **ngoài**
-directory migrations, không được CLI apply khi start. Chỉ dùng trên disposable
-DB thử nghiệm, sau khi rollback downstream migrations. Nó xóa đúng bảng/trigger/
-helper của GM-06 và dữ liệu task, không CASCADE sang public tables ngoài scope.
-Role publisher là cluster-wide nên giữ NOLOGIN role; không drop role đang được DB
-khác dùng. Runner tự chứng minh unrelated table/row vẫn còn rồi reapply migration.
-Rollback dataset/published revision thực tế thuộc GM-08, khác rollback schema này.
-
-Sau kiểm thử, có thể dùng `npm run backend:stop` cho project local này. Runner
-không dừng các project/container khác.
-
-
-## GM-08 provenance parity fix
-
-0003_food_provenance_description.sql mở đúng khóa description đã có trong
-contract GM-04 food1.1.0 trên11ràng buộc field_sources_shape. Numeric prefix mới,
-không sửa0001 đã bàn giao; không đổi columns/wire version, schema identity0.1.0
-hoặc grants/status defaults. Existing nested FK vẫn kiểm description source UUID.
-Unknown keys/null/non-UUID/dangling source vẫn bị reject. Migration chạy atomic
-và validate các row đang có. Không dùng schema down để rollback dataset test.
-Kiểm thực tế trong [GM-08 real DB](../../docs/evidence/roadmap-v2/GM-08/real-db/README.md).
-
-
-## GM06.3 canonical storage — schema0.10.0
-
-[0032](0032_canonical_result_storage.sql) là migration tiến sau main0031, không sửa
-migration đã merge hoặc migrate/backfill phiên v2/v3/v4. Bổ sung storage private cho kết quả/podium cố định,
-history2–20/no-consensus, preference account/room và quan sát giá nullable. Không có
-public API hoặc writer v4 dùng model này; `dish_v4_private` vẫn là authority của API.
-0.10.0 không thay runtime ledger0.9.0/0.9.1/0.9.2.
-[Mapping/upgrade/rollback](../../docs/data/GM06_CANONICAL_STORAGE.md)
-và [handoff](../../docs/evidence/roadmap-v2/GM-06/canonical-storage/HANDOFF.md) nêu ranh giới.
-
-Retention wrapper giữ body cleanup cũ theo rename, thêm hooks chỉ cho rows mới để
-registry/consent còn được history tham chiếu sống qua cleanup. Trí/GM17 review trước
-tích hợp. Runner `python3 scripts/gm06_canonical_check.py` chạy fresh/populated upgrade,
-constraints/privacy/cleanup/receipt race/rollback trên DB QA có marker, không thay app DB.
-Down0032 nằm ngoài migrations, từ chối storage mới còn dữ liệu; operational rollback
-phải tắt future writer và giữ dữ liệu đến khi có backup/reconcile được review.
+Kết quả đúng là `RESULT: identical`. Script chỉ so 0001–0014 với bộ lưu trữ, nên vẫn đúng khi đã có
+migration mới hơn; workflow `migration-baseline.yml` chạy nó trên CI.

@@ -116,13 +116,27 @@ export function useJoinRoomEntry({ repository, preview, initialCode = '', initia
       if (disabled) return;
       clearPreview();
       if (qrScannerAdapter) {
-        // Ask for the camera right when the user opens the scanner; only a refusal shows the settings screen.
-        let perm = await qrScannerAdapter.getPermissionStatus();
-        if (perm === 'undetermined') perm = await qrScannerAdapter.requestPermission();
-        if (!mounted.current) return;
-        if (perm === 'denied' || perm === 'blocked') {
-          setCameraStatus('denied');
-          setCameraMessage('Bạn chưa cấp quyền truy cập camera để quét mã QR.');
+        try {
+          // Ask for the camera right when the user opens the scanner; distinguish unavailable hardware from refusal.
+          let perm = await qrScannerAdapter.getPermissionStatus();
+          if (perm === 'undetermined') perm = await qrScannerAdapter.requestPermission();
+          if (!mounted.current) return;
+          if (perm === 'unavailable') {
+            setCameraStatus('unavailable');
+            setCameraMessage('Camera không khả dụng trên thiết bị này. Bạn có thể nhập mã phòng bằng tay.');
+            setCamera(true);
+            return;
+          }
+          if (perm !== 'granted') {
+            setCameraStatus('denied');
+            setCameraMessage('Bạn chưa cấp quyền truy cập camera để quét mã QR.');
+            setCamera(true);
+            return;
+          }
+        } catch {
+          if (!mounted.current) return;
+          setCameraStatus('unavailable');
+          setCameraMessage('Không thể mở camera lúc này. Bạn có thể nhập mã phòng bằng tay.');
           setCamera(true);
           return;
         }

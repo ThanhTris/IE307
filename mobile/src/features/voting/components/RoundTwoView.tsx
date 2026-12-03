@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useState } from 'react';
+import { FlatList, Pressable, StyleSheet, View, type ListRenderItem } from 'react-native';
+import { Text } from '../../../shared/ui/forms/ScaledText';
 import type { PoolDish } from '../../../data/api';
 import { AppButton, AppIcon, SheetDialog, type Palette } from '../../../shared/ui';
 import type { FinalChoice } from '../hooks/useRoundTwoVoting';
@@ -17,7 +18,18 @@ export function RoundTwoView({ candidates, choices, cap, removed, locked, submit
   onChoose: (roundDishId: string, choice: FinalChoice) => void; onKeepAll: () => void; onSubmit: () => void; colors: Palette;
 }) {
   const [help, setHelp] = useState(false);
-  return <View style={styles.root}>
+  const keyExtractor = useCallback((dish: PoolDish) => dish.roundDishId, []);
+  const renderItem: ListRenderItem<PoolDish> = useCallback(({ item }) => (
+    <RoundTwoDishRow
+      dish={item}
+      choice={choices[item.roundDishId] ?? 'KEEP'}
+      locked={locked}
+      canRemove={removed < cap}
+      onChoose={onChoose}
+      colors={colors}
+    />
+  ), [cap, choices, colors, locked, onChoose, removed]);
+  return <View testID="round-two-screen" style={styles.root}>
     <RoundHeader title="Vòng 2" colors={colors}>
       <Pressable accessibilityRole="button" accessibilityLabel="Hướng dẫn" hitSlop={6} onPress={() => setHelp(true)}
         style={({ pressed }) => [styles.iconButton, { backgroundColor: pressed ? colors.soft : 'transparent' }]}>
@@ -36,14 +48,21 @@ export function RoundTwoView({ candidates, choices, cap, removed, locked, submit
       <View style={[styles.fill, { width: `${cap ? Math.min(1, removed / cap) * 100 : 0}%`, backgroundColor: colors.danger }]} />
     </View>
 
-    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.list}>
-      {candidates.map(dish => <RoundTwoDishRow key={dish.roundDishId} dish={dish} choice={choices[dish.roundDishId] ?? 'KEEP'} locked={locked}
-        canRemove={removed < cap} onChoose={onChoose} colors={colors} />)}
-    </ScrollView>
+    <FlatList
+      testID="round-two-list"
+      data={candidates}
+      keyExtractor={keyExtractor}
+      renderItem={renderItem}
+      initialNumToRender={10}
+      maxToRenderPerBatch={10}
+      windowSize={5}
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={styles.list}
+    />
 
     <View style={styles.footer}>
       {allRemoved ? <Text style={[styles.warn, { color: colors.danger }]}>Bạn đang loại hết. Nếu cả nhóm cùng loại hết, sẽ không chọn được món.</Text> : null}
-      <AppButton label={failed ? 'Thử lại' : 'Gửi phiếu'} loading={submitting} disabled={locked && !failed} onPress={onSubmit} colors={colors} />
+      <AppButton testID="round-two-submit-btn" label={failed ? 'Thử lại' : 'Gửi phiếu'} loading={submitting} disabled={locked && !failed} onPress={onSubmit} colors={colors} />
     </View>
 
     <SheetDialog visible={help} title="Cách chọn ở vòng 2" presentation="dialog" showHandle={false} closeLabel="Đã hiểu" onClose={() => setHelp(false)} colors={colors}>

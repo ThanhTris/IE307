@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BackHandler, Pressable, StyleSheet, Switch, Text, useWindowDimensions, View } from 'react-native';
+import { BackHandler, Pressable, StyleSheet, Switch, useWindowDimensions, View } from 'react-native';
+import { Text } from '../../../shared/ui/forms/ScaledText';
+import { recordLastFailure } from '../../../shared/errors/incident';
+import { httpStatusOf } from '../../../shared/errors/errorReport';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { AppButton, AppIcon, LoadingState, SheetDialog, StatusNotice, ApiFeatureFrame } from '../../../shared/ui';
 import { errorMessage } from '../../friends/screens/FriendsScreen';
@@ -20,11 +23,11 @@ function withTimeout<T extends { ok: boolean }>(task: Promise<T>, ms: number): P
   });
 }
 
-type Props = { repository: HistoryRepository; onNavigate: (path: string) => void; onHome: () => void };
+type Props = { repository: HistoryRepository; onNavigate: (path: string) => void; onHome: () => void; onAuthExpired?: () => void };
 type HistoryFilter = 'all' | 'decided' | 'no-consensus';
 type PendingAction = { kind: 'delete'; item: HistoryRow } | null;
 
-export function HistoryScreen({ repository, onNavigate, onHome }: Props) {
+export function HistoryScreen({ repository, onNavigate, onHome, onAuthExpired }: Props) {
   const { colors } = useShellTheme();
   const { fontScale } = useWindowDimensions();
   const largeText = fontScale >= 1.5;
@@ -37,6 +40,8 @@ export function HistoryScreen({ repository, onNavigate, onHome }: Props) {
   const [filter, setFilter] = useState<HistoryFilter>('all');
   const [selectedHistoryId, setSelectedHistoryId] = useState<string | null>(null);
   const [action, setAction] = useState<PendingAction>(null);
+  // The swiped row stays out until the confirm dialog is answered: true removes it, false slides it back.
+  const swipeAnswer = useRef<((deleted: boolean) => void) | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ text: string; tone: 'success' | 'error' } | null>(null);
   const lock = useRef(false);
@@ -66,6 +71,8 @@ export function HistoryScreen({ repository, onNavigate, onHome }: Props) {
     try {
       const result = await withTimeout(repository.fetch(), HISTORY_LOAD_TIMEOUT_MS);
       if (!result.ok) {
+        if (result.error.messageKey === 'AUTH_REQUIRED' && onAuthExpired) { onAuthExpired(); return; }
+        recordLastFailure({ errorCode: result.error.messageKey, httpStatus: httpStatusOf(result.error), screen: 'history', action: 'load', occurredAt: new Date().toISOString() });
         const cached = result.error.messageKey === 'NETWORK_ERROR' || result.error.messageKey === 'TIMEOUT'
           ? repository.cached() ?? await repository.cachedDurable().catch(() => undefined)
           : undefined;
@@ -86,6 +93,7 @@ export function HistoryScreen({ repository, onNavigate, onHome }: Props) {
         setStale(false);
       }
     } catch {
+      recordLastFailure({ errorCode: 'NETWORK_ERROR', screen: 'history', action: 'load', occurredAt: new Date().toISOString() });
       const cached = repository.cached() ?? await repository.cachedDurable().catch(() => undefined);
       if (cached) {
         setItems(cached.items.filter(item => item.scope === 'personal'));
@@ -102,7 +110,7 @@ export function HistoryScreen({ repository, onNavigate, onHome }: Props) {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [repository]);
+  }, [onAuthExpired, repository]);
 
   useEffect(() => {
     const timer = setTimeout(() => { void load(); }, 0);
@@ -120,25 +128,48 @@ export function HistoryScreen({ repository, onNavigate, onHome }: Props) {
     setConsentBusy(true);
     try {
       const result = await repository.updateConsent({ scope: 'personal', consent: next });
-      if (!result.ok) { toast?.show({ title: 'Chưa cập nhật được', message: errorMessage(result.error.messageKey), tone: 'error' }); return; }
+      if (!result.ok) {
+        if (result.error.messageKey === 'AUTH_REQUIRED' && onAuthExpired) { onAuthExpired(); return; }
+        recordLastFailure({ errorCode: result.error.messageKey, httpStatus: httpStatusOf(result.error), screen: 'history', action: 'update_consent', occurredAt: new Date().toISOString() });
+        toast?.show({ title: 'Chưa cập nhật được', message: errorMessage(result.error.messageKey), tone: 'error' });
+        return;
+      }
       setConsent(next);
       await load(true);
       toast?.show({ title: next ? 'Đã bật lưu lịch sử' : 'Đã tắt lưu lịch sử', message: next ? 'Các bữa chốt từ giờ sẽ được lưu 30 ngày.' : 'Các bữa chốt từ giờ sẽ không được lưu.', tone: 'success' });
     } catch {
+      recordLastFailure({ errorCode: 'NETWORK_ERROR', screen: 'history', action: 'update_consent', occurredAt: new Date().toISOString() });
       toast?.show({ title: 'Chưa cập nhật được', message: 'Không kết nối được máy chủ.', tone: 'error' });
     } finally {
       setConsentBusy(false);
     }
   };
 
+  const answerSwipe = (deleted: boolean) => {
+    swipeAnswer.current?.(deleted);
+    swipeAnswer.current = null;
+  };
+  const askDelete = (item: HistoryRow) => new Promise<boolean>(resolve => {
+    answerSwipe(false);
+    swipeAnswer.current = resolve;
+    setAction({ kind: 'delete', item });
+  });
+  const closeConfirm = () => {
+    if (busy) return;
+    setAction(null);
+    answerSwipe(false);
+  };
+
   const confirm = async () => {
     if (!action) return;
     const pending = action.item;
     setAction(null);
-    await removeItem(pending);
+    const answer = swipeAnswer.current;
+    swipeAnswer.current = null;
+    answer?.(await removeItem(pending));
   };
 
-  /** Deletes one entry (swipe, or the confirmed button on the detail). */
+  /** Deletes one entry, after the confirm dialog (from a swipe or from the detail). */
   const removeItem = async (item: HistoryRow): Promise<boolean> => {
     if (lock.current) return false;
     lock.current = true;
@@ -146,7 +177,12 @@ export function HistoryScreen({ repository, onNavigate, onHome }: Props) {
     setMessage(null);
     try {
       const result = await repository.delete(historyIdOf(item));
-      if (!result.ok) { setMessage({ text: errorMessage(result.error.messageKey), tone: 'error' }); return false; }
+      if (!result.ok) {
+        if (result.error.messageKey === 'AUTH_REQUIRED' && onAuthExpired) { onAuthExpired(); return false; }
+        recordLastFailure({ errorCode: result.error.messageKey, httpStatus: httpStatusOf(result.error), screen: 'history', action: 'delete_history', occurredAt: new Date().toISOString() });
+        setMessage({ text: errorMessage(result.error.messageKey), tone: 'error' });
+        return false;
+      }
       repository.invalidate();
       setFetchedAt('');
       setSelectedHistoryId(null);
@@ -154,6 +190,7 @@ export function HistoryScreen({ repository, onNavigate, onHome }: Props) {
       await load(true);
       return true;
     } catch {
+      recordLastFailure({ errorCode: 'NETWORK_ERROR', screen: 'history', action: 'delete_history', occurredAt: new Date().toISOString() });
       setMessage({ text: 'Chưa rõ máy chủ đã nhận thao tác hay chưa. Tải lại lịch sử để kiểm tra trạng thái.', tone: 'error' });
       await load(true);
       return false;
@@ -189,10 +226,13 @@ export function HistoryScreen({ repository, onNavigate, onHome }: Props) {
           <Switch accessibilityLabel="Lưu lịch sử bữa ăn" value={consent} disabled={consentBusy} onValueChange={value => { void toggleConsent(value); }} trackColor={{ false: colors.line, true: colors.primary }} />
         </View> : null}
 
-        {stale && fetchedAt ? <>
-          <ToastNotice title="Đang ngoại tuyến" message={`Dữ liệu lưu lúc ${new Date(fetchedAt).toLocaleString()} · có thể đã cũ`} tone="warning" />
-          <AppButton label="Thử lại" variant="quiet" onPress={() => { void load(true); }} disabled={refreshing || busy} loading={refreshing} colors={colors} />
-        </> : null}
+        {stale && fetchedAt ? <ToastNotice
+          title="Đang ngoại tuyến"
+          message={`Dữ liệu lưu lúc ${formatHistoryDate(fetchedAt)} · có thể đã cũ`}
+          tone="warning"
+          actionLabel={refreshing || busy ? undefined : 'Thử lại'}
+          onAction={() => { void load(true); }}
+        /> : null}
         {loading ? <LoadingState label="Đang tải lịch sử" colors={colors} /> : null}
         {!loading && error && !stale ? <StatusNotice title="Chưa tải được lịch sử" message={errorMessage(error)} tone="error" actionLabel="Thử lại" onAction={() => { void load(true); }} colors={colors} /> : null}
 
@@ -207,7 +247,7 @@ export function HistoryScreen({ repository, onNavigate, onHome }: Props) {
             <Text style={[styles.emptyBody, { color: colors.muted }]}>{filter === 'all' ? (consent === false ? 'Bật Lưu lịch sử ở trên để lưu các bữa sau.' : 'Bữa đã chốt sẽ hiện ở đây khi bật lưu lịch sử.') : 'Thử chọn bộ lọc khác.'}</Text>
             {filter === 'all'
               ? <AppButton label="Tạo phòng" onPress={() => onNavigate('/room/create')} colors={colors} />
-              : <AppButton label="Xem tất cả" variant="secondary" onPress={() => setFilter('all')} colors={colors} />}
+              : <AppButton label="Xem tất cả" variant="text" onPress={() => setFilter('all')} colors={colors} />}
           </View> : groupHistory(visibleItems).map(group => <View key={group.key} style={styles.section}>
             <Text accessibilityRole="header" style={[styles.sectionTitle, { color: colors.text }]}>{group.label}</Text>
             {group.items.map(item => {
@@ -218,18 +258,20 @@ export function HistoryScreen({ repository, onNavigate, onHome }: Props) {
             const score = scored?.topDishes.find(entry => entry.isWinner)?.score;
             const winner = canonical && item.result.status === 'DECIDED' ? item.result.winner?.name : !canonical ? item.winnerName : undefined;
             const isLegacy = canonical && item.result.status === 'DECIDED' && !scored;
+            const winnerImage = scored?.topDishes.find(entry => entry.isWinner)?.dish.artwork?.uri;
             return <HistoryCard key={historyIdOf(item)} title={decided ? winner ?? historyTitle(item) : 'Chưa chốt món'} meta={historyCardMetadata(item, date)} decided={decided}
+              imageUri={winnerImage}
               ranks={scored && scored.topDishes.length > 1 ? podiumOrder(scored.topDishes).map((entry, index) => `${index + 1}. ${entry.dish.name} · ${entry.score} điểm`) : []}
               footer={score !== undefined ? `${score} điểm` : isLegacy ? 'Kết quả cũ' : !decided ? 'Cả nhóm chưa chọn được món' : 'Đã chốt'} winnerLabel={decided ? 'Món được chọn' : undefined}
-              largeText={largeText} disabled={busy} onOpen={canonical ? () => setSelectedHistoryId(item.historyId) : undefined} onDelete={() => removeItem(item)} colors={colors} />;
+              largeText={largeText} disabled={busy} onOpen={canonical ? () => setSelectedHistoryId(item.historyId) : undefined} onDelete={() => askDelete(item)} colors={colors} />;
           })}</View>)}
         </View> : null}
 
         {message ? <ToastNotice title={message.tone === 'success' ? 'Đã xóa' : 'Chưa xóa được'} message={message.text} tone={message.tone} /> : null}
       </View>
 
-      <SheetDialog visible={action !== null} title="Xóa mục lịch sử?" onClose={() => { if (!busy) setAction(null); }} colors={colors}>
-        {action ? <Text style={[styles.caption, { color: colors.text }]}>{`Gửi yêu cầu xóa mục “${historyTitle(action.item)}”. Máy chủ sẽ áp dụng quyền sở hữu và quyền nhóm.`}</Text> : null}
+      <SheetDialog visible={action !== null} title="Xóa mục lịch sử?" onClose={closeConfirm} colors={colors}>
+        {action ? <Text style={[styles.caption, { color: colors.text }]}>{`Xóa mục “${historyTitle(action.item)}” khỏi lịch sử bữa ăn cá nhân của bạn?`}</Text> : null}
         {action ? <AppButton label="Xác nhận xóa" variant="danger" onPress={() => void confirm()} loading={busy} colors={colors} /> : null}
       </SheetDialog>
     </ApiFeatureFrame>
@@ -243,7 +285,7 @@ function FilterButton({ title, value, selected, onSelect, largeText, colors }: {
 }) {
   const active = selected === value;
   return <Pressable accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={() => onSelect(value)} style={[styles.filterButton, largeText && styles.filterButtonLarge, active && { backgroundColor: colors.surface }]}>
-    <Text style={[styles.filterText, { color: active ? colors.text : colors.muted }]}>{title}</Text>
+    <Text style={[styles.filterText, largeText && styles.filterTextLarge, { color: active ? colors.text : colors.muted }]}>{title}</Text>
   </Pressable>;
 }
 
@@ -311,7 +353,9 @@ function InfoRow({ icon, label, value, colors, last }: { icon: Parameters<typeof
 
 function formatHistoryDate(value: string): string {
   const timestamp = Date.parse(value);
-  return Number.isFinite(timestamp) ? new Date(timestamp).toLocaleString() : 'Không rõ';
+  return Number.isFinite(timestamp)
+    ? new Date(timestamp).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false })
+    : 'Không rõ';
 }
 
 function rowDate(item: HistoryRow): string {
@@ -390,7 +434,9 @@ const styles = StyleSheet.create({
   filtersLarge: { flexDirection: 'column', alignItems: 'stretch' },
   filterButton: { flex: 1, minHeight: 38, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   filterButtonLarge: { flex: 0, alignItems: 'flex-start', paddingHorizontal: 12, paddingVertical: 6 },
-  filterText: { fontFamily: 'InterMedium', fontSize: 13, lineHeight: 20 },
+  // Full width: Android measures the custom font too narrow and would wrap "Đã chốt" onto a hidden second line.
+  filterText: { alignSelf: 'stretch', textAlign: 'center', fontFamily: 'InterMedium', fontSize: 13, lineHeight: 20 },
+  filterTextLarge: { textAlign: 'left' },
   section: { gap: 12 },
   sectionTop: { minHeight: 28, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   sectionTitle: { fontFamily: 'InterSemiBold', fontSize: 18, lineHeight: 26 },

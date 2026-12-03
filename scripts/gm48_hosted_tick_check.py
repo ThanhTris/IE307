@@ -11,7 +11,7 @@ from gm40_manifest_check import AuthRest, ManifestQAContainerDB, command, load_m
 
 
 ROOT = Path(__file__).resolve().parents[1]
-UP = ROOT / 'supabase/migrations/0065_gm48_hosted_tick_schedule.sql'
+UP = ROOT / 'supabase/archive/migrations-2026-11/0065_gm48_hosted_tick_schedule.sql'
 DOWN = ROOT / 'supabase/rollback/0065_gm48_hosted_tick_schedule.down.sql'
 JOBS = "jobname in ('ie307-gm48-tick', 'ie307-gm48-prune')"
 

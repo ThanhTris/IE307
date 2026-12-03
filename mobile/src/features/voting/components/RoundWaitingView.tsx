@@ -1,4 +1,5 @@
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { Text } from '../../../shared/ui/forms/ScaledText';
 import { AppButton, AppIcon, WaitingSummary, type Palette } from '../../../shared/ui';
 import { CountdownRing } from './CountdownRing';
 import { CONTAINER_GUTTER, CONTAINER_STYLE } from '../../../shared/ui/layout/ScreenContainer';
@@ -9,7 +10,7 @@ export function RoundWaitingView({ pending, waiting, needsRoundTwo, countdown, a
   acknowledged: number; total: number; isHost: boolean; canFinish: boolean;
   onFinish?: () => void; onRoundTwo?: () => void; colors: Palette;
 }) {
-  return <View style={styles.root}>
+  return <View testID="round-waiting-screen" style={styles.root}>
     {waiting && !pending
       ? <CountdownRing seconds={countdown ?? null} colors={colors} />
       : <View style={[styles.badge, { backgroundColor: colors.warm }]}>
@@ -30,9 +31,9 @@ export function RoundWaitingView({ pending, waiting, needsRoundTwo, countdown, a
         <WaitingSummary acknowledged={acknowledged} total={total}
           statusLabel={`${acknowledged}/${total} thành viên đã gửi phiếu`} colors={colors} />
       </View>
-      {isHost && onFinish ? <AppButton label={canFinish ? 'Chốt ngay' : `Chốt ngay (${acknowledged}/${total})`} disabled={!canFinish} onPress={onFinish} colors={colors} style={styles.button} /> : null}
+      {isHost && onFinish ? <AppButton testID="round-waiting-finish-btn" label={canFinish ? 'Chốt ngay' : `Chốt ngay (${acknowledged}/${total})`} disabled={!canFinish} onPress={onFinish} colors={colors} style={styles.button} /> : null}
     </> : null}
-    {needsRoundTwo && !waiting && onRoundTwo ? <AppButton label="Vào vòng 2" onPress={onRoundTwo} colors={colors} style={styles.button} /> : null}
+    {needsRoundTwo && !waiting && onRoundTwo ? <AppButton testID="round-waiting-round2-btn" label="Vào vòng 2" onPress={onRoundTwo} colors={colors} style={styles.button} /> : null}
   </View>;
 }
 

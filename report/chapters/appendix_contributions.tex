@@ -1,0 +1,44 @@
+% =========================================================================
+% PHỤ LỤC A: BẢNG PHÂN CÔNG CÔNG VIỆC VÀ ĐÓNG GÓP THÀNH VIÊN
+% Phụ trách tổng hợp: Minh Tuấn (@mtuan2491) — Task GM-70 (Trí duyệt ở GM-71)
+% Nguồn đối chiếu chính xác:
+%   - docs/project/TEAM_AND_RESPONSIBILITIES.md
+%   - tasks/backlog/MASTER_BACKLOG.md & GitHub Project #2
+% =========================================================================
+\chapter{Bảng phân công công việc}
+\label{app:contributions}
+
+Dự án được quản lý tập trung trên GitHub Issues và GitHub Project \#2 theo quy tắc \textit{1 Task = 1 Pull Request} kèm cổng kiểm tra tự động (\texttt{validate\_repository.py}, \texttt{task\_readiness.py}) và nghiệm thu chéo trên thiết bị. Bảng~\ref{tab:team-contributions} tổng hợp phân công nhiệm vụ xuyên suốt từ giai đoạn xây dựng ứng dụng đến giai đoạn hoàn thiện hồ sơ báo cáo cuối kỳ.
+
+\begin{table}[H]
+\centering
+\caption{Bảng phân công công việc của các thành viên trong nhóm}
+\label{tab:team-contributions}
+\footnotesize
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.2cm}}
+\toprule
+\textbf{Thành viên (MSSV)} & \textbf{Tài khoản GitHub} & \textbf{Phạm vi công việc đảm nhận (Mã nguồn, Kiểm thử \& Báo cáo)} & \textbf{Mức độ hoàn thành} \\
+\midrule
+Trí \newline \textit{(Nhóm trưởng)} & \texttt{@ThanhTris} &
+Kiến trúc tổng thể và điều phối lộ trình (\texttt{GM-01..03}); Backend xác thực khách, RLS, vòng đời phòng, bạn bè, hộp thư Realtime, xóa tài khoản, dựng Supabase hosted (\texttt{GM-16, 17, 19, 22, 23, 42..46, 49, 52}); đặc tả bộ test case (\texttt{GM-55}), UI báo lỗi (\texttt{GM-65}); đóng gói bản dựng Android (\texttt{GM-59, 61}); rà soát toàn bộ PR và biên tập tổng hợp báo cáo PDF/gói nộp cuối kỳ (\texttt{GM-71}). & 100\% \\
+\midrule
+Trang & \texttt{@rosy179} &
+Hợp đồng API \& client (\texttt{GM-07}); thiết kế giao diện bình chọn 2 vòng \& bàn giao Figma (\texttt{GM-12, 39}); tích hợp toàn bộ luồng UI--API tạo phòng, phòng chờ, bình chọn, kết quả Top 3, QR/deep link/Google Places, cấu hình build Android và phủ test tự động (\texttt{GM-24..27, 30, 54, 56, 57}); biên soạn Chương 3 kiến trúc tổng thể \& Mobile Client (\texttt{GM-68}). & 100\% \\
+\midrule
+Tâm & \texttt{@HoaiTam} &
+Thiết kế schema cơ sở dữ liệu \& quy trình nhập liệu (\texttt{GM-06, 08}); API lọc món khả thi và lịch sử/consent (\texttt{GM-18, 21}); biên tập mô tả, bản quyền hình ảnh 253 món và phát hành catalogue môi trường hosted (\texttt{GM-47, 51}); cấu hình lịch tự động \texttt{pg\_cron} (\texttt{GM-48}); biên soạn Chương 3 Backend, Database \& Phân quyền (\texttt{GM-67}). & 100\% \\
+\midrule
+Phạm Hoàng Vinh & \texttt{@Vinh5905} &
+Từ điển dữ liệu, chuẩn hóa danh mục món đa nhãn và độ phủ theo bữa (\texttt{GM-04, 40, 41}); cài đặt engine quyết định đồng thuận 2 vòng và API nộp phiếu/chốt kết quả (\texttt{GM-15, 20}); kiểm thử hồi quy API/data/race, QA Android, Maestro E2E và chạy bộ test release candidate (\texttt{GM-32, 33, 58, 63}); biên soạn Chương 4 Kết quả -- Thảo luận \& dựng video DEMO (\texttt{GM-69}). & 100\% \\
+\midrule
+Trung & \texttt{@TrungNQ2645} &
+Hệ thống token/component theo Figma, giao diện phòng chờ, bạn bè, hộp thư, lịch sử (\texttt{GM-05, 11, 14}); tích hợp UI--API xã hội, quyền thông báo và lưu trữ ngoại tuyến \texttt{DurableOutbox} (\texttt{GM-28, 29, 31}); chính sách quyền riêng tư \& tích hợp Sentry Error Boundary (\texttt{GM-50, 62}); biên soạn Chương 1 Mở đầu \& Chương 2 Công nghệ liên quan (\texttt{GM-66}). & 100\% \\
+\midrule
+Tuấn & \texttt{@mtuan2491} &
+Giao diện Trang chủ, tạo/tham gia phòng, thiết lập ngữ cảnh/khẩu vị và màn kết quả Top 3 (\texttt{GM-09, 10, 13}); tích hợp tài khoản Email/OTP, hồ sơ, khôi phục mật khẩu và luồng xóa tài khoản trong app (\texttt{GM-35, 53}); tối ưu hiệu năng ảo hóa danh sách \& ảnh \texttt{expo-image} (\texttt{GM-64}); biên soạn Chương 5 Kết luận, Phụ lục phân công \& thiết kế slide thuyết trình PPTX (\texttt{GM-70}). & 100\% \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% TODO (@mtuan2491 - GM-70): Đối chiếu lần cuối số lượng PR/commit đóng góp thực tế của từng thành viên
+% trước khi Trí ký xác nhận và biên dịch bản PDF nộp cuối kỳ ở GM-71.
