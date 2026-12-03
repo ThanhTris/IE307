@@ -87,7 +87,7 @@ export function ProfileScreen({ user, account, historySettings, canDeleteAccount
         ? <ProfileSettings history={historySettings} onTutorial={() => onNavigate('/tutorial')} />
         : <ProfileSettings onTutorial={() => onNavigate('/tutorial')} />}
     </>}
-    <ProfileLegalLinks onOpenImageCredits={() => onNavigate('/image-credits')} />
+    <ProfileLegalLinks />
     {!guest ? <View style={rowGroupStyle}>
       <Pressable accessibilityRole="button" accessibilityLabel="Đăng xuất" onPress={() => setConfirmLogout(true)} style={styles.row}>
         <AppIcon name="logout" size={20} color={colors.text} />

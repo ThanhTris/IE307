@@ -171,7 +171,7 @@ Nguồn hợp lệ là trang công khai truy cập lại được: menu quán (�
 ## 9. Quyết định của Trí (2026-11-23)
 
 - **Lưu trữ ảnh: đã chốt.** Bucket công khai trên Supabase Storage của từng môi trường. Trí thiết lập bucket qua GM-52 (staging và production); Tâm bàn giao tệp ảnh và gắn `url` theo UUID món. Khoảng 250 ảnh × 200 KB ≈ 50 MB, nằm trong gói miễn phí. Không trỏ thẳng ảnh Wikimedia vì có thể đổi hoặc chặn. Mỗi món có ảnh hoặc ảnh minh họa theo mục 5, đủ chất lượng, kèm một bản nhỏ cho danh sách (GM-47, GM-64).
-- **Hiển thị ghi công trong app: đã chốt.** Thêm màn "Nguồn ảnh" trong Hồ sơ liệt kê tên món, tác giả, license và nguồn của mọi ảnh; giữ ghi công sẵn có ở màn món thắng (WinnerCelebration). Người làm: Tuấn, trong [GM-64](../../tasks/backlog/GM-64.md). Không hiện ghi công trên thẻ bầu chọn.
+- **Hiển thị ghi công trong app: đổi 2026-12-03.** Quyết định 2026-11-23 thêm màn "Nguồn ảnh" trong Hồ sơ đã bị Trí bỏ (C10 ngày 30/11, xóa màn ngày 03/12). App giữ ghi công ở màn món thắng (WinnerCelebration); không hiện ghi công trên thẻ bầu chọn. Danh sách tác giả, license và nguồn của mọi ảnh vẫn giữ trong dữ liệu catalogue (GM-47).
 - **Phân việc ảnh:** Tâm giữ danh sách món thiếu ảnh và kiểm ảnh đúng món, tác giả, license; việc tìm hoặc chụp chia theo 6 lô bàn giao của Vinh trong `data-preparation/editorial/release-v1/`. Món không tìm được ảnh chụp hợp lệ thì dùng ảnh minh họa theo nhóm và báo Trí danh sách (thay cách xử lý "chụp riêng hay bỏ món" trước đây, quyết định 2026-11-26); không dùng ảnh không rõ license.
 
 ## 10. AI agent không được làm

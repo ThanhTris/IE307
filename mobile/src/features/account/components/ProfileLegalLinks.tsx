@@ -11,7 +11,7 @@ const legalLinks = [
   { label: 'Hỗ trợ', url: 'https://thanhtris.github.io/IE307/support/' },
 ];
 
-export function ProfileLegalLinks({ onOpenImageCredits }: { onOpenImageCredits?: () => void } = {}) {
+export function ProfileLegalLinks() {
   const { colors } = useShellTheme();
   const [failed, setFailed] = useState(false);
   const version = Constants.expoConfig?.version;
@@ -29,13 +29,6 @@ export function ProfileLegalLinks({ onOpenImageCredits }: { onOpenImageCredits?:
         <Text style={[styles.label, typography.body, { color: colors.text }]}>{link.label}</Text>
         <Text accessible={false} style={{ color: colors.muted }}>↗</Text>
       </Pressable>)}
-      {onOpenImageCredits ? (
-        <Pressable accessibilityRole="button" accessibilityLabel="Nguồn ảnh món ăn" testID="profile-image-credits-row"
-          onPress={onOpenImageCredits} style={[styles.row, { borderBottomColor: colors.line }]}>
-          <Text style={[styles.label, typography.body, { color: colors.text }]}>Nguồn ảnh món ăn</Text>
-          <Text accessible={false} style={{ color: colors.muted }}>›</Text>
-        </Pressable>
-      ) : null}
       <View style={styles.version}>
         <Text style={[typography.body, { color: colors.muted }]}>Phiên bản {version ?? 'chưa xác định'}</Text>
       </View>

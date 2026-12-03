@@ -8,7 +8,7 @@
 | Hạng mục | Lệnh | Kết quả | Ghi chú |
 | --- | --- | --- | --- |
 | Expo dependency compatibility | `cd mobile && npm run check:expo` | Pass | `expo-image` tương thích Expo SDK 58 |
-| Unit & Component Jest (`GM-64`) | `cd mobile && npx jest --runInBand tests/component/dishListVirtualization.test.tsx tests/component/profileScreen.test.tsx` | Pass | Ảo hóa 253 món, memo hàng, `DishImage` cache/fallback, nút mở Nguồn ảnh ở Hồ sơ |
+| Unit & Component Jest (`GM-64`) | `cd mobile && npx jest --runInBand tests/component/dishListVirtualization.test.tsx tests/component/profileScreen.test.tsx` | Pass | Ảo hóa Vòng 2, `DishImage` cache/fallback (màn Nguồn ảnh đã xóa 2026-12-03) |
 | TypeScript / Lint / Architecture / Full Jest | `cd mobile && npm run typecheck && npm run lint && npm run check:architecture && npx jest --maxWorkers=2` | Pass | 0 lỗi TS/ESLint, Architecture OK, 120/120 suite Jest active (1.670/1.670 test; `liveDishResultScreen.test.tsx` chạy lại riêng đạt 28/28) |
 
 ## Kiểm thiết bị / Runtime chưa chạy (chặn chuyển `Done`)
