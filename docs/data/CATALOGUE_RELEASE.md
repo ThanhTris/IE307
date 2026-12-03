@@ -10,6 +10,39 @@ GM-40/41/47 vẫn qua lệnh QA hiện có, với `test_only=true`. Hosted dùng
 | Staging | `cijknqhnmzdsturkzyiz` | Bucket `dish-images` staging, cần receipt cho 506 object |
 | Production | `ijkuoizconywuddokdhh` | Bucket `dish-images` production, cần receipt riêng cho 506 object |
 
+## Một lệnh: xóa hosted và nạp lại từ repo (Trí chốt 2026-12-03)
+
+Repo là nguồn gốc dữ liệu món. Người dùng, phòng, bạn bè, lịch sử không có trong repo
+và không được nạp lại. Nguồn gồm:
+
+- `data-preparation/editorial/gm47-release/*.json`: dữ kiện, mô tả, ảnh của 253 món.
+- `data-preparation/editorial/gm47-release/{images,thumbnails,ai-images}/`: 506 WebP
+  đặt đúng như key Storage (`images/` nằm ở gốc bucket), kèm `ATTRIBUTION.md`.
+- `supabase/seed/catalogue/hosted/{staging,production}/`: bản phát hành đã dựng.
+  Hai đích chỉ khác URL ảnh, nên mỗi đích có `dishes.json` và SHA riêng.
+
+Cần Node, Python 3 và `npx supabase login` trên máy chạy. Không cần mật khẩu DB:
+CLI dùng đăng nhập để chạy SQL và lấy khóa service khi tải ảnh (khóa không được in).
+
+```powershell
+npm run catalogue:check
+```
+
+```powershell
+npm run catalogue:push -- --target staging --confirm-project cijknqhnmzdsturkzyiz --reset --apply
+```
+
+- Bỏ `--apply` để chạy thử, chỉ in các bước.
+- `--reset` xóa toàn bộ database hosted (mọi tài khoản, phòng, lịch sử) rồi áp lại
+  `supabase/migrations`, sau đó deploy lại `delete-account`. Không có `--reset` thì chỉ
+  tải ảnh và nạp catalogue (lặp lại an toàn).
+- Lệnh tải 506 ảnh (ghi đè), đọc lại qua URL công khai để so SHA, dựng bundle và so
+  từng byte với bản trong repo, nạp `test_only=false`, rồi đọc lại.
+- Production: `--target production --confirm-project ijkuoizconywuddokdhh`.
+- Sửa dữ liệu món hoặc ảnh thì chạy `npm run catalogue:build` và commit kết quả.
+
+Các mục bên dưới là quy trình từng bước của GM-51, giữ để đối chiếu.
+
 ## Dựng và kiểm release
 
 Các lệnh chạy từ thư mục repo với Python 3. Sau khi tải ảnh lên đúng bucket,

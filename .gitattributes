@@ -23,3 +23,6 @@ tests/fixtures/**/*.csv -text whitespace=cr-at-eol
 supabase/migrations/*.sql text eol=lf
 # Archived migrations stay byte-identical too, so historical checks compare the same function bodies on Windows.
 supabase/archive/**/*.sql text eol=lf
+
+# Dish images are byte-pinned by SHA-256 (GM-47/GM-51).
+*.webp binary

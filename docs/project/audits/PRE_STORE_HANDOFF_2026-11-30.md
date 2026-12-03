@@ -46,8 +46,8 @@ Cổng kiểm: trong `mobile/` chạy `npm run check`; ở gốc chạy `python 
 | V13, ảnh AI trên thẻ | Thẻ bình chọn cắt mất chữ AI. Có thêm nhãn không? | Nhãn nhỏ "Ảnh AI" |
 | B04, B05 | Sửa trước khi nộp? | Sửa cả hai |
 | V09 | Lưu nháp thẻ chưa gửi khi ép dừng app? | Lưu vào outbox cục bộ |
-| D07 (**Cao**, GM-47/GM-51, Tâm) | Ai tải 234 file ảnh lên Storage và dựng bundle cuối? | Tâm làm, Trí duyệt |
-| D08 (**Cao**) | Sửa schema `test_only` hay sửa spec §8? | Cần Trí chọn |
+| D07 (**Cao**, GM-47/GM-51) | Ai tải 234 file ảnh lên Storage và dựng bundle cuối? | Đã chốt 03/12: 506 ảnh commit trong repo, `npm run catalogue:push` tải và nạp (xem `docs/data/CATALOGUE_RELEASE.md`) |
+| D08 (**Cao**) | Sửa schema `test_only` hay sửa spec §8? | Đã chốt 03/12: sửa schema (`0017`, `0018` của PR #209) và nạp bằng importer GM-51 với `test_only=false` |
 | GM-50 (V04, B06) | Cập nhật chính sách và Data safety | Làm sau khi chốt B06 |
 | Reset hosted, B03 (**Cao**) | Đã chọn reset, nhưng phải liệt kê dữ liệu rồi hỏi lại ngay trước khi làm | Sau đó kiểm job pg_cron `ie307-gm48-tick` |
 | Key Google | Tách ba key? | Tách, giới hạn theo gói Android |
@@ -63,7 +63,7 @@ Cổng kiểm: trong `mobile/` chạy `npm run check`; ở gốc chạy `python 
 - **PR mở #209, #216:** chưa chỉnh theo migration mới, chưa comment.
 - **Tài liệu lệch quyết định:** AGENTS.md và TC-VOTE1-005 còn đòi nút thay thao tác quẹt; frame Figma 622:8962 chưa có
   nút xin vị trí; chưa báo Tâm việc đổi chữ ghi công ảnh AI.
-- **Ghi công ảnh CC BY, CC BY-SA:** app chưa đáp ứng vì Trí quyết không làm màn ghi công.
+- **Ghi công ảnh CC BY, CC BY-SA:** app chỉ ghi công ở màn món thắng; Trí bỏ màn ghi công (C10, xóa màn 03/12). Danh sách đầy đủ nằm trong `data-preparation/editorial/gm47-release/ATTRIBUTION.md`.
 
 ### Mã chưa gộp
 

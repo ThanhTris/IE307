@@ -154,7 +154,7 @@ Nguồn hợp lệ là trang công khai truy cập lại được: menu quán (�
 - Bundle mới dùng version mới (đề xuất `1.3.0`) đặt ở thư mục mới, ví dụ `supabase/seed/catalogue/release-v1/`, có manifest và SHA-256 như GM-41.
 - Giữ UUID của 72 món hiện có. Món mới sinh UUID theo cùng công thức GM-41 (`stable_id('dish', 'gm41:' + registryKey)`); đổi tên hiển thị thì giữ `registryKey`.
 - CSV biên tập của đợt mới thêm vào `data-preparation/editorial/`, mỗi dòng một quan sát có `sourceRef`.
-- Ảnh không commit vào git, trừ ảnh minh họa theo nhóm và ảnh AI trong `data-preparation/editorial/gm47-release/ai-images/` (Trí chốt 2026-11-29, để repo giữ đúng tệp đã duyệt). Lưu trữ cho app theo mục 9.
+- **Đổi 2026-12-03 (Trí chốt):** 506 ảnh của bản phát hành được commit trong `data-preparation/editorial/gm47-release/` (`images/`, `thumbnails/`, `ai-images/`), đặt đúng như key trên Storage, kèm `ATTRIBUTION.md` sinh tự động. Repo là nguồn gốc dữ liệu món; `python scripts/catalogue_hosted.py push` tải ảnh và dữ liệu lên Supabase (xem [CATALOGUE_RELEASE](CATALOGUE_RELEASE.md)). Quy tắc cũ (không commit ảnh chụp, 2026-11-29) hết hiệu lực. Lưu trữ cho app theo mục 9.
 
 ## 8. Điều kiện xong
 

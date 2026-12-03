@@ -20,6 +20,9 @@
     "gm22:qa": "python scripts/gm22_admission_check.py",
     "gm22:bruno": "python scripts/gm22_admission_check.py --bruno",
     "gm22:stop": "python scripts/gm22_admission_check.py --cleanup",
+    "catalogue:check": "python scripts/catalogue_hosted.py check",
+    "catalogue:build": "python scripts/catalogue_hosted.py build",
+    "catalogue:push": "python scripts/catalogue_hosted.py push",
     "test": "node --test tests/backend-runner.test.mjs tests/backend-qa.test.mjs"
   },
   "devDependencies": { "supabase": "2.120.0" }

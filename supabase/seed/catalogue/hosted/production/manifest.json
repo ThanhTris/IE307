@@ -1,0 +1,57 @@
+{
+  "target": "production",
+  "projectRef": "ijkuoizconywuddokdhh",
+  "releaseId": "dish-catalogue-v1:1.5.1:gm18.2",
+  "schemaVersion": "1.1.0",
+  "schemaSha256": "d75fbf4db9ef89709d9266a9c5f4da0fd61941c0b8cf99d80d841bb8c1424d35",
+  "datasetVersion": "1.5.1",
+  "bundleSha256": "09e303681cec8822a4fba097ca3249d55c5181ef83667bae464ff00656265509",
+  "counts": {
+    "dishes": 253,
+    "taxonomy": 39,
+    "dataSources": 587,
+    "priceReferences": 352,
+    "fieldEvidence": 1269
+  },
+  "fixtureOnly": false,
+  "testOnly": false,
+  "usageScope": "production",
+  "upstreamVersion": "1.4.9",
+  "upstreamBundleSha256": "2198556b6a20d51ec3b9e69f6b08f8c80ff731a6f477c029d1cb517d19610283",
+  "storageReceiptSha256": "086b9d6c61652a802158d297c491f421baf8c4bcfaf747ad778ac6947a79bfb3",
+  "storageObjectCount": 506,
+  "descriptionRights": {
+    "basis": "team_authored_fact_reference",
+    "references": 188,
+    "dishes": 253
+  },
+  "coverage": {
+    "breakfast": {
+      "dishes": 68,
+      "withDescription": 68,
+      "withArtwork": 68,
+      "preparedArtwork": 54
+    },
+    "lunch": {
+      "dishes": 100,
+      "withDescription": 100,
+      "withArtwork": 100,
+      "preparedArtwork": 71
+    },
+    "dinner": {
+      "dishes": 72,
+      "withDescription": 72,
+      "withArtwork": 72,
+      "preparedArtwork": 48
+    },
+    "snack": {
+      "dishes": 114,
+      "withDescription": 114,
+      "withArtwork": 114,
+      "preparedArtwork": 84
+    }
+  },
+  "photos": 174,
+  "aiImages": 79,
+  "illustrations": 0
+}

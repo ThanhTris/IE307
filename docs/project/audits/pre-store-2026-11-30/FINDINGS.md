@@ -16,7 +16,7 @@ Trạng thái: `mở` · `đã sửa <commit>` · `chờ Trí`.
 | C07 | FE | Cùng chế độ: dòng lời mời trong hộp thư mất tên người mời, nút "Vào phòng" tràn ra ngoài. | a11y | đã sửa `2f6bb988` (G11) |
 | C08 | FE | Bộ lọc lịch sử "Đã chốt" bị cắt còn "Đã" ngay ở cỡ chữ thường. | Phase D | đã sửa `054ccf07` (G05) |
 | C09 | FE | Thẻ bình chọn không có nút thay thao tác quẹt (AGENTS và VOTE1-001 yêu cầu). | Phase D | không làm (Trí quyết 30/11) |
-| C10 | Data/FE | Thẻ bình chọn không ghi nguồn ảnh và app không có màn ghi công. | Phase D | không làm (Trí quyết 30/11) |
+| C10 | Data/FE | Thẻ bình chọn không ghi nguồn ảnh và app không có màn ghi công. | Phase D | không làm (Trí quyết 30/11); màn "Nguồn ảnh" AI khác thêm ở `5f7f48bd` đã xóa 03/12 theo Trí |
 | C11 | FE | Màn kết quả tạo adapter vị trí không truyền `expo-location`, nên trên máy thật không bao giờ lấy được tọa độ và "Quán ăn gần đây" không chạy. Từ chối quyền thì nút xin quyền, Google Maps, TikTok, YouTube bị khóa. Có từ trước; lộ ra khi chụp nút xin quyền. | H17 | đã sửa `918b589f` |
 
 ## Mức Vừa
@@ -102,8 +102,8 @@ Trạng thái: `mở` · `đã sửa <commit>` · `chờ Trí`.
 
 | ID | Mức | Phát hiện | Trạng thái |
 | --- | --- | --- | --- |
-| D07 | Cao | Chưa có bundle vừa đạt spec vừa triển khai được: 1.4.5 có URL Storage nhưng thiếu 38 ảnh lô 3 và 79 ảnh AI (117 món dùng ảnh minh họa nhóm). Cần tải 234 file lên Storage rồi dựng lại (GM-47/GM-51). | chờ Trí |
-| D08 | Cao | Catalogue không bỏ được `test_demo`: bảng có `CHECK (test_only)`, spec §8 yêu cầu bỏ trước khi phát hành. Cần chọn sửa schema hay sửa spec. | đã sửa: migration `0017_catalogue_allow_production_dataset.sql` bỏ `CHECK (test_only)`; `GM-51` sẽ dựng bundle production không còn `test_demo` |
+| D07 | Cao | Chưa có bundle vừa đạt spec vừa triển khai được: 1.4.5 có URL Storage nhưng thiếu 38 ảnh lô 3 và 79 ảnh AI (117 món dùng ảnh minh họa nhóm). Cần tải 234 file lên Storage rồi dựng lại (GM-47/GM-51). | đã chốt 03/12: 506 ảnh commit trong repo, `npm run catalogue:push` tải, kiểm SHA và nạp |
+| D08 | Cao | Catalogue không bỏ được `test_demo`: bảng có `CHECK (test_only)`, spec §8 yêu cầu bỏ trước khi phát hành. Cần chọn sửa schema hay sửa spec. | đã sửa (Trí chọn sửa schema 03/12): `0017` bỏ `CHECK (test_only)`, `0018` (PR #209) chỉ nhận release hosted có version; importer GM-51 ghi `test_only=false`, `usageScope=production` |
 | D09 | Vừa | 79 ảnh AI chưa khai công cụ và điều khoản (spec §5.3, §5.4); chỉ qua được nhờ ngoại lệ ADR-031. | mở |
 | D10 | Vừa | 88% dòng giá không rõ đơn vị; 19 món trùng thời điểm nên bị ẩn giá; app thực có giá cho 118/253 món, checker báo 137. | mở |
 | D11 | Thấp | Artwork gửi về app không có thumbnail; server và app không bắt buộc URL ảnh là https; vị Thanh đạm vừa đúng ngưỡng 15. | mở |
