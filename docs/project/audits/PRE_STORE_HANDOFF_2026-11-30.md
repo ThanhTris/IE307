@@ -7,7 +7,7 @@ tin `git log` và mã nguồn. Tài liệu này không ghi nghiệm thu hay Done
 
 `gcd-staging` và `gcd-production` đã được reset (Trí cho phép), áp migration `0001–0018`, nạp 506 ảnh và 253 món từ repo,
 bật lại `pg_cron`. Các câu "hosted chưa được đụng tới", D07 và D08 còn mở ở dưới là trạng thái ngày 30/11.
-Còn mở: Auth production tắt đăng nhập khách; chưa thử rollback catalogue hosted.
+Đăng nhập khách production đã bật, smoke HTTP 8/8. Còn mở: captcha đăng nhập khách, SMTP, rollback catalogue hosted.
 
 ## 0. Đọc trước: đã làm gì, còn gì, làm tiếp thế nào
 
