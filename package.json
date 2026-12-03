@@ -23,7 +23,7 @@
     "catalogue:check": "python scripts/catalogue_hosted.py check",
     "catalogue:build": "python scripts/catalogue_hosted.py build",
     "catalogue:push": "python scripts/catalogue_hosted.py push",
-    "test": "node --test tests/backend-runner.test.mjs tests/backend-qa.test.mjs"
+    "test": "node --test tests/backend-runner.test.mjs tests/backend-qa.test.mjs tests/gm52-hosted.test.mjs"
   },
   "devDependencies": { "supabase": "2.120.0" }
 }
