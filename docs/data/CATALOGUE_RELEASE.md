@@ -60,8 +60,8 @@ revision chạy. Hai đích có URL ảnh và SHA bundle riêng.
 1. Đối chiếu project ref, migration ledger, hàm chạy thật và worker GM-48 theo
    GM-52. Chờ Trí xác nhận ledger đã chuyển sang bộ gộp theo
    [ADR-032](../architecture/decisions/ADR-032-consolidated-migrations.md).
-   Dùng đường triển khai schema của GM-52 để áp `0015_dish_catalogue_hosted.sql`
-   đã review và kiểm schema registry `0.31.10`.
+   Dùng đường triển khai schema của GM-52 để áp `0018_dish_catalogue_hosted.sql`
+   đã review và kiểm schema registry `0.37.0`.
    Importer chỉ ghi catalogue, không áp migration hoặc reset DB.
 2. Lấy `GM51_SUPABASE_DB_URL` qua kênh bí mật của đội. Dùng libpq/psql 17+,
    kết nối trực tiếp hoặc Supabase session pooler cổng 5432. CLI bắt buộc

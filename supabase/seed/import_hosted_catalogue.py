@@ -21,7 +21,7 @@ VERSION = '1.5.1'
 UPSTREAM_VERSION = '1.4.9'
 ADDITIONS = AI_ARTWORK.with_name('photo-additions-batch3-2026-11-28.json')
 STORAGE_OBJECT_COUNT = 506
-STAGING_UPSTREAM_SHA = 'b8fad7ec821554d30acf9c8dcbfca572102651b24dbc00560f2b12af04d87840'
+STAGING_UPSTREAM_SHA = '5a674c5960d1118225b23e20f58a82a99dc366da78c45539a7f64974539177cd'
 PROJECTS = {'staging': 'cijknqhnmzdsturkzyiz', 'production': 'ijkuoizconywuddokdhh'}
 MEALS = ('breakfast', 'lunch', 'dinner', 'snack')
 TABLE = 'dish_v3_private.catalogues'
@@ -153,7 +153,7 @@ def psql(target, sql):
         raise RuntimeError('psql unavailable or timed out; read back the active release before retrying') from None
     if result.returncode:
         message = next((code for code in ERROR_CODES if 'ERROR:  ' + code in result.stderr), None)
-        raise RuntimeError(message or 'Database command failed; verify TLS, access and migration 0015') from None
+        raise RuntimeError(message or 'Database command failed; verify TLS, access and migration 0018') from None
     return json.loads(result.stdout)
 
 

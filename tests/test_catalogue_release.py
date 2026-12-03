@@ -19,7 +19,7 @@ from import_hosted_catalogue import (
     load_artwork, main, readback_sql, switch_sql, upstream, verify_bundle,
 )
 
-FIXTURE_BUNDLE_SHA = 'c71f0f6eef93db42971e83e8c2dc91fbd4462a3a7c092ec274f5a72522ad94ba'
+FIXTURE_BUNDLE_SHA = '694c3428dfe46562e9bbaba5caaf65a6301d86e8fcbd35902cb0e8796b4dbd37'
 COVERAGE = dict(zip(MEALS, (68, 100, 72, 114)))
 
 
@@ -207,7 +207,7 @@ class CatalogueReleaseSQLTest(unittest.TestCase):
         desired = manifest['releaseId'], manifest['bundleSha256']
         sql = switch_sql(desired, previous, bundle=bundle, target='staging')
 
-        # Prepare a fresh isolated DB with the consolidated migrations 0001–0014.
+        # Prepare a fresh isolated DB with main migrations 0001–0017.
         self.assertEqual(query(readback_sql()), 'null')
         self.assertEqual(query("select count(*) from dish_v3_private.catalogues;"), '0')
         releases = ','.join(upstream.food.literal(item[0]) for item in (previous, desired))
@@ -215,11 +215,15 @@ class CatalogueReleaseSQLTest(unittest.TestCase):
         query(qa_seed)
         before = json.loads(query(readback_sql()))
         self.assertEqual((before['releaseId'], before['sourceSha256'], before['testOnly']), (*previous, True))
-        query(sql, 'catalogues_test_only_check')
-        migration = ROOT / 'supabase/migrations/0015_dish_catalogue_hosted.sql'
+        self.assertEqual(query(
+            "select count(*) from pg_constraint where conrelid='dish_v3_private.catalogues'::regclass "
+            "and conname='catalogues_test_only_check';"
+        ), '0')
+        self.assertEqual(query("select count(*) from public.schema_versions where schema_version='0.36.0';"), '1')
+        migration = ROOT / 'supabase/migrations/0018_dish_catalogue_hosted.sql'
         query(migration.read_text(encoding='utf-8'))
         self.assertEqual(before, json.loads(query(readback_sql())))
-        self.assertEqual(query("select contract_id from public.schema_versions where schema_version='0.31.10';"),
+        self.assertEqual(query("select contract_id from public.schema_versions where schema_version='0.37.0';"),
                          'release-v1/2026-11-20/GM-51.1')
         query(switch_sql(desired, empty, bundle=bundle, target='staging'), 'GM51_ACTIVE_CHANGED')
         self.assertEqual(query(f"select count(*) from dish_v3_private.catalogues where id='{desired[0]}';"), '0')

@@ -19,10 +19,10 @@ Tâm thực hiện, Trí review. Track DATA, stage import. Nhánh
 - [Importer hosted](../../../../supabase/seed/import_hosted_catalogue.py) cung cấp
   `hosted-build`, `hosted-import`, `hosted-readback`, `hosted-rollback`.
   Đường nạp QA hiện hữu vẫn dùng importer GM-40.
-- [Migration GM-51](../../../../supabase/migrations/0015_dish_catalogue_hosted.sql)
+- [Migration GM-51](../../../../supabase/migrations/0018_dish_catalogue_hosted.sql)
   cho phép release hosted có version trong bảng private hiện hữu. Bản ghi giữ
-  cùng schema, RLS, ràng buộc bất biến và tối đa một release active. Schema registry `0.31.10`. Migration nối sau
-  bộ gộp `0001–0014` theo ADR-032.
+  cùng schema, RLS, ràng buộc bất biến và tối đa một release active. Schema registry `0.37.0`. Migration nối sau `0017` trên
+  baseline theo ADR-032.
 - [Runbook](../../../data/CATALOGUE_RELEASE.md) có lệnh dựng, nạp, rollback, và smoke
   tạo phòng cho cả bốn bữa với hai tài khoản. Bản `1.5.1` dùng GM-41 schema
   `1.1.0`, projection `GM18.2` và runtime `dish-session-v4/roadmap-v2/GM-07.B`.
@@ -33,7 +33,7 @@ Tâm thực hiện, Trí review. Track DATA, stage import. Nhánh
 
 ## Bước còn lại
 
-Tâm bàn giao 11 cặp ảnh ở lô 1–2. Trí đang giữ ZIP lô 3 (27 cặp) và gói 79 cặp
+Tâm đã đối chiếu 22/22 WebP của ZIP lô 1–2 với hồ sơ GM-47. Trí đang giữ ZIP lô 3 (27 cặp) và gói 79 cặp
 ảnh AI. Xem đường dẫn bucket trong [runbook](../../../data/CATALOGUE_RELEASE.md).
 Khi 506 object đọc công khai và khớp SHA, sinh receipt, manifest và floor riêng
 cho staging. Trí phối hợp GM-52 xác nhận ledger mới, áp migration và chạy nạp,
