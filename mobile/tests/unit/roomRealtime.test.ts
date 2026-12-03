@@ -1,4 +1,4 @@
-import { createRoomSubscription, isRoomSignal, type RoomSignal, type RoomRealtimeStatus, type RoomSubscription } from '../../src/features/rooms/services/roomRealtime';
+import { createRoomSubscription, isRoomSignal, LOBBY_MEMBERSHIP_LEASE_MS, type RoomSignal, type RoomRealtimeStatus, type RoomSubscription } from '../../src/features/rooms/services/roomRealtime';
 import { startRoomSnapshotSync } from '../../src/features/rooms/services/roomSnapshotSync';
 import type { ApiError, ReadResult } from '../../src/data/api/contracts';
 import type { WebSocketLike } from '../../src/features/inbox/services/inboxRealtime';
@@ -20,7 +20,7 @@ class Socket implements WebSocketLike {
 beforeEach(() => jest.useFakeTimers());
 afterEach(() => { jest.clearAllTimers(); jest.useRealTimers(); });
 
-function transport() {
+function transport(options?: { membershipLeaseMs?: number }) {
   const sockets: Socket[] = [];
   const fetchFn = jest.fn().mockResolvedValue({ ok: true, status: 200, json: async () => [{ room_id: roomId, version: 1 }] });
   const onSignal = jest.fn(), onStatus = jest.fn(), onError = jest.fn();
@@ -28,7 +28,7 @@ function transport() {
     baseUrl: 'http://localhost:54375', apiKey: 'public-key', getAccessToken: async () => ({ ok: true, data: 'test-token' }),
     fetchFn, createSocket: () => { const socket = new Socket(); sockets.push(socket); return socket; },
   });
-  const stop = subscribe(roomId, onSignal, onStatus, onError);
+  const stop = subscribe(roomId, onSignal, onStatus, onError, options);
   return { sockets, fetchFn, onSignal, onStatus, onError, stop };
 }
 test('validates minimal version signals', () => {
@@ -75,6 +75,21 @@ test('lease detects kick even without a delivered kick event', async () => {
   await jest.advanceTimersByTimeAsync(30_000);
   expect(t.onError).toHaveBeenCalledWith({ messageKey: 'NOT_MEMBER' });
   expect(socket.closed).toBe(true);
+});
+test('lobby lease asks every 5s while voting keeps the 30s default', async () => {
+  for (const [options, quiet, due] of [[{ membershipLeaseMs: LOBBY_MEMBERSHIP_LEASE_MS }, 4_000, 1_000], [undefined, 29_000, 1_000]] as const) {
+    const t = transport(options);
+    await flush();
+    const socket = t.sockets[0]!;
+    socket.onopen?.();
+    socket.receive('system', { extension: 'postgres_changes', status: 'ok' });
+    t.fetchFn.mockResolvedValue({ ok: true, status: 200, json: async () => [] });
+    await jest.advanceTimersByTimeAsync(quiet);
+    expect(t.onError).not.toHaveBeenCalled();
+    await jest.advanceTimersByTimeAsync(due);
+    expect(t.onError).toHaveBeenCalledWith({ messageKey: 'NOT_MEMBER' });
+    t.stop();
+  }
 });
 test('late token after stop cannot open a socket', async () => {
   let resolve!: (token: ReadResult<string>) => void;

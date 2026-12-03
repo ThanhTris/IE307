@@ -6,6 +6,7 @@ import { recordLastFailure } from '../../../shared/errors/incident';
 import { httpStatusOf, type ReportContext } from '../../../shared/errors/errorReport';
 import { createDurableRequestId } from '../services/roomRepository';
 import { useRoomUpdates } from './useRoomUpdates';
+import { LOBBY_MEMBERSHIP_LEASE_MS } from '../services/roomRealtime';
 
 export type LobbyRepository = Pick<ApiClient, 'getRoomSnapshot' | 'listFriends' | 'startRound' | 'updateContext' | 'leaveRoom' | 'cancelRoom' | 'inviteToRoom'> & Partial<Pick<ApiClient, 'removeRoomMember'>> & {
   previewFoodPool?: ApiClient['previewFoodPool'];
@@ -177,6 +178,7 @@ export function useLobby({
 
   useRoomUpdates({
     roomId: activeRoomId, userId: currentUserId, enabled: !!activeRoomId, readEpoch: loadKey,
+    membershipLeaseMs: LOBBY_MEMBERSHIP_LEASE_MS,
     isCurrent: () => true,
     read: async shouldApply => {
       if (busyRef.current) return null;

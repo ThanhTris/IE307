@@ -41,9 +41,39 @@ const clearedDurableScopes = new Set<string>();
 const submissionReceipts = new Map<string, SubmissionReceipt>();
 const waitingIntents = new Map<string, StoredWaitingIntent>();
 let durableOpsChain: Promise<void> = Promise.resolve();
+// Swipes arrive in bursts. Each scope keeps only its newest draft and writes it after a short pause,
+// so a burst costs one SecureStore write instead of one per card.
+export const DRAFT_WRITE_DELAY_MS = 300;
+const pendingDraftWrites = new Map<string, { timer: ReturnType<typeof setTimeout>; write: () => Promise<void> }>();
 
 function enqueueDurableOp(op: () => Promise<void>): void {
   durableOpsChain = durableOpsChain.then(op, op).catch(() => undefined);
+}
+
+function cancelPendingDraftWrite(key: string): void {
+  const pending = pendingDraftWrites.get(key);
+  if (!pending) return;
+  clearTimeout(pending.timer);
+  pendingDraftWrites.delete(key);
+}
+
+function scheduleDraftWrite(key: string, write: () => Promise<void>): void {
+  cancelPendingDraftWrite(key);
+  const timer = setTimeout(() => {
+    pendingDraftWrites.delete(key);
+    enqueueDurableOp(write);
+  }, DRAFT_WRITE_DELAY_MS);
+  pendingDraftWrites.set(key, { timer, write });
+}
+
+/** Writes every waiting draft now, e.g. when the app goes to the background. */
+export function flushVoteDrafts(): Promise<void> {
+  for (const [key, pending] of [...pendingDraftWrites]) {
+    clearTimeout(pending.timer);
+    pendingDraftWrites.delete(key);
+    enqueueDurableOp(pending.write);
+  }
+  return durableOpsChain;
 }
 
 function scopeKey(scope: VoteScope): string {
@@ -92,6 +122,7 @@ export function saveVoteDraft(
   const votesCopy = { ...draft };
   const paceCopy = pace && Object.keys(pace).length > 0 ? { ...pace } : undefined;
   if (Object.keys(votesCopy).length === 0) {
+    cancelPendingDraftWrite(key);
     voteDrafts.delete(key);
     votePaceDrafts.delete(key);
     if (scope.round === 1 && !clearedDurableScopes.has(key)) {
@@ -116,7 +147,7 @@ export function saveVoteDraft(
       votes: votesCopy,
       ...(paceCopy ? { pace: paceCopy } : {}),
     };
-    enqueueDurableOp(async () => {
+    scheduleDraftWrite(key, async () => {
       await getDurableOutbox().cacheSnapshot?.({
         identityId: scope.identityId,
         roomId: scope.roomId,
@@ -129,7 +160,7 @@ export function saveVoteDraft(
 
 export async function loadDurableVoteDraft(scope: VoteScope): Promise<DurableVoteDraft | null> {
   if (!hasScopedIdentity(scope) || scope.round !== 1) return null;
-  await durableOpsChain;
+  await flushVoteDrafts();
   try {
     const outbox = getDurableOutbox();
     if (typeof outbox.readSnapshotCache !== 'function') return null;
@@ -171,6 +202,7 @@ export async function loadDurableVoteDraft(scope: VoteScope): Promise<DurableVot
 
 export function clearVoteDraft(scope: VoteScope): void {
   const key = scopeKey(scope);
+  cancelPendingDraftWrite(key);
   voteDrafts.delete(key);
   votePaceDrafts.delete(key);
   if (hasScopedIdentity(scope) && scope.round === 1 && !clearedDurableScopes.has(key)) {
@@ -217,6 +249,10 @@ export function clearVoteSession(identityId: string, clearDurable = true): void 
   for (const key of [...voteDrafts.keys()]) {
     const [storedIdentity] = JSON.parse(key) as [string];
     if (storedIdentity === identityId) voteDrafts.delete(key);
+  }
+  for (const key of [...pendingDraftWrites.keys()]) {
+    const [storedIdentity] = JSON.parse(key) as [string];
+    if (storedIdentity === identityId) cancelPendingDraftWrite(key);
   }
   for (const key of [...votePaceDrafts.keys()]) {
     const [storedIdentity] = JSON.parse(key) as [string];

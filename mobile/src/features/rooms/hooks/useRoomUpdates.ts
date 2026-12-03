@@ -15,11 +15,13 @@ export function useRoomUpdates(options: {
   read(shouldApply: () => boolean): Promise<{ roomId: string; version: number } | null>;
   isCurrent(): boolean;
   onError(error: ApiError): void;
+  /** How often the membership lease asks the server; defaults to 30s. */
+  membershipLeaseMs?: number;
 }) {
   const subscribe = useContext(RoomUpdatesContext);
   const latest = useRef(options);
   useLayoutEffect(() => { latest.current = options; });
-  const { roomId, userId, enabled } = options;
+  const { roomId, userId, enabled, membershipLeaseMs } = options;
   useEffect(() => {
     if (!enabled || !roomId) return;
     let active = true;
@@ -38,6 +40,7 @@ export function useRoomUpdates(options: {
         roomId, subscribe, isCurrent: current,
         read,
         onError: error => latest.current.onError(error),
+        membershipLeaseMs,
       }) : startVotingSnapshotPolling(read, () => !current());
     };
     if (AppState.currentState !== 'background') start();
@@ -46,5 +49,5 @@ export function useRoomUpdates(options: {
       else { stop?.(); stop = undefined; }
     });
     return () => { active = false; stop?.(); listener.remove(); };
-  }, [subscribe, roomId, userId, enabled]);
+  }, [subscribe, roomId, userId, enabled, membershipLeaseMs]);
 }

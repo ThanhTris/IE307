@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { AppState } from 'react-native';
 import {
   type ApiClient,
   type BallotVoteItem,
@@ -31,6 +32,7 @@ import {
   getBallotIntent,
   getSubmissionReceipt,
   getVoteDraft,
+  flushVoteDrafts,
   getVotePaceDraft,
   getWaitingIntent,
   loadDurableVoteDraft,
@@ -256,6 +258,15 @@ export function useRoundOneVoting({
     poolVersionRef.current = poolVersion;
     poolRef.current = pool;
   });
+
+  // Write the waiting draft right away when the app leaves the foreground or the screen closes,
+  // so the short write delay never loses a swipe before a force-stop.
+  useEffect(() => {
+    const listener = AppState.addEventListener('change', state => {
+      if (state !== 'active') void flushVoteDrafts();
+    });
+    return () => { listener.remove(); void flushVoteDrafts(); };
+  }, []);
 
   // V09: Hydrate partial Round 1 draft votes & next unvoted card index from DurableOutbox after app restart / force-stop
   useEffect(() => {
