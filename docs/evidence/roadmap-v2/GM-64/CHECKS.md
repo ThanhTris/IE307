@@ -8,12 +8,12 @@
 | Hạng mục | Lệnh | Kết quả | Ghi chú |
 | --- | --- | --- | --- |
 | Expo dependency compatibility | `cd mobile && npm run check:expo` | Pass | `expo-image` tương thích Expo SDK 58 |
-| Unit & Component Jest (`GM-64`) | `cd mobile && npx jest --runInBand tests/component/dishListVirtualization.test.tsx tests/component/profileScreen.test.tsx` | Pass | Ảo hóa Vòng 2, `DishImage` cache/fallback (màn Nguồn ảnh đã xóa 2026-12-03) |
+| Unit & Component Jest (`GM-64`, trước C10) | `cd mobile && npx jest --runInBand tests/component/dishListVirtualization.test.tsx tests/component/profileScreen.test.tsx` | Pass lịch sử | Ảo hóa Vòng 2, `DishImage` cache/fallback. C10 đã xóa ca `dishListVirtualization.test.tsx` cùng màn Nguồn ảnh. |
 | TypeScript / Lint / Architecture / Full Jest | `cd mobile && npm run typecheck && npm run lint && npm run check:architecture && npx jest --maxWorkers=2` | Pass | 0 lỗi TS/ESLint, Architecture OK, 120/120 suite Jest active (1.670/1.670 test; `liveDishResultScreen.test.tsx` chạy lại riêng đạt 28/28) |
 
 ## Kiểm thiết bị / Runtime chưa chạy (chặn chuyển `Done`)
 
 | Hạng mục | Trạng thái | Điều kiện để chạy |
 | --- | --- | --- |
-| Android AVD nối backend QA thật (kiểm 253 món, Dark mode, chữ 200%, TalkBack) | `Not run` | Chờ ảnh thật của `GM-51` / chạy trên AVD có ảnh đầy đủ |
+| Android AVD nối backend QA thật (ảnh món, Dark mode, chữ 200%, TalkBack) | `Not run` | Staging đã có catalogue theo hồ sơ GM-51. Cần cấu hình phiên kiểm, xác nhận ảnh thật và chốt màn đo 253 món sau C10. |
 | React Native DevTools Profiler trên APK release + máy Android thật | `Not run` | Chờ build EAS preview/release & điện thoại Android thật qua USB |
