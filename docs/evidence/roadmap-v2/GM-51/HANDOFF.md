@@ -31,6 +31,12 @@ Tâm thực hiện, Trí review. Track DATA, stage import. Nhánh
   `linked-artwork.json` khi có receipt thật. [CHECKS](CHECKS.md) ghi các lần chạy
   và giới hạn xác minh.
 
+## Cập nhật 03/12/2026: staging và production đã nạp từ repo
+
+Cả hai project đã reset, áp `0001–0018` và nạp release `1.5.1` bằng `npm run catalogue:push`; số đo ở [CHECKS](CHECKS.md).
+Mục "Bước còn lại" bên dưới giữ làm lịch sử. Đăng nhập khách production đã bật và smoke HTTP đạt 8/8. Còn mở: rollback hosted
+chưa thử, captcha đăng nhập khách và SMTP chưa cấu hình/kiểm (GM-52), Trí review.
+
 ## Bước còn lại
 
 Tâm đã đối chiếu 22/22 WebP của ZIP lô 1–2 với hồ sơ GM-47. Trí đang giữ ZIP lô 3 (27 cặp) và gói 79 cặp

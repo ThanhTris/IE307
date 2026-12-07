@@ -1,7 +1,7 @@
 name: Supabase keepalive
-# A free Supabase project is paused after about a week without activity. This reads one row (a real Postgres query through
-# PostgREST) from each hosted project every two days. GitHub disables scheduled workflows after roughly 60 days without
-# repository activity: see docs/ops/SUPABASE_HOSTED_RUNBOOK.md for the monthly check and how to re-enable it.
+# A free Supabase project is paused after about a week without activity. This sends a real Postgres query through
+# PostgREST to each hosted project every two days (RLS may return zero rows; HTTP 200 is what counts).
+# GitHub disables scheduled workflows after about 60 days without repository activity: check the Actions tab monthly.
 on:
   schedule:
     - cron: '17 3 */2 * *'

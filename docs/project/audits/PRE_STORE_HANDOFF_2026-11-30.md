@@ -3,6 +3,12 @@
 Tài liệu cho AI hoặc người làm tiếp. Viết chiều 30/11/2026 (UTC+7). Khi tài liệu lệch với `git log` hoặc mã nguồn thì
 tin `git log` và mã nguồn. Tài liệu này không ghi nghiệm thu hay Done cho task nào.
 
+## Cập nhật 03/12/2026: hosted
+
+`gcd-staging` và `gcd-production` đã được reset (Trí cho phép), áp migration `0001–0018`, nạp 506 ảnh và 253 món từ repo,
+bật lại `pg_cron`. Các câu "hosted chưa được đụng tới", D07 và D08 còn mở ở dưới là trạng thái ngày 30/11.
+Đăng nhập khách production đã bật, smoke HTTP 8/8. Còn mở: captcha đăng nhập khách, SMTP, rollback catalogue hosted.
+
 ## 0. Đọc trước: đã làm gì, còn gì, làm tiếp thế nào
 
 Kết luận ngày 30/11: **chưa bàn giao được bản nộp.** Phát hiện đầy đủ, công cụ kiểm và kế hoạch nằm ở
