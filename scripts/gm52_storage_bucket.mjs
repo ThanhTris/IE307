@@ -49,7 +49,7 @@ async function main() {
   });
   assert.ok([400, 401, 403].includes(anonUpload.status), `the publishable key must not upload (got ${anonUpload.status})`);
   console.log('PASS the publishable key cannot upload');
-  console.log(`Public URL prefix: ${base}/storage/v1/object/public/${BUCKET}/<dish-uuid>.webp`);
+  console.log(`Public URL prefix: ${base}/storage/v1/object/public/${BUCKET}/[thumbnails/|ai-images/[thumbnails/]]<dish-uuid>.webp`);
 }
 
 if (process.argv[1]?.endsWith('gm52_storage_bucket.mjs')) main().catch(e => { console.error('FAIL', e.message); process.exit(1); });

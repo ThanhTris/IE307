@@ -5,7 +5,8 @@ Task [GM-52](../../tasks/backlog/GM-52.md), contract `release-v1/2026-11-20/GM-5
 ## Nguyên tắc
 
 - Hai project riêng: `gcd-staging` và `gcd-production`. Mọi thay đổi đi qua staging trước; production chỉ nhận **đúng commit** đã qua staging và đã có báo cáo parity.
-- Không `db reset`, không sửa migration đã áp, không chèn migration có số nhỏ hơn bản đã áp. Số migration tăng theo thứ tự merge (xem [RELEASE_V1_SCOPE](../project/RELEASE_V1_SCOPE.md), mục tương thích ngược).
+- Không sửa migration đã áp, không chèn migration có số nhỏ hơn bản đã áp. Theo [ADR-032](../architecture/decisions/ADR-032-consolidated-migrations.md), migration nền là các file theo chức năng trong `supabase/migrations/`; file mới nối tiếp số cuối.
+- **Reset chỉ dùng trước khi phát hành** (Trí cho phép ngày 03/12/2026 khi dữ liệu còn là thử nghiệm): `npm run catalogue:push -- … --reset --apply` xóa toàn bộ database rồi dựng lại từ repo ([CATALOGUE_RELEASE](../data/CATALOGUE_RELEASE.md)). Khi app đã lên store thì không reset.
 - `supabase/config.toml` chỉ áp dụng cho QA local. Mọi cấu hình trong mục "Dashboard" bên dưới phải đặt tay trên từng project hosted.
 - Không có `service_role`, secret key, mật khẩu DB hay chuỗi kết nối trong repo, app, log hay file `.env` đã commit. App chỉ nhận URL và publishable key.
 - Health của GoTrue hoặc REST không chứng minh code đang chạy khớp `main`. Dùng `scripts/gm52_hosted_parity.py`.
@@ -45,17 +46,17 @@ Dùng chuỗi kết nối **session pooler** (IPv4) cho workflow và parity, vì
 | --- | --- | --- |
 | Authentication > Providers > Anonymous sign-ins | Bật | Khách vào phòng không cần tài khoản (`config.toml` local bật `enable_anonymous_sign_ins`) |
 | Email + SMTP | Bật email; dùng SMTP riêng vì SMTP mặc định giới hạn rất thấp | Đăng ký, khôi phục mật khẩu (GM-35) |
-| Realtime | Bật | Hộp thư nhận dòng mới qua Realtime (migration 0053, ADR-026) |
+| Realtime | Bật | Hộp thư nhận dòng mới qua Realtime (migration `0011`, ADR-026) |
 | Rate limits | `anonymous_users` 30, `token_refresh` 150 mỗi giờ theo IP, đối chiếu `[auth.rate_limit]` trong `config.toml` | Cùng mức đã kiểm ở QA |
 | Site URL, redirect | URL trang hỗ trợ của GM-50 và scheme `gi-cung-duoc://` | Liên kết email |
-| Database > Extensions > pg_cron | Bật **trước** khi chạy migration 0065 | Lịch tick GM-48 |
-| `allow_new_sessions` | Bật bằng SQL ở bước 6 bên dưới, sau khi parity và catalogue đạt | Cờ tạo phòng v4, mặc định tắt |
+| Database > Extensions > pg_cron | Bật **trước** khi chạy `0011_realtime_schedules.sql` | Lịch tick GM-48; thiếu extension thì migration chỉ báo NOTICE và không lên lịch |
+| `allow_new_sessions` | Không phải làm gì: migration `0016` bật sẵn. Chỉ tắt tay khi cần chặn khẩn cấp (mục Rollback) | Cờ tạo phòng |
 
 ## Thứ tự triển khai (làm trên staging, rồi lặp lại cho production với đúng commit)
 
 Chạy từ checkout sạch của `main` (hoặc commit đã chốt). Ghi commit SHA vào CHECKS.
 
-1. **Bật Cron**, rồi `npx supabase link --project-ref <ref>` và `npx supabase db push` (áp migration theo ledger). Nếu ledger đã ghi 0065 lúc Cron còn tắt, bật Cron rồi chạy lại đúng SQL của 0065 dưới quyền postgres, theo [GM-48 HANDOFF](../evidence/roadmap-v2/GM-48/HANDOFF.md).
+1. **Bật Cron**, rồi `npx supabase link --project-ref <ref>` và `npx supabase db push` (áp migration theo ledger). Sau một lần reset, extension `pg_cron` bị gỡ theo; `npm run catalogue:push` tự bật lại và kiểm hai job.
 2. **Parity với `main`:**
    ```powershell
    npm run qa:start -- --run-id gm52-ref --api-port 55581 --db-port 55582
@@ -70,9 +71,12 @@ Chạy từ checkout sạch của `main` (hoặc commit đã chốt). Ghi commit
    node scripts/gm52_storage_bucket.mjs --base-url https://<ref>.supabase.co --project-ref <ref> --publishable-key <publishable>
    Remove-Item Env:SUPABASE_SERVICE_ROLE_KEY
    ```
-   Bucket `dish-images` công khai: ai cũng đọc, chỉ người giữ secret key ghi. URL ảnh theo quy tắc `https://<ref>.supabase.co/storage/v1/object/public/dish-images/<dish-uuid>.webp` (tên file là UUID món, WebP, tối đa 1 MiB). GM-47 và GM-51 gắn `url` ảnh theo quy tắc này (mục 9 của [RELEASE_V1_CATALOGUE_SPEC](../data/RELEASE_V1_CATALOGUE_SPEC.md)).
-5. **Nạp catalogue** bằng importer chế độ hosted của [GM-51](../../tasks/backlog/GM-51.md) (dry-run trước), rồi đọc lại hash và số món. Chỉ làm khi GM-51 Done.
-6. **Bật tạo phòng:** `update gm20_canonical_private.configuration set allow_new_sessions = true where singleton;` bằng SQL editor dưới quyền postgres, sau khi bước 2 và 5 đạt. Chạy lại parity (cờ này được ghi trong báo cáo).
+   Bucket `dish-images` công khai: ai cũng đọc, chỉ người giữ secret key ghi. Tên tệp là UUID món, WebP, tối đa 1 MiB: ảnh chụp ở gốc bucket, ảnh nhỏ ở `thumbnails/`, ảnh AI ở `ai-images/` và `ai-images/thumbnails/`. `npm run catalogue:push` đã tạo bucket và tải đủ ảnh; script trên chỉ cần khi muốn đặt lại và kiểm giới hạn của bucket.
+5. **Nạp ảnh và catalogue** từ dữ liệu gốc trong repo (bỏ `--apply` để xem trước), lệnh tự đọc lại ảnh, hash và số món:
+   ```powershell
+   npm run catalogue:push -- --target staging --confirm-project <ref> --apply
+   ```
+6. **Kiểm cờ tạo phòng:** báo cáo parity phải ghi `allowNewSessions: true`.
 7. **Smoke:**
    ```powershell
    node scripts/gm52_hosted_smoke.mjs --base-url https://<ref>.supabase.co --project-ref <ref> --publishable-key <publishable> --allow-remote --target-env staging
@@ -99,18 +103,26 @@ Kết quả `Pass` nghĩa là không có service_role, secret key, chuỗi kết
 
 ## Keepalive và backup
 
-- **Keepalive** (`.github/workflows/supabase-keepalive.yml`): mỗi 2 ngày đọc một dòng từ bảng `dishes` của từng project để chạm Postgres. Lỗi khi trả khác 200 (project bị tạm dừng hoặc khóa bị xoay).
+- **Keepalive** (`.github/workflows/supabase-keepalive.yml`, đã có trên `main`): mỗi 2 ngày gửi một truy vấn `dishes` tới từng project để chạm Postgres. RLS có thể trả 0 dòng; chỉ cần HTTP 200.
 - GitHub tắt workflow theo lịch sau khoảng 60 ngày repo không có hoạt động. Mỗi tháng mở tab Actions kiểm hai workflow vẫn chạy; nếu bị tắt thì bật lại (Enable workflow) hoặc chạy tay.
-- **Backup** (`.github/workflows/supabase-backup.yml`): mỗi tuần dump các schema ứng dụng (`public`, `gm*_private`, `dish*_private`, `supabase_migrations`) cộng dữ liệu `auth.users`, mã hóa AES-256 bằng `BACKUP_PASSPHRASE`, tải lên artifact giữ 14 ngày. Repo công khai nên **không bao giờ** upload file chưa mã hóa. Hash SHA-256 nằm trong summary của lần chạy.
-- Giải mã để kiểm hoặc khôi phục:
-  ```powershell
-  gpg --decrypt --output backup.sql staging-<thời điểm>.sql.gpg
-  ```
-  Khôi phục vào project trống dùng `psql <db-url> -f backup.sql`; không khôi phục đè lên project đang có dữ liệu khi chưa có kế hoạch được Trí duyệt.
+- **Backup** (`.github/workflows/supabase-backup.yml`, chạy `scripts/gm52_backup.sh`): mỗi tuần sao lưu **dữ liệu** của `auth.users`, `auth.identities` và mọi schema ứng dụng (`public`, `gm*`, `dish*`), mã hóa AES-256 bằng `BACKUP_PASSPHRASE`, giữ artifact 14 ngày. Repo công khai nên **không bao giờ** upload file chưa mã hóa, và passphrase phải dài, ngẫu nhiên.
+- **Đặt `STAGING_DB_URL`, `PROD_DB_URL`, `BACKUP_PASSPHRASE` trước khi gộp workflow.** Thiếu secret thì lượt chạy báo đỏ, cố ý để không ai tưởng đã có bản sao lưu.
+- Không nằm trong bản sao lưu: schema, trigger, lịch cron, Realtime (lấy từ `supabase/migrations`), ảnh món (lấy từ repo), cấu hình Auth và SMTP (đặt lại trên dashboard).
+
+### Khôi phục
+
+Chỉ khôi phục vào project **trống** (chưa có người dùng) đã áp đúng bộ migration của bản sao lưu (dòng đầu file ghi danh sách). Cần `psql` và Bash.
+
+1. Giải mã: `gpg --decrypt --output backup.sql staging-<thời điểm>.sql.gpg`
+2. Dựng project: `db push`, rồi không cần nạp catalogue vì nó nằm trong bản sao lưu; nếu bucket trống thì tải ảnh trước bằng `catalogue:push`.
+3. Chạy `DB_URL=<session pooler url> bash scripts/gm52_restore.sh backup.sql`. Script chạy trong một giao dịch, từ chối project đã có người dùng hoặc khác migration.
+4. Xóa `backup.sql` sau khi xong.
+
+Phòng đã quá hạn lưu có thể bị job dọn xóa ngay sau khi khôi phục; đó là chính sách lưu giữ, không phải mất dữ liệu do khôi phục.
 
 ## Rollback
 
-- Migration: dùng đúng file trong `supabase/rollback/` (ví dụ `0065_gm48_hosted_tick_schedule.down.sql`) trên đúng project, dưới quyền postgres. Nếu dừng cron trên hosted, cần có phương án khôi phục tick trước khi nhận phòng mới.
+- Migration: bộ nền ADR-032 không có file `down`; các file trong `supabase/rollback/` thuộc đánh số cũ, **không chạy trên bộ mới**. Sửa bằng migration nối tiếp sau review.
 - Edge Function: gỡ route (`npx supabase functions delete delete-account --project-ref <ref>`) **trước**, rồi mới áp migration nối tiếp sau review. Dữ liệu đã xóa bằng `delete-account` không khôi phục bằng rollback code; chỉ khôi phục được từ backup.
 - Sự cố sau khi app đã lên store: không sửa migration đã áp; thêm migration mới tương thích ngược, hoặc dùng cổng phiên bản tối thiểu của GM-54.
 - Tắt tạo phòng khẩn cấp: `update gm20_canonical_private.configuration set allow_new_sessions = false where singleton;`. Phòng đang chơi vẫn chạy tiếp theo phiên đã ghim.

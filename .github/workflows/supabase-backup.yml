@@ -16,6 +16,9 @@ jobs:
       matrix:
         target: [staging, production]
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Install the PostgreSQL 17 client
         run: |
           set -euo pipefail
@@ -24,6 +27,7 @@ jobs:
           echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
           sudo apt-get update -qq
           sudo apt-get install -y -qq postgresql-client-17
+          echo /usr/lib/postgresql/17/bin >> "${GITHUB_PATH}"
       - name: Dump, encrypt and delete the plain file
         env:
           DB_URL: ${{ matrix.target == 'production' && secrets.PROD_DB_URL || secrets.STAGING_DB_URL }}
@@ -35,13 +39,8 @@ jobs:
           fi
           stamp=$(date -u +%Y%m%dT%H%M%SZ)
           plain="${{ matrix.target }}-${stamp}.sql"
-          # Application schemas only: Supabase manages auth/storage/realtime/cron internals itself. auth.users is
-          # dumped separately because rooms and history reference it.
-          pg_dump "${DB_URL}" --no-owner --no-privileges --schema=public --schema='gm*_private' --schema='dish*_private' \
-            --schema=supabase_migrations --file "${plain}"
-          pg_dump "${DB_URL}" --no-owner --no-privileges --data-only --table=auth.users --file "${plain}.auth"
-          cat "${plain}.auth" >> "${plain}" && rm -f "${plain}.auth"
-          test -s "${plain}"
+          # Data only (schema comes from supabase/migrations); restore with scripts/gm52_restore.sh.
+          bash scripts/gm52_backup.sh "${plain}"
           printf '%s' "${BACKUP_PASSPHRASE}" | gpg --batch --yes --pinentry-mode loopback --symmetric --cipher-algo AES256 \
             --passphrase-fd 0 --output "${plain}.gpg" "${plain}"
           rm -f "${plain}"

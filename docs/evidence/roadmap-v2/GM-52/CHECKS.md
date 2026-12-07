@@ -2,6 +2,23 @@
 
 Owner Trí, reviewer Trí. Contract `release-v1/2026-11-20/GM-52.1`. Ngày 2026-11-23 `python scripts/task_readiness.py --task GM-52` trả `BLOCKED`: GM-03, GM-48 và GM-49 đã Done, GM-51 đang In Progress trên Project #2. Phần độc lập (script, workflow, runbook, test) làm trước; phần chạy trên project hosted chờ GM-51 Done và hai project Supabase do Trí tạo. Hồ sơ này chưa có kết quả hosted nào. Ô `Not run` chặn Done cho tới khi có kết quả thật.
 
+## Cập nhật 07/12/2026 (hiện trạng)
+
+Các mục ngày 23–24/11 bên dưới mô tả bộ migration cũ (51 file, tới `0065`) và giữ làm lịch sử. Hai project đã reset ngày 03/12 và áp bộ ADR-032.
+
+| Kiểm | Kết quả |
+| --- | --- |
+| `gm52_hosted_parity.py` với stack QA dựng từ nhánh này (đã gộp `main`) | Pass staging và production: 18/18 migration, 241/241 hàm, `schemaVersion` 0.37.0, `allowNewSessions=true`, hai job GM-48 active |
+| Catalogue hosted | 253 món `testOnly=false`, 506 ảnh ([CHECKS GM-51](../GM-51/CHECKS.md)) |
+| Đăng nhập khách | Bật ở cả hai project; smoke 8 ca tạo/vào phòng đạt ([CHECKS GM-51](../GM-51/CHECKS.md)) |
+| Keepalive trên `main` (`670da87b`), chạy tay | Pass: staging 200, production 200 |
+| `gm52_backup.sh` rồi `gm52_restore.sh` từ stack `gcd-test` sang stack trống cùng migration `0001–0016` | Pass: 92/92 bảng khớp số dòng và hash (48 bảng có dữ liệu, 267 dòng), gồm `auth.users`, `auth.identities`, `gm06_canonical`. Khôi phục lần hai bị từ chối vì đã có người dùng. Đo khi worker đích đã tắt; để worker chạy thì job dọn xóa các phòng quá hạn ngay |
+| Đăng nhập email bằng tài khoản đã khôi phục | Not run: stack QA đích tắt đăng nhập email (`email_provider_disabled`) |
+| `python -m unittest tests.test_gm52_backup tests.test_gm52_hosted_parity`, `node --test tests/gm52-hosted.test.mjs` | Pass |
+| Workflow backup chạy trên GitHub, tải và giải mã artifact | Not run: chưa đặt `STAGING_DB_URL`, `PROD_DB_URL`, `BACKUP_PASSPHRASE` |
+| Khôi phục vào project hosted | Not run |
+| `gm52_hosted_smoke.mjs` (hai vòng, kết quả, xóa tài khoản), SMTP, rate limit, quét APK/AAB | Not run |
+
 ## Kiểm cục bộ (không cần project hosted)
 
 | Ca | Lệnh | Kết quả |

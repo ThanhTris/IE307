@@ -10,9 +10,9 @@ Trí thực hiện, Trí review. Contract `release-v1/2026-11-20/GM-52.1`. Khôn
 | Project ref | `cijknqhnmzdsturkzyiz` | `ijkuoizconywuddokdhh` |
 | Tổ chức, region | `Gì cũng được app` (free), `ap-southeast-1` | cùng tổ chức, `ap-southeast-1` |
 | URL | `https://cijknqhnmzdsturkzyiz.supabase.co` | `https://ijkuoizconywuddokdhh.supabase.co` |
-| Commit đã triển khai | `2ef58d3e` | `2ef58d3e` (trùng staging) |
-| Parity `Pass` ngày | 2026-11-24 | 2026-11-24 |
-| Bucket `dish-images` | Đã tạo 2026-11-24 | _chưa_ |
+| Migration đã triển khai | `0001–0018` (reset 03/12) | `0001–0018` (reset 03/12) |
+| Parity `Pass` ngày | 2026-12-07 | 2026-12-07 |
+| Bucket `dish-images` | 506 ảnh (03/12) | 506 ảnh (03/12) |
 | Smoke `Pass` ngày | _chưa_ (chờ GM-51) | _chưa_ |
 | Publishable key | Đặt trong EAS và GitHub secrets, không ghi ở đây | như trái |
 
@@ -20,7 +20,7 @@ Trí thực hiện, Trí review. Contract `release-v1/2026-11-20/GM-52.1`. Khôn
 
 | Task | Nhận gì từ GM-52 |
 | --- | --- |
-| GM-47, GM-51 | URL gốc ảnh `https://<ref>.supabase.co/storage/v1/object/public/dish-images/<dish-uuid>.webp` (WebP, tối đa 1 MiB) để gắn `url` ảnh |
+| GM-47, GM-51 | URL gốc ảnh `https://<ref>.supabase.co/storage/v1/object/public/dish-images/`; gốc, `thumbnails/`, `ai-images/`, `ai-images/thumbnails/`, tên tệp `<dish-uuid>.webp` |
 | GM-54 | Bảng ánh xạ `preview` → staging, `production` → production và ba biến EAS; `eas.json` do GM-54 viết |
 | GM-58, GM-63 | APK `preview` nối staging; staging đã nạp catalogue và bật `allow_new_sessions` |
 | GM-59 | Production đã qua cùng commit; `scripts/gm52_bundle_scan.mjs` chạy trên AAB và APK trước khi nộp |
@@ -35,14 +35,17 @@ python scripts/gm52_hosted_parity.py --qa-manifest .work/qa/<run>/manifest.json 
 node scripts/gm52_hosted_smoke.mjs --base-url https://<ref>.supabase.co --project-ref <ref> --publishable-key <key> --allow-remote --target-env staging
 node scripts/gm52_storage_bucket.mjs --base-url https://<ref>.supabase.co --project-ref <ref> --publishable-key <key>
 node scripts/gm52_bundle_scan.mjs <file.apk|file.aab> --expect-env staging --staging-ref <ref> --production-ref <ref>
+DB_URL=<url> bash scripts/gm52_backup.sh backup.sql
+DB_URL=<url của project trống> bash scripts/gm52_restore.sh backup.sql
+python -m unittest tests.test_gm52_backup
 ```
 
 Parity chỉ đọc cả hai phía. Smoke tạo khách ẩn danh rồi xóa chúng bằng `delete-account`; `scripts/e2e/two_client_flow.mjs` có thêm cờ `--delete-guests` cho việc này. Bucket cần `SUPABASE_SERVICE_ROLE_KEY` trong phiên shell, không bao giờ trong file.
 
 ## Rollback
 
-Theo mục Rollback của runbook: gỡ route Edge trước, `supabase/rollback/*.down.sql` đúng project, tắt `allow_new_sessions` khi cần. Workflow keepalive và backup tắt bằng Disable workflow, không ảnh hưởng dữ liệu.
+Theo mục Rollback của runbook: gỡ route Edge trước, sửa schema bằng migration nối tiếp (file trong `supabase/rollback/` thuộc đánh số cũ), tắt `allow_new_sessions` khi cần. Workflow keepalive và backup tắt bằng Disable workflow, không ảnh hưởng dữ liệu.
 
 ## Chưa làm, chờ
 
-Trí tạo hai project và đặt secrets; GM-51 Done để nạp catalogue; GM-54 có APK để quét gói. Merge chỉ khi cả bảng AC hosted trong [CHECKS](CHECKS.md) không còn `Not run`. AI không tự chuyển Done hay ghi approval.
+Còn: đặt ba secret backup và chạy thử, smoke hosted đầy đủ, SMTP, quét APK/AAB (chờ GM-54), GM-51 Done. Merge chỉ khi bảng AC hosted trong [CHECKS](CHECKS.md) không còn `Not run`. AI không tự chuyển Done hay ghi approval.
