@@ -114,9 +114,11 @@ Kết quả `Pass` nghĩa là không có service_role, secret key, chuỗi kết
 Chỉ khôi phục vào project **trống** (chưa có người dùng) đã áp đúng bộ migration của bản sao lưu (dòng đầu file ghi danh sách). Cần `psql` và Bash.
 
 1. Giải mã: `gpg --decrypt --output backup.sql staging-<thời điểm>.sql.gpg`
-2. Dựng project: `db push`, rồi không cần nạp catalogue vì nó nằm trong bản sao lưu; nếu bucket trống thì tải ảnh trước bằng `catalogue:push`.
-3. Chạy `DB_URL=<session pooler url> bash scripts/gm52_restore.sh backup.sql`. Script chạy trong một giao dịch, từ chối project đã có người dùng hoặc khác migration.
-4. Xóa `backup.sql` sau khi xong.
+2. Dựng project: `npx supabase db push`, deploy `delete-account` (bước 3 ở trên).
+3. **Luôn chạy** `npm run catalogue:push -- --target <môi trường> --confirm-project <ref> --apply` (không kèm `--reset`), kể cả khi bucket còn ảnh: lệnh này bật `pg_cron` và hai job GM-48. Thiếu nó, reset để lại project không tự chuyển vòng. Catalogue nó nạp sẽ được thay bằng bản trong file sao lưu.
+4. Chạy `DB_URL=<session pooler url> bash scripts/gm52_restore.sh backup.sql`. Script chạy trong một giao dịch, từ chối project đã có người dùng hoặc khác migration.
+5. Chạy `gm52_hosted_parity.py` (bước 2 ở trên): phải `Pass`, có đủ hai job cron đang chạy.
+6. Xóa file `backup.sql` đã giải mã.
 
 Phòng đã quá hạn lưu có thể bị job dọn xóa ngay sau khi khôi phục; đó là chính sách lưu giữ, không phải mất dữ liệu do khôi phục.
 
