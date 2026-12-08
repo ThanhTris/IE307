@@ -125,7 +125,7 @@ test('a guest verifies the link code before opening the password screen and can 
   expect(setPassword).not.toHaveBeenCalled();
 });
 
-test('sign-in shows credential rejection as a toast without marking either field', async () => {
+test('sign-in writes a credential rejection under the password field, without a toast heading', async () => {
   const signIn = jest.fn().mockResolvedValue({
     ok: false, error: { messageKey: 'AUTH_REQUIRED', details: { reason: 'invalid_credentials' } },
   });
@@ -134,12 +134,38 @@ test('sign-in shows credential rejection as a toast without marking either field
   await fireEvent.changeText(screen.getByLabelText('Email'), 'Other@Example.test');
   await fireEvent.changeText(screen.getByLabelText('Mật khẩu'), 'Fixture!123');
   await fireEvent.press(screen.getByRole('button', { name: 'Đăng nhập' }));
-  expect(screen.getByText('Email hoặc mật khẩu chưa đúng.')).toBeOnTheScreen();
+  expectFieldError('Mật khẩu', 'Email hoặc mật khẩu chưa đúng.');
   expect(signIn).toHaveBeenCalledWith({ email: 'other@example.test', password: 'Fixture!123' });
   expect(screen.getByLabelText('Email')).toHaveProp('value', 'Other@Example.test');
   expect(screen.getByLabelText('Mật khẩu')).toHaveProp('value', '');
   expect(screen.getByLabelText('Email')).not.toHaveStyle({ borderColor: lightColors.danger });
-  expect(screen.getByLabelText('Mật khẩu')).not.toHaveStyle({ borderColor: lightColors.danger });
+  expect(screen.queryByText('Chưa thể hoàn tất')).toBeNull();
+  await fireEvent.changeText(screen.getByLabelText('Mật khẩu'), 'x');
+  expect(screen.queryByText('Email hoặc mật khẩu chưa đúng.')).toBeNull();
+});
+
+test('a wrong verification code is written under the code field', async () => {
+  const sendCode = jest.fn().mockResolvedValue({ ok: true, data: undefined });
+  const verifyCode = jest.fn().mockResolvedValue({ ok: false, error: { messageKey: 'INVALID_INPUT', details: { reason: 'otp_expired' } } });
+  const account = { sendCode, verifyCode, discardPasswordProof: jest.fn() } as unknown as AccountService;
+  await render(<AccountAccessScreen flow="recovery" account={account}
+    isGuest={false} onBack={jest.fn()} onNavigate={jest.fn()} onComplete={jest.fn()} />);
+  await fireEvent.changeText(screen.getByLabelText('Email'), 'tuan@example.test');
+  await fireEvent.press(screen.getByRole('button', { name: 'Gửi mã xác minh' }));
+  await fireEvent.changeText(screen.getByLabelText('Mã xác minh'), '000000');
+  await fireEvent.press(screen.getByRole('button', { name: 'Xác minh mã' }));
+  expectFieldError('Mã xác minh', 'Mã sai hoặc đã hết hạn.');
+});
+
+test('a network failure keeps a toast with a heading and the next step', async () => {
+  const signIn = jest.fn().mockResolvedValue({ ok: false, error: { messageKey: 'NETWORK_ERROR' } });
+  await render(<AccountAccessScreen flow="sign-in" account={{ signIn } as unknown as AccountService}
+    isGuest={false} onBack={jest.fn()} onNavigate={jest.fn()} onComplete={jest.fn()} />);
+  await fireEvent.changeText(screen.getByLabelText('Email'), 'tuan@example.test');
+  await fireEvent.changeText(screen.getByLabelText('Mật khẩu'), 'Fixture!123');
+  await fireEvent.press(screen.getByRole('button', { name: 'Đăng nhập' }));
+  expect(screen.getByText('Mất kết nối')).toBeOnTheScreen();
+  expect(screen.getByText('Kiểm tra mạng rồi thử lại.')).toBeOnTheScreen();
 });
 
 test('recovery highlights the new password and confirmation independently', async () => {

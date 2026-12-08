@@ -5,19 +5,20 @@ import { FormField } from '../../../shared/ui';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import ShowPassword from '../../../../assets/brand/account/show-password.svg';
 
-export function PasswordField({ label, value, onChange, disabled, error, isNew = false }: {
+export function PasswordField({ label, value, onChange, disabled, error, helper, isNew = false }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   disabled: boolean;
   error?: string;
+  helper?: string;
   isNew?: boolean;
 }) {
   const { colors, dark } = useShellTheme();
   const [visible, setVisible] = useState(false);
   if (!value && visible) setVisible(false);
   const shown = visible && value !== '';
-  return <FormField label={label} value={value} onChangeText={onChange} placeholder={label} error={error}
+  return <FormField label={label} value={value} onChangeText={onChange} placeholder={label} error={error} helperText={helper}
     secureTextEntry={!shown} editable={!disabled} autoCapitalize="none" autoCorrect={false}
     autoComplete={isNew ? 'new-password' : 'current-password'} colors={colors}
     inputStyle={[styles.input, { backgroundColor: dark ? colors.soft : '#FFFFFF' }, Platform.OS === 'android' && styles.androidInput]}

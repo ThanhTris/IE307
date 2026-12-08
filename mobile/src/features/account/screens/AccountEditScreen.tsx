@@ -8,7 +8,7 @@ import { validDisplayName } from '../../../data/auth/validation';
 import { AppButton, FormField } from '../../../shared/ui';
 import { ToastNotice } from '../../../shared/ui/feedback/Toast';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
-import { radii, spacing, typography } from '../../../shared/theme/tokens';
+import { typography } from '../../../shared/theme/tokens';
 import { AccountFormFrame } from '../components/AccountFormFrame';
 import { PasswordField } from '../components/PasswordField';
 import { useAccountAction } from '../hooks/useAccountAction';
@@ -16,12 +16,14 @@ import { accountErrorMessage, newPasswordError } from '../services/accountMessag
 
 type FieldErrors = Partial<Record<'name' | 'currentPassword' | 'password' | 'confirmation', string>>;
 
-export function AccountEditScreen({ kind, user, account, onBack, onRecovery }: {
+export function AccountEditScreen({ kind, user, account, onBack, onRecovery, onDeleteAccount }: {
   kind: 'edit-profile' | 'change-password';
   user: SessionUser;
   account: AccountService;
   onBack: () => void;
   onRecovery: () => void;
+  /** Shown at the very bottom of "Sửa hồ sơ": rare and cannot be undone. */
+  onDeleteAccount?: () => void;
 }) {
   const { colors, dark } = useShellTheme();
   const [displayName, setDisplayName] = useState(user.displayName);
@@ -94,33 +96,33 @@ export function AccountEditScreen({ kind, user, account, onBack, onRecovery }: {
   return <AccountFormFrame title={title} onBack={onBack} error={error} busy={busy}>
     {saved ? <ToastNotice tone="success" title={editingProfile ? 'Đã lưu hồ sơ' : 'Đã đổi mật khẩu thành công'} /> : null}
     {editingProfile ? <>
-      <View style={[styles.avatarCard, { borderColor: colors.line, backgroundColor: dark ? colors.surface : '#FFFFFF' }]}>
-        <View style={styles.avatar} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <ProfileBadge />
-          <Text style={styles.avatarInitial}>{user.displayName.trim().slice(0, 1).toUpperCase()}</Text>
-        </View>
-        <Text style={[typography.bodyBold, { color: colors.text }]}>Ảnh đại diện</Text>
-        <Text style={[typography.caption, { color: colors.muted }]}>Hiển thị chữ cái đầu trong tên của bạn.</Text>
+      <View style={styles.avatar} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <ProfileBadge />
+        <Text style={styles.avatarInitial}>{user.displayName.trim().slice(0, 1).toUpperCase()}</Text>
       </View>
       <FormField label="Tên hiển thị" value={displayName} error={fieldErrors.name} editable={!busy}
         onChangeText={value => { setDisplayName(value); clearFieldError('name'); }}
-        autoCapitalize="words" helperText="Tên này xuất hiện với bạn bè và trong phòng ăn mới."
+        autoCapitalize="words" helperText="Bạn bè sẽ thấy tên này."
         colors={colors} inputStyle={{ minHeight: 54, backgroundColor: dark ? colors.soft : '#FFFFFF' }} />
     </> : <>
       <PasswordField label="Mật khẩu hiện tại" value={currentPassword} error={fieldErrors.currentPassword}
         onChange={value => { setCurrentPassword(value); clearFieldError('currentPassword'); }} disabled={busy} />
-      <AppButton label="Quên mật khẩu?" variant="text" align="end" onPress={() => { clearPasswords(); onRecovery(); }} disabled={busy} colors={colors} />
-      <PasswordField label="Mật khẩu mới" value={password} error={fieldErrors.password}
+      <PasswordField label="Mật khẩu mới" value={password} error={fieldErrors.password} helper="Ít nhất 8 ký tự"
         onChange={value => { setPassword(value); clearFieldError('password'); }} disabled={busy} isNew />
       <PasswordField label="Nhập lại mật khẩu mới" value={confirmation} error={fieldErrors.confirmation}
         onChange={value => { setConfirmation(value); clearFieldError('confirmation'); }} disabled={busy} isNew />
     </>}
     <AppButton label={pending ?? (editingProfile ? 'Lưu thay đổi' : 'Lưu mật khẩu mới')} loading={busy} onPress={submit} colors={colors} />
+    {!editingProfile ? <AppButton label="Quên mật khẩu hiện tại?" variant="text" disabled={busy} colors={colors}
+      onPress={() => { clearPasswords(); onRecovery(); }} /> : null}
+    {editingProfile && onDeleteAccount ? <View style={styles.danger}>
+      <AppButton testID="profile-delete-account-btn" label="Xóa tài khoản" variant="dangerText" disabled={busy} onPress={onDeleteAccount} colors={colors} />
+    </View> : null}
   </AccountFormFrame>;
 }
 
 const styles = StyleSheet.create({
-  avatarCard: { minHeight: 160, padding: spacing.lg, gap: spacing.sm, alignItems: 'center', justifyContent: 'center', borderRadius: radii.lg, borderWidth: 1 },
-  avatar: { alignItems: 'center', justifyContent: 'center' },
+  avatar: { alignSelf: 'center', alignItems: 'center', justifyContent: 'center' },
   avatarInitial: { ...typography.titleLarge, position: 'absolute', color: '#043B22' },
+  danger: { marginTop: 'auto' },
 });
