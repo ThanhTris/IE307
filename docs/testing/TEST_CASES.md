@@ -178,23 +178,24 @@ Tổng cộng 190 test case, 15 module.
 
 | ID | Ưu tiên | Loại | Tầng | Tiêu đề | Yêu cầu | Tự động | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| TC-ENTRY-001 | P0 | functional | component | Mở lần đầu: chào, hướng dẫn và nhập tên | REQ-ENTRY-01 | 3 | Pass |
+| TC-ENTRY-001 | P0 | functional | component | Mở lần đầu: chào, nhập tên, xin quyền rồi hướng dẫn | REQ-ENTRY-01 | 4 | Partial |
 | TC-ENTRY-002 | P0 | negative | component | Xin quyền lần đầu: từ chối vẫn dùng được app | REQ-ENTRY-02 | 3 | Pass |
 | TC-ENTRY-003 | P1 | functional | api | Home tìm phòng đang tham gia | REQ-ENTRY-03 | 2 | Not run |
 | TC-ENTRY-004 | P1 | functional | component | Tiếp tục phiên theo vòng hiện tại | REQ-ENTRY-03 | 3 | Pass |
 | TC-ENTRY-005 | P1 | resilience | component | Lỗi mạng khi mở Home có nút thử lại | REQ-ENTRY-01 | 3 | Pass |
 | TC-ENTRY-006 | P2 | negative | component | Màn không tìm thấy (route sai) | REQ-ENTRY-01 | 1 | Pass |
 
-### TC-ENTRY-001 — Mở lần đầu: chào, hướng dẫn và nhập tên
+### TC-ENTRY-001 — Mở lần đầu: chào, nhập tên, xin quyền rồi hướng dẫn
 
-- **Yêu cầu:** REQ-ENTRY-01 · **Ưu tiên:** P0 · **Loại:** functional · **Tầng:** component · **Môi trường:** ci
+- **Yêu cầu:** REQ-ENTRY-01 · **Ưu tiên:** P0 · **Loại:** functional · **Tầng:** component · **Môi trường:** ci, avd
 - **Tiền điều kiện:** Cài mới, chưa có phiên.
 - **Các bước:**
   1. Mở app.
-  2. Đi qua màn chào và hướng dẫn.
-  3. Nhập tên khách.
-- **Kết quả mong đợi:** Mở màn chào mà không tự tạo khách; sau khi xác nhận tên mới vào Home.
-- **Tự động hóa:** `mobile/tests/component/guestEntryScreen.test.tsx::opening welcome and account placeholders never creates a guest; guest entry stays available`, `mobile/tests/component/tutorialScreen.test.tsx::tutorial walks five steps and finishes once without touching a room`, `mobile/tests/integration/guestEntryRoute.test.tsx::confirmed no-session entry creates a guest through the existing seam only after name confirmation`
+  2. Qua màn chào, nhập tên khách.
+  3. Ở màn xin quyền, chọn Cho phép hoặc Để sau.
+  4. Đi hết hoặc bỏ qua hướng dẫn 5 bước.
+- **Kết quả mong đợi:** Mở màn chào mà không tự tạo khách; sau khi xác nhận tên mới tới màn xin quyền; xong màn xin quyền thì hướng dẫn tự mở một lần, xong hoặc bỏ qua thì vào Home.
+- **Tự động hóa:** `mobile/tests/component/guestEntryScreen.test.tsx::opening welcome and account placeholders never creates a guest; guest entry stays available`, `mobile/tests/component/tutorialScreen.test.tsx::tutorial walks five steps and finishes once without touching a room`, `mobile/tests/integration/guestEntryRoute.test.tsx::confirmed no-session entry creates a guest through the existing seam only after name confirmation`, `mobile/.maestro/guest_create_room.yaml`
 
 ### TC-ENTRY-002 — Xin quyền lần đầu: từ chối vẫn dùng được app
 
@@ -1255,7 +1256,7 @@ Tổng cộng 190 test case, 15 module.
 
 | ID | Ưu tiên | Loại | Tầng | Tiêu đề | Yêu cầu | Tự động | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| TC-HIS-001 | P0 | privacy | component | Lưu lịch sử cá nhân bật sẵn, tắt được ngay từ màn chào | REQ-HIS-01 | 2 | Pass |
+| TC-HIS-001 | P0 | privacy | component | Lưu lịch sử cá nhân bật sẵn, tắt được ngay từ màn chào | REQ-HIS-01 | 3 | Pass |
 | TC-HIS-002 | P0 | privacy | api | Consent cá nhân và nhóm độc lập | REQ-HIS-01 | 3 | Not run |
 | TC-HIS-003 | P0 | negative | api | Không lưu lịch sử khi người dùng đã tắt | REQ-HIS-01 | 2 | Not run |
 | TC-HIS-004 | P0 | functional | api | Xóa lịch sử cá nhân | REQ-HIS-02 | 3 | Not run |
@@ -1272,10 +1273,10 @@ Tổng cộng 190 test case, 15 module.
 - **Tiền điều kiện:** Tài khoản mới hoặc khách đăng nhập lần đầu.
 - **Các bước:**
   1. Ở màn xin quyền đầu tiên, để nguyên ô "Lưu lịch sử bữa ăn của tôi" (đã tích).
-  2. Chơi hết một ván.
+  2. Vào một phòng, lưu khẩu vị, rồi chơi hết một ván.
   3. Mở Lịch sử (khách: liên kết email trước).
-- **Kết quả mong đợi:** Bữa vừa chốt có trong Lịch sử. Bỏ tích ô này thì app ghi tắt lên tài khoản và bữa sau không được lưu.
-- **Tự động hóa:** `mobile/tests/component/permissionsWelcome.test.tsx::meal history starts ticked; unticking turns it off on the account`, `mobile/tests/component/permissionsWelcome.test.tsx::leaving the box ticked keeps the default and writes nothing`
+- **Kết quả mong đợi:** Bữa vừa chốt có trong Lịch sử, kể cả khi người chơi là khách đã lưu khẩu vị trong phòng. Bỏ tích ô này thì app ghi tắt lên tài khoản và bữa sau không được lưu.
+- **Tự động hóa:** `mobile/tests/component/permissionsWelcome.test.tsx::meal history starts ticked; unticking turns it off on the account`, `mobile/tests/component/permissionsWelcome.test.tsx::leaving the box ticked keeps the default and writes nothing`, `mobile/tests/unit/pr155RemainingFlows.test.ts::a guest saving preferences keeps the history setting the server has (ADR-034)`
 
 ### TC-HIS-002 — Consent cá nhân và nhóm độc lập
 

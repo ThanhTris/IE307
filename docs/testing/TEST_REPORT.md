@@ -4,14 +4,14 @@ Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và
 
 - Tổng số test case: **190** (15 module)
 - Có liên kết test tự động: **155**; chưa có: **35**
-- Trạng thái: Pass 80, Fail 1, Blocked 0, Partial 9, Not run 100
+- Trạng thái: Pass 79, Fail 1, Blocked 0, Partial 10, Not run 100
 
 ## Theo module
 
 | Module | Pass | Fail | Blocked | Partial | Not run | Tổng |
 | --- | --- | --- | --- | --- | --- | --- |
 | AUTH — Tài khoản và phiên | 5 | 0 | 0 | 1 | 8 | 14 |
-| ENTRY — Khởi động, hướng dẫn và quyền | 5 | 0 | 0 | 0 | 1 | 6 |
+| ENTRY — Khởi động, hướng dẫn và quyền | 4 | 0 | 0 | 1 | 1 | 6 |
 | ROOM — Phòng, lobby và tham gia | 5 | 0 | 0 | 1 | 15 | 21 |
 | PREF — Khẩu vị và bộ lọc | 4 | 0 | 0 | 0 | 6 | 10 |
 | VOTE1 — Bình chọn vòng 1 và chờ kết quả | 11 | 0 | 0 | 3 | 8 | 22 |

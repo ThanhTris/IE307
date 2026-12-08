@@ -15,6 +15,7 @@ Trang này ghi những gì đã đổi, chữ trước/sau, và kết quả ki�
 | `48d69ab7` | 13 | Lịch sử cá nhân bật sẵn cho mọi tài khoản kể cả khách (ADR-034, migration `0019`) |
 | `27706c84` | 15 | Test case khớp UI mới, thêm TC-REL-013 |
 | `74ea17bc` | 14, 8 | Sửa 2 lỗi tìm thấy khi chụp AVD (xem dưới) và thêm ảnh |
+| (đợt chụp theo luồng) | 13, 10 | Khách lưu khẩu vị không còn tắt lịch sử; hướng dẫn tự mở sau màn xin quyền; ảnh theo luồng |
 
 ## Chữ trước → sau
 
@@ -92,7 +93,8 @@ phải là nút của Expo Go, APK không có.
 - **Mục Cùng ăn ở màn kết quả:** thẻ tên thứ hai bị cắt sát viền vì cuộn ngang. Đổi sang xuống dòng, đệm 16/14.
   Nhãn TalkBack "Thành viên được phép hiển thị" giữ bằng `accessibilityRole="list"`; chưa kiểm lại trên máy.
 
-Chưa chụp: thông báo "Chưa chốt được món" (dữ liệu thử không có phòng không chốt), màn đăng nhập trên máy tính bảng.
+Ảnh theo từng luồng (9 luồng, kèm thông báo "Chưa chốt được món" và đăng nhập trên máy tính bảng) và báo cáo UI ở
+[`flows/README.md`](flows/README.md).
 
 ## Chưa kiểm
 
@@ -100,7 +102,6 @@ Chưa chụp: thông báo "Chưa chốt được món" (dữ liệu thử không
 - TikTok mở thẳng app: chưa thử trên máy thật (không có máy cắm USB lúc sửa). Nếu chỉ mở trình duyệt, cần gói
   `expo-intent-launcher` và phải hỏi Trí trước khi thêm.
 - Khách chơi một phòng mới trên staging, liên kết email rồi thấy bữa đó trong Lịch sử: cần một phòng mở sau khi `0019`
-  lên staging. Bữa chơi trước đó không được tạo lại. Đã kiểm: khách ẩn danh mới có lịch sử sau khi chốt (ca API
-  "new accounts keep personal history without choosing" tạo khách bằng đăng ký ẩn danh). Chưa kiểm đầu-cuối: bước
-  liên kết email rồi mở Lịch sử; liên kết giữ nguyên mã tài khoản nên lịch sử vẫn thuộc người đó, nhưng chỉ chứng minh
-  được khi Trí thử trên máy.
+  lên staging. Bữa chơi trước đó không được tạo lại. Khi chụp theo luồng đã thấy lỗi app: khách lưu khẩu vị trong
+  phòng thì app ghi tắt lịch sử. Đã sửa và kiểm đầu-cuối trên AVD với backend local (khách chơi, liên kết email,
+  Lịch sử có bữa đó); xem `flows/README.md`. Trên staging vẫn cần Trí thử bằng điện thoại.

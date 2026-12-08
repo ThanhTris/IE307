@@ -14,13 +14,14 @@
    "preconditions": "Tài khoản mới hoặc khách đăng nhập lần đầu.",
    "steps": [
     "Ở màn xin quyền đầu tiên, để nguyên ô \"Lưu lịch sử bữa ăn của tôi\" (đã tích).",
-    "Chơi hết một ván.",
+    "Vào một phòng, lưu khẩu vị, rồi chơi hết một ván.",
     "Mở Lịch sử (khách: liên kết email trước)."
    ],
-   "expected": "Bữa vừa chốt có trong Lịch sử. Bỏ tích ô này thì app ghi tắt lên tài khoản và bữa sau không được lưu.",
+   "expected": "Bữa vừa chốt có trong Lịch sử, kể cả khi người chơi là khách đã lưu khẩu vị trong phòng. Bỏ tích ô này thì app ghi tắt lên tài khoản và bữa sau không được lưu.",
    "automation": [
     "mobile/tests/component/permissionsWelcome.test.tsx::meal history starts ticked; unticking turns it off on the account",
-    "mobile/tests/component/permissionsWelcome.test.tsx::leaving the box ticked keeps the default and writes nothing"
+    "mobile/tests/component/permissionsWelcome.test.tsx::leaving the box ticked keeps the default and writes nothing",
+    "mobile/tests/unit/pr155RemainingFlows.test.ts::a guest saving preferences keeps the history setting the server has (ADR-034)"
    ],
    "env": [
     "ci"
