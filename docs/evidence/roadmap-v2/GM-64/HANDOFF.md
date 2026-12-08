@@ -1,7 +1,7 @@
 # GM-64 — Bàn giao (`HANDOFF.md`)
 
 - **Task:** `GM-64` (`release-v1/2026-11-23/GM-64.1`)
-- **Trạng thái hiện tại:** Đã hoàn tất phần mã nguồn, kiểm thử component Jest và hồ sơ evidence local. Chưa chạy kiểm trực quan AVD và đo DevTools Profiler trên APK release/máy thật; upstream `GM-51` chưa `Done` trên Project #2.
+- **Trạng thái hiện tại:** Đã hoàn tất phần mã nguồn, kiểm thử component Jest và hồ sơ evidence local. Chưa chạy kiểm trực quan AVD và đo DevTools Profiler trên APK release/máy thật. GM-51 đã `Done` trên Project #2.
 
 ## Đầu ra đã bàn giao
 
@@ -25,7 +25,13 @@
 
 ## Việc còn lại trước khi merge / Done
 
-1. Chốt nghiệm thu `GM-51` trên Project #2 và xác nhận môi trường kiểm thử với GM-52.
+1. Xác nhận môi trường và phiên Auth kiểm thử với GM-52. Catalogue GM-51 1.5.1 có trên staging, GM-51 đã Done.
 2. Kiểm trực quan Dark mode, chữ 200%, TalkBack cho Vòng 2, Kết quả và Lịch sử trên Android AVD.
 3. Chạy React Native DevTools Profiler trước/sau trên APK release + điện thoại Android thật và điền số liệu thật vào `PERFORMANCE.md`.
 4. Trí (`ThanhTris`) review và duyệt.
+
+## Cập nhật 08/12/2026
+
+- Đã đồng bộ `main` `45676eff`, gồm hồ sơ GM-51 đã nghiệm thu. Merge gate trả `READY_FOR_MERGE_REVIEW`. AVD và phép đo trên điện thoại vẫn là đầu ra riêng.
+- Danh sách Vòng 2 giữ tham chiếu callback và màu của hàng khi giá trị tương ứng giữ nguyên, giúp `React.memo` bỏ qua các hàng không đổi khi chọn một món dưới giới hạn.
+- Thẻ Lịch sử dùng cặp đường dẫn ảnh GM-51 đã công bố cho bucket staging và production. Khi không nhận diện được đường dẫn ảnh nhỏ, thẻ dùng URL ảnh gốc. Kết quả tiếp tục dùng ảnh hiện có và hiển thị ghi công món thắng.

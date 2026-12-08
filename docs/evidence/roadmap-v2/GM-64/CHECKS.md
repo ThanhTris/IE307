@@ -17,3 +17,11 @@
 | --- | --- | --- |
 | Android AVD nối backend QA thật (ảnh món, Dark mode, chữ 200%, TalkBack) | `Not run` | Staging đã có catalogue theo hồ sơ GM-51. Cần cấu hình phiên kiểm, xác nhận ảnh thật và chốt màn đo 253 món sau C10. |
 | React Native DevTools Profiler trên APK release + máy Android thật | `Not run` | Chờ build EAS preview/release & điện thoại Android thật qua USB |
+
+## Kiểm lại ngày 08/12/2026
+
+- Base `45676eff`, code được kiểm đến `d79c18a2`, Node 24 và Expo SDK 58. `npm ci`, Expo compatibility, TypeScript và kiểm kiến trúc đạt.
+- Jest đạt 47/47 trong 6 suite gồm Vòng 2, Hồ sơ, Kết quả, ảnh Kết quả, Lịch sử và `DishImage`. Ca Vòng 2 dựng 10 hàng đầu trên 20 món và xác nhận hàng không đổi giữ tham chiếu style sau khi chọn món khác. Ca ảnh kiểm thumbnail, fallback ảnh gốc và giữ kích thước khi tải lỗi.
+- QA riêng `gm64-dec08` đạt `qa:verify` với 18 migration và heartbeat worker. Tạo phiên khách rồi gọi `get_dish_catalogue` trả HTTP 200, 39 món test, 0 ảnh. Đã dọn stack QA sau khi kiểm.
+- Bucket staging trả bốn object công khai khớp SHA-256 với repo. [Kích thước hai cặp ảnh](PERFORMANCE.md#đối-chiếu-ảnh-thu-nhỏ-ngày-08122026).
+- AVD Android 16 nhận kết nối ADB nhưng lần khởi động chưa báo hoàn tất trước khi dừng emulator. Chưa có lượt thao tác app, TalkBack hoặc ảnh đối chiếu. Chưa có phép đo trên APK và điện thoại thật.
