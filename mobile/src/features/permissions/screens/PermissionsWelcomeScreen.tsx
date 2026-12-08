@@ -11,11 +11,10 @@ import { SetupCheckboxRow } from '../../context/components/SetupCheckboxRow';
 import { permissionCopy, type PermissionKind, type PermissionService, type RawPermission } from '../services/appPermissions';
 import { FOCUSED_STYLE } from '../../../shared/ui/layout/ScreenContainer';
 
-const KINDS: PermissionKind[] = ['notifications', 'camera', 'location'];
+const KINDS: PermissionKind[] = ['notifications', 'camera'];
 const ICONS: Record<PermissionKind, ChoiceIcon> = {
   notifications: { mi: 'notifications' },
   camera: { mi: 'photo-camera' },
-  location: { mi: 'place' },
 };
 
 export interface HistoryConsentWriter {
@@ -24,7 +23,7 @@ export interface HistoryConsentWriter {
 }
 
 /**
- * Shown once, right after the first sign-in on this phone: asks for notifications, camera and location together and
+ * Shown once, right after the first sign-in on this phone: asks for notifications and camera together and
  * offers to keep the meal history. Skipping is fine: each feature asks again when it is used.
  */
 export function PermissionsWelcomeScreen({ service, history, onDone }: { service: PermissionService; history?: HistoryConsentWriter; onDone: () => void }) {

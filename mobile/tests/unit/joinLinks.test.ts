@@ -200,7 +200,7 @@ describe('GM-30 joinLinks — Native QR, Links, Allowlist & Resolvers', () => {
       // Safe params: only code or permitted dev flags
       expect(isSuspiciousSearchParams({ code: 'GCD234' })).toBe(false);
       expect(isSuspiciousSearchParams({ code: 'GCD234', simulatedScanner: '1' })).toBe(false);
-      expect(isSuspiciousSearchParams({ code: 'GCD234', simulatedPlaces: '1' })).toBe(false);
+      expect(isSuspiciousSearchParams({ code: 'GCD234', simulatedPlaces: '1' })).toBe(true);
 
       // Suspicious params: token, %74oken, extra unallowed query keys
       expect(isSuspiciousSearchParams({ code: 'GCD234', token: 'synthetic' })).toBe(true);

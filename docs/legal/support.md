@@ -6,7 +6,7 @@ permalink: /support/
 
 # Hỗ trợ Gì Cũng Được
 
-Email: [23521645@gm.uit.edu.vn](mailto:23521645@gm.uit.edu.vn).
+Email: [uit.gicungduoc@gmail.com](mailto:uit.gicungduoc@gmail.com).
 
 Khi báo lỗi, vui lòng nêu phiên bản ứng dụng, loại thiết bị và các bước tái hiện. Không gửi mật khẩu, mã xác thực, session token, phiếu lựa chọn riêng tư, ảnh giấy tờ tùy thân hoặc tọa độ chính xác.
 

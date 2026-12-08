@@ -1,8 +1,8 @@
 import { validRawDish, validRawTerminal } from './resultWireGuard';
 /**
- * GM-27 — UI–API kết quả Top 3 và Places độc lập.
+ * GM-27 — UI–API kết quả Top 3.
  * Connects the canonical dish_session v4 result projection (GM-20/21)
- * to the mobile UI flow with dense ranking, ties, NO_CONSENSUS, and Places isolation.
+ * to the mobile UI flow with dense ranking, ties, and NO_CONSENSUS.
  *
  * Spec: docs/specs/UI_SPEC.md, docs/architecture/DISH_SESSION_API_CONTRACT_B.md
  * Task: GM-27 (Issue #88)
@@ -19,9 +19,6 @@ import { mapErrorHelper } from '../../../data/api/client/helpers';
 import type { RoomRepository } from '../../rooms/services/roomRepository';
 import {
   validScoredResult,
-  type NearbyPlace,
-  type NearbyState,
-  type NearbyStatus,
   type RankedDish,
   type ResultCompanion,
   type ResultDish,
@@ -40,14 +37,6 @@ export interface GetResultOptions {
   identityId?: string;
 }
 
-export interface FetchNearbyPlacesParams {
-  resultId: string;
-  winnerDishId: string;
-  dishName?: string;
-  latitude?: number;
-  longitude?: number;
-}
-
 export interface ResultRepository {
   /** Reads the terminal result projection, returning either canonical scored-v4 or legacy unscored-v1. */
   getResult(roomId: string, options?: GetResultOptions): Promise<ReadResult<ResultInput>>;
@@ -55,8 +44,6 @@ export interface ResultRepository {
   getScoredResult(roomId: string, options?: GetResultOptions): Promise<ReadResult<ScoredResult>>;
   /** Optional helper to get room snapshot companions / roster members. */
   getSnapshot?(roomId: string): Promise<ReadResult<RoomSnapshot>>;
-  /** Optional helper to fetch nearby places for the winning dish without altering the winner. */
-  fetchNearbyPlaces?(params: FetchNearbyPlacesParams): Promise<ReadResult<NearbyState>>;
   /** Optional cleanup / unsubscribe */
   dispose?(): void;
 }
@@ -66,7 +53,6 @@ export interface LiveResultRepositoryDeps {
   client?: ApiClient;
   rpcCaller?: (name: string, params: Record<string, unknown>) => Promise<unknown>;
   contractVersion?: string;
-  placesFetcher?: (params: FetchNearbyPlacesParams) => Promise<ReadResult<NearbyState>>;
   getCurrentIdentity?: () => string | null;
 }
 
@@ -226,7 +212,6 @@ export class LiveResultRepository implements ResultRepository {
   private readonly client?: ApiClient;
   private readonly rpcCaller?: (name: string, params: Record<string, unknown>) => Promise<unknown>;
   private readonly defaultContractVersion: string;
-  private readonly placesFetcher?: (params: FetchNearbyPlacesParams) => Promise<ReadResult<NearbyState>>;
   private readonly getCurrentIdentity?: () => string | null;
   private unsubscribeSession?: () => void;
 
@@ -241,7 +226,6 @@ export class LiveResultRepository implements ResultRepository {
     this.client = deps.client;
     this.rpcCaller = deps.rpcCaller;
     this.defaultContractVersion = deps.contractVersion ?? CANONICAL_RESULT_CONTRACT_VERSION;
-    this.placesFetcher = deps.placesFetcher;
     this.getCurrentIdentity = deps.getCurrentIdentity ?? (() => {
       if (this.roomRepo && typeof this.roomRepo.getCurrentUser === 'function') {
         return this.roomRepo.getCurrentUser()?.id ?? null;
@@ -646,40 +630,6 @@ export class LiveResultRepository implements ResultRepository {
 
     return { ok: false, error: { messageKey: 'NETWORK_ERROR' } };
   }
-
-  /**
-   * Fetches nearby places for the winning dish without mutating the canonical result.
-   */
-  async fetchNearbyPlaces(params: FetchNearbyPlacesParams): Promise<ReadResult<NearbyState>> {
-    if (this.placesFetcher) {
-      try {
-        return await this.placesFetcher(params);
-      } catch {
-        return {
-          ok: true,
-          data: {
-            resultId: params.resultId,
-            winnerDishId: params.winnerDishId,
-            status: 'error',
-            places: [],
-            fetchedAt: new Date().toISOString(),
-          },
-        };
-      }
-    }
-
-    // Default fallback when places service is not configured (e.g. pending GM-30 native module)
-    return {
-      ok: true,
-      data: {
-        resultId: params.resultId,
-        winnerDishId: params.winnerDishId,
-        status: 'permission',
-        places: [],
-        fetchedAt: null,
-      },
-    };
-  }
 }
 
 export interface MockResultRepositoryOptions {
@@ -688,8 +638,6 @@ export interface MockResultRepositoryOptions {
   delayMs?: number;
   failResult?: boolean;
   errorCode?: ErrorCode;
-  nearbyStatus?: NearbyStatus;
-  places?: NearbyPlace[];
   members?: ResultCompanion[];
 }
 
@@ -781,36 +729,6 @@ export class MockResultRepository implements ResultRepository {
       return { ok: false, error: { messageKey: 'CONTRACT_MISMATCH' } };
     }
     return { ok: true, data: res.data.result };
-  }
-
-  async fetchNearbyPlaces(params: FetchNearbyPlacesParams): Promise<ReadResult<NearbyState>> {
-    if (this.options.delayMs) {
-      await new Promise(r => setTimeout(r, this.options.delayMs));
-    }
-
-    const status = this.options.nearbyStatus ?? 'ready';
-    const places = this.options.places ?? [
-      {
-        id: 'mock-place-1',
-        name: 'Quán Phở Thảo',
-        address: '123 Võ Văn Ngân, TP. Thủ Đức',
-        distanceM: 450,
-        latitude: 10.8505,
-        longitude: 106.7719,
-        attribution: 'Mô phỏng · không phải Google Places',
-      },
-    ];
-
-    return {
-      ok: true,
-      data: {
-        resultId: params.resultId,
-        winnerDishId: params.winnerDishId,
-        status,
-        places: status === 'ready' ? places : [],
-        fetchedAt: new Date().toISOString(),
-      },
-    };
   }
 }
 

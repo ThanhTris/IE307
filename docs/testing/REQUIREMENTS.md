@@ -17,7 +17,7 @@ Phạm vi là bản release v1 ([RELEASE_V1_SCOPE](../project/RELEASE_V1_SCOPE.m
 | REQ-AUTH-07 | P0 | Đăng xuất hoặc đổi tài khoản dừng mọi thao tác của phiên cũ trước khi gửi, xóa cache, outbox và dữ liệu riêng của danh tính cũ | GM-16, GM-31, GM-35 | Active |
 | REQ-AUTH-08 | P0 | Xóa tài khoản trong app: xác nhận, xóa dữ liệu cá nhân, thu hồi phiên, về màn chào; dữ liệu người khác nguyên vẹn | GM-49, GM-53, quy định store | Active |
 | REQ-ENTRY-01 | P0 | Màn chào, hướng dẫn và nhập tên khách chạy được ở lần mở đầu; mở lại tự vào Home khi phiên còn hợp lệ | GM-09, GM-25 | Active |
-| REQ-ENTRY-02 | P0 | Lần đầu sau đăng nhập hỏi quyền Thông báo, Camera, Vị trí một lần; từ chối thì tính năng hỏi lại khi dùng, app vẫn chạy | ADR-026 | Active |
+| REQ-ENTRY-02 | P0 | Lần đầu sau đăng nhập hỏi quyền Thông báo, Camera một lần; từ chối thì tính năng hỏi lại khi dùng, app vẫn chạy; app không xin quyền vị trí | ADR-026, ADR-033 | Active |
 | REQ-ENTRY-03 | P0 | Home tự tìm phòng đang tham gia (kể cả đổi máy) và cho tiếp tục đúng màn theo trạng thái phòng | GM-44 | Active |
 | REQ-ROOM-01 | P0 | Host tạo phòng với đúng 10–20 món ban đầu, độc lập quán, GPS, giờ bán; thiếu món thì cho 5–9 món qua "Dùng N món", dưới 5 món báo không đủ món | ADR-019, ADR-024 | Active |
 | REQ-ROOM-02 | P0 | Vào phòng bằng mã 6 ký tự, QR hoặc liên kết: xem trước không đổi số thành viên, xác nhận mới vào; mã sai, hết hạn, phòng đầy, đã bắt đầu đều báo rõ | FR-02, FR-18, GM-22 | Active |
@@ -40,7 +40,7 @@ Phạm vi là bản release v1 ([RELEASE_V1_SCOPE](../project/RELEASE_V1_SCOPE.m
 | REQ-RES-01 | P0 | Kết quả do server chọn một lần, ổn định qua tải lại, thử lại và kết nối lại; app không tự tính winner hay điểm | FR-06, ADR-020 | Active |
 | REQ-RES-02 | P0 | Top 3 theo thứ hạng dày, tối đa ba món kèm winner; đồng hạng xử lý bằng quy tắc tie-break đã chốt, kết quả giữ nguyên khi tải lại | ADR-020, ADR-022 | Active |
 | REQ-RES-03 | P0 | Không đồng thuận hiển thị đúng lý do (`EMPTY_INTERSECTION`, `ALL_REMOVED`) và cho tạo phòng mới | ADR-019 | Active |
-| REQ-RES-04 | P0 | Places và bản đồ chỉ chạy sau khi có winner, có ghi công Google; từ chối quyền vị trí, lỗi provider hoặc hết quota không đổi kết quả | GM-27, GM-30 | Active |
+| REQ-RES-04 | P0 | Màn kết quả chỉ liên kết ra Google Maps, TikTok, YouTube cho winner; không gọi dịch vụ địa điểm, không dùng vị trí; lỗi mở liên kết không đổi kết quả | ADR-033 | Active |
 | REQ-RES-05 | P1 | Giá hiển thị lấy observation mới nhất theo timestamp hợp lệ; amount null hoặc timestamp trùng thì ẩn giá, không dùng giá cũ | AGENTS.md | Active |
 | REQ-SOC-01 | P0 | Kết bạn hai chiều: gửi, chấp nhận, từ chối, hủy kết bạn; tìm bạn theo mã; không tự thành bạn | GM-22, GM-28 | Active |
 | REQ-SOC-02 | P0 | Mời bạn vào phòng từ danh sách bạn; người nhận chấp nhận thì vào qua kiểm tra như vào bằng mã; lời mời hết hạn hoặc đã trả lời được xử lý đúng | GM-22 | Active |
@@ -54,7 +54,7 @@ Phạm vi là bản release v1 ([RELEASE_V1_SCOPE](../project/RELEASE_V1_SCOPE.m
 | REQ-RT-04 | P0 | Polling và effect ổn định: một request tại một thời điểm, bỏ phản hồi cũ sau khi đổi phòng hay tài khoản, backoff hữu hạn, dọn khi rời màn | GM-26, GM-45 | Active |
 | REQ-SEC-01 | P0 | RLS và ACL: chỉ thành viên active đọc dữ liệu phòng; người ngoài, người bị loại không đọc được; RPC đặc quyền kiểm auth, membership, version, expiry, khóa phòng và idempotency | GM-17 | Active |
 | REQ-SEC-02 | P0 | Không có service_role hay secret trong app hoặc repo; không log phiếu bầu, token, email | AGENTS.md | Active |
-| REQ-SEC-03 | P0 | Dữ liệu cá nhân chỉ gửi tới Supabase và Google Places (khi có winner); không gửi sang AI mặc định; khóa Places giới hạn theo app và API | AGENTS.md, GM-50 | Active |
+| REQ-SEC-03 | P0 | Dữ liệu cá nhân chỉ gửi tới Supabase (và Sentry đã lọc khi bật); không gửi sang AI mặc định; không gửi vị trí | AGENTS.md, GM-50, ADR-033 | Active |
 | REQ-DATA-01 | P0 | Catalogue có version và hash; kích hoạt nguyên tử và rollback được; importer từ chối cơ sở dữ liệu không được phép | GM-40, GM-51 | Active |
 | REQ-DATA-02 | P0 | Mỗi bữa sáng, trưa, tối và ăn vặt tạo được phòng 10 món; món thiếu `mealSlots` không vào pool | GM-41, GM-51 | Active |
 | REQ-DATA-03 | P0 | Mọi trường lọc đa nhãn, có nguồn; thiếu nguồn là unknown/null, không bịa món, nhãn, giá, ảnh; không tuyên bố an toàn dị ứng | GM-41, AGENTS.md | Active |
@@ -69,7 +69,7 @@ Phạm vi là bản release v1 ([RELEASE_V1_SCOPE](../project/RELEASE_V1_SCOPE.m
 | REQ-REL-04 | P0 | Liên kết chính sách quyền riêng tư, điều khoản, hỗ trợ và hướng dẫn xóa dữ liệu mở được khi chưa đăng nhập; phiên bản app hiển thị | GM-50, GM-53 | Active |
 | REQ-REL-05 | P0 | Build release không chứa route dev, nút QA hay cờ giả lập; mục thông báo đẩy ẩn khi chưa cấu hình | GM-54 | Active |
 | REQ-IOS-01 | P0 | iOS: quét QR bằng camera, từ chối quyền thì nhập mã tay; mô tả quyền hiển thị đúng | GM-54, GM-30 | Active |
-| REQ-IOS-02 | P0 | iOS: vị trí chỉ khi dùng, từ chối thì Places giữ nguyên kết quả; phiên lưu bằng Keychain khôi phục sau khi mở lại | GM-54, GM-31 | Active |
+| REQ-IOS-02 | P0 | iOS: phiên lưu bằng Keychain khôi phục sau khi mở lại | GM-31 | Active |
 | REQ-IOS-03 | P0 | iOS: liên kết mở app khi lạnh và khi nóng, tai thỏ, bàn phím và cử chỉ Back hoạt động | GM-30, GM-54 | Active |
 
 ## Yêu cầu cũ không còn áp dụng

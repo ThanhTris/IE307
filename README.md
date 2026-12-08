@@ -1,6 +1,20 @@
 # Gì Cũng Được
 
-Ứng dụng Android React Native giúp nhóm tối đa 20 người chọn món trong tối đa hai vòng. Host chọn 10–20 món từ catalogue độc lập quán/vị trí, nhóm bỏ phiếu, server chốt kết quả ổn định rồi hỗ trợ tìm quán cho món thắng. Đây là hướng đích ADR-019/020; runtime v3 và phiên legacy vẫn giữ policy đã pin.
+Ứng dụng Android React Native giúp nhóm tối đa 20 người chọn món trong tối đa hai vòng. Host chọn 10–20 món từ catalogue độc lập quán/vị trí, nhóm bỏ phiếu, server chốt kết quả ổn định rồi mở Google Maps, TikTok hoặc YouTube để tìm quán và xem review món thắng. Đây là hướng đích ADR-019/020; runtime v3 và phiên legacy vẫn giữ policy đã pin.
+
+## Thay đổi phạm vi: không dùng Google Places (2026-12-08)
+
+Phần này dùng để báo cáo với thầy hướng dẫn.
+
+| | Trước | Hiện tại |
+| --- | --- | --- |
+| Sau khi chốt món | Danh sách quán gần bạn và bản đồ ngay trong app (Google Places API, Maps Embed) | Nút **Mở Google Maps** tìm "quán + tên món", kèm TikTok và YouTube để xem review |
+| Quyền Android | Camera, vị trí, thông báo | Camera, thông báo. Không xin vị trí |
+| Key và chi phí | Cần Google Cloud có thanh toán | Không cần key, không tốn phí |
+
+**Lý do:** Google Cloud yêu cầu nhóm **trả trước 800.000₫** để bật thanh toán trước khi cấp key Places (kiểm ngày 08/12/2026). Nhóm không chi khoản này cho đồ án.
+
+**Ảnh hưởng:** người dùng vẫn tìm được quán, nhưng xem trong app Google Maps thay vì trong app của nhóm. Chọn món, bỏ phiếu hai vòng, kết quả Top 3 và dữ liệu không đổi. Chi tiết: [ADR-033](docs/architecture/decisions/ADR-033-remove-google-places.md).
 
 Roadmap-v2 • ngữ cảnh cập nhật 2026-10-31; hiện trạng ưu tiên xem [rà main 28/10](docs/project/audits/MAIN_FIGMA_READINESS_2026-10-28.md). Source có nền Expo/UI baseline, schema/import, client/mock, engine, auth/RLS, eligibility, room/ballot/history/social/notifications và dish-session v3 (0026/schema0.8.0). Contract B/v4, luật R2 mới, Top3 và history tương ứng còn phần triển khai; source và DB đang chạy phải được kiểm riêng. [Phạm vi hiện hành chỉ BE/Data](docs/project/audits/BE_DATA_ONLY_SCOPE_2026-10-25.md) và [audit source/UI](docs/project/audits/UI_BE_DATA_SYNC_AUDIT_2026-10-25.md) chỉ rõ đầu ra cần bổ sung. UI Figma đã được Trí chốt ngày 25/10 ([scope](docs/design/UI_SCOPE_CONFIRMED_2026-10-25.md), [task map](docs/design/UI_FIGMA_TASK_MAP.json)); task UI làm theo node Figma đã gắn. Status/assignee/Deadline hiện hành xem [Project #2](https://github.com/users/ThanhTris/projects/2), không suy từ thư mục task hoặc evidence lịch sử. Hai gate: đủ start deps thì viết phần độc lập; đủ merge deps và tích hợp thật mới merge.
 
@@ -14,7 +28,7 @@ Task đã đánh số theo lộ trình GM-01 → GM-40; dependency chỉ trỏ s
 4. [Kế hoạch UI](docs/project/UI_IMPLEMENTATION_PLAN.md), [test plan](docs/testing/TEST_PLAN.md), [AIDD/DoD](docs/project/TEAM_WORKFLOW.md).
 5. [Kiến trúc](docs/architecture/SYSTEM_ARCHITECTURE.md), [data](docs/architecture/DATA_MODEL.md), [API](docs/architecture/API_CONTRACT.md), [nghiên cứu 8 đối thủ](docs/research/LECTURER_APPS_REVIEW_2026-10-07.md).
 
-Phạm vi core dự kiến gồm guest/QR/link, friends/push, realtime/outbox/history, taxonomy/catalogue món độc lập; quán–món–lịch bán/coverage chỉ còn ở baseline legacy, Places là bước sau kết quả; không phải mọi mục đã triển khai. Account P1; OCR/AI/weather–mood P2. Phân công theo Project; Trí (`ThanhTris`) review mọi task, kể cả task Trí làm, theo ADR-013. [GitHub mapping](docs/project/GITHUB_TASKS.md) và [workflow](docs/project/TEAM_WORKFLOW.md).
+Phạm vi core dự kiến gồm guest/QR/link, friends/push, realtime/outbox/history, taxonomy/catalogue món độc lập; quán–món–lịch bán/coverage chỉ còn ở baseline legacy, không phải mọi mục đã triển khai. Google Places đã được gỡ (xem bên dưới). Account P1; OCR/AI/weather–mood P2. Phân công theo Project; Trí (`ThanhTris`) review mọi task, kể cả task Trí làm, theo ADR-013. [GitHub mapping](docs/project/GITHUB_TASKS.md) và [workflow](docs/project/TEAM_WORKFLOW.md).
 
 ```text
 mobile/       routes (room/*, dev/*), features, shared/ui, data/api, domains

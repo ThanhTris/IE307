@@ -8,7 +8,7 @@ import type {
 /**
  * GM-30 — External links and allowlist guard for result presentation.
  * Policy:
- * 1. Allowlist domain and scheme enforcement (strictly https: and geo:).
+ * 1. Allowlist domain and scheme enforcement (strictly https:).
  * 2. Privacy guard: never embed auth tokens, user IDs, or secret keys in outgoing links.
  * 3. Search URLs are fallback search helpers, not verified venue assertions.
  */
@@ -42,11 +42,6 @@ export function isValidExternalUrl(rawUrl: string): boolean {
   // Check for suspicious secret/token parameters in query string
   if (SUSPICIOUS_PARAM_PATTERN.test(trimmed)) return false;
 
-  if (trimmed.startsWith('geo:')) {
-    // Android geo URI syntax: geo:latitude,longitude?q=query or geo:0,0?q=query
-    return /^geo:-?\d+(?:\.\d+)?,-?\d+(?:\.\d+)?(?:\?q=[^&]*)?$/i.test(trimmed);
-  }
-
   try {
     const parsed = new URL(trimmed);
     if (parsed.protocol !== 'https:') return false;
@@ -58,39 +53,10 @@ export function isValidExternalUrl(rawUrl: string): boolean {
   }
 }
 
+/** Free search link: opens the Google Maps app or site. The app itself sends no location. */
 export function buildGoogleMapsUrl(target: ResultActionTarget): string {
-  const place = target.place;
-  if (place) {
-    if (
-      place.latitude !== null &&
-      place.longitude !== null &&
-      Number.isFinite(place.latitude) &&
-      Number.isFinite(place.longitude)
-    ) {
-      const coords = `${place.latitude},${place.longitude}`;
-      const queryPlaceId = place.id && !place.id.startsWith('mock_') ? `&query_place_id=${encodeURIComponent(place.id)}` : '';
-      return `https://www.google.com/maps/search/?api=1&query=${coords}${queryPlaceId}`;
-    }
-    const query = [place.name, place.address].filter(Boolean).join(', ');
-    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query || place.name)}`;
-  }
   const cleanName = (target.dishName || '').trim();
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`quán ${cleanName}`.trim())}`;
-}
-
-export function buildGoogleMapsGeoUri(target: ResultActionTarget): string | null {
-  const place = target.place;
-  if (
-    place &&
-    place.latitude !== null &&
-    place.longitude !== null &&
-    Number.isFinite(place.latitude) &&
-    Number.isFinite(place.longitude)
-  ) {
-    const label = encodeURIComponent(place.name || '');
-    return `geo:${place.latitude},${place.longitude}${label ? `?q=${label}` : ''}`;
-  }
-  return null;
 }
 
 export function buildTikTokUrl(target: ResultActionTarget): string {

@@ -2,13 +2,11 @@ import type { ExpoConfig } from 'expo/config';
 
 const easProjectId = process.env.EXPO_PUBLIC_EAS_PROJECT_ID?.trim();
 const appEnv = process.env.EXPO_PUBLIC_APP_ENV?.trim();
-const androidCertSha1 = process.env.EXPO_PUBLIC_ANDROID_CERT_SHA1?.trim();
 const sentryOrg = process.env.SENTRY_ORG?.trim();
 const sentryProject = process.env.SENTRY_PROJECT?.trim();
 
 const extra: Record<string, unknown> = {};
 if (appEnv) extra.appEnv = appEnv;
-if (androidCertSha1) extra.androidCertSha1 = androidCertSha1;
 if (easProjectId) extra.eas = { projectId: easProjectId };
 
 const config: ExpoConfig = {
@@ -29,14 +27,14 @@ const config: ExpoConfig = {
     // Expo SDK 58 defaults compileSdkVersion 37 and targetSdkVersion 36 (>= Play Store requirement).
     permissions: [
       'android.permission.CAMERA',
-      'android.permission.ACCESS_COARSE_LOCATION',
-      'android.permission.ACCESS_FINE_LOCATION',
       'android.permission.POST_NOTIFICATIONS',
     ],
-    // Camera is needed for QR scanning and location for nearby dining; audio recording and background location are never used.
+    // Camera is needed for QR scanning. The app never uses location (ADR-033) or audio recording.
     // Overlay and shared-storage permissions come from the Expo template and expo-file-system; the app uses neither.
     blockedPermissions: [
       'android.permission.RECORD_AUDIO',
+      'android.permission.ACCESS_COARSE_LOCATION',
+      'android.permission.ACCESS_FINE_LOCATION',
       'android.permission.ACCESS_BACKGROUND_LOCATION',
       'android.permission.SYSTEM_ALERT_WINDOW',
       'android.permission.READ_EXTERNAL_STORAGE',
@@ -73,14 +71,6 @@ const config: ExpoConfig = {
       {
         cameraPermission: 'Cho phép Gì Cũng Được dùng camera để quét mã QR vào phòng.',
         recordAudioAndroid: false,
-      },
-    ],
-    [
-      'expo-location',
-      {
-        locationWhenInUsePermission: 'Cho phép Gì Cũng Được dùng vị trí khi bạn đang dùng ứng dụng để tìm quán ăn gần bạn.',
-        isAndroidBackgroundLocationEnabled: false,
-        isAndroidForegroundServiceEnabled: false,
       },
     ],
   ],

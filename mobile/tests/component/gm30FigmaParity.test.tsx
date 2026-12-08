@@ -6,7 +6,6 @@ import { JoinRoomScreen, type JoinRoomEntryProps } from '../../src/features/room
 import { LiveDishResultScreen } from '../../src/features/result/screens/LiveDishResultScreen';
 import { createJoinPreviewFixture } from '../../src/features/rooms/services/joinPreview';
 import { SimulatedQrScannerAdapter } from '../../src/features/rooms/services/joinLinks';
-import { MockPlacesRepository } from '../../src/features/result/services/placesRepository';
 import { createMockResultRepository } from '../../src/features/result/services/resultRepository';
 import { useRoomRepository } from '../../src/bootstrap/RoomRepositoryProvider';
 import type { ScoredResult } from '../../src/features/result/services/resultPresentation';
@@ -257,21 +256,12 @@ describe('GM-30 Figma Parity & Native Linking Component Tests', () => {
     });
   });
 
-  describe('Figma Nodes 622:8962 & 206:913 & 379:1478 — LiveDishResultScreen Places & External Links', () => {
-    test('Figma 622:8962 — Location permission prompt shown when location is not granted', async () => {
-      const mockResultRepo = createMockResultRepository({
-        initialResult: decidedResult,
-      });
-      const mockPlacesRepo = new MockPlacesRepository({
-        status: 'permission',
-        places: [],
-      });
-
+  describe('LiveDishResultScreen external links (ADR-033: no places or location)', () => {
+    test('a decided winner offers Maps, TikTok and YouTube only', async () => {
       await render(
         <LiveDishResultScreen
           roomId="room_123"
-          repository={mockResultRepo}
-          placesRepository={mockPlacesRepo}
+          repository={createMockResultRepository({ initialResult: decidedResult })}
           onHome={jest.fn()}
           onNewSession={jest.fn()}
         />
@@ -279,90 +269,9 @@ describe('GM-30 Figma Parity & Native Linking Component Tests', () => {
 
       dismissCelebrationIfNeeded();
 
-      // Result decided winner is isolated and presented
       expect(await screen.findByText('Phở bò tái nạm')).toBeOnTheScreen();
-
-      // Notice for location permission (Figma 622:8962). The frame has no allow action, but ADR-026 §5, decided
-      // after it, requires asking again where location is used; the owner chose that on 30/11.
-      expect(screen.getByText('Cần cấp quyền vị trí để tìm quán gần bạn')).toBeOnTheScreen();
-      expect(screen.getByRole('button', { name: 'Cho phép vị trí' })).toBeOnTheScreen();
-      expect(screen.getByRole('button', { name: 'Mở Google Maps' })).toBeOnTheScreen();
-    });
-
-    test('Figma 206:913 & 379:1478 — Places loaded and external actions trigger allowlisted URLs', async () => {
-      const mockResultRepo = createMockResultRepository({
-        initialResult: decidedResult,
-      });
-      const mockPlacesRepo = new MockPlacesRepository({
-        status: 'ready',
-        places: [
-          {
-            id: 'place-1',
-            name: 'Phở Thìn Lò Đúc',
-            address: '13 Lò Đúc, Hai Bà Trưng',
-            distanceM: 450,
-            latitude: 21.018,
-            longitude: 105.856,
-            attribution: 'Google Places',
-          },
-        ],
-      });
-
-      await render(
-        <LiveDishResultScreen
-          roomId="room_123"
-          repository={mockResultRepo}
-          placesRepository={mockPlacesRepo}
-          onHome={jest.fn()}
-          onNewSession={jest.fn()}
-        />
-      );
-
-      dismissCelebrationIfNeeded();
-
-      // Verify winner is rendered
-      expect(await screen.findByText('Phở bò tái nạm')).toBeOnTheScreen();
-
-      // Verify place is displayed
-      expect(await screen.findByText('Phở Thìn Lò Đúc')).toBeOnTheScreen();
-
-      // Verify external action buttons
-      expect(screen.getByRole('button', { name: 'Mở bản đồ' })).toBeOnTheScreen();
-      expect(screen.getByRole('button', { name: 'TikTok' })).toBeOnTheScreen();
-      expect(screen.getByRole('button', { name: 'YouTube' })).toBeOnTheScreen();
-    });
-
-    test('Absolute Winner Isolation: places failure never corrupts or alters decided winner', async () => {
-      const mockResultRepo = createMockResultRepository({
-        initialResult: decidedResult,
-      });
-      const mockPlacesRepo = new MockPlacesRepository({
-        status: 'error',
-        places: [],
-      });
-
-      await render(
-        <LiveDishResultScreen
-          roomId="room_123"
-          repository={mockResultRepo}
-          placesRepository={mockPlacesRepo}
-          onHome={jest.fn()}
-          onNewSession={jest.fn()}
-        />
-      );
-
-      dismissCelebrationIfNeeded();
-
-      // Decided winner remains intact
-      expect(await screen.findByText('Phở bò tái nạm')).toBeOnTheScreen();
-
-      // Error notice shown for places, with a single Maps button
-      expect(screen.getByText('Không tải được danh sách quán')).toBeOnTheScreen();
-      expect(screen.getByRole('button', { name: 'Mở Google Maps' })).toBeOnTheScreen();
-      expect(screen.queryByRole('button', { name: /^Thử lại/ })).toBeNull();
-
-      // Winner still displayed prominently
-      expect(screen.getByText('Phở bò tái nạm')).toBeOnTheScreen();
+      for (const name of ['Mở Google Maps', 'TikTok', 'YouTube']) expect(screen.getByRole('button', { name })).toBeOnTheScreen();
+      expect(screen.queryByRole('button', { name: 'Cho phép vị trí' })).toBeNull();
     });
   });
 });

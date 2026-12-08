@@ -11,7 +11,7 @@ export const HELP_TOPICS: readonly (readonly [question: string, answer: string])
   ['Sao chủ phòng chưa bắt đầu được?', 'Phòng cần ít nhất 2 người và mọi người đã chọn xong khẩu vị.'],
   ['Bình chọn thế nào?', 'Vòng 1, mỗi món chọn Muốn ăn, Ăn được hoặc Không ăn; món có người chọn Không ăn không thể thắng. Nếu chưa chốt được, vòng 2 bạn chọn bỏ bớt món không muốn.'],
   ['Quên mật khẩu thì làm sao?', 'Ở màn Đăng nhập bấm Quên mật khẩu?, nhập email rồi nhập mã được gửi tới email đó.'],
-  ['Sao không thấy quán gần đây?', 'Quán chỉ được tìm sau khi nhóm đã chốt món. Bạn cần cho phép app dùng vị trí và có mạng.'],
+  ['Tìm quán bán món vừa chốt ở đâu?', 'Ở màn Kết quả bấm Mở Google Maps để tìm quán cho món thắng. App không dùng vị trí của bạn.'],
 ];
 
 export function HelpTopics({ colors }: { colors: ThemeColors }) {

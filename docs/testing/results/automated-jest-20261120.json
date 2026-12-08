@@ -191,30 +191,6 @@
       "actual": "1 automated test(s) pass"
     },
     {
-      "case": "TC-RES-006",
-      "env": "ci",
-      "status": "Pass",
-      "actual": "2 automated test(s) pass"
-    },
-    {
-      "case": "TC-RES-007",
-      "env": "ci",
-      "status": "Pass",
-      "actual": "2 automated test(s) pass"
-    },
-    {
-      "case": "TC-RES-008",
-      "env": "ci",
-      "status": "Pass",
-      "actual": "3 automated test(s) pass"
-    },
-    {
-      "case": "TC-RES-009",
-      "env": "ci",
-      "status": "Pass",
-      "actual": "2 automated test(s) pass"
-    },
-    {
       "case": "TC-RES-010",
       "env": "ci",
       "status": "Pass",

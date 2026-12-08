@@ -2,6 +2,8 @@
 
 Đối chiếu app với các luật dành cho Google trong [mjmirza/app-store-compliance](https://github.com/mjmirza/app-store-compliance) (`data/rejection-patterns.json`, `references/rules/android.md`, `docs/GOOGLE-PLAY.md`, `docs/PRE-SUBMISSION-CHECKLIST.md`). Đó là repo của bên thứ ba: mức độ critical/high là cách repo tự phân loại, hạn và chính sách phải kiểm lại ở trang của Google trước khi nộp. Không chạy script nào của repo đó. Phạm vi release v1 chỉ có Google Play, do thầy đăng.
 
+**Cập nhật 08/12/2026 (ADR-033):** app đã gỡ Google Places, expo-location và mọi quyền vị trí. Các dòng bên dưới về vị trí là kết quả của bản 28/11; GM-59 phải kiểm lại manifest của file nộp.
+
 Tài liệu này không phải nghiệm thu của task nào và không thay form Data safety hay IARC.
 
 ## Đã đạt

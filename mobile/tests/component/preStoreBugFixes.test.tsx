@@ -9,7 +9,7 @@ import { NotificationProvider } from '../../src/shared/ui/feedback/NotificationB
 import { HelpProvider } from '../../src/features/support/HelpProvider';
 import { DishSetupFlow } from '../../src/features/context/screens/DishSetupFlow';
 import { LobbyScreen } from '../../src/features/rooms/screens/LobbyScreen';
-import { NearbyPlacesSection } from '../../src/features/result/components/NearbyPlacesSection';
+import { ResultLinksSection } from '../../src/features/result/components/ResultLinksSection';
 import { JoinRoomScreen } from '../../src/features/rooms/screens/JoinRoomScreen';
 import { emptyPreferences } from '../../src/features/context/services/dishSetup';
 import type { DishSetupGateway } from '../../src/features/context/services/dishSetupGateway';
@@ -122,7 +122,7 @@ describe('30/11 pre-store bug fixes', () => {
     expect(screen.queryByRole('button', { name: 'Mở Cài đặt' })).toBeNull();
   });
 
-  test('T18: NearbyPlacesSection stacks TikTok and YouTube buttons cleanly at 200% font scale', async () => {
+  test('T18: ResultLinksSection stacks TikTok and YouTube buttons cleanly at 200% font scale', async () => {
     const spy = jest.spyOn(RN, 'useWindowDimensions').mockReturnValue({ width: 320, height: 640, scale: 2, fontScale: 2 });
     try {
       const result: ScoredResult = {
@@ -132,9 +132,8 @@ describe('30/11 pre-store bug fixes', () => {
         topDishes: [{ dishId: 'd-1', name: 'Phở bò', rank: 1, score: 5, isWinner: true }],
       } as unknown as ScoredResult;
       await wrap(
-        <NearbyPlacesSection
+        <ResultLinksSection
           result={result}
-          state={{ status: 'empty', resultId: 'res-1', winnerDishId: 'd-1', places: [], fetchedAt: '2026-11-30T10:00:00Z' }}
           actions={{ onHome: jest.fn(), onNewSession: jest.fn(), onRetryResult: jest.fn(), onExternalAction: jest.fn() }}
         />,
       );

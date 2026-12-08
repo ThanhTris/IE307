@@ -126,7 +126,7 @@
    "steps": [
     "Quét repo và bundle JS tìm service_role, khóa SMTP, app password."
    ],
-   "expected": "Không tìm thấy secret; chỉ có publishable key và khóa Places đã giới hạn.",
+   "expected": "Không tìm thấy secret; chỉ có publishable key của Supabase.",
    "automation": [],
    "env": [
     "ci"
@@ -178,30 +178,6 @@
    ]
   },
   {
-   "id": "TC-SEC-009",
-   "title": "Khóa Places giới hạn theo app và API",
-   "req": [
-    "REQ-SEC-03"
-   ],
-   "priority": "P0",
-   "type": "security",
-   "level": "e2e",
-   "preconditions": "Khóa Places dùng trong bản release.",
-   "steps": [
-    "Gọi Places API từ ngoài app bằng khóa đó.",
-    "Gọi từ app."
-   ],
-   "expected": "Chỉ gọi được từ app (package/bundle), chỉ hai API cho phép, quota ngày đã đặt.",
-   "automation": [
-    "manual"
-   ],
-   "env": [
-    "staging",
-    "android",
-    "ios"
-   ]
-  },
-  {
    "id": "TC-SEC-010",
    "title": "Tài khoản đã xóa không đọc được dữ liệu cũ",
    "req": [
@@ -245,7 +221,7 @@
   },
   {
    "id": "TC-SEC-012",
-   "title": "Dữ liệu chỉ gửi tới Supabase và Google Places",
+   "title": "Dữ liệu chỉ gửi tới Supabase",
    "req": [
     "REQ-SEC-03"
    ],
@@ -256,7 +232,7 @@
    "steps": [
     "Dùng đủ luồng chính và kết quả."
    ],
-   "expected": "Chỉ gọi tới Supabase và domain Google Places/Maps; không gửi sang AI hay bên thứ ba khác.",
+   "expected": "Chỉ gọi tới Supabase (và Sentry khi bật); không gửi sang Google, AI hay bên thứ ba khác khi chưa bấm liên kết.",
    "automation": [
     "manual"
    ],

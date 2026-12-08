@@ -8,7 +8,7 @@ import { PermissionsWelcomeScreen } from '../features/permissions/screens/Permis
 import { createPermissionService } from '../features/permissions/services/appPermissions';
 import { markPermissionsOnboarded } from '../features/permissions/services/permissionsOnboarding';
 
-/** First run on this phone: ask for notifications, camera and location, and offer to keep the meal history. */
+/** First run on this phone: ask for notifications and camera, and offer to keep the meal history. */
 export default function WelcomePermissionsRoute() {
   const router = useRouter();
   const live = useRoomRepository();

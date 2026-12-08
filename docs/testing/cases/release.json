@@ -223,7 +223,7 @@
   },
   {
    "id": "TC-REL-011",
-   "title": "Quyền camera và vị trí chỉ khi dùng, không chạy nền",
+   "title": "Chỉ xin camera khi dùng, không có quyền vị trí, không chạy nền",
    "req": [
     "REQ-ENTRY-02"
    ],
@@ -235,7 +235,7 @@
     "Kiểm manifest và Info.plist.",
     "Dùng app và để chạy nền."
    ],
-   "expected": "Chỉ khai báo camera, vị trí khi dùng; không có audio, không theo dõi nền.",
+   "expected": "Khai báo camera và thông báo; không có quyền vị trí hay audio, không theo dõi nền.",
    "automation": [
     "manual"
    ],

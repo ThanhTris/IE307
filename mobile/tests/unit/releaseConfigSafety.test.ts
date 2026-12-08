@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import appConfig from '../../app.config';
-import { createPlacesRepository } from '../../src/features/result/services/placesRepository';
 import { getAppEnvironment, isDevRuntime } from '../../src/shared/lib/appEnv';
 
 const MOBILE_ROOT = path.resolve(__dirname, '../..');
@@ -51,12 +50,10 @@ describe('GM-54 release configuration, permissions, and runtime safety', () => {
     const perms = appConfig.android?.permissions ?? [];
     expect(perms).toEqual([
       'android.permission.CAMERA',
-      'android.permission.ACCESS_COARSE_LOCATION',
-      'android.permission.ACCESS_FINE_LOCATION',
       'android.permission.POST_NOTIFICATIONS',
     ]);
     expect(appConfig.android?.blockedPermissions).toEqual(
-      expect.arrayContaining(['android.permission.RECORD_AUDIO', 'android.permission.ACCESS_BACKGROUND_LOCATION']),
+      expect.arrayContaining(['android.permission.RECORD_AUDIO', 'android.permission.ACCESS_BACKGROUND_LOCATION', 'android.permission.ACCESS_COARSE_LOCATION', 'android.permission.ACCESS_FINE_LOCATION']),
     );
     expect(perms).not.toContain('android.permission.ACCESS_BACKGROUND_LOCATION');
     expect(perms).not.toContain('android.permission.RECORD_AUDIO');
@@ -64,9 +61,7 @@ describe('GM-54 release configuration, permissions, and runtime safety', () => {
     const cameraPlugin = plugins.find(entry => Array.isArray(entry) && entry[0] === 'expo-camera') as [string, Record<string, unknown>] | undefined;
     expect(cameraPlugin?.[1]?.recordAudioAndroid).toBe(false);
     expect(String(cameraPlugin?.[1]?.cameraPermission)).toMatch(/QR/);
-
-    const locationPlugin = plugins.find(entry => Array.isArray(entry) && entry[0] === 'expo-location') as [string, Record<string, unknown>] | undefined;
-    expect(String(locationPlugin?.[1]?.locationWhenInUsePermission)).toMatch(/vị trí/);
+    expect(plugins.some(entry => Array.isArray(entry) && entry[0] === 'expo-location')).toBe(false);
   });
 
   test('eas.json defines development, preview (APK/staging), and production (AAB/production/autoIncrement) without NODE_ENV or secrets', () => {
@@ -98,7 +93,6 @@ describe('GM-54 release configuration, permissions, and runtime safety', () => {
 
     for (const profile of Object.values(eas.build ?? {})) {
       expect(profile.env).not.toHaveProperty('NODE_ENV');
-      expect(profile.env).not.toHaveProperty('EXPO_PUBLIC_PLACES_SIMULATED');
       expect(profile.env).not.toHaveProperty('EXPO_PUBLIC_GM29_QA_PUSH');
     }
     expect(raw).not.toMatch(/sb_publishable_|sb_secret_|AIza[0-9A-Za-z_-]+/);
@@ -174,37 +168,4 @@ describe('GM-54 release configuration, permissions, and runtime safety', () => {
     }
   });
 
-  test('TC-REL-008 release mode (__DEV__=false) disables QA simulated flags', async () => {
-    const g = globalThis as Record<string, unknown>;
-    const prevDev = g.__DEV__;
-    const prevSimPlaces = process.env.EXPO_PUBLIC_PLACES_SIMULATED;
-    try {
-      g.__DEV__ = false;
-      process.env.EXPO_PUBLIC_PLACES_SIMULATED = '1';
-
-      const repo = createPlacesRepository({
-        isDevSimulated: true,
-        apiKey: '',
-        locationAdapter: {
-          getPermissionStatus: async () => 'granted',
-          requestPermission: async () => 'granted',
-          getCurrentCoordinates: async () => ({ latitude: 10.77, longitude: 106.7 }),
-        },
-      });
-      const res = await repo.fetchNearbyPlaces({
-        resultId: 'rel-check',
-        winnerDishId: 'dish-1',
-        dishName: 'Phở bò',
-      });
-      expect(res.ok).toBe(true);
-      if (res.ok) {
-        expect(res.data.status).toBe('unsupported');
-        expect(res.data.places).toEqual([]);
-      }
-    } finally {
-      g.__DEV__ = prevDev;
-      if (prevSimPlaces === undefined) delete process.env.EXPO_PUBLIC_PLACES_SIMULATED;
-      else process.env.EXPO_PUBLIC_PLACES_SIMULATED = prevSimPlaces;
-    }
-  });
 });

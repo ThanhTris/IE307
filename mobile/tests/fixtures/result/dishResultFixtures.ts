@@ -1,4 +1,4 @@
-import type { NearbyState, NearbyStatus, ResultDish, ResultInput, ResultReadState, ScoredResult } from '../../../src/features/result/services/resultPresentation';
+import type { ResultDish, ResultInput, ResultReadState, ScoredResult } from '../../../src/features/result/services/resultPresentation';
 import { winnerFixture } from './resultFixtures';
 
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
@@ -24,12 +24,4 @@ export function scoredResultFixture(id: ResultCase = 'top3'): ScoredResult {
 }
 export function dishResultFixture(id: ResultCase): { input: ResultInput; readState: ResultReadState } {
   return { input: id === 'legacy' ? { capability: 'legacy-unscored-v1', result: winnerFixture() } : { capability: 'scored-v4', result: scoredResultFixture(id) }, readState: id === 'finalizing' || id === 'loading' || id === 'error' || id === 'unknown' ? id : 'ready' };
-}
-export const nearbyCaseOptions: { id: NearbyStatus; label: string }[] = [
-  { id: 'ready', label: 'Có quán mẫu' }, { id: 'loading', label: 'Đang tìm quán' }, { id: 'empty', label: 'Không có quán' }, { id: 'error', label: 'Lỗi tải quán' },
-  { id: 'permission', label: 'Cần bật vị trí' }, { id: 'denied', label: 'Từ chối vị trí' }, { id: 'blocked', label: 'Quyền bị chặn' }, { id: 'location-off', label: 'Dịch vụ vị trí tắt' }, { id: 'offline', label: 'Ngoại tuyến' }, { id: 'unsupported', label: 'Thiếu capability bản đồ' },
-];
-export function nearbyFixture(result: ScoredResult, status: NearbyStatus = 'permission'): NearbyState {
-  return { resultId: result.resultId, winnerDishId: result.winner?.dishId ?? '', status, fetchedAt: status === 'ready' || status === 'empty' ? '2026-11-03T05:01:00Z' : null,
-    places: status === 'ready' ? [{ id: 'ui-place', name: 'Quán phở A · mẫu', address: 'Quận 3 · TP.HCM · địa chỉ minh họa', distanceM: 600, latitude: null, longitude: null, attribution: 'Mô phỏng, không phải dữ liệu Google Places' }] : [] };
 }

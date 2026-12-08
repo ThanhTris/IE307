@@ -20,15 +20,11 @@ export type ScoredResult = {
 export type ResultInput = { capability: 'scored-v4'; result: ScoredResult } | { capability: 'legacy-unscored-v1'; result: RoomResult };
 export type ResultReadState = 'ready' | 'loading' | 'finalizing' | 'error' | 'unknown';
 export type ResultCompanion = { id: string; label: string };
-export type NearbyPlace = { id: string; name: string; address: string | null; distanceM: number | null; latitude: number | null; longitude: number | null; attribution: string | null };
-export type NearbyStatus = 'permission' | 'denied' | 'blocked' | 'location-off' | 'loading' | 'ready' | 'empty' | 'error' | 'offline' | 'unsupported';
-export type NearbyState = { resultId: string; winnerDishId: string; status: NearbyStatus; places: readonly NearbyPlace[]; fetchedAt: string | null; cached?: boolean };
 export type ResultExternalAction = 'maps' | 'tiktok' | 'youtube';
-export type ResultActionTarget = { resultId: string; dishId: string; dishName: string; place?: NearbyPlace };
+export type ResultActionTarget = { resultId: string; dishId: string; dishName: string };
 export type ResultActionReply = { ok: boolean };
 export type ResultPresentationActions = {
   onHome: () => void; onNewSession: () => void; onRetryResult: () => void;
-  onRetryPlaces?: () => void | Promise<void>; onRequestLocation?: () => void | Promise<void>; onOpenSettings?: () => void | Promise<void>;
   onExternalAction?: (action: ResultExternalAction, target: ResultActionTarget) => ResultActionReply | Promise<ResultActionReply>;
 };
 const versions = ['dish-session-v4/roadmap-v2/GM-07.B', 'dish-session-v4/roadmap-v2/GM-07.B-supplement'];
@@ -69,4 +65,3 @@ export function podiumOrder<T extends { score: number; isWinner: boolean }>(entr
     .sort((a, b) => b.entry.score - a.entry.score || Number(b.entry.isWinner) - Number(a.entry.isWinner) || a.index - b.index)
     .map(item => item.entry);
 }
-export const nearbyMatches = (state: NearbyState, result: ScoredResult) => state.resultId === result.resultId && state.winnerDishId === result.winner?.dishId;
