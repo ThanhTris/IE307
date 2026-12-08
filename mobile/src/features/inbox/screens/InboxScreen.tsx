@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import type { InboxItem } from '../../../data/api/contracts';
 import { describeError } from '../../../shared/errors/describeError';
@@ -344,14 +344,14 @@ export function InboxScreen({ repository, displayName, onNavigate, onHome, onAut
         <View style={[styles.emptyIcon, { backgroundColor: colors.warm }]}><AppIcon name="bell" size={32} color={colors.text} /></View>
         <Text accessibilityRole="header" style={[styles.emptyTitle, { color: colors.text }]}>Chưa có thông báo</Text>
       </View> : null}
-      {!loading && !error && items.length > 0 ? <View accessibilityRole="tablist" style={[styles.tabs, { backgroundColor: colors.soft }]}>
+      {!loading && !error && items.length > 0 ? <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="tablist" style={[styles.tabBar, { backgroundColor: colors.soft }]} contentContainerStyle={styles.tabs}>
         {([['all', 'Tất cả'], ['unread', newItems.length ? `Chưa đọc · ${newItems.length}` : 'Chưa đọc']] as const).map(([id, label]) => (
           <Pressable key={id} accessibilityRole="tab" accessibilityState={{ selected: tab === id }} onPress={() => setTab(id)}
             style={[styles.tab, tab === id && { backgroundColor: colors.surface }]}>
-            <Text style={[styles.tabText, { color: tab === id ? colors.text : colors.muted }]}>{label}</Text>
+            <Text numberOfLines={1} style={[styles.tabText, { color: tab === id ? colors.text : colors.muted }]}>{label}</Text>
           </Pressable>
         ))}
-      </View> : null}
+      </ScrollView> : null}
       {!loading && !error && items.length > 0 && visible.length === 0 ? <Text style={[styles.empty, { color: colors.muted }]}>Không có thông báo chưa đọc</Text> : null}
       {!loading && !error ? groups.map(group => <View key={group.key} style={styles.section}>
         <Text accessibilityRole="header" style={[styles.sectionTitle, { color: colors.muted }]}>{group.label}</Text>
@@ -434,8 +434,9 @@ const styles = StyleSheet.create({
   emptyIcon: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center' },
   emptyGlyph: { width: 28, height: 28 },
   emptyTitle: { fontFamily: 'InterBold', fontSize: 20, lineHeight: 28 },
-  tabs: { flexDirection: 'row', borderRadius: 999, padding: 4 },
-  tab: { flex: 1, minHeight: 36, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
+  tabBar: { flexGrow: 0, borderRadius: 999 },
+  tabs: { flexGrow: 1, flexDirection: 'row', padding: 4 },
+  tab: { flexGrow: 1, minHeight: 36, paddingHorizontal: 16, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
   tabText: { fontFamily: 'InterSemiBold', fontSize: 14, lineHeight: 20 },
   empty: { fontFamily: 'InterRegular', fontSize: 14, textAlign: 'center', paddingVertical: 32 },
   section: { gap: 4 },

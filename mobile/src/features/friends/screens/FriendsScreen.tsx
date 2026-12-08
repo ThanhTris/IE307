@@ -13,6 +13,7 @@ import { AppButton, AppIcon, FormField, SkeletonBlock, type AppIconName, Loading
 import type { InboxRepository } from '../../inbox/services/inboxRepository';
 import type { FriendCodeOwner, SocialRepository } from '../services/socialRepository';
 import { ToastNotice, useToast } from '../../../shared/ui/feedback/Toast';
+import { FriendRequestRow } from '../components/FriendRequestRow';
 
 type Props = {
   repository: SocialRepository;
@@ -279,17 +280,13 @@ export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome,
 
         {!loading && !error && incoming.length > 0 ? <View style={styles.section}>
           <Text accessibilityRole="header" style={[styles.sectionTitle, { color: colors.muted }]}>{`Lời mời kết bạn · ${incoming.length}`}</Text>
-          {incoming.map(item => <View key={item.eventId} style={styles.row}>
-            <View style={[styles.avatar, { backgroundColor: avatarTint(item.title) }]}><Text style={[styles.avatarText, { color: colors.text }]}>{initialFrom(item.title)}</Text></View>
-            <View style={styles.rowCopy}>
-              <Text numberOfLines={1} style={[styles.name, { color: colors.text }]}>{item.title}</Text>
-              <Text numberOfLines={largeText ? undefined : 2} style={[styles.caption, { color: colors.muted }]}>{`${item.body.charAt(0).toLocaleUpperCase('vi')}${item.body.slice(1)} · ${shortAgo(item.createdAt)}`}</Text>
-            </View>
-            <View style={styles.inviteActions}>
+          {incoming.map(item => <FriendRequestRow key={item.eventId} colors={colors} name={item.title}
+            caption={`${item.body.charAt(0).toLocaleUpperCase('vi')}${item.body.slice(1)} · ${shortAgo(item.createdAt)}`}
+            avatar={<View style={[styles.avatar, { backgroundColor: avatarTint(item.title) }]}><Text style={[styles.avatarText, { color: colors.text }]}>{initialFrom(item.title)}</Text></View>}
+            actions={<>
               <PillButton label="Từ chối" variant="secondary" onPress={() => { void answerIncoming(item, 'reject'); }} disabled={busy} colors={colors} />
               <PillButton label="Đồng ý" onPress={() => { void answerIncoming(item, 'accept'); }} disabled={busy} colors={colors} />
-            </View>
-          </View>)}
+            </>} />)}
         </View> : null}
 
         {!loading && !error ? <View style={styles.section}>
@@ -377,10 +374,6 @@ const styles = StyleSheet.create({
   avatarText: { fontFamily: 'InterSemiBold', fontSize: 17, lineHeight: 24 },
   name: { fontFamily: 'InterSemiBold', fontSize: 15, lineHeight: 21 },
   caption: { fontFamily: 'InterRegular', fontSize: 12, lineHeight: 18 },
-  inviteRow: { gap: 10, paddingVertical: 8 },
-  inviteTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  inviteText: { flex: 1, minWidth: 0, fontFamily: 'InterRegular', fontSize: 14, lineHeight: 20 },
-  inviteActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8 },
   pill: { minHeight: 36, minWidth: 72, paddingHorizontal: 14, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   pillText: { fontFamily: 'InterSemiBold', fontSize: 13, lineHeight: 18 },
   iconAction: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BackHandler, Pressable, StyleSheet, Switch, useWindowDimensions, View } from 'react-native';
+import { BackHandler, Pressable, ScrollView, StyleSheet, Switch, useWindowDimensions, View } from 'react-native';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import { recordLastFailure } from '../../../shared/errors/incident';
 import { httpStatusOf } from '../../../shared/errors/errorReport';
@@ -212,18 +212,19 @@ export function HistoryScreen({ repository, onNavigate, onHome, onAuthExpired }:
           onCreateNew={() => onNavigate('/room/create')}
           onDelete={() => setAction({ kind: 'delete', item: selectedHistory })} busy={busy} /> : null}
 
-        {!selectedHistory ? <View accessibilityRole="tablist" style={[styles.filters, largeText && styles.filtersLarge, { backgroundColor: colors.warm }]}>
-          <FilterButton title="Tất cả" value="all" selected={filter} onSelect={setFilter} largeText={largeText} colors={colors} />
-          <FilterButton title="Đã chốt" value="decided" selected={filter} onSelect={setFilter} largeText={largeText} colors={colors} />
-          <FilterButton title="Chưa chốt" value="no-consensus" selected={filter} onSelect={setFilter} largeText={largeText} colors={colors} />
-        </View> : null}
+        {/* One row at every text size: when the labels outgrow the screen the bar scrolls sideways. */}
+        {!selectedHistory ? <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="tablist" style={[styles.filterBar, { backgroundColor: colors.warm }]} contentContainerStyle={styles.filters}>
+          <FilterButton title="Tất cả" value="all" selected={filter} onSelect={setFilter} colors={colors} />
+          <FilterButton title="Đã chốt" value="decided" selected={filter} onSelect={setFilter} colors={colors} />
+          <FilterButton title="Chưa chốt" value="no-consensus" selected={filter} onSelect={setFilter} colors={colors} />
+        </ScrollView> : null}
 
         {!selectedHistory && consent !== undefined ? <View style={[styles.consentCard, { backgroundColor: colors.surface, borderColor: colors.line }]}>
           <View style={styles.consentCopy}>
             <Text style={[styles.consentTitle, { color: colors.text }]}>Lưu lịch sử bữa ăn</Text>
             <Text style={[styles.caption, { color: colors.muted }]}>{consent ? 'Bữa đã chốt được lưu 30 ngày. Chỉ bạn xem được.' : 'Đang tắt: các bữa mới sẽ không hiện ở đây.'}</Text>
           </View>
-          <Switch accessibilityLabel="Lưu lịch sử bữa ăn" value={consent} disabled={consentBusy} onValueChange={value => { void toggleConsent(value); }} trackColor={{ false: colors.line, true: colors.primary }} />
+          <Switch accessibilityLabel="Lưu lịch sử bữa ăn" value={consent} disabled={consentBusy} onValueChange={value => { void toggleConsent(value); }} trackColor={{ false: colors.line, true: colors.primary }} thumbColor={colors.onPrimary} />
         </View> : null}
 
         {stale && fetchedAt ? <ToastNotice
@@ -278,14 +279,13 @@ export function HistoryScreen({ repository, onNavigate, onHome, onAuthExpired }:
   );
 }
 
-function FilterButton({ title, value, selected, onSelect, largeText, colors }: {
+function FilterButton({ title, value, selected, onSelect, colors }: {
   title: string; value: HistoryFilter; selected: HistoryFilter;
-  largeText: boolean;
   onSelect: (value: HistoryFilter) => void; colors: ReturnType<typeof useShellTheme>['colors'];
 }) {
   const active = selected === value;
-  return <Pressable accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={() => onSelect(value)} style={[styles.filterButton, largeText && styles.filterButtonLarge, active && { backgroundColor: colors.surface }]}>
-    <Text style={[styles.filterText, largeText && styles.filterTextLarge, { color: active ? colors.text : colors.muted }]}>{title}</Text>
+  return <Pressable accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={() => onSelect(value)} style={[styles.filterButton, active && { backgroundColor: colors.surface }]}>
+    <Text numberOfLines={1} style={[styles.filterText, { color: active ? colors.text : colors.muted }]}>{title}</Text>
   </Pressable>;
 }
 
@@ -430,13 +430,11 @@ const styles = StyleSheet.create({
   participantPill: { minHeight: 36, borderRadius: 18, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 6 },
   participantInitial: { fontFamily: 'InterBold', fontSize: 11, lineHeight: 16 },
   participantName: { fontFamily: 'InterMedium', fontSize: 12, lineHeight: 18 },
-  filters: { minHeight: 46, borderRadius: 14, padding: 4, flexDirection: 'row', alignItems: 'center' },
-  filtersLarge: { flexDirection: 'column', alignItems: 'stretch' },
-  filterButton: { flex: 1, minHeight: 38, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
-  filterButtonLarge: { flex: 0, alignItems: 'flex-start', paddingHorizontal: 12, paddingVertical: 6 },
+  filterBar: { flexGrow: 0, borderRadius: 14 },
+  filters: { flexGrow: 1, minHeight: 46, padding: 4, flexDirection: 'row', alignItems: 'stretch' },
+  filterButton: { flexGrow: 1, minHeight: 38, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   // Full width: Android measures the custom font too narrow and would wrap "Đã chốt" onto a hidden second line.
-  filterText: { alignSelf: 'stretch', textAlign: 'center', fontFamily: 'InterMedium', fontSize: 13, lineHeight: 20 },
-  filterTextLarge: { textAlign: 'left' },
+  filterText: { textAlign: 'center', fontFamily: 'InterMedium', fontSize: 13, lineHeight: 20 },
   section: { gap: 12 },
   sectionTop: { minHeight: 28, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   sectionTitle: { fontFamily: 'InterSemiBold', fontSize: 18, lineHeight: 26 },

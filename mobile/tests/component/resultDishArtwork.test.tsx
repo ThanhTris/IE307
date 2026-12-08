@@ -29,3 +29,11 @@ describe('result artwork sources', () => {
     expect(await missing('http://127.0.0.1:54630/dish.webp')).toBe(true);
   });
 });
+
+test('a downloaded dish photo fills the round frame, a bundled drawing is shown whole', async () => {
+  const fit = () => screen.getByTestId('result-dish-photo', { includeHiddenElements: true }).props.contentFit;
+  const view = await render(<ResultDishArtwork uri="https://example.org/dish.webp" label="Cơm gà" />);
+  expect(fit()).toBe('cover');
+  await view.rerender(<ResultDishArtwork source={{ uri: 'bundled-drawing' }} label="Cơm gà" />);
+  expect(fit()).toBe('contain');
+});

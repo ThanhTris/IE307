@@ -1,7 +1,8 @@
-import { useState, type ReactNode } from 'react';
-import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import type { ReactNode } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import { AppIcon } from '../../../shared/ui';
+import { useActionsBeside } from '../../../shared/lib/useActionsBeside';
 import type { ThemeColors } from '../../../shared/theme/tokens';
 import type { InboxItem } from '../../../data/api/contracts';
 import { inboxRowContent, inboxTime } from '../services/inboxRow';
@@ -9,16 +10,12 @@ import { inboxRowContent, inboxTime } from '../services/inboxRow';
 /**
  * One notification: avatar with a type badge, one sentence, the time on its own line. Actions sit to the right only when
  * the sentence still keeps `SENTENCE_WIDTH` beside them; otherwise they go under the sentence, aligned with it.
- * Flex wrap alone cannot do this: Yoga shrinks the sentence instead of wrapping, so the row measures both widths.
  */
 export function InboxRow({ item, colors, actions, problem }: { item: InboxItem; colors: ThemeColors; actions?: ReactNode; problem?: string }) {
   const content = inboxRowContent(item);
   const avatarColor = item.read ? colors.soft : colors.surface;
-  const [bodyWidth, setBodyWidth] = useState(0);
-  const [actionsWidth, setActionsWidth] = useState(0);
-  // Stacked until both widths are known, so a narrow screen never shows a squeezed sentence first.
-  const beside = !!actions && bodyWidth > 0 && actionsWidth > 0 && bodyWidth - actionsWidth - GAP >= SENTENCE_WIDTH;
-  const measure = (set: (width: number) => void) => (event: LayoutChangeEvent) => set(Math.round(event.nativeEvent.layout.width));
+  const fit = useActionsBeside(SENTENCE_WIDTH, GAP);
+  const beside = !!actions && fit.beside;
   return <View style={[styles.row, !item.read && { backgroundColor: colors.warm }]}>
     <View style={styles.avatarWrap}>
       <View style={[styles.avatar, { backgroundColor: avatarColor, borderColor: colors.line }]}>
@@ -30,7 +27,7 @@ export function InboxRow({ item, colors, actions, problem }: { item: InboxItem; 
         <AppIcon name={content.badge} size={11} color={colors.onPrimary} strokeWidth={3} />
       </View>
     </View>
-    <View testID="inbox-row-body" style={[styles.body, beside && styles.bodyBeside]} onLayout={actions ? measure(setBodyWidth) : undefined}>
+    <View testID="inbox-row-body" style={[styles.body, beside && styles.bodyBeside]} onLayout={actions ? fit.onBodyLayout : undefined}>
       <View style={[styles.copy, beside && styles.copyBeside]}>
         <Text style={[styles.sentence, { color: colors.text }]}>
           {content.parts.map((part, index) => part.strong
@@ -43,7 +40,7 @@ export function InboxRow({ item, colors, actions, problem }: { item: InboxItem; 
         </View>
         {problem ? <Text style={[styles.time, { color: colors.warning }]}>{problem}</Text> : null}
       </View>
-      {actions ? <View testID="inbox-row-actions" style={[styles.actions, beside && styles.actionsBeside]} onLayout={measure(setActionsWidth)}>{actions}</View> : null}
+      {actions ? <View testID="inbox-row-actions" style={[styles.actions, beside && styles.actionsBeside]} onLayout={fit.onActionsLayout}>{actions}</View> : null}
     </View>
   </View>;
 }
