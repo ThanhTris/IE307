@@ -375,11 +375,11 @@ export function InboxScreen({ repository, displayName, onNavigate, onHome, onAut
     const actions = invitation ? <>
       <Pressable accessibilityRole="button" accessibilityLabel="Từ chối" accessibilityState={{ disabled: off }} disabled={off} onPress={() => { void answer(item, 'reject'); }}
         style={({ pressed }) => [styles.pill, { backgroundColor: pressed ? colors.soft : colors.surface, borderColor: colors.line, opacity: busy ? 0.5 : 1 }]}>
-        <Text style={[styles.pillText, { color: colors.text }]}>Từ chối</Text>
+        <Text numberOfLines={1} style={[styles.pillText, { color: colors.text }]}>Từ chối</Text>
       </Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel={acceptLabel} accessibilityState={{ disabled: off }} disabled={off} onPress={() => { void answer(item, 'accept'); }}
         style={({ pressed }) => [styles.pill, { backgroundColor: colors.primary, borderColor: colors.primary, opacity: busy ? 0.5 : pressed ? 0.85 : 1 }]}>
-        <Text style={[styles.pillText, { color: colors.onPrimary }]}>{acceptLabel}</Text>
+        <Text numberOfLines={1} style={[styles.pillText, { color: colors.onPrimary }]}>{acceptLabel}</Text>
       </Pressable>
     </> : undefined;
     const content = <InboxRow item={item} colors={colors} actions={actions} problem={problem} />;

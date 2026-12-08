@@ -159,7 +159,9 @@
     "mobile/tests/component/socialAndHistoryScreens.test.tsx::tapping a notification marks that one read; an invite shows the sender, with Từ chối left of Đồng ý",
     "supabase/tests/database/GM-28_inbox_read_all.test.sql",
     "mobile/tests/unit/inboxRow.test.ts::the five notification kinds read as one sentence with the name or dish in bold",
-    "mobile/tests/unit/inboxRow.test.ts::time reads as minutes, hours, yesterday with the clock, then the date"
+    "mobile/tests/unit/inboxRow.test.ts::time reads as minutes, hours, yesterday with the clock, then the date",
+    "mobile/tests/component/inboxRowLayout.test.tsx::a phone-width row keeps the buttons under the sentence instead of squeezing it",
+    "mobile/tests/component/inboxRowLayout.test.tsx::a wide row puts the buttons beside the sentence"
    ],
    "env": [
     "ci",

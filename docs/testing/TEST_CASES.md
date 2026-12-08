@@ -1119,7 +1119,7 @@ Tổng cộng 190 test case, 15 module.
 | TC-SOC-004 | P1 | resilience | component | Danh sách bạn phân biệt lỗi mạng và rỗng | REQ-UI-04 | 1 | Pass |
 | TC-SOC-005 | P0 | functional | api | Mời bạn vào phòng và bạn chấp nhận | REQ-SOC-02 | 2 | Not run |
 | TC-SOC-006 | P1 | negative | sql | Lời mời hết hạn hoặc đã trả lời | REQ-SOC-02 | 2 | Not run |
-| TC-SOC-007 | P0 | functional | component | Hộp thư hiển thị sự kiện và đánh dấu đã đọc | REQ-SOC-03 | 4 | Not run |
+| TC-SOC-007 | P0 | functional | component | Hộp thư hiển thị sự kiện và đánh dấu đã đọc | REQ-SOC-03 | 6 | Not run |
 | TC-SOC-008 | P0 | functional | unit | Banner khi có dòng mới qua Realtime | REQ-SOC-03 | 3 | Not run |
 | TC-SOC-009 | P0 | resilience | component | Mất Realtime thì đọc mỗi 30 giây và đóng khi nền | REQ-SOC-03 | 2 | Pass |
 | TC-SOC-010 | P1 | functional | sql | Sự kiện chấp nhận kết bạn có trong hộp thư | REQ-SOC-03 | 1 | Not run |
@@ -1193,7 +1193,7 @@ Tổng cộng 190 test case, 15 module.
   1. Mở hộp thư.
   2. Chạm một thông báo.
 - **Kết quả mong đợi:** Chỉ thông báo đó được đánh dấu đã đọc; mỗi dòng là một câu có tên người hoặc món in đậm và thời gian ở dòng riêng; màn hẹp thì nút xuống dưới chữ; lời mời hiện người gửi; kết quả mở đúng màn.
-- **Tự động hóa:** `mobile/tests/component/socialAndHistoryScreens.test.tsx::tapping a notification marks that one read; an invite shows the sender, with Từ chối left of Đồng ý`, `supabase/tests/database/GM-28_inbox_read_all.test.sql`, `mobile/tests/unit/inboxRow.test.ts::the five notification kinds read as one sentence with the name or dish in bold`, `mobile/tests/unit/inboxRow.test.ts::time reads as minutes, hours, yesterday with the clock, then the date`
+- **Tự động hóa:** `mobile/tests/component/socialAndHistoryScreens.test.tsx::tapping a notification marks that one read; an invite shows the sender, with Từ chối left of Đồng ý`, `supabase/tests/database/GM-28_inbox_read_all.test.sql`, `mobile/tests/unit/inboxRow.test.ts::the five notification kinds read as one sentence with the name or dish in bold`, `mobile/tests/unit/inboxRow.test.ts::time reads as minutes, hours, yesterday with the clock, then the date`, `mobile/tests/component/inboxRowLayout.test.tsx::a phone-width row keeps the buttons under the sentence instead of squeezing it`, `mobile/tests/component/inboxRowLayout.test.tsx::a wide row puts the buttons beside the sentence`
 
 ### TC-SOC-008 — Banner khi có dòng mới qua Realtime
 

@@ -13,6 +13,8 @@ Trang này ghi những gì đã đổi, chữ trước/sau, và kết quả ki�
 | `01226107` | 1, 2, 3, 4 | Tải trước ảnh món (tối đa 3 giây) trước vòng 1 và kết quả; nguồn ảnh chuyển vào nút "Nguồn ảnh"; giải thích khi đồng điểm; TikTok thử mở app trước |
 | `9e37cd26` | 10 | Hướng dẫn 1 mạch 5 bước, có tập vuốt vòng 1 và loại món vòng 2 |
 | `48d69ab7` | 13 | Lịch sử cá nhân bật sẵn cho mọi tài khoản kể cả khách (ADR-034, migration `0019`) |
+| `27706c84` | 15 | Test case khớp UI mới, thêm TC-REL-013 |
+| (commit này) | 14, 8 | Sửa 2 lỗi tìm thấy khi chụp AVD (xem dưới) và thêm ảnh |
 
 ## Chữ trước → sau
 
@@ -57,9 +59,43 @@ Trang này ghi những gì đã đổi, chữ trước/sau, và kết quả ki�
 Các bài kiểm SQL/HTTP cũ coi "chưa chọn = tắt" đã được sửa: tài khoản thử tự tắt lịch sử cá nhân trước khi kiểm ca
 không đồng ý; thêm ca "tài khoản mới có lịch sử cá nhân mà không cần chọn" và "lịch sử nhóm vẫn tắt".
 
+## Ảnh AVD (09/12, Expo Go nối backend QA local `gcd-test` đã có `0019`)
+
+Máy ảo Pixel API 37 đặt 360dp (1080×2400, mật độ 480) và máy tính bảng (1600×2560, mật độ 320, 800dp). Tài khoản thử
+`chu.phong@qa.test`; một thành viên giả chơi cùng qua REST. Ảnh ở `shots/` (JPEG thu nhỏ). Nút bánh răng xám góc trên
+phải là nút của Expo Go, APK không có.
+
+| Mục | Ảnh |
+| --- | --- |
+| 6. Đăng nhập, đăng ký vừa 1 màn, nút quay lại nổi | `p02-dang-nhap-360`, `p04-dang-ky-360` |
+| 5. Sai mật khẩu báo ngay dưới ô, không toast | `p03-dang-nhap-sai-mat-khau-360` |
+| 13. Màn xin quyền: ô lưu lịch sử đã tích | `p05-xin-quyen-lich-su-tich-san-360` |
+| 13. Bữa vừa chơi tự vào Lịch sử, không cần bật | `p19-lich-su-360`, `d01-lich-su-toi` |
+| 8. Thẻ Kèo nhanh có đệm | `p06-trang-chu-360` |
+| 14. Hộp thư: 4 loại (rủ ăn, mời kết bạn, đã kết bạn, đã chốt) | `p07-hop-thu-360-a`, `p08-hop-thu-360-b`, `t01-hop-thu-tablet`, `d02-hop-thu-toi`, `l01-hop-thu-chu-200` |
+| 9, 11. Cá nhân: thẻ hồ sơ trên cùng, nhóm có icon, Đăng xuất cuối | `p10-ca-nhan-360`, `p11-ca-nhan-360-cuoi`, `t03-ca-nhan-tablet`, `d03-ca-nhan-toi`, `l02-ca-nhan-chu-200` |
+| 7. Trợ giúp và form Báo lỗi / Báo cáo người dùng | `p12-tro-giup-360`, `p13-bao-loi-360` |
+| 12. Bạn bè không còn dòng quấy rối | `p09-ban-be-360` |
+| 10. Hướng dẫn 5 bước | `sheet-huong-dan` |
+| 1. Ảnh món hiện cùng thẻ vòng 1 | `p20-vong-1-360` |
+| 2. Modal món thắng vừa khung, có "Chạm để bỏ qua", không chữ "Ảnh: …" | `p21-mon-thang-360` |
+| 3. Bục, nút Nguồn ảnh, ô giải thích đồng điểm | `p22-ket-qua-360`, `p23-ket-qua-360-duoi`, `p24-nguon-anh-360` |
+| 4. TikTok khi máy chưa cài app: mở trang tìm kiếm web | `p25-tiktok-web-avd` |
+
+### Lỗi tìm thấy khi chụp và đã sửa
+
+- **Hộp thư 360dp:** nút Từ chối / Đồng ý không xuống dưới mà ép chữ thành cột 1–2 từ (Yoga co chữ thay vì xuống dòng
+  dù có `flexWrap`). Sửa `InboxRow`: đo bề rộng thật, chỉ đặt nút bên phải khi chữ còn ít nhất 220dp. Đã chụp lại
+  360dp (nút xuống dưới) và máy tính bảng (nút bên phải).
+- **Nút "Đồng ý" chỉ hiện "Đồng":** chữ đo hụt nên "ý" rơi xuống dòng bị ẩn. Thêm `numberOfLines={1}` như nút ở
+  màn Bạn bè.
+- **Mục Cùng ăn ở màn kết quả:** thẻ tên thứ hai bị cắt sát viền vì cuộn ngang. Đổi sang xuống dòng, đệm 16/14.
+
+Chưa chụp: thông báo "Chưa chốt được món" (dữ liệu thử không có phòng không chốt), màn đăng nhập trên máy tính bảng.
+
 ## Chưa kiểm
 
-- Thiết bị thật: chưa chạy. Trí test lại qua Expo Go trên 2 máy.
+- Thiết bị thật: chưa chạy. Trí test lại qua Expo Go trên 2 máy. Ảnh AVD ở trên không thay kiểm trên máy thật.
 - TikTok mở thẳng app: chưa thử trên máy thật (không có máy cắm USB lúc sửa). Nếu chỉ mở trình duyệt, cần gói
   `expo-intent-launcher` và phải hỏi Trí trước khi thêm.
 - Khách chơi một phòng mới trên staging, liên kết email rồi thấy bữa đó trong Lịch sử: cần một phòng mở sau khi `0019`

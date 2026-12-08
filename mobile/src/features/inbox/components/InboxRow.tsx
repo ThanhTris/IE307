@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import { AppIcon } from '../../../shared/ui';
 import type { ThemeColors } from '../../../shared/theme/tokens';
@@ -7,12 +7,18 @@ import type { InboxItem } from '../../../data/api/contracts';
 import { inboxRowContent, inboxTime } from '../services/inboxRow';
 
 /**
- * One notification: avatar with a type badge, one sentence, the time on its own line. Actions sit to the right while the
- * sentence keeps at least `SENTENCE_WIDTH`; otherwise flex wrap moves them under the sentence.
+ * One notification: avatar with a type badge, one sentence, the time on its own line. Actions sit to the right only when
+ * the sentence still keeps `SENTENCE_WIDTH` beside them; otherwise they go under the sentence, aligned with it.
+ * Flex wrap alone cannot do this: Yoga shrinks the sentence instead of wrapping, so the row measures both widths.
  */
 export function InboxRow({ item, colors, actions, problem }: { item: InboxItem; colors: ThemeColors; actions?: ReactNode; problem?: string }) {
   const content = inboxRowContent(item);
   const avatarColor = item.read ? colors.soft : colors.surface;
+  const [bodyWidth, setBodyWidth] = useState(0);
+  const [actionsWidth, setActionsWidth] = useState(0);
+  // Stacked until both widths are known, so a narrow screen never shows a squeezed sentence first.
+  const beside = !!actions && bodyWidth > 0 && actionsWidth > 0 && bodyWidth - actionsWidth - GAP >= SENTENCE_WIDTH;
+  const measure = (set: (width: number) => void) => (event: LayoutChangeEvent) => set(Math.round(event.nativeEvent.layout.width));
   return <View style={[styles.row, !item.read && { backgroundColor: colors.warm }]}>
     <View style={styles.avatarWrap}>
       <View style={[styles.avatar, { backgroundColor: avatarColor, borderColor: colors.line }]}>
@@ -24,8 +30,8 @@ export function InboxRow({ item, colors, actions, problem }: { item: InboxItem; 
         <AppIcon name={content.badge} size={11} color={colors.onPrimary} strokeWidth={3} />
       </View>
     </View>
-    <View style={styles.body}>
-      <View style={styles.copy}>
+    <View testID="inbox-row-body" style={[styles.body, beside && styles.bodyBeside]} onLayout={actions ? measure(setBodyWidth) : undefined}>
+      <View style={[styles.copy, beside && styles.copyBeside]}>
         <Text style={[styles.sentence, { color: colors.text }]}>
           {content.parts.map((part, index) => part.strong
             ? <Text key={index} style={styles.strong}>{part.text}</Text>
@@ -37,13 +43,14 @@ export function InboxRow({ item, colors, actions, problem }: { item: InboxItem; 
         </View>
         {problem ? <Text style={[styles.time, { color: colors.warning }]}>{problem}</Text> : null}
       </View>
-      {actions ? <View style={styles.actions}>{actions}</View> : null}
+      {actions ? <View testID="inbox-row-actions" style={[styles.actions, beside && styles.actionsBeside]} onLayout={measure(setActionsWidth)}>{actions}</View> : null}
     </View>
   </View>;
 }
 
 /** Narrowest width the sentence accepts before the buttons move below it. */
 const SENTENCE_WIDTH = 220;
+const GAP = 10;
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingHorizontal: 12, paddingVertical: 14, borderRadius: 16 },
@@ -51,12 +58,15 @@ const styles = StyleSheet.create({
   avatar: { width: 44, height: 44, borderRadius: 22, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
   initial: { fontFamily: 'InterSemiBold', fontSize: 16, lineHeight: 22 },
   badge: { position: 'absolute', right: 0, bottom: 0, width: 20, height: 20, borderRadius: 10, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-  body: { flex: 1, minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10 },
-  copy: { flexGrow: 1, flexShrink: 1, flexBasis: SENTENCE_WIDTH, minWidth: 0, gap: 4 },
+  body: { flex: 1, minWidth: 0, gap: GAP },
+  bodyBeside: { flexDirection: 'row', alignItems: 'center' },
+  copy: { minWidth: 0, gap: 4 },
+  copyBeside: { flex: 1 },
   sentence: { fontFamily: 'InterRegular', fontSize: 15, lineHeight: 21 },
   strong: { fontFamily: 'InterSemiBold' },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   dot: { width: 8, height: 8, borderRadius: 4 },
   time: { fontFamily: 'InterRegular', fontSize: 12, lineHeight: 18 },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  actions: { alignSelf: 'flex-start', flexShrink: 0, flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  actionsBeside: { alignSelf: 'center' },
 });
