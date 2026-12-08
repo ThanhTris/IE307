@@ -61,3 +61,25 @@ test('signing in from Welcome leaves no account screen under Home', async () => 
   await waitFor(() => expect(screen).toHavePathname('/'));
   expect(router.canGoBack()).toBe(false);
 });
+
+test('forgot password starts with the email typed on sign in, and the next visit starts empty', async () => {
+  await renderRouter({
+    _layout: () => <RoomRepositoryProvider baseUrl="http://localhost:54321" publicKey="sb_publishable_fixture">
+      <Stack screenOptions={{ headerShown: false }} />
+    </RoomRepositoryProvider>,
+    welcome: () => <Text>Welcome</Text>,
+    'account/[flow]': AccountRoute,
+  }, { initialUrl: '/welcome' });
+  await act(async () => { router.push({ pathname: '/account/[flow]', params: { flow: 'sign-in' } }); });
+  await fireEvent.changeText(await screen.findByLabelText('Email'), '  tester@example.test ');
+  await fireEvent.press(screen.getByRole('button', { name: 'Quên mật khẩu?' }));
+  await waitFor(() => expect(screen).toHavePathname('/account/recovery'));
+  const last = <T,>(items: T[]) => items[items.length - 1]!;
+  expect(last(screen.getAllByLabelText('Email'))).toHaveDisplayValue('tester@example.test');
+  // The address never becomes part of the navigation URL.
+  expect(screen).toHaveSearchParams({ flow: 'recovery' });
+
+  await act(async () => { router.back(); });
+  await act(async () => { router.push({ pathname: '/account/[flow]', params: { flow: 'recovery' } }); });
+  expect(last(screen.getAllByLabelText('Email'))).toHaveDisplayValue('');
+});

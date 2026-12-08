@@ -47,7 +47,7 @@ export function ProfileScreen({ user, account, historySettings, canDeleteAccount
   </View>;
   const identity = <View style={styles.identity}>
     <Text accessibilityRole={guest ? 'header' : undefined} style={[typography.titleMedium, { color: colors.text }]}>{user.displayName}</Text>
-    {secondLine ? <Text style={[typography.caption, { color: colors.muted }]}>{secondLine}</Text> : null}
+    {secondLine ? <Text numberOfLines={1} style={[typography.caption, { color: colors.muted }]}>{secondLine}</Text> : null}
   </View>;
 
   // No brand bar or page title: the card with the person's name is the top of this screen.
@@ -85,7 +85,7 @@ export function ProfileScreen({ user, account, historySettings, canDeleteAccount
     </SettingsGroup> : null}
     <SheetDialog visible={confirmLogout} title="Đăng xuất?" showClose={false}
       onClose={() => { if (!pending) setConfirmLogout(false); }} colors={colors}>
-      <Text style={[typography.body, { color: colors.text }]}>Bạn có thể tiếp tục sử dụng ứng dụng với tài khoản khách</Text>
+      <Text style={[typography.body, { color: colors.text }]}>Đăng nhập lại để xem tiếp bạn bè và lịch sử của bạn.</Text>
       {error ? <Text accessibilityRole="alert" style={[typography.body, { color: colors.danger }]}>{accountErrorMessage(error)}</Text> : null}
       <AppButton label={pending ?? 'Đăng xuất'} variant="danger" loading={!!pending} colors={colors} onPress={() => {
         void run('Đang đăng xuất…', async () => await onLogout()

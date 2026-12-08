@@ -15,6 +15,7 @@ import { PasswordField } from '../components/PasswordField';
 import { useAccountAction } from '../hooks/useAccountAction';
 import { accountErrorMessage, accountFieldReason, newPasswordError, type AccountFieldReason } from '../services/accountMessages';
 import { maskContact } from '../services/maskContact';
+import { clearHandedOverEmail, handedOverEmail, handOverEmail } from '../services/emailHandoff';
 
 export type AccountAccessFlow = 'sign-in' | 'sign-up' | 'link' | 'recovery';
 type Stage = 'details' | 'code' | 'password' | 'done';
@@ -33,7 +34,8 @@ export function AccountAccessScreen({ flow, account, isGuest, recoveryForCurrent
   const { colors, dark } = useShellTheme();
   const [stage, setStage] = useState<Stage>('details');
   const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
+  // Only the signed-out reset is prefilled; resetting the signed-in account's password asks for its own address.
+  const [email, setEmail] = useState(() => flow === 'recovery' && !recoveryForCurrentAccount ? handedOverEmail() : '');
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
   const [code, setCode] = useState('');
@@ -54,6 +56,8 @@ export function AccountAccessScreen({ flow, account, isGuest, recoveryForCurrent
   const inputStyle = { minHeight: 54, backgroundColor: dark ? colors.soft : '#FFFFFF' };
 
   useEffect(() => () => clearTimeout(noticeTimer.current), []);
+
+  useEffect(() => { if (flow === 'recovery') clearHandedOverEmail(); }, [flow]);
 
   useEffect(() => {
     if (!error) return;
@@ -82,6 +86,7 @@ export function AccountAccessScreen({ flow, account, isGuest, recoveryForCurrent
   }
 
   function navigate(next: AccountAccessFlow) {
+    if (next === 'recovery') handOverEmail(email);
     resetPasswords();
     setCode('');
     onNavigate(next);

@@ -100,6 +100,7 @@ test('guest enters from Hồ sơ, blocks Back and duplicate submit, cleans priva
   expect(reply).toHaveBeenCalledTimes(1);
   await act(async () => { release(); });
   await waitFor(() => expect(screen).toHavePathname('/welcome'));
+  expect(router.canGoBack()).toBe(false);
   expect(SecureStore.deleteItemAsync).toHaveBeenCalledWith('gcd.auth.gm16.v1');
   expect(getDurableOutbox().clearIdentity).toHaveBeenCalledWith(userId);
 });
@@ -168,6 +169,18 @@ test('email recovery cannot open while a deletion request is pending', async () 
   await act(async () => { release(); });
   expect(await screen.findByText(/rời hoặc hủy phòng chờ/)).toBeOnTheScreen();
 });
+
+test.each([['XÓA', true], ['XOÁ', true], ['xoa', true], [' XOA ', true], ['XOAA', false], ['XO', false]])(
+  'confirmation "%s" unlocks the delete button: %s', async (typed, unlocks) => {
+    await openProfile(true, jest.fn());
+    await fireEvent.changeText(screen.getByLabelText('Nhập XÓA để xác nhận'), typed);
+    const submit = screen.getByRole('button', { name: 'Xóa tài khoản' });
+    if (unlocks) await waitFor(() => expect(submit).toBeEnabled());
+    else {
+      expect(await screen.findByText('Nhập XÓA hoặc XOA để xác nhận.')).toBeOnTheScreen();
+      expect(submit).toBeDisabled();
+    }
+  });
 
 test('legal rows use the GM-50 browser URLs', async () => {
   const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
