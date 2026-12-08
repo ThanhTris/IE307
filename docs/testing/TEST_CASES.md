@@ -12,16 +12,16 @@ Tổng cộng 190 test case, 15 module.
 | TC-AUTH-002 | P0 | negative | unit | Tên khách không hợp lệ bị từ chối | REQ-AUTH-01 | 2 | Pass |
 | TC-AUTH-003 | P0 | functional | unit | Đóng và mở lại app khôi phục đúng khách | REQ-AUTH-02 | 2 | Partial |
 | TC-AUTH-004 | P0 | resilience | unit | Phiên bị thu hồi hoặc hết hạn | REQ-AUTH-02 | 2 | Pass |
-| TC-AUTH-005 | P0 | resilience | unit | Đăng xuất xóa dữ liệu cục bộ kể cả khi offline | REQ-AUTH-07 | 2 | Pass |
+| TC-AUTH-005 | P0 | resilience | unit | Đăng xuất xóa dữ liệu cục bộ kể cả khi offline | REQ-AUTH-07 | 3 | Pass |
 | TC-AUTH-006 | P0 | security | unit | Đổi danh tính chặn thao tác của phiên cũ | REQ-AUTH-07 | 2 | Pass |
 | TC-AUTH-007 | P0 | functional | component | Đăng ký tài khoản email và xác minh mã | REQ-AUTH-03 | 2 | Not run |
 | TC-AUTH-008 | P0 | negative | component | Đăng nhập bằng email, sai mật khẩu và đúng mật khẩu | REQ-AUTH-03 | 2 | Not run |
-| TC-AUTH-009 | P0 | functional | e2e | Khôi phục mật khẩu bằng mã gửi qua email | REQ-AUTH-03 | — | Not run |
+| TC-AUTH-009 | P0 | functional | e2e | Khôi phục mật khẩu bằng mã gửi qua email | REQ-AUTH-03 | 1 | Not run |
 | TC-AUTH-010 | P0 | functional | api | Liên kết khách thành tài khoản giữ nguyên UUID | REQ-AUTH-04 | — | Not run |
 | TC-AUTH-011 | P0 | functional | component | Khách bị giới hạn Bạn bè, Lịch sử, Hộp thư | REQ-AUTH-05 | 2 | Not run |
 | TC-AUTH-012 | P0 | resilience | component | Sửa tên hồ sơ: pending, lỗi và thử lại | REQ-AUTH-06 | — | Not run |
 | TC-AUTH-013 | P0 | negative | component | Đổi mật khẩu: chặn gửi lặp và xóa ba ô khi lỗi | REQ-AUTH-06 | — | Not run |
-| TC-AUTH-014 | P0 | functional | e2e | Xóa tài khoản trong app | REQ-AUTH-08 | 3 | Not run |
+| TC-AUTH-014 | P0 | functional | e2e | Xóa tài khoản trong app | REQ-AUTH-08 | 4 | Not run |
 
 ### TC-AUTH-001 — Khách vào app với tên hợp lệ
 
@@ -75,8 +75,8 @@ Tổng cộng 190 test case, 15 module.
 - **Các bước:**
   1. Chọn đăng xuất.
   2. Mở lại app.
-- **Kết quả mong đợi:** Dữ liệu phiên và cache được xóa cục bộ, phản hồi nghiệp vụ đến muộn bị bỏ, về màn chào.
-- **Tự động hóa:** `mobile/tests/unit/authSession.test.ts::logout clears locally even when remote revoke is offline`, `mobile/tests/unit/authSession.test.ts::business response received after logout is rejected before exposure to caller`
+- **Kết quả mong đợi:** Dữ liệu phiên và cache được xóa cục bộ, phản hồi nghiệp vụ đến muộn bị bỏ, về màn chào; Back không quay lại màn của phiên cũ.
+- **Tự động hóa:** `mobile/tests/unit/authSession.test.ts::logout clears locally even when remote revoke is offline`, `mobile/tests/unit/authSession.test.ts::business response received after logout is rejected before exposure to caller`, `mobile/tests/integration/logoutStack.test.tsx::after logging out, Android Back cannot return to the pages of the old session`
 
 ### TC-AUTH-006 — Đổi danh tính chặn thao tác của phiên cũ
 
@@ -115,11 +115,11 @@ Tổng cộng 190 test case, 15 module.
 - **Yêu cầu:** REQ-AUTH-03 · **Ưu tiên:** P0 · **Loại:** functional · **Tầng:** e2e · **Môi trường:** avd, android, ios
 - **Tiền điều kiện:** Đã có tài khoản email; Mailpit nhận thư.
 - **Các bước:**
-  1. Chọn quên mật khẩu và nhập email.
+  1. Gõ email ở màn Đăng nhập rồi chọn Quên mật khẩu (email được điền sẵn).
   2. Nhập mã và mật khẩu mới.
   3. Đăng nhập lại bằng mật khẩu mới.
 - **Kết quả mong đợi:** Đặt lại được mật khẩu, phiên chính không bị mất khi chỉ khôi phục, đăng nhập bằng mật khẩu mới thành công.
-- **Tự động hóa:** chưa có
+- **Tự động hóa:** `mobile/tests/component/accountSignInStack.test.tsx::forgot password starts with the email typed on sign in, and the next visit starts empty`
 
 ### TC-AUTH-010 — Liên kết khách thành tài khoản giữ nguyên UUID
 
@@ -169,10 +169,10 @@ Tổng cộng 190 test case, 15 module.
 - **Tiền điều kiện:** Đã đăng nhập, có dữ liệu cá nhân và không ở trong phòng đang chơi.
 - **Các bước:**
   1. Vào Cá nhân, chạm thẻ tên để mở Sửa hồ sơ, chọn Xóa tài khoản (khách: chọn Xóa dữ liệu khách ở Cá nhân).
-  2. Gõ chữ xác nhận (và nhập mật khẩu nếu là tài khoản email).
+  2. Gõ XÓA để xác nhận (XOÁ hoặc XOA cũng được), nhập mật khẩu nếu là tài khoản email.
   3. Đăng nhập lại bằng thông tin cũ.
-- **Kết quả mong đợi:** Về màn chào, token cũ không còn đọc được dữ liệu, đăng nhập cũ thất bại; người khác không bị ảnh hưởng.
-- **Tự động hóa:** `mobile/tests/component/profileScreen.test.tsx::the account screen starts with the profile card, ends with log out and has no delete row`, `mobile/tests/component/profileScreen.test.tsx::a guest deletes the guest data from the account group`, `mobile/.maestro/delete_account.yaml`
+- **Kết quả mong đợi:** Về màn chào, Back không quay lại; token cũ không còn đọc được dữ liệu, đăng nhập cũ thất bại; người khác không bị ảnh hưởng.
+- **Tự động hóa:** `mobile/tests/component/profileScreen.test.tsx::the account screen starts with the profile card, ends with log out and has no delete row`, `mobile/tests/component/profileScreen.test.tsx::a guest deletes the guest data from the account group`, `mobile/.maestro/delete_account.yaml`, `mobile/tests/component/deleteAccountScreen.test.tsx::confirmation "%s" unlocks the delete button: %s`
 
 ## ENTRY — Khởi động, hướng dẫn và quyền (6 ca)
 
@@ -1041,7 +1041,7 @@ Tổng cộng 190 test case, 15 module.
 - **Tiền điều kiện:** Kết quả NO_CONSENSUS với EMPTY_INTERSECTION hoặc ALL_REMOVED.
 - **Các bước:**
   1. Mở màn không đồng thuận.
-- **Kết quả mong đợi:** Hiện đúng lý do, không có winner, bục hay liên kết tìm quán; có nút tạo phòng mới.
+- **Kết quả mong đợi:** Hiện đúng lý do, không có winner, bục hay liên kết tìm quán; có nút Tạo phòng mới và Về trang chủ.
 - **Tự động hóa:** `mobile/tests/component/dishResultStates.test.tsx::%s has the correct terminal reason and no winner/podium/places`
 
 ### TC-RES-010 — Giá hiển thị theo observation mới nhất
@@ -1738,7 +1738,7 @@ Tổng cộng 190 test case, 15 module.
 | ID | Ưu tiên | Loại | Tầng | Tiêu đề | Yêu cầu | Tự động | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | TC-UI-001 | P0 | compatibility | e2e | Bố cục dùng được ở 320dp, 360dp và 412dp | REQ-UI-01 | — | Not run |
-| TC-UI-002 | P0 | accessibility | e2e | Chữ phóng 200% không cắt nội dung | REQ-UI-02 | 1 | Partial |
+| TC-UI-002 | P0 | accessibility | e2e | Chữ phóng 200% không cắt nội dung | REQ-UI-02 | 2 | Partial |
 | TC-UI-003 | P0 | accessibility | e2e | Nhãn và vai trò cho TalkBack/VoiceOver | REQ-UI-03 | 1 | Partial |
 | TC-UI-004 | P0 | accessibility | component | Vùng chạm tối thiểu 48dp | REQ-UI-03 | 1 | Pass |
 | TC-UI-005 | P1 | accessibility | component | Giảm chuyển động được tôn trọng | REQ-UI-03 | 2 | Pass |
@@ -1765,9 +1765,9 @@ Tổng cộng 190 test case, 15 module.
 - **Yêu cầu:** REQ-UI-02 · **Ưu tiên:** P0 · **Loại:** accessibility · **Tầng:** e2e · **Môi trường:** ci, avd, android
 - **Tiền điều kiện:** Font scale 2.0 ở 320dp.
 - **Các bước:**
-  1. Mở Hồ sơ, Cài đặt giao diện, Lobby, Kết quả.
-- **Kết quả mong đợi:** Nhãn đọc trọn trên nhiều dòng, không bẻ giữa từ, vẫn cuộn được.
-- **Tự động hóa:** `mobile/tests/component/dishPreferences.test.tsx::long dish-group labels break at their last separator`
+  1. Mở Hồ sơ, Cài đặt giao diện, Lịch sử, Thông báo, Bạn bè (có lời mời kết bạn), Lobby, Kết quả.
+- **Kết quả mong đợi:** Nhãn đọc trọn, không bẻ giữa từ, vẫn cuộn được; bộ lọc Lịch sử và Thông báo nằm một hàng và cuộn ngang; email ở thẻ hồ sơ một dòng, dài quá thì có dấu …; nút lời mời kết bạn xuống dưới tên.
+- **Tự động hóa:** `mobile/tests/component/dishPreferences.test.tsx::long dish-group labels break at their last separator`, `mobile/tests/component/friendRequestRow.test.tsx::a long name keeps the full width on a phone; the buttons sit beside it only on a wide screen`
 
 ### TC-UI-003 — Nhãn và vai trò cho TalkBack/VoiceOver
 

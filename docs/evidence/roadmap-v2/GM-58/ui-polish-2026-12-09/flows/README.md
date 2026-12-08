@@ -7,6 +7,9 @@ số theo thứ tự bấm. Nút bánh răng xám ở góc trên phải là củ
 
 Ảnh máy ảo không thay cho lần Trí test trên 2 điện thoại thật.
 
+**Cập nhật cùng ngày:** 11 việc còn thiếu ghi ở đợt chụp đầu đã được sửa; xem [mục cuối](#11-việc-còn-thiếu-đã-sửa).
+Ảnh ghép của luồng 1–9 là ảnh **trước** đợt sửa đó.
+
 ## Lỗi tìm thấy khi chụp và đã sửa
 
 **Khách lưu khẩu vị trong phòng thì lịch sử bị tắt.** Đây là nguyên nhân mục 13 ("lịch sử trống sau khi liên kết
@@ -46,7 +49,7 @@ Kiểm: đăng xuất bằng sheet; đăng nhập và đăng ký vừa 1 màn v�
 mới (ảnh 12). Xóa tài khoản nằm cuối Sửa hồ sơ (ảnh 13, 17).
 
 Chưa làm hết: bước xóa thật cần gõ "XÓA" có dấu mà adb không gõ được, nên dừng ở ảnh 17. Bước xóa có trong luồng
-Maestro `delete_account.yaml`.
+Maestro `delete_account.yaml`. Sau đợt sửa 11 việc, app nhận cả "XOA" và bước xóa thật đã chạy trên AVD.
 
 ## Luồng 3 · Tạo phòng (khách làm chủ phòng)
 
@@ -127,7 +130,8 @@ Kiểm:
 - Chữ 200%:
   - Nút ở hộp thư xuống dòng.
   - Thanh lọc ở Lịch sử xếp thành cột.
-  - Email ở thẻ hồ sơ bị ngắt giữa chữ (xem mục còn thiếu).
+  - Email ở thẻ hồ sơ bị ngắt giữa chữ.
+  - Hai điểm cuối đã sửa; xem mục cuối.
 
 ## Đối chiếu 14 mục đã đề ra
 
@@ -165,21 +169,30 @@ Kiểm:
   trên thẻ mẫu.
 - **Thích ứng:** chế độ tối, chữ 200%, máy tính bảng (cột giữa, form dạng thẻ).
 
-## Còn thiếu (chưa sửa, chờ Trí chọn)
+## 11 việc còn thiếu: đã sửa
 
-| # | Vấn đề | Ở đâu | Gợi ý |
-| --- | --- | --- | --- |
-| 1 | Bấm Back sau khi đăng xuất thì ra màn "Chưa có phiên" kiểu cũ (logo + 3 icon) | L2 ảnh 7 | Đăng xuất thì xóa lịch sử điều hướng, chỉ còn màn chào |
-| 2 | Màn "Không thể chốt được món" không có nút đi tiếp, chỉ có dấu × | L5 ảnh 3 | Thêm nút "Tạo phòng mới" và "Về trang chủ" |
-| 3 | Nút gạt có núm màu xanh dương, lệch màu thương hiệu (cả sáng lẫn tối) | L8 ảnh 1, L7 ảnh 8 | Đặt `thumbColor` ở 3 chỗ dùng `Switch` |
-| 4 | Lời mời kết bạn ở màn Bạn bè 360dp cắt tên ("Vy Hàng X…") vì nút chiếm chỗ | L6 ảnh 6–7 | Dùng cách xếp nút như hộp thư |
-| 5 | Chữ 200%: thanh lọc Lịch sử thành cột; "Chưa đọc · 9" xuống 2 dòng trong ô; email ngắt giữa chữ | L9c ảnh 3–5 | Cho thanh lọc cuộn ngang; email 1 dòng có dấu "…" |
-| 6 | Ảnh món có dải tối trên/dưới, trong khung tròn trông như bị cắt lệch. Nguồn ảnh ghi "đã thêm viền 4:3", nên dải này có sẵn trong file | L4 ảnh 8–9 | Xuất lại ảnh không viền, hoặc phóng ảnh cho kín khung tròn |
-| 7 | Sheet đăng xuất của tài khoản email vẫn ghi "tiếp tục với tài khoản khách" | L2 ảnh 1 | Câu riêng cho tài khoản email |
-| 8 | Màn thiết lập phòng ghi "Cần bật Lưu lịch sử…" dù lịch sử đã bật sẵn | L3 ảnh 2 | Đổi thành "Cần ít nhất một bữa đã chốt" |
-| 9 | Quên mật khẩu không điền sẵn email vừa gõ ở Đăng nhập | L2 ảnh 4–5 | Chuyển email sang màn quên mật khẩu |
-| 10 | Thẻ "Kèo nhanh" của khách chỉ có câu chữ, không bấm được | L1 ảnh 12 | Thêm nút "Đăng nhập" |
-| 11 | Ô gõ "XÓA" bắt buộc có dấu | L2 ảnh 17 | Nhận cả "XOA" |
+Trí yêu cầu sửa cả 11 việc. Chụp lại trên AVD 360dp với backend QA local `gcd-test`; ảnh chữ 200% đặt `font_scale 2.0`.
+
+![Sửa 11 việc](f10-sua-11.jpg)
+
+| # | Vấn đề | Đã làm | Kết quả trên AVD | Ảnh |
+| --- | --- | --- | --- | --- |
+| 1 | Back sau đăng xuất ra màn "Chưa có phiên" | Đăng xuất hoặc xóa tài khoản thì xóa lịch sử điều hướng, chỉ còn màn chào | Đạt: bấm Back thì thoát app | 1–2 |
+| 2 | Màn không chốt được món không có nút đi tiếp | Thêm "Tạo phòng mới" và "Về trang chủ" | Đạt: hai nút hiện; thao tác bấm được kiểm bằng Jest, chưa bấm trên AVD | 3 |
+| 3 | Núm nút gạt màu xanh dương | Đặt màu núm sáng ở cả 3 chỗ dùng `Switch` | Đạt ở chế độ sáng và tối (Lịch sử, Cá nhân); công tắc trong form Báo lỗi không chụp lại | 4–5 |
+| 4 | Bạn bè 360dp cắt tên người mời | Tên được xuống dòng; nút xuống dưới khi chữ còn dưới 220dp (dùng chung cách xếp với hộp thư) | Đạt | 6 |
+| 5 | Chữ 200%: bộ lọc thành cột, "Chưa đọc · N" 2 dòng, email ngắt giữa chữ | Bộ lọc Lịch sử và tab Hộp thư thành 1 hàng cuộn ngang; email 1 dòng có "…" | Đạt; ở 200% phải vuốt ngang mới thấy hết "Chưa chốt" | 7–10 |
+| 6 | Ảnh món có dải tối, lệch trong khung tròn | Ảnh tải về lấp kín khung tròn (cắt hai bên); nhãn "Minh hoạ do AI làm" vẫn nằm trong khung | **Đạt một phần**, xem dưới | 11–12 |
+| 7 | Sheet đăng xuất của tài khoản email ghi "tài khoản khách" | "Đăng nhập lại để xem tiếp bạn bè và lịch sử của bạn." | Đạt | 13 |
+| 8 | "Cần bật Lưu lịch sử…" dù đã bật sẵn | "Cần ít nhất một bữa đã chốt trong Lịch sử." | Đạt | 14 |
+| 9 | Quên mật khẩu không điền sẵn email | Chuyển email vừa gõ sang, chỉ giữ trong bộ nhớ, không đưa vào đường dẫn | Đạt | 15–16 |
+| 10 | Thẻ "Kèo nhanh" của khách không bấm được | Thêm nút "Đăng nhập", giữ phiên khách | Đạt | 17 |
+| 11 | Phải gõ "XÓA" có dấu | Nhận cả "XÓA" và "XOA" | Đạt: gõ "XOA" thì nút bật; đã xóa thật một khách thử trên backend local | 18 |
+
+**Phần còn lại của việc 6 (dữ liệu, Tâm hoặc Trí xử lý).** Dải tối nằm sẵn trong 4 file ảnh AI: Cơm canh chua cá,
+Cơm canh gà lá giang, Lẩu ếch, Cơm canh sườn hầm bí đỏ. Muốn hết phải xuất lại 4 file. Tôi không tự xuất vì 4 ảnh này
+nằm trong bộ đã nghiệm thu theo SHA-256 (ADR-031) và đã có trên bucket hosted. Ngoài ra 1 ảnh thật (Cháo lươn) có viền
+kem hai bên, gần trùng màu nền nên khó thấy.
 
 Chỉ thấy trên Expo Go: bánh răng che nút góc trên phải ("Bỏ qua", chuông, "Đánh dấu tất cả đã đọc"). Bản APK không có
 nút này.
@@ -187,6 +200,7 @@ nút này.
 ## Chưa kiểm
 
 - TikTok mở app, thông báo đẩy, camera QR thật: cần điện thoại thật.
+- Sau đợt sửa 11 việc: chưa chụp lại trên máy tính bảng, chưa chạy lại Maestro, chưa test trên điện thoại thật.
 - Bản sửa lịch sử của khách mới chạy trên backend local, chưa chạy trên staging. Metro 8082 cho điện thoại đọc thẳng
   thư mục code nên đã có bản sửa; trên máy chỉ cần tải lại app.
   - Khách trên staging đã lưu khẩu vị bằng bản cũ có thể đang bị ghi tắt lịch sử; bản sửa và `0019` không bật lại.

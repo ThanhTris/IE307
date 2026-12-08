@@ -3,7 +3,7 @@
 Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và `docs/testing/results`; không sửa tay. `Not run` nghĩa là chưa có kết quả được ghi, không phải đạt.
 
 - Tổng số test case: **190** (15 module)
-- Có liên kết test tự động: **155**; chưa có: **35**
+- Có liên kết test tự động: **156**; chưa có: **34**
 - Trạng thái: Pass 79, Fail 1, Blocked 0, Partial 10, Not run 100
 
 ## Theo module
@@ -71,7 +71,6 @@ Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và
 
 | ID | Tầng | Lý do |
 | --- | --- | --- |
-| TC-AUTH-009 | e2e |  |
 | TC-AUTH-010 | api | Test của GM-35 nằm ở PR #182; nối vào bộ test case khi PR đó merge (GM-56). |
 | TC-AUTH-012 | component | Test của GM-35 nằm ở PR #182; nối vào bộ test case khi PR đó merge (GM-56). |
 | TC-AUTH-013 | component | Test của GM-35 nằm ở PR #182; nối vào bộ test case khi PR đó merge (GM-56). |

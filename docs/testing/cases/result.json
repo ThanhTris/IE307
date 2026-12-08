@@ -112,7 +112,7 @@
    "steps": [
     "Mở màn không đồng thuận."
    ],
-   "expected": "Hiện đúng lý do, không có winner, bục hay liên kết tìm quán; có nút tạo phòng mới.",
+   "expected": "Hiện đúng lý do, không có winner, bục hay liên kết tìm quán; có nút Tạo phòng mới và Về trang chủ.",
    "automation": [
     "mobile/tests/component/dishResultStates.test.tsx::%s has the correct terminal reason and no winner/podium/places"
    ],

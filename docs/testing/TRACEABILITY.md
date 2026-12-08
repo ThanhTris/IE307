@@ -6,7 +6,7 @@ Sinh bằng `python scripts/test_cases.py --write`; không sửa tay. Yêu cầu
 | --- | --- | --- | --- | --- | --- | --- |
 | REQ-AUTH-01 | P0 | Khách vào app với tên hiển thị 1–24 ký tự; phiên do GoTrue cấp, tên không hợp lệ bị từ chối (Active) | TC-AUTH-001, TC-AUTH-002 | 2/2 | 2 | 0 |
 | REQ-AUTH-02 | P0 | Phiên lưu an toàn và khôi phục sau khi mở lại app; phiên hết hạn hoặc bị thu hồi báo lỗi xác thực và xóa dữ liệu riêng của danh tính cũ (Active) | TC-AUTH-003, TC-AUTH-004 | 2/2 | 1 | 0 |
-| REQ-AUTH-03 | P0 | Đăng ký, xác minh mã email, đăng nhập và khôi phục mật khẩu bằng tài khoản email; lỗi hiện ngay tại trường tương ứng (Active) | TC-AUTH-007, TC-AUTH-008, TC-AUTH-009 | 2/3 | 0 | 0 |
+| REQ-AUTH-03 | P0 | Đăng ký, xác minh mã email, đăng nhập và khôi phục mật khẩu bằng tài khoản email; lỗi hiện ngay tại trường tương ứng (Active) | TC-AUTH-007, TC-AUTH-008, TC-AUTH-009 | 3/3 | 0 | 0 |
 | REQ-AUTH-04 | P0 | Liên kết khách thành tài khoản email giữ nguyên UUID; lỗi không làm mất phiên khách (Active) | TC-AUTH-010 | 0/1 | 0 | 0 |
 | REQ-AUTH-05 | P0 | Khách chỉ dùng được luồng phòng và hồ sơ; Bạn bè, Lịch sử, Kèo nhanh, Hộp thư yêu cầu đăng nhập; khách vẫn chỉnh được giao diện và cỡ chữ (Active) | TC-AUTH-011 | 1/1 | 0 | 0 |
 | REQ-AUTH-06 | P0 | Sửa tên hồ sơ và đổi mật khẩu: nút khóa khi đang gửi, lỗi giữ dữ liệu đã nhập, chỉ báo thành công sau ACK (Active) | TC-AUTH-012, TC-AUTH-013 | 0/2 | 0 | 0 |
@@ -81,12 +81,13 @@ Sinh bằng `python scripts/test_cases.py --write`; không sửa tay. Yêu cầu
 | TC-AUTH-002 | `mobile/tests/unit/authTransport.test.ts::reject unsafe endpoint %s`<br>`mobile/tests/component/guestEntryScreen.test.tsx::failure keeps the name for explicit retry and Back does not submit` |
 | TC-AUTH-003 | `mobile/tests/unit/authSession.test.ts::restart restores the same caller after server verification`<br>`mobile/tests/unit/authSession.test.ts::existing secure session prevents silently creating a second guest` |
 | TC-AUTH-004 | `mobile/tests/unit/authSession.test.ts::revoked refresh loses session, clears storage and private cache`<br>`mobile/tests/unit/roomRepository.test.ts::does not relabel a revoked stored session as a fresh guest opportunity` |
-| TC-AUTH-005 | `mobile/tests/unit/authSession.test.ts::logout clears locally even when remote revoke is offline`<br>`mobile/tests/unit/authSession.test.ts::business response received after logout is rejected before exposure to caller` |
+| TC-AUTH-005 | `mobile/tests/unit/authSession.test.ts::logout clears locally even when remote revoke is offline`<br>`mobile/tests/unit/authSession.test.ts::business response received after logout is rejected before exposure to caller`<br>`mobile/tests/integration/logoutStack.test.tsx::after logging out, Android Back cannot return to the pages of the old session` |
 | TC-AUTH-006 | `mobile/tests/unit/authSession.test.ts::identity change returned by %s clears private data`<br>`mobile/tests/unit/authSession.test.ts::logout during pending refresh cannot resurrect credentials` |
 | TC-AUTH-007 | `mobile/tests/component/accountAccessScreen.test.tsx::signup shows invalid email and mismatched password under their own fields`<br>`mobile/tests/component/accountAccessScreen.test.tsx::a wrong verification code is written under the code field` |
 | TC-AUTH-008 | `mobile/tests/component/accountAccessScreen.test.tsx::sign-in writes a credential rejection under the password field, without a toast heading`<br>`mobile/tests/component/accountAccessScreen.test.tsx::a network failure keeps a toast with a heading and the next step` |
+| TC-AUTH-009 | `mobile/tests/component/accountSignInStack.test.tsx::forgot password starts with the email typed on sign in, and the next visit starts empty` |
 | TC-AUTH-011 | `mobile/tests/component/profileScreen.test.tsx::guest can change and save appearance and font size without account settings`<br>`mobile/tests/component/profileScreen.test.tsx::guest profile opens the live sign-in and link-email routes` |
-| TC-AUTH-014 | `mobile/tests/component/profileScreen.test.tsx::the account screen starts with the profile card, ends with log out and has no delete row`<br>`mobile/tests/component/profileScreen.test.tsx::a guest deletes the guest data from the account group`<br>`mobile/.maestro/delete_account.yaml` |
+| TC-AUTH-014 | `mobile/tests/component/profileScreen.test.tsx::the account screen starts with the profile card, ends with log out and has no delete row`<br>`mobile/tests/component/profileScreen.test.tsx::a guest deletes the guest data from the account group`<br>`mobile/.maestro/delete_account.yaml`<br>`mobile/tests/component/deleteAccountScreen.test.tsx::confirmation "%s" unlocks the delete button: %s` |
 | TC-DATA-001 | `tests/test_dish_catalogue.py::test_two_offline_builds_identical_and_saved_artifacts_current`<br>`tests/test_catalogue_projection.py::test_two_builds_are_byte_identical_without_database` |
 | TC-DATA-002 | `tests/test_dish_catalogue_import.py::test_owned_db_guards_refuse_application_and_wrong_namespace`<br>`tests/test_catalogue_projection.py::test_application_database_is_refused_before_sql` |
 | TC-DATA-004 | `supabase/tests/http/GM-40.http` |
@@ -191,7 +192,7 @@ Sinh bằng `python scripts/test_cases.py --write`; không sửa tay. Yêu cầu
 | TC-SOC-011 | `mobile/tests/unit/socialInboxHistoryRepositories.test.ts::inbox adapter deduplicates by eventId and advances by inbox item ID` |
 | TC-SOC-012 | `supabase/tests/http/GM-23.http`<br>`supabase/tests/http/GM-28.http` |
 | TC-SOC-013 | `mobile/tests/unit/notificationInboxResolver.test.ts::fails closed when the server repeats a pagination cursor`<br>`mobile/tests/component/socialAndHistoryScreens.test.tsx::notification retry resolves the same event from authenticated inbox after a network error` |
-| TC-UI-002 | `mobile/tests/component/dishPreferences.test.tsx::long dish-group labels break at their last separator` |
+| TC-UI-002 | `mobile/tests/component/dishPreferences.test.tsx::long dish-group labels break at their last separator`<br>`mobile/tests/component/friendRequestRow.test.tsx::a long name keeps the full width on a phone; the buttons sit beside it only on a wide screen` |
 | TC-UI-003 | `mobile/tests/component/sharedComponents.test.tsx::shared controls expose labels, touch actions and selected state` |
 | TC-UI-004 | `mobile/tests/component/appEntryEdgeCases.test.tsx (tag)` |
 | TC-UI-005 | `mobile/tests/component/winnerCelebration.test.tsx::Reduce Motion requests zero-duration native animations`<br>`mobile/tests/component/tutorialCardMotion.test.tsx::reduced motion keeps gesture choices without moving the card` |

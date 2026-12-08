@@ -36,11 +36,12 @@
    "level": "e2e",
    "preconditions": "Font scale 2.0 ở 320dp.",
    "steps": [
-    "Mở Hồ sơ, Cài đặt giao diện, Lobby, Kết quả."
+    "Mở Hồ sơ, Cài đặt giao diện, Lịch sử, Thông báo, Bạn bè (có lời mời kết bạn), Lobby, Kết quả."
    ],
-   "expected": "Nhãn đọc trọn trên nhiều dòng, không bẻ giữa từ, vẫn cuộn được.",
+   "expected": "Nhãn đọc trọn, không bẻ giữa từ, vẫn cuộn được; bộ lọc Lịch sử và Thông báo nằm một hàng và cuộn ngang; email ở thẻ hồ sơ một dòng, dài quá thì có dấu …; nút lời mời kết bạn xuống dưới tên.",
    "automation": [
-    "mobile/tests/component/dishPreferences.test.tsx::long dish-group labels break at their last separator"
+    "mobile/tests/component/dishPreferences.test.tsx::long dish-group labels break at their last separator",
+    "mobile/tests/component/friendRequestRow.test.tsx::a long name keeps the full width on a phone; the buttons sit beside it only on a wide screen"
    ],
    "env": [
     "ci",
