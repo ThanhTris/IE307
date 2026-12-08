@@ -38,7 +38,7 @@
    "level": "component",
    "preconditions": "Vừa đăng nhập lần đầu.",
    "steps": [
-    "Từ chối quyền Thông báo, Camera, Vị trí.",
+    "Từ chối quyền Thông báo, Camera.",
     "Vào Home và tạo phòng.",
     "Mở quét QR."
    ],

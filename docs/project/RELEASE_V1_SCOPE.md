@@ -4,14 +4,14 @@ Ngày chốt: 2026-11-20, theo chỉ dẫn của chủ dự án Trí (ThanhTris)
 
 ## Quyết định đã chốt
 
+- **Bỏ Google Places (2026-12-08, [ADR-033](../architecture/decisions/ADR-033-remove-google-places.md)):** Google đòi trả trước 800.000₫ để cấp key. App gỡ Places, bản đồ nhúng và quyền vị trí; màn kết quả giữ nút Mở Google Maps, TikTok, YouTube. AC về Places trong GM-54 và GM-59 không còn áp dụng.
 - **Nền tảng và cách phát hành (2026-11-23):** chỉ Android. Nhóm nộp cho thầy 2–3 file: **AAB** (thầy upload lên Google Play), **APK** (cài thử trực tiếp) và chứng chỉ upload `.pem`, cùng một gói hồ sơ store tối thiểu. Nhóm **không** tạo tài khoản Play Console, không chạy closed testing 12 tester × 14 ngày, không gửi duyệt. iOS và App Store hoãn ([GM-60](../../tasks/backlog/GM-60.md)).
-- **Khóa ký:** keystore do EAS giữ trong tài khoản Expo của nhóm. Thầy bật Play App Signing bằng chứng chỉ upload; sau khi upload thầy gửi lại SHA-1 chữ ký app để thêm vào giới hạn key Places.
+- **Khóa ký:** keystore do EAS giữ trong tài khoản Expo của nhóm. Thầy bật Play App Signing bằng chứng chỉ upload; không còn cần thầy gửi lại SHA-1 cho key Places (ADR-033).
 - **Frontend dừng ở luồng tài khoản** (GM-35 của Tuấn) kèm xóa tài khoản và liên kết pháp lý (GM-53). BE làm đủ đến mức đó, gồm GM-46.
 - **Data dừng ở** GM-41 (món đa nhãn, độ phủ theo bữa, ăn vặt) và GM-47 (mô tả, ảnh có quyền), rồi phát hành catalogue production ở GM-51.
 - **Catalogue lên store (bổ sung 2026-11-21):** tối thiểu 250 món (mỗi bữa ≥ 60, ăn vặt ≥ 80, mỗi nhóm ≥ 10, mỗi miền ≥ 25, mỗi vị ≥ 15) và 100% món có ảnh có quyền dùng. GM-51 chỉ phát hành khi GM-41 và GM-47 Done. Yêu cầu chi tiết: [RELEASE_V1_CATALOGUE_SPEC](../data/RELEASE_V1_CATALOGUE_SPEC.md), kiểm bằng `python scripts/release_catalogue_check.py`.
 - **Bổ sung từ môn học (2026-11-23):** kỹ thuật trong slide IE307 và khóa học React Native được đưa vào acceptance criteria của task đang mở và ba task mới GM-62..64. Bảng đối chiếu: [COURSE_SKILLS_MAP](COURSE_SKILLS_MAP.md). Trí đã duyệt thêm bốn gói/công cụ: Sentry (`@sentry/react-native`), Maestro (công cụ dòng lệnh, không thêm vào app), `expo-image`, `react-hook-form` + `zod` (zod chỉ cho form mới).
 - **Backend:** Supabase gói miễn phí, một project staging và một project production. Một workflow gọi định kỳ để project không bị tạm dừng; phần chuyển vòng khi hết giờ chạy bằng pg_cron (GM-48), không còn phụ thuộc worker chạy trên máy.
-- **Places** giữ ở mức miễn phí: khóa key theo app và API, đặt quota mỗi ngày dưới hạn mức miễn phí (GM-54, GM-59).
 - **Bộ test case** là mục quan trọng nhất cho báo cáo: GM-55 đến GM-58.
 
 ## Task trong release v1
@@ -30,7 +30,7 @@ Mọi task dưới đây mang nhãn `release:v1`. Task bắt buộc để có b�
 | Bảo mật, pháp lý | [GM-50](../../tasks/backlog/GM-50.md) | Trung | Chính sách quyền riêng tư, điều khoản, trang hỗ trợ |
 | Bảo mật, pháp lý | [GM-53](../../tasks/backlog/GM-53.md) | Tuấn | Màn xóa tài khoản và liên kết pháp lý trong app |
 | Data | [GM-51](../../tasks/backlog/GM-51.md) | Tâm | Catalogue production và import cho hosted |
-| Cấu hình app | [GM-54](../../tasks/backlog/GM-54.md) | Trang | Bản build Android (`eas.json`, APK + AAB), cổng phiên bản, Places |
+| Cấu hình app | [GM-54](../../tasks/backlog/GM-54.md) | Trang | Bản build Android (`eas.json`, APK + AAB), cổng phiên bản |
 | Chất lượng app (P1) | [GM-62](../../tasks/backlog/GM-62.md) | Trung | Error Boundary và báo lỗi crash (Sentry) |
 | Chất lượng app (P1) | [GM-64](../../tasks/backlog/GM-64.md) | Tuấn | Hiệu năng danh sách và ảnh món (`FlatList`, `expo-image`) |
 | Kiểm thử | [GM-55](../../tasks/backlog/GM-55.md) | Trí | Bộ test case, truy vết, xuất Excel |
@@ -84,10 +84,9 @@ Các điều kiện dưới đây theo hiểu biết tại thời điểm viết
 | AAB, tự tăng versionCode, targetSdk theo yêu cầu hiện hành | GM-54, GM-59 |
 | URL chính sách quyền riêng tư, nội dung form Data safety | GM-50, GM-59 |
 | Xóa tài khoản trong app và đường dẫn web | GM-49, GM-50, GM-53 |
-| Quyền camera và vị trí chỉ khi dùng, không chạy nền | GM-54 |
+| Quyền camera chỉ khi dùng; không khai báo quyền vị trí | GM-54 |
 | Phân loại nội dung, khai báo không quảng cáo, đối tượng người dùng | GM-59 |
 | Hướng dẫn truy cập và video cho người review | GM-59 |
-| Giới hạn key Places theo gói và SHA-1, quota ngày | GM-59 |
 | Backend luôn sẵn sàng khi review | GM-52 |
 | Không crash, không ANR; báo lỗi crash | GM-58, GM-62 |
 | Thẻ món có ảnh, ghi công ảnh | GM-47, GM-64 |
@@ -119,7 +118,7 @@ Khi đã có bản app trên store, người dùng không cập nhật cùng lú
 ## Việc cần Trí cung cấp hoặc quyết
 
 - Email liên hệ và tên pháp nhân hiển thị trên chính sách (GM-50); bật GitHub Pages (Settings → Pages, source GitHub Actions).
-- Tài khoản Expo của nhóm cho EAS (mời Trang và người build); quota Places trên Google Cloud; tài khoản Sentry gói miễn phí và DSN cho GM-62.
+- Tài khoản Expo của nhóm cho EAS (mời Trang và người build); tài khoản Sentry gói miễn phí và DSN cho GM-62.
 - Hỏi thầy: chấp nhận gói nộp (AAB, APK, `.pem`, hồ sơ) và tên gói `vn.gicungduoc.mobile`; thầy có dùng Play App Signing hay giữ upload key riêng; hạn nộp.
 - Đã chốt 2026-11-23: ảnh món lưu ở Supabase Storage (bucket công khai, GM-52) và ghi công ở màn món thắng (màn "Nguồn ảnh" trong Hồ sơ đã bị Trí bỏ ngày 2026-12-03); việc còn lại của Trí là tạo bucket và chia lô tìm hoặc chụp ảnh (mục 9 của `RELEASE_V1_CATALOGUE_SPEC.md`).
 - Duyệt ADR-029 (xóa tài khoản) khi GM-49 mở PR, và dependency mới nếu GM-54 cần `expo-build-properties`.

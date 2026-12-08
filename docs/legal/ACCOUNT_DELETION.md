@@ -16,7 +16,7 @@ Nếu tài khoản đang ở phòng chưa kết thúc, backend có thể từ ch
 
 ## Yêu cầu từ web
 
-Nếu không còn cài ứng dụng, gửi [email tới 23521645@gm.uit.edu.vn](mailto:23521645@gm.uit.edu.vn?subject=Y%C3%AAu%20c%E1%BA%A7u%20x%C3%B3a%20t%C3%A0i%20kho%E1%BA%A3n%20G%C3%AC%20C%C5%A9ng%20%C4%90%C6%B0%E1%BB%A3c) với tiêu đề **“Yêu cầu xóa tài khoản Gì Cũng Được”**. Trong email chỉ cung cấp địa chỉ email dùng cho tài khoản (nếu tài khoản có email) và/hoặc tên hiển thị để chúng tôi tìm cách xác minh yêu cầu. Không gửi mật khẩu, mã OTP, session token, ảnh giấy tờ tùy thân hoặc dữ liệu thanh toán.
+Nếu không còn cài ứng dụng, gửi [email tới uit.gicungduoc@gmail.com](mailto:uit.gicungduoc@gmail.com?subject=Y%C3%AAu%20c%E1%BA%A7u%20x%C3%B3a%20t%C3%A0i%20kho%E1%BA%A3n%20G%C3%AC%20C%C5%A9ng%20%C4%90%C6%B0%E1%BB%A3c) với tiêu đề **“Yêu cầu xóa tài khoản Gì Cũng Được”**. Trong email chỉ cung cấp địa chỉ email dùng cho tài khoản (nếu tài khoản có email) và/hoặc tên hiển thị để chúng tôi tìm cách xác minh yêu cầu. Không gửi mật khẩu, mã OTP, session token, ảnh giấy tờ tùy thân hoặc dữ liệu thanh toán.
 
 Chúng tôi sẽ xác minh quyền sở hữu hợp lý trước xử lý. Yêu cầu sẽ được chuyển người vận hành để kiểm tra và xóa trên backend; đây là quy trình vận hành thủ công, không phải một biểu mẫu tự động trên trang web. Nếu tài khoản đang ở phòng hoạt động, yêu cầu sẽ được tạm hoãn cho đến khi phòng kết thúc hoặc người dùng có thể rời phòng. Chúng tôi sẽ phản hồi qua email khi hoàn tất hoặc nếu cần thêm bước xác minh.
 

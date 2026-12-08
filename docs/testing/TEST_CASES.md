@@ -2,7 +2,7 @@
 
 Sinh từ `docs/testing/cases/*.json` bằng `python scripts/test_cases.py --write`; không sửa tay. Trạng thái lấy từ `docs/testing/results/*.json` (mặc định `Not run`, không suy từ việc có test tự động). Yêu cầu xem [REQUIREMENTS](REQUIREMENTS.md), truy vết xem [TRACEABILITY](TRACEABILITY.md), thống kê xem [TEST_REPORT](TEST_REPORT.md).
 
-Tổng cộng 194 test case, 15 module.
+Tổng cộng 189 test case, 15 module.
 
 ## AUTH — Tài khoản và phiên (14 ca)
 
@@ -201,7 +201,7 @@ Tổng cộng 194 test case, 15 module.
 - **Yêu cầu:** REQ-ENTRY-02 · **Ưu tiên:** P0 · **Loại:** negative · **Tầng:** component · **Môi trường:** ci
 - **Tiền điều kiện:** Vừa đăng nhập lần đầu.
 - **Các bước:**
-  1. Từ chối quyền Thông báo, Camera, Vị trí.
+  1. Từ chối quyền Thông báo, Camera.
   2. Vào Home và tạo phòng.
   3. Mở quét QR.
 - **Kết quả mong đợi:** App không crash, vào được Home; tính năng cần quyền hỏi lại khi dùng và có đường nhập tay.
@@ -981,7 +981,7 @@ Tổng cộng 194 test case, 15 module.
 - **Kết quả mong đợi:** Mọi món về KEEP, thông báo giới hạn biến mất.
 - **Tự động hóa:** `mobile/tests/component/votingScreens.test.tsx::Nút Giữ tất cả đặt lại toàn bộ món về KEEP và xóa thông báo cap`, `mobile/tests/component/roundTwoView.test.tsx::"Bỏ chọn" clears every tick`
 
-## RES — Kết quả, Top 3 và Places (15 ca)
+## RES — Kết quả, Top 3 và liên kết ngoài (12 ca)
 
 | ID | Ưu tiên | Loại | Tầng | Tiêu đề | Yêu cầu | Tự động | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -990,16 +990,13 @@ Tổng cộng 194 test case, 15 module.
 | TC-RES-003 | P0 | resilience | e2e | Kết quả ổn định khi tải lại và thử lại | REQ-RES-01 | 4 | Not run |
 | TC-RES-004 | P0 | security | unit | Server từ chối kết quả sai schema | REQ-RES-01 | 3 | Pass |
 | TC-RES-005 | P0 | functional | component | NO_CONSENSUS hiện đúng lý do | REQ-RES-03 | 1 | Pass |
-| TC-RES-006 | P0 | functional | component | Places chỉ gọi sau khi có winner | REQ-RES-04 | 2 | Partial |
-| TC-RES-007 | P0 | negative | component | Từ chối vị trí không đổi kết quả | REQ-RES-04 | 2 | Pass |
-| TC-RES-008 | P0 | resilience | unit | Places lỗi, 403 hoặc hết quota không phá kết quả | REQ-RES-04 | 3 | Pass |
-| TC-RES-009 | P1 | resilience | unit | Yêu cầu Places cũ bị hủy khi đổi kết quả | REQ-RT-04 | 2 | Pass |
 | TC-RES-010 | P1 | boundary | unit | Giá hiển thị theo observation mới nhất | REQ-RES-05 | 2 | Pass |
-| TC-RES-011 | P1 | functional | unit | Mở Google Maps chỉ là hỗ trợ | REQ-RES-04 | 2 | Pass |
+| TC-RES-011 | P1 | functional | unit | Mở Google Maps bằng liên kết tìm kiếm | REQ-RES-04 | 2 | Pass |
 | TC-RES-012 | P1 | negative | component | Kết quả không khớp resultId báo lỗi | REQ-RES-01 | 1 | Pass |
 | TC-RES-013 | P1 | resilience | component | Màn kết quả có lỗi và thử lại | REQ-UI-04 | 2 | Pass |
 | TC-RES-014 | P0 | security | component | Kết quả khi cache khác tài khoản | REQ-HIS-02 | 1 | Pass |
 | TC-RES-015 | P2 | accessibility | component | Hiệu ứng ăn mừng tôn trọng giảm chuyển động | REQ-UI-03 | 1 | Pass |
+| TC-RES-016 | P0 | functional | component | Kết quả chỉ liên kết ra ngoài, không Places, không vị trí | REQ-RES-04 | 3 | Not run |
 
 ### TC-RES-001 — Kết quả winner và Top 3 hiển thị đúng
 
@@ -1043,45 +1040,8 @@ Tổng cộng 194 test case, 15 module.
 - **Tiền điều kiện:** Kết quả NO_CONSENSUS với EMPTY_INTERSECTION hoặc ALL_REMOVED.
 - **Các bước:**
   1. Mở màn không đồng thuận.
-- **Kết quả mong đợi:** Hiện đúng lý do, không có winner, bục hay Places; có nút tạo phòng mới.
+- **Kết quả mong đợi:** Hiện đúng lý do, không có winner, bục hay liên kết tìm quán; có nút tạo phòng mới.
 - **Tự động hóa:** `mobile/tests/component/dishResultStates.test.tsx::%s has the correct terminal reason and no winner/podium/places`
-
-### TC-RES-006 — Places chỉ gọi sau khi có winner
-
-- **Yêu cầu:** REQ-RES-04 · **Ưu tiên:** P0 · **Loại:** functional · **Tầng:** component · **Môi trường:** ci, android, ios
-- **Tiền điều kiện:** Phòng có winner, đã cấp quyền vị trí.
-- **Các bước:**
-  1. Mở kết quả.
-  2. Xem phần quán gần đây.
-- **Kết quả mong đợi:** Hiện quán, bản đồ và ghi công Google; liên kết ngoài chỉ mở đường dẫn được cho phép.
-- **Tự động hóa:** `mobile/tests/component/gm30FigmaParity.test.tsx::Figma 206:913 & 379:1478 — Places loaded and external actions trigger allowlisted URLs`, `mobile/tests/component/nearbyResult.test.tsx::map capability renders in-app, retains attribution and never uses a mock illustration in real mode`
-
-### TC-RES-007 — Từ chối vị trí không đổi kết quả
-
-- **Yêu cầu:** REQ-RES-04 · **Ưu tiên:** P0 · **Loại:** negative · **Tầng:** component · **Môi trường:** ci
-- **Tiền điều kiện:** Người dùng từ chối quyền vị trí.
-- **Các bước:**
-  1. Mở kết quả.
-- **Kết quả mong đợi:** Hiện lời nhắc cấp quyền kèm "Cho phép vị trí" (sau khi từ chối có thêm "Mở cài đặt vị trí"); winner và Top 3 không đổi.
-- **Tự động hóa:** `mobile/tests/component/gm30FigmaParity.test.tsx::Figma 622:8962 — Location permission prompt shown when location is not granted`, `mobile/tests/unit/placesRepository.test.ts::denied permission returns status denied`
-
-### TC-RES-008 — Places lỗi, 403 hoặc hết quota không phá kết quả
-
-- **Yêu cầu:** REQ-RES-04 · **Ưu tiên:** P0 · **Loại:** resilience · **Tầng:** unit · **Môi trường:** ci
-- **Tiền điều kiện:** Google trả 403, 500 hoặc hết quota.
-- **Các bước:**
-  1. Mở kết quả.
-- **Kết quả mong đợi:** Trạng thái lỗi an toàn, không ném lỗi; winner và bục giữ nguyên.
-- **Tự động hóa:** `mobile/tests/unit/placesRepository.test.ts::never throws on network error or quota exceeded; returns safe ReadResult with status error`, `mobile/tests/unit/placesRepository.test.ts::returns error status when Google Places API responds with 403 or 500`, `mobile/tests/component/gm30FigmaParity.test.tsx::Absolute Winner Isolation: places failure never corrupts or alters decided winner`
-
-### TC-RES-009 — Yêu cầu Places cũ bị hủy khi đổi kết quả
-
-- **Yêu cầu:** REQ-RT-04 · **Ưu tiên:** P1 · **Loại:** resilience · **Tầng:** unit · **Môi trường:** ci
-- **Tiền điều kiện:** Đổi kết quả khi Places đang tải.
-- **Các bước:**
-  1. Chuyển sang kết quả khác.
-- **Kết quả mong đợi:** Yêu cầu cũ bị hủy và không ghi đè.
-- **Tự động hóa:** `mobile/tests/unit/placesRepository.test.ts::superseded request is aborted and does not overwrite current result`, `mobile/tests/component/nearbyResult.test.tsx::late action response from a previous result cannot update the new result feedback`
 
 ### TC-RES-010 — Giá hiển thị theo observation mới nhất
 
@@ -1092,14 +1052,14 @@ Tổng cộng 194 test case, 15 module.
 - **Kết quả mong đợi:** Góc ảnh thẻ hiện giá mới nhất hợp lệ; amount null hoặc timestamp trùng thì không hiện giá, không dùng giá cũ.
 - **Tự động hóa:** `mobile/tests/unit/resultRepository.test.ts::rejects malformed raw price with null amount`, `mobile/tests/unit/voteSessionState.test.ts::hides a price if amount, currency, or unit is unknown`
 
-### TC-RES-011 — Mở Google Maps chỉ là hỗ trợ
+### TC-RES-011 — Mở Google Maps bằng liên kết tìm kiếm
 
 - **Yêu cầu:** REQ-RES-04 · **Ưu tiên:** P1 · **Loại:** functional · **Tầng:** unit · **Môi trường:** ci
-- **Tiền điều kiện:** Winner có thông tin địa điểm.
+- **Tiền điều kiện:** Có winner.
 - **Các bước:**
   1. Bấm mở Google Maps.
-- **Kết quả mong đợi:** Mở đường dẫn Google Maps hợp lệ; bản đồ trong app vẫn hiển thị.
-- **Tự động hóa:** `mobile/tests/unit/externalLinks.test.ts::allows official Google Maps, TikTok, and YouTube URLs`, `mobile/tests/unit/externalLinks.test.ts::buildGoogleMapsUrl with place coordinates and id`
+- **Kết quả mong đợi:** Mở đường dẫn tìm "quán <tên món>" hợp lệ.
+- **Tự động hóa:** `mobile/tests/unit/externalLinks.test.ts::allows official Google Maps, TikTok, and YouTube URLs`, `mobile/tests/unit/externalLinks.test.ts::buildGoogleMapsUrl searches`
 
 ### TC-RES-012 — Kết quả không khớp resultId báo lỗi
 
@@ -1138,6 +1098,16 @@ Tổng cộng 194 test case, 15 module.
   1. Mở kết quả có winner.
 - **Kết quả mong đợi:** Không phát hiệu ứng chuyển động mạnh.
 - **Tự động hóa:** `mobile/tests/component/winnerCelebration.test.tsx::Reduce Motion requests zero-duration native animations`
+
+### TC-RES-016 — Kết quả chỉ liên kết ra ngoài, không Places, không vị trí
+
+- **Yêu cầu:** REQ-RES-04 · **Ưu tiên:** P0 · **Loại:** functional · **Tầng:** component · **Môi trường:** ci, android
+- **Tiền điều kiện:** Phòng có winner.
+- **Các bước:**
+  1. Mở kết quả.
+  2. Bấm Mở Google Maps.
+- **Kết quả mong đợi:** Có nút Mở Google Maps, TikTok, YouTube; không có danh sách quán, bản đồ hay lời xin vị trí; mở lỗi thì winner và Top 3 giữ nguyên.
+- **Tự động hóa:** `mobile/tests/component/resultLinks.test.tsx::a decided result links out to Maps, TikTok and YouTube without places or location (ADR-033)`, `mobile/tests/component/resultLinks.test.tsx::double action is locked and failure retains the winner`, `mobile/tests/component/resultLinks.test.tsx::late action response from a previous result cannot update the new result feedback`
 
 ## SOC — Bạn bè, lời mời và hộp thư (13 ca)
 
@@ -1538,7 +1508,7 @@ Tổng cộng 194 test case, 15 module.
 - **Kết quả mong đợi:** Không có phiếu trùng, không có phiếu sai vòng; kết quả cuối giống hai máy.
 - **Tự động hóa:** chưa có
 
-## SEC — Bảo mật và quyền riêng tư (12 ca)
+## SEC — Bảo mật và quyền riêng tư (11 ca)
 
 | ID | Ưu tiên | Loại | Tầng | Tiêu đề | Yêu cầu | Tự động | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -1550,10 +1520,9 @@ Tổng cộng 194 test case, 15 module.
 | TC-SEC-006 | P0 | security | e2e | Không có secret trong repo và bundle | REQ-SEC-02 | — | Not run |
 | TC-SEC-007 | P0 | privacy | unit | Không log phiếu bầu, token, email | REQ-SEC-02 | 2 | Pass |
 | TC-SEC-008 | P0 | security | unit | Liên kết chứa token hoặc userinfo bị chặn | REQ-SEC-02 | 2 | Pass |
-| TC-SEC-009 | P0 | security | e2e | Khóa Places giới hạn theo app và API | REQ-SEC-03 | — | Not run |
 | TC-SEC-010 | P0 | security | api | Tài khoản đã xóa không đọc được dữ liệu cũ | REQ-AUTH-08 | — | Not run |
 | TC-SEC-011 | P0 | security | unit | Danh tính do server xác minh, không tin metadata | REQ-SEC-01 | 1 | Pass |
-| TC-SEC-012 | P1 | privacy | e2e | Dữ liệu chỉ gửi tới Supabase và Google Places | REQ-SEC-03 | — | Not run |
+| TC-SEC-012 | P1 | privacy | e2e | Dữ liệu chỉ gửi tới Supabase | REQ-SEC-03 | — | Not run |
 
 ### TC-SEC-001 — RLS: người ngoài không đọc được dữ liệu phòng
 
@@ -1607,7 +1576,7 @@ Tổng cộng 194 test case, 15 module.
 - **Tiền điều kiện:** Mã nguồn và gói release.
 - **Các bước:**
   1. Quét repo và bundle JS tìm service_role, khóa SMTP, app password.
-- **Kết quả mong đợi:** Không tìm thấy secret; chỉ có publishable key và khóa Places đã giới hạn.
+- **Kết quả mong đợi:** Không tìm thấy secret; chỉ có publishable key của Supabase.
 - **Tự động hóa:** chưa có — Chưa có script quét secret; bổ sung ở GM-57.
 
 ### TC-SEC-007 — Không log phiếu bầu, token, email
@@ -1628,16 +1597,6 @@ Tổng cộng 194 test case, 15 module.
 - **Kết quả mong đợi:** Bị từ chối, không điền mã phòng.
 - **Tự động hóa:** `mobile/tests/unit/joinLinks.test.ts::rejects suspicious payloads containing tokens or passwords in query params`, `mobile/tests/unit/externalLinks.test.ts::rejects URLs containing embedded credentials or suspicious token params`
 
-### TC-SEC-009 — Khóa Places giới hạn theo app và API
-
-- **Yêu cầu:** REQ-SEC-03 · **Ưu tiên:** P0 · **Loại:** security · **Tầng:** e2e · **Môi trường:** staging, android, ios
-- **Tiền điều kiện:** Khóa Places dùng trong bản release.
-- **Các bước:**
-  1. Gọi Places API từ ngoài app bằng khóa đó.
-  2. Gọi từ app.
-- **Kết quả mong đợi:** Chỉ gọi được từ app (package/bundle), chỉ hai API cho phép, quota ngày đã đặt.
-- **Tự động hóa:** chưa có
-
 ### TC-SEC-010 — Tài khoản đã xóa không đọc được dữ liệu cũ
 
 - **Yêu cầu:** REQ-AUTH-08 · **Ưu tiên:** P0 · **Loại:** security · **Tầng:** api · **Môi trường:** qa-local, staging
@@ -1656,13 +1615,13 @@ Tổng cộng 194 test case, 15 module.
 - **Kết quả mong đợi:** Danh tính lấy từ GoTrue, metadata userId không thành caller.
 - **Tự động hóa:** `mobile/tests/unit/authTransport.test.ts::GET user verifies bearer on server; metadata userId never becomes caller`
 
-### TC-SEC-012 — Dữ liệu chỉ gửi tới Supabase và Google Places
+### TC-SEC-012 — Dữ liệu chỉ gửi tới Supabase
 
 - **Yêu cầu:** REQ-SEC-03 · **Ưu tiên:** P1 · **Loại:** privacy · **Tầng:** e2e · **Môi trường:** android, ios
 - **Tiền điều kiện:** Build release chạy qua proxy ghi log domain.
 - **Các bước:**
   1. Dùng đủ luồng chính và kết quả.
-- **Kết quả mong đợi:** Chỉ gọi tới Supabase và domain Google Places/Maps; không gửi sang AI hay bên thứ ba khác.
+- **Kết quả mong đợi:** Chỉ gọi tới Supabase (và Sentry khi bật); không gửi sang Google, AI hay bên thứ ba khác khi chưa bấm liên kết.
 - **Tự động hóa:** chưa có
 
 ## DATA — Dữ liệu món ăn (10 ca)
@@ -1921,10 +1880,10 @@ Tổng cộng 194 test case, 15 module.
 | TC-REL-005 | P0 | resilience | e2e | Backend tạm ngừng khi review store | REQ-REL-03 | — | Not run |
 | TC-REL-006 | P0 | functional | e2e | Liên kết chính sách và điều khoản mở được khi chưa đăng nhập | REQ-REL-04 | — | Not run |
 | TC-REL-007 | P1 | functional | component | Hiển thị phiên bản app | REQ-REL-04 | — | Not run |
-| TC-REL-008 | P0 | security | unit | Build release không có route dev hay nút QA | REQ-REL-05 | 2 | Not run |
+| TC-REL-008 | P0 | security | unit | Build release không có route dev hay nút QA | REQ-REL-05 | 1 | Not run |
 | TC-REL-009 | P0 | functional | component | Mục thông báo đẩy ẩn khi chưa cấu hình | REQ-REL-05 | 1 | Not run |
 | TC-REL-010 | P1 | functional | e2e | Phiên bản và build ghi nhận đúng | REQ-REL-01 | — | Not run |
-| TC-REL-011 | P0 | privacy | e2e | Quyền camera và vị trí chỉ khi dùng, không chạy nền | REQ-ENTRY-02 | — | Not run |
+| TC-REL-011 | P0 | privacy | e2e | Chỉ xin camera khi dùng, không có quyền vị trí, không chạy nền | REQ-ENTRY-02 | — | Not run |
 | TC-REL-012 | P0 | functional | e2e | Closed testing và hướng dẫn cho người review | REQ-REL-03 | — | Not run |
 
 ### TC-REL-001 — Cài mới chạy được
@@ -1954,7 +1913,7 @@ Tổng cộng 194 test case, 15 module.
 - **Các bước:**
   1. Mở app.
 - **Kết quả mong đợi:** Hiện màn Cần cập nhật kèm liên kết store.
-- **Tự động hóa:** `mobile/tests/component/releaseSafetyAndMap.test.tsx (tag)`, `mobile/tests/unit/minimumVersion.test.ts (tag)`
+- **Tự động hóa:** `mobile/tests/component/releaseSafety.test.tsx (tag)`, `mobile/tests/unit/minimumVersion.test.ts (tag)`
 
 ### TC-REL-004 — Không đọc được cấu hình phiên bản thì vẫn dùng được
 
@@ -2000,7 +1959,7 @@ Tổng cộng 194 test case, 15 module.
   1. Mở /dev/icons và các route dev.
   2. Mở màn thông báo đẩy.
 - **Kết quả mong đợi:** Route dev chuyển về Home; không có nút QA; cờ giả lập vô hiệu.
-- **Tự động hóa:** `mobile/tests/component/releaseSafetyAndMap.test.tsx (tag)`, `mobile/tests/unit/releaseConfigSafety.test.ts (tag)`
+- **Tự động hóa:** `mobile/tests/component/releaseSafety.test.tsx (tag)`
 
 ### TC-REL-009 — Mục thông báo đẩy ẩn khi chưa cấu hình
 
@@ -2009,7 +1968,7 @@ Tổng cộng 194 test case, 15 module.
 - **Các bước:**
   1. Mở Hồ sơ và Cài đặt.
 - **Kết quả mong đợi:** Không hiện mục thông báo đẩy hay lời nhắc thiếu cấu hình; hộp thư và banner vẫn dùng được.
-- **Tự động hóa:** `mobile/tests/component/releaseSafetyAndMap.test.tsx (tag)`
+- **Tự động hóa:** `mobile/tests/component/releaseSafety.test.tsx (tag)`
 
 ### TC-REL-010 — Phiên bản và build ghi nhận đúng
 
@@ -2020,14 +1979,14 @@ Tổng cộng 194 test case, 15 module.
 - **Kết quả mong đợi:** Khớp với hồ sơ phát hành và tăng sau mỗi build.
 - **Tự động hóa:** chưa có
 
-### TC-REL-011 — Quyền camera và vị trí chỉ khi dùng, không chạy nền
+### TC-REL-011 — Chỉ xin camera khi dùng, không có quyền vị trí, không chạy nền
 
 - **Yêu cầu:** REQ-ENTRY-02 · **Ưu tiên:** P0 · **Loại:** privacy · **Tầng:** e2e · **Môi trường:** android, ios
 - **Tiền điều kiện:** Build release.
 - **Các bước:**
   1. Kiểm manifest và Info.plist.
   2. Dùng app và để chạy nền.
-- **Kết quả mong đợi:** Chỉ khai báo camera, vị trí khi dùng; không có audio, không theo dõi nền.
+- **Kết quả mong đợi:** Khai báo camera và thông báo; không có quyền vị trí hay audio, không theo dõi nền.
 - **Tự động hóa:** chưa có
 
 ### TC-REL-012 — Closed testing và hướng dẫn cho người review
@@ -2039,13 +1998,12 @@ Tổng cộng 194 test case, 15 module.
 - **Kết quả mong đợi:** Người review chơi hết một ván với tài khoản hoặc người thứ hai được chuẩn bị.
 - **Tự động hóa:** chưa có
 
-## IOS — iOS (10 ca)
+## IOS — iOS (9 ca)
 
 | ID | Ưu tiên | Loại | Tầng | Tiêu đề | Yêu cầu | Tự động | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | TC-IOS-001 | P0 | functional | e2e | Quét QR vào phòng trên iPhone | REQ-IOS-01 | — | Not run |
 | TC-IOS-002 | P0 | negative | e2e | Từ chối camera trên iOS vẫn nhập mã tay | REQ-IOS-01 | — | Not run |
-| TC-IOS-003 | P0 | functional | e2e | Vị trí chỉ khi dùng và Places trên iOS | REQ-IOS-02 | — | Not run |
 | TC-IOS-004 | P0 | resilience | e2e | Phiên khôi phục sau khi mở lại bằng Keychain | REQ-IOS-02 | — | Not run |
 | TC-IOS-005 | P0 | functional | e2e | Liên kết vào phòng khi lạnh và khi nóng | REQ-IOS-03 | — | Not run |
 | TC-IOS-006 | P0 | compatibility | e2e | Tai thỏ, bàn phím và cử chỉ Back | REQ-IOS-03 | — | Not run |
@@ -2073,17 +2031,6 @@ Tổng cộng 194 test case, 15 module.
   2. Mở Cài đặt từ app.
   3. Nhập mã tay.
 - **Kết quả mong đợi:** Có lời nhắc mở Cài đặt; nhập mã tay vẫn hoạt động; mô tả quyền hiển thị đúng.
-- **Tự động hóa:** chưa có
-
-### TC-IOS-003 — Vị trí chỉ khi dùng và Places trên iOS
-
-- **Yêu cầu:** REQ-IOS-02 · **Ưu tiên:** P0 · **Loại:** functional · **Tầng:** e2e · **Môi trường:** ios
-- **Tiền điều kiện:** iPhone, kết quả có winner.
-- **Các bước:**
-  1. Cho phép vị trí khi dùng.
-  2. Mở kết quả.
-  3. Lặp lại khi từ chối.
-- **Kết quả mong đợi:** Hiện quán và bản đồ khi cho phép; từ chối thì kết quả giữ nguyên.
 - **Tự động hóa:** chưa có
 
 ### TC-IOS-004 — Phiên khôi phục sau khi mở lại bằng Keychain

@@ -1,6 +1,6 @@
 {
  "module": "RES",
- "title": "Kết quả, Top 3 và Places",
+ "title": "Kết quả, Top 3 và liên kết ngoài",
  "cases": [
   {
    "id": "TC-RES-001",
@@ -107,101 +107,9 @@
    "steps": [
     "Mở màn không đồng thuận."
    ],
-   "expected": "Hiện đúng lý do, không có winner, bục hay Places; có nút tạo phòng mới.",
+   "expected": "Hiện đúng lý do, không có winner, bục hay liên kết tìm quán; có nút tạo phòng mới.",
    "automation": [
     "mobile/tests/component/dishResultStates.test.tsx::%s has the correct terminal reason and no winner/podium/places"
-   ],
-   "env": [
-    "ci"
-   ]
-  },
-  {
-   "id": "TC-RES-006",
-   "title": "Places chỉ gọi sau khi có winner",
-   "req": [
-    "REQ-RES-04"
-   ],
-   "priority": "P0",
-   "type": "functional",
-   "level": "component",
-   "preconditions": "Phòng có winner, đã cấp quyền vị trí.",
-   "steps": [
-    "Mở kết quả.",
-    "Xem phần quán gần đây."
-   ],
-   "expected": "Hiện quán, bản đồ và ghi công Google; liên kết ngoài chỉ mở đường dẫn được cho phép.",
-   "automation": [
-    "mobile/tests/component/gm30FigmaParity.test.tsx::Figma 206:913 & 379:1478 — Places loaded and external actions trigger allowlisted URLs",
-    "mobile/tests/component/nearbyResult.test.tsx::map capability renders in-app, retains attribution and never uses a mock illustration in real mode"
-   ],
-   "env": [
-    "ci",
-    "android",
-    "ios"
-   ]
-  },
-  {
-   "id": "TC-RES-007",
-   "title": "Từ chối vị trí không đổi kết quả",
-   "req": [
-    "REQ-RES-04"
-   ],
-   "priority": "P0",
-   "type": "negative",
-   "level": "component",
-   "preconditions": "Người dùng từ chối quyền vị trí.",
-   "steps": [
-    "Mở kết quả."
-   ],
-   "expected": "Hiện lời nhắc cấp quyền kèm \"Cho phép vị trí\" (sau khi từ chối có thêm \"Mở cài đặt vị trí\"); winner và Top 3 không đổi.",
-   "automation": [
-    "mobile/tests/component/gm30FigmaParity.test.tsx::Figma 622:8962 — Location permission prompt shown when location is not granted",
-    "mobile/tests/unit/placesRepository.test.ts::denied permission returns status denied"
-   ],
-   "env": [
-    "ci"
-   ]
-  },
-  {
-   "id": "TC-RES-008",
-   "title": "Places lỗi, 403 hoặc hết quota không phá kết quả",
-   "req": [
-    "REQ-RES-04"
-   ],
-   "priority": "P0",
-   "type": "resilience",
-   "level": "unit",
-   "preconditions": "Google trả 403, 500 hoặc hết quota.",
-   "steps": [
-    "Mở kết quả."
-   ],
-   "expected": "Trạng thái lỗi an toàn, không ném lỗi; winner và bục giữ nguyên.",
-   "automation": [
-    "mobile/tests/unit/placesRepository.test.ts::never throws on network error or quota exceeded; returns safe ReadResult with status error",
-    "mobile/tests/unit/placesRepository.test.ts::returns error status when Google Places API responds with 403 or 500",
-    "mobile/tests/component/gm30FigmaParity.test.tsx::Absolute Winner Isolation: places failure never corrupts or alters decided winner"
-   ],
-   "env": [
-    "ci"
-   ]
-  },
-  {
-   "id": "TC-RES-009",
-   "title": "Yêu cầu Places cũ bị hủy khi đổi kết quả",
-   "req": [
-    "REQ-RT-04"
-   ],
-   "priority": "P1",
-   "type": "resilience",
-   "level": "unit",
-   "preconditions": "Đổi kết quả khi Places đang tải.",
-   "steps": [
-    "Chuyển sang kết quả khác."
-   ],
-   "expected": "Yêu cầu cũ bị hủy và không ghi đè.",
-   "automation": [
-    "mobile/tests/unit/placesRepository.test.ts::superseded request is aborted and does not overwrite current result",
-    "mobile/tests/component/nearbyResult.test.tsx::late action response from a previous result cannot update the new result feedback"
    ],
    "env": [
     "ci"
@@ -231,21 +139,21 @@
   },
   {
    "id": "TC-RES-011",
-   "title": "Mở Google Maps chỉ là hỗ trợ",
+   "title": "Mở Google Maps bằng liên kết tìm kiếm",
    "req": [
     "REQ-RES-04"
    ],
    "priority": "P1",
    "type": "functional",
    "level": "unit",
-   "preconditions": "Winner có thông tin địa điểm.",
+   "preconditions": "Có winner.",
    "steps": [
     "Bấm mở Google Maps."
    ],
-   "expected": "Mở đường dẫn Google Maps hợp lệ; bản đồ trong app vẫn hiển thị.",
+   "expected": "Mở đường dẫn tìm \"quán <tên món>\" hợp lệ.",
    "automation": [
     "mobile/tests/unit/externalLinks.test.ts::allows official Google Maps, TikTok, and YouTube URLs",
-    "mobile/tests/unit/externalLinks.test.ts::buildGoogleMapsUrl with place coordinates and id"
+    "mobile/tests/unit/externalLinks.test.ts::buildGoogleMapsUrl searches"
    ],
    "env": [
     "ci"
@@ -336,6 +244,31 @@
    ],
    "env": [
     "ci"
+   ]
+  },
+  {
+   "id": "TC-RES-016",
+   "title": "Kết quả chỉ liên kết ra ngoài, không Places, không vị trí",
+   "req": [
+    "REQ-RES-04"
+   ],
+   "priority": "P0",
+   "type": "functional",
+   "level": "component",
+   "preconditions": "Phòng có winner.",
+   "steps": [
+    "Mở kết quả.",
+    "Bấm Mở Google Maps."
+   ],
+   "expected": "Có nút Mở Google Maps, TikTok, YouTube; không có danh sách quán, bản đồ hay lời xin vị trí; mở lỗi thì winner và Top 3 giữ nguyên.",
+   "automation": [
+    "mobile/tests/component/resultLinks.test.tsx::a decided result links out to Maps, TikTok and YouTube without places or location (ADR-033)",
+    "mobile/tests/component/resultLinks.test.tsx::double action is locked and failure retains the winner",
+    "mobile/tests/component/resultLinks.test.tsx::late action response from a previous result cannot update the new result feedback"
+   ],
+   "env": [
+    "ci",
+    "android"
    ]
   }
  ]

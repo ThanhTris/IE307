@@ -2,14 +2,11 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react-nativ
 import Constants from 'expo-constants';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { UpdateRequiredScreen } from '../../src/features/release/screens/UpdateRequiredScreen';
-import { EmbeddedDishMap, dishMapHtml, dishMapUrl } from '../../src/features/result/components/EmbeddedDishMap';
-import { NearbyPlacesSection } from '../../src/features/result/components/NearbyPlacesSection';
 import { PushSettingsScreen } from '../../src/features/inbox/screens/PushSettingsScreen';
 import { PermissionsWelcomeScreen } from '../../src/features/permissions/screens/PermissionsWelcomeScreen';
 import type { PermissionKind, PermissionService } from '../../src/features/permissions/services/appPermissions';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { scoredResultFixture } from '../fixtures/result/dishResultFixtures';
 
 jest.mock('expo-font', () => ({
   useFonts: () => [true, null],
@@ -38,14 +35,6 @@ jest.mock('expo-secure-store', () => ({
   deleteItemAsync: async () => undefined,
 }));
 
-jest.mock('react-native-webview', () => ({
-  WebView: ({ source }: { source?: { html?: string } }) => {
-    const react = jest.requireActual<typeof import('react')>('react');
-    const rn = jest.requireActual<typeof import('react-native')>('react-native');
-    return react.createElement(rn.View, { testID: 'mock-webview' }, react.createElement(rn.Text, null, source?.html ?? ''));
-  },
-}));
-
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
 
 const metrics = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } };
@@ -54,16 +43,13 @@ function wrap(ui: React.ReactElement) {
   return render(<SafeAreaProvider initialMetrics={metrics}>{ui}</SafeAreaProvider>);
 }
 
-describe('GM-54 component safety, update gate, maps embed, and push hiding', () => {
+describe('GM-54 component safety, update gate and push hiding', () => {
   const prevProjectId = process.env.EXPO_PUBLIC_EAS_PROJECT_ID;
-  const prevPlacesKey = process.env.EXPO_PUBLIC_GOOGLE_PLACES_API_KEY;
   const prevDev = (globalThis as Record<string, unknown>).__DEV__;
 
   afterEach(() => {
     if (prevProjectId === undefined) delete process.env.EXPO_PUBLIC_EAS_PROJECT_ID;
     else process.env.EXPO_PUBLIC_EAS_PROJECT_ID = prevProjectId;
-    if (prevPlacesKey === undefined) delete process.env.EXPO_PUBLIC_GOOGLE_PLACES_API_KEY;
-    else process.env.EXPO_PUBLIC_GOOGLE_PLACES_API_KEY = prevPlacesKey;
     (globalThis as Record<string, unknown>).__DEV__ = prevDev;
     if (Constants.expoConfig?.extra) {
       delete Constants.expoConfig.extra.eas;
@@ -109,40 +95,6 @@ describe('GM-54 component safety, update gate, maps embed, and push hiding', () 
     await rendered.unmount();
   });
 
-  test('EmbeddedDishMap uses Maps Embed API v1 when key exists, omits output=embed, and skips WebView when unkeyed', async () => {
-    expect(dishMapUrl('Phở bò', '')).toBeNull();
-    expect(dishMapHtml('Phở bò', '')).toBeNull();
-
-    const embedUrl = dishMapUrl('Phở bò', 'maps-api-key');
-    expect(embedUrl).toContain('https://www.google.com/maps/embed/v1/search?');
-    expect(embedUrl).not.toContain('output=embed');
-
-    const result = scoredResultFixture();
-    const unkeyedView = await wrap(
-      <NearbyPlacesSection
-        result={result}
-        mapApiKey=""
-        actions={{
-          onHome: jest.fn(),
-          onNewSession: jest.fn(),
-          onRetryResult: jest.fn(),
-          onRetryPlaces: jest.fn(),
-          onRequestLocation: jest.fn(),
-          onOpenSettings: jest.fn(),
-          onExternalAction: jest.fn(async () => ({ ok: true })),
-        }}
-      />,
-    );
-    expect(screen.queryByTestId('embedded-dish-map')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Mở Google Maps' })).toBeOnTheScreen();
-    await unkeyedView.unmount();
-
-    const keyedView = await wrap(<EmbeddedDishMap dishName="Bún bò" apiKey="maps-api-key" />);
-    expect(screen.getByTestId('embedded-dish-map')).toBeOnTheScreen();
-    expect(screen.getByTestId('mock-webview')).toHaveTextContent(/google\.com\/maps\/embed\/v1\/search\?key=maps-api-key/);
-    await keyedView.unmount();
-  });
-
   test('TC-REL-009 hides missing-EAS prompt on PushSettingsScreen when EAS project ID is unset', async () => {
     delete process.env.EXPO_PUBLIC_EAS_PROJECT_ID;
     if (Constants.expoConfig?.extra) {
@@ -180,10 +132,10 @@ describe('GM-54 component safety, update gate, maps embed, and push hiding', () 
     await waitFor(() => expect(screen.queryByText('Thông báo')).toBeNull());
     expect(screen.queryByText('Chưa hỗ trợ trên bản này')).toBeNull();
     expect(screen.getByText('Camera')).toBeOnTheScreen();
-    expect(screen.getByText('Vị trí')).toBeOnTheScreen();
+    expect(screen.queryByText('Vị trí')).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Cho phép' }));
     await waitFor(() => expect(onDone).toHaveBeenCalledTimes(1));
-    expect(ensured).toEqual(['camera', 'location']);
+    expect(ensured).toEqual(['camera']);
     await permView.unmount();
   }, 30000);
 

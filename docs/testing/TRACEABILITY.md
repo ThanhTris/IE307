@@ -13,7 +13,7 @@ Sinh bằng `python scripts/test_cases.py --write`; không sửa tay. Yêu cầu
 | REQ-AUTH-07 | P0 | Đăng xuất hoặc đổi tài khoản dừng mọi thao tác của phiên cũ trước khi gửi, xóa cache, outbox và dữ liệu riêng của danh tính cũ (Active) | TC-AUTH-005, TC-AUTH-006, TC-RT-009, TC-VOTE1-022 | 4/4 | 4 | 0 |
 | REQ-AUTH-08 | P0 | Xóa tài khoản trong app: xác nhận, xóa dữ liệu cá nhân, thu hồi phiên, về màn chào; dữ liệu người khác nguyên vẹn (Active) | TC-AUTH-014, TC-IOS-008, TC-SEC-010 | 0/3 | 0 | 0 |
 | REQ-ENTRY-01 | P0 | Màn chào, hướng dẫn và nhập tên khách chạy được ở lần mở đầu; mở lại tự vào Home khi phiên còn hợp lệ (Active) | TC-ENTRY-001, TC-ENTRY-005, TC-ENTRY-006 | 3/3 | 3 | 0 |
-| REQ-ENTRY-02 | P0 | Lần đầu sau đăng nhập hỏi quyền Thông báo, Camera, Vị trí một lần; từ chối thì tính năng hỏi lại khi dùng, app vẫn chạy (Active) | TC-ENTRY-002, TC-IOS-010, TC-REL-011 | 1/3 | 1 | 0 |
+| REQ-ENTRY-02 | P0 | Lần đầu sau đăng nhập hỏi quyền Thông báo, Camera một lần; từ chối thì tính năng hỏi lại khi dùng, app vẫn chạy; app không xin quyền vị trí (Active) | TC-ENTRY-002, TC-IOS-010, TC-REL-011 | 1/3 | 1 | 0 |
 | REQ-ENTRY-03 | P0 | Home tự tìm phòng đang tham gia (kể cả đổi máy) và cho tiếp tục đúng màn theo trạng thái phòng (Active) | TC-ENTRY-003, TC-ENTRY-004 | 2/2 | 1 | 0 |
 | REQ-ROOM-01 | P0 | Host tạo phòng với đúng 10–20 món ban đầu, độc lập quán, GPS, giờ bán; thiếu món thì cho 5–9 món qua "Dùng N món", dưới 5 món báo không đủ món (Active) | TC-ROOM-001, TC-ROOM-002, TC-ROOM-003, TC-ROOM-004, TC-ROOM-018 | 5/5 | 1 | 0 |
 | REQ-ROOM-02 | P0 | Vào phòng bằng mã 6 ký tự, QR hoặc liên kết: xem trước không đổi số thành viên, xác nhận mới vào; mã sai, hết hạn, phòng đầy, đã bắt đầu đều báo rõ (Active) | TC-ROOM-005, TC-ROOM-006, TC-ROOM-007, TC-ROOM-008, TC-ROOM-009, TC-ROOM-020 | 6/6 | 3 | 0 |
@@ -36,7 +36,7 @@ Sinh bằng `python scripts/test_cases.py --write`; không sửa tay. Yêu cầu
 | REQ-RES-01 | P0 | Kết quả do server chọn một lần, ổn định qua tải lại, thử lại và kết nối lại; app không tự tính winner hay điểm (Active) | TC-RES-003, TC-RES-004, TC-RES-012 | 3/3 | 2 | 0 |
 | REQ-RES-02 | P0 | Top 3 theo thứ hạng dày, tối đa ba món kèm winner; đồng hạng xử lý bằng quy tắc tie-break đã chốt, kết quả giữ nguyên khi tải lại (Active) | TC-RES-001, TC-RES-002, TC-VOTE2-008 | 3/3 | 1 | 1 |
 | REQ-RES-03 | P0 | Không đồng thuận hiển thị đúng lý do (`EMPTY_INTERSECTION`, `ALL_REMOVED`) và cho tạo phòng mới (Active) | TC-RES-005 | 1/1 | 1 | 0 |
-| REQ-RES-04 | P0 | Places và bản đồ chỉ chạy sau khi có winner, có ghi công Google; từ chối quyền vị trí, lỗi provider hoặc hết quota không đổi kết quả (Active) | TC-RES-006, TC-RES-007, TC-RES-008, TC-RES-011 | 4/4 | 3 | 0 |
+| REQ-RES-04 | P0 | Màn kết quả chỉ liên kết ra Google Maps, TikTok, YouTube cho winner; không gọi dịch vụ địa điểm, không dùng vị trí; lỗi mở liên kết không đổi kết quả (Active) | TC-RES-011, TC-RES-016 | 2/2 | 1 | 0 |
 | REQ-RES-05 | P1 | Giá hiển thị lấy observation mới nhất theo timestamp hợp lệ; amount null hoặc timestamp trùng thì ẩn giá, không dùng giá cũ (Active) | TC-DATA-008, TC-RES-010 | 2/2 | 2 | 0 |
 | REQ-SOC-01 | P0 | Kết bạn hai chiều: gửi, chấp nhận, từ chối, hủy kết bạn; tìm bạn theo mã; không tự thành bạn (Active) | TC-SOC-001, TC-SOC-002, TC-SOC-003 | 3/3 | 0 | 0 |
 | REQ-SOC-02 | P0 | Mời bạn vào phòng từ danh sách bạn; người nhận chấp nhận thì vào qua kiểm tra như vào bằng mã; lời mời hết hạn hoặc đã trả lời được xử lý đúng (Active) | TC-SOC-005, TC-SOC-006 | 2/2 | 0 | 0 |
@@ -47,10 +47,10 @@ Sinh bằng `python scripts/test_cases.py --write`; không sửa tay. Yêu cầu
 | REQ-RT-01 | P0 | Thay đổi version phòng đến app qua Realtime (chỉ room_id/version), app đọc lại snapshot theo contract; mất kết nối thì đọc bù và polling có backoff (Active) | TC-RT-001, TC-RT-002, TC-RT-003, TC-RT-004, TC-RT-012 | 5/5 | 3 | 0 |
 | REQ-RT-02 | P0 | Chuyển vòng khi hết giờ chạy trên Supabase hosted không cần worker chạy trên máy (pg_cron), không phá quorum, roster, ACK (Active) | TC-RT-005 | 0/1 | 0 | 0 |
 | REQ-RT-03 | P0 | Outbox và cache cục bộ: chỉ xếp hàng sau khi bấm Gửi, lưu trước khi gọi mạng; force-stop rồi mở lại đối chiếu server trước khi gửi lại; không gửi sai vòng hay trùng (Active) | TC-RT-006, TC-RT-007, TC-RT-013, TC-VOTE1-009, TC-VOTE2-012 | 4/5 | 3 | 0 |
-| REQ-RT-04 | P0 | Polling và effect ổn định: một request tại một thời điểm, bỏ phản hồi cũ sau khi đổi phòng hay tài khoản, backoff hữu hạn, dọn khi rời màn (Active) | TC-RT-008, TC-RES-009, TC-VOTE1-019, TC-VOTE1-021 | 4/4 | 4 | 0 |
+| REQ-RT-04 | P0 | Polling và effect ổn định: một request tại một thời điểm, bỏ phản hồi cũ sau khi đổi phòng hay tài khoản, backoff hữu hạn, dọn khi rời màn (Active) | TC-RT-008, TC-VOTE1-019, TC-VOTE1-021 | 3/3 | 3 | 0 |
 | REQ-SEC-01 | P0 | RLS và ACL: chỉ thành viên active đọc dữ liệu phòng; người ngoài, người bị loại không đọc được; RPC đặc quyền kiểm auth, membership, version, expiry, khóa phòng và idempotency (Active) | TC-SEC-001, TC-SEC-002, TC-SEC-003, TC-SEC-011, TC-SOC-012 | 5/5 | 1 | 0 |
 | REQ-SEC-02 | P0 | Không có service_role hay secret trong app hoặc repo; không log phiếu bầu, token, email (Active) | TC-SEC-005, TC-SEC-006, TC-SEC-007, TC-SEC-008 | 3/4 | 3 | 0 |
-| REQ-SEC-03 | P0 | Dữ liệu cá nhân chỉ gửi tới Supabase và Google Places (khi có winner); không gửi sang AI mặc định; khóa Places giới hạn theo app và API (Active) | TC-SEC-009, TC-SEC-012 | 0/2 | 0 | 0 |
+| REQ-SEC-03 | P0 | Dữ liệu cá nhân chỉ gửi tới Supabase (và Sentry đã lọc khi bật); không gửi sang AI mặc định; không gửi vị trí (Active) | TC-SEC-012 | 0/1 | 0 | 0 |
 | REQ-DATA-01 | P0 | Catalogue có version và hash; kích hoạt nguyên tử và rollback được; importer từ chối cơ sở dữ liệu không được phép (Active) | TC-DATA-001, TC-DATA-002, TC-DATA-003 | 2/3 | 2 | 0 |
 | REQ-DATA-02 | P0 | Mỗi bữa sáng, trưa, tối và ăn vặt tạo được phòng 10 món; món thiếu `mealSlots` không vào pool (Active) | TC-DATA-004, TC-DATA-005, TC-DATA-010 | 2/3 | 1 | 0 |
 | REQ-DATA-03 | P0 | Mọi trường lọc đa nhãn, có nguồn; thiếu nguồn là unknown/null, không bịa món, nhãn, giá, ảnh; không tuyên bố an toàn dị ứng (Active) | TC-DATA-006, TC-DATA-007 | 2/2 | 2 | 0 |
@@ -65,7 +65,7 @@ Sinh bằng `python scripts/test_cases.py --write`; không sửa tay. Yêu cầu
 | REQ-REL-04 | P0 | Liên kết chính sách quyền riêng tư, điều khoản, hỗ trợ và hướng dẫn xóa dữ liệu mở được khi chưa đăng nhập; phiên bản app hiển thị (Active) | TC-REL-006, TC-REL-007 | 0/2 | 0 | 0 |
 | REQ-REL-05 | P0 | Build release không chứa route dev, nút QA hay cờ giả lập; mục thông báo đẩy ẩn khi chưa cấu hình (Active) | TC-REL-008, TC-REL-009 | 2/2 | 0 | 0 |
 | REQ-IOS-01 | P0 | iOS: quét QR bằng camera, từ chối quyền thì nhập mã tay; mô tả quyền hiển thị đúng (Active) | TC-IOS-001, TC-IOS-002 | 0/2 | 0 | 0 |
-| REQ-IOS-02 | P0 | iOS: vị trí chỉ khi dùng, từ chối thì Places giữ nguyên kết quả; phiên lưu bằng Keychain khôi phục sau khi mở lại (Active) | TC-IOS-003, TC-IOS-004 | 0/2 | 0 | 0 |
+| REQ-IOS-02 | P0 | iOS: phiên lưu bằng Keychain khôi phục sau khi mở lại (Active) | TC-IOS-004 | 0/1 | 0 | 0 |
 | REQ-IOS-03 | P0 | iOS: liên kết mở app khi lạnh và khi nóng, tai thỏ, bàn phím và cử chỉ Back hoạt động (Active) | TC-IOS-005, TC-IOS-006 | 0/2 | 0 | 0 |
 | REQ-OLD-01 | P0 | Tối đa 8 người trong một phòng (FR-02) (Superseded) | — | 0/0 | 0 | 0 |
 | REQ-OLD-02 | P0 | Pool lọc theo quán, GPS và giờ bán (FR-04, FR-10, FR-15, FR-20) (Superseded) | — | 0/0 | 0 | 0 |
@@ -128,25 +128,22 @@ Sinh bằng `python scripts/test_cases.py --write`; không sửa tay. Yêu cầu
 | TC-RT-010 | `mobile/tests/component/liveRoomLifecycle.test.tsx::P5: RoomRepositoryProvider throws when forcedMode=real and publicKey is missing`<br>`mobile/tests/integration/gm32ClientStates.test.tsx::G02 inbox distinguishes a failed request from an empty authenticated page` |
 | TC-RT-011 | `mobile/tests/unit/inboxRealtime.test.ts::an expired token closes the channel and it joins again`<br>`mobile/tests/unit/inboxRealtime.test.ts::stopping closes the socket and cancels every timer` |
 | TC-RT-012 | `mobile/tests/unit/roomRealtime.test.ts::temporary token refresh failures keep both retries alive until the room reconnects` |
-| TC-REL-003 | `mobile/tests/component/releaseSafetyAndMap.test.tsx (tag)`<br>`mobile/tests/unit/minimumVersion.test.ts (tag)` |
+| TC-REL-003 | `mobile/tests/component/releaseSafety.test.tsx (tag)`<br>`mobile/tests/unit/minimumVersion.test.ts (tag)` |
 | TC-REL-004 | `mobile/tests/unit/minimumVersion.test.ts (tag)` |
-| TC-REL-008 | `mobile/tests/component/releaseSafetyAndMap.test.tsx (tag)`<br>`mobile/tests/unit/releaseConfigSafety.test.ts (tag)` |
-| TC-REL-009 | `mobile/tests/component/releaseSafetyAndMap.test.tsx (tag)` |
+| TC-REL-008 | `mobile/tests/component/releaseSafety.test.tsx (tag)` |
+| TC-REL-009 | `mobile/tests/component/releaseSafety.test.tsx (tag)` |
 | TC-RES-001 | `mobile/tests/component/liveDishResultScreen.test.tsx::renders DECIDED result with Top 3 podium and winner, without a price line`<br>`mobile/tests/component/dishResultPodium.test.tsx::podium %s shows one dish on each pedestal, in server order` |
 | TC-RES-002 | `mobile/tests/unit/resultRepository.test.ts::maps valid tied podium (dense ranks 1, 1, 2)`<br>`mobile/tests/component/liveDishResultScreen.test.tsx::puts tied dishes on separate pedestals in server order`<br>`mobile/tests/unit/podiumOrder.test.ts::keeps score order and the server order for equal scores` |
 | TC-RES-003 | `supabase/tests/http/GM-20-canonical.http`<br>`supabase/tests/http/GM-21-canonical.http`<br>`supabase/tests/http/GM-57.http (tag)`<br>`scripts/e2e/two_client_flow.mjs (tag)` |
 | TC-RES-004 | `mobile/tests/unit/resultRepository.test.ts::rejects payload missing policyVersion`<br>`mobile/tests/unit/resultRepository.test.ts::rejects score exceeding 2 * round1BallotCount`<br>`mobile/tests/unit/resultRepository.test.ts::rejects dish missing description key` |
 | TC-RES-005 | `mobile/tests/component/dishResultStates.test.tsx::%s has the correct terminal reason and no winner/podium/places` |
-| TC-RES-006 | `mobile/tests/component/gm30FigmaParity.test.tsx::Figma 206:913 & 379:1478 — Places loaded and external actions trigger allowlisted URLs`<br>`mobile/tests/component/nearbyResult.test.tsx::map capability renders in-app, retains attribution and never uses a mock illustration in real mode` |
-| TC-RES-007 | `mobile/tests/component/gm30FigmaParity.test.tsx::Figma 622:8962 — Location permission prompt shown when location is not granted`<br>`mobile/tests/unit/placesRepository.test.ts::denied permission returns status denied` |
-| TC-RES-008 | `mobile/tests/unit/placesRepository.test.ts::never throws on network error or quota exceeded; returns safe ReadResult with status error`<br>`mobile/tests/unit/placesRepository.test.ts::returns error status when Google Places API responds with 403 or 500`<br>`mobile/tests/component/gm30FigmaParity.test.tsx::Absolute Winner Isolation: places failure never corrupts or alters decided winner` |
-| TC-RES-009 | `mobile/tests/unit/placesRepository.test.ts::superseded request is aborted and does not overwrite current result`<br>`mobile/tests/component/nearbyResult.test.tsx::late action response from a previous result cannot update the new result feedback` |
 | TC-RES-010 | `mobile/tests/unit/resultRepository.test.ts::rejects malformed raw price with null amount`<br>`mobile/tests/unit/voteSessionState.test.ts::hides a price if amount, currency, or unit is unknown` |
-| TC-RES-011 | `mobile/tests/unit/externalLinks.test.ts::allows official Google Maps, TikTok, and YouTube URLs`<br>`mobile/tests/unit/externalLinks.test.ts::buildGoogleMapsUrl with place coordinates and id` |
+| TC-RES-011 | `mobile/tests/unit/externalLinks.test.ts::allows official Google Maps, TikTok, and YouTube URLs`<br>`mobile/tests/unit/externalLinks.test.ts::buildGoogleMapsUrl searches` |
 | TC-RES-012 | `mobile/tests/component/liveDishResultScreen.test.tsx::transitions to error notice when resultId does not match server response` |
 | TC-RES-013 | `mobile/tests/component/liveDishResultScreen.test.tsx::renders error state with retry button on failure`<br>`mobile/tests/component/liveDishResultScreen.test.tsx::cancels NOT_READY poll timer upon unmount` |
 | TC-RES-014 | `mobile/tests/component/gm27ReviewRegression.test.tsx::the production roomRepository composition partitions cache using the active identity` |
 | TC-RES-015 | `mobile/tests/component/winnerCelebration.test.tsx::Reduce Motion requests zero-duration native animations` |
+| TC-RES-016 | `mobile/tests/component/resultLinks.test.tsx::a decided result links out to Maps, TikTok and YouTube without places or location (ADR-033)`<br>`mobile/tests/component/resultLinks.test.tsx::double action is locked and failure retains the winner`<br>`mobile/tests/component/resultLinks.test.tsx::late action response from a previous result cannot update the new result feedback` |
 | TC-ROOM-001 | `supabase/tests/http/GM-19.http`<br>`supabase/tests/http/GM-20-canonical.http`<br>`mobile/tests/component/gm25FigmaParity.test.tsx::liveDishSetupGateway creates room via canonical dish_session v4 dispatch`<br>`scripts/e2e/two_client_flow.mjs (tag)` |
 | TC-ROOM-002 | `supabase/tests/http/GM-19.http`<br>`supabase/tests/http/GM-20-canonical.http` |
 | TC-ROOM-003 | `supabase/tests/http/GM-18.http`<br>`mobile/tests/component/dishSetupFlow.test.tsx::shortage dialog shows requested/available separately and requires an explicit confirmation`<br>`mobile/tests/component/dishSetupFlow.test.tsx::below five only offers to change the time and never creates a room`<br>`mobile/tests/component/dishSetupFlow.test.tsx::7 of 15 dishes: "Dùng 7 món" creates the room with 7 dishes` |

@@ -96,26 +96,6 @@ describe('PR157 reviewer contract regression', () => {
     expect(screen.queryAllByText(dish.name)).toEqual([]);
     expect(screen.getByLabelText('Đang tải kết quả')).toBeOnTheScreen();
   });
-  test('renders an error and retry when Places returns ok:false', async () => {
-    const read = jest.fn().mockResolvedValue({ ok: true, data: { capability: 'scored-v4', result } });
-    const fetchPlaces = jest.fn().mockResolvedValue({ ok: false, error: { messageKey: 'NETWORK_ERROR' } });
-    await render(<LiveDishResultScreen {...props} repository={repo(read, { fetchNearbyPlaces: fetchPlaces })} />);
-    await dismissCelebration();
-    expect(screen.getByText(/Không tải được danh sách quán|Bạn đang ngoại tuyến/)).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Mở Google Maps' })).toBeEnabled();
-    expect(screen.queryByRole('button', { name: /^Thử lại/ })).toBeNull();
-    expect(screen.getAllByText(dish.name).length).toBeGreaterThan(0);
-  });
-  test('does not leave Places loading forever after failed retry', async () => {
-    const read = jest.fn().mockResolvedValue({ ok: true, data: { capability: 'scored-v4', result } });
-    const fetchPlaces = jest.fn()
-      .mockResolvedValueOnce({ ok: true, data: { resultId: result.resultId, winnerDishId: dish.dishId, status: 'error', places: [], fetchedAt: null } })
-      .mockResolvedValue({ ok: false, error: { messageKey: 'NETWORK_ERROR' } });
-    await render(<LiveDishResultScreen {...props} repository={repo(read, { fetchNearbyPlaces: fetchPlaces })} />);
-    await dismissCelebration();
-    expect(screen.queryByLabelText('Đang tìm quán')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Mở Google Maps' })).toBeEnabled();
-  });
   test('honors a forced access rejection rather than keeping an authorized result in cache', async () => {
     const rpc = jest.fn().mockResolvedValueOnce({ ok: true, data: clone() })
       .mockResolvedValue({ ok: false, error: { messageKey: 'NOT_MEMBER' } });

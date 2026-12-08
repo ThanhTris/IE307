@@ -12,7 +12,7 @@ Ngày 03/12/2026 (ICT). Nhánh `codex/gm-51-hosted-catalogue` của [PR #209](ht
 | Readback ảnh staging | Pass staging | 03/12: 506 ảnh commit trong repo (`data-preparation/editorial/gm47-release/`, gồm 22 tệp lô 1–2 Tâm đính kèm, kiểm 22/22 SHA). `npm run catalogue:push` tải lên bucket `dish-images` staging, verifier GM-47 đọc lại 506/506 qua URL công khai, khớp byte và SHA. |
 | Import, readback, pool và rollback staging hosted | Pass staging (chưa thử rollback) | 03/12: reset staging, áp `0001–0018`, deploy lại `delete-account`, bật lại `pg_cron` và hai job GM-48. Readback `dish-catalogue-v1:1.5.1:gm18.2`, SHA `694c3428…bd37`, 253 món, `testOnly=false`, coverage 68/100/72/114. Smoke HTTP runbook với hai tài khoản khách: 8/8 ca (4 bữa × 10/20 món) đạt. Rollback hosted chưa chạy. |
 | Bundle, receipt và kích hoạt production | Pass production (chưa thử rollback) | 03/12, Trí cho phép reset. Trước reset: 0 người dùng, 0 object, sổ migration cũ tới `0065`. `npm run catalogue:push -- --target production … --reset --apply`: áp `0001–0018`, deploy `delete-account`, bật lại `pg_cron` và hai job GM-48, 506/506 ảnh khớp SHA qua URL công khai. Readback `dish-catalogue-v1:1.5.1:gm18.2`, SHA `09e30368…5509`, 253 món, `testOnly=false`, coverage 68/100/72/114. Rollback hosted chưa chạy. |
-| Smoke phòng production | Pass SQL (HTTP Not run) | 03/12: `public.dish_session` tạo, join, snapshot 8/8 ca (4 bữa × 10/20 món) đúng release, SHA, bữa, UUID duy nhất, ảnh URL Storage production. Chạy trong một giao dịch rồi hủy; sau đó 0 người dùng, 0 phòng. Không chạy smoke HTTP: Auth production đang tắt đăng nhập khách (`anonymous_users=false`). |
+| Smoke phòng production | Pass production | 03/12: Trí cho phép bật đăng nhập khách trên Auth production (Dashboard, chỉ đổi `Allow anonymous sign-ins`). Smoke HTTP runbook với hai tài khoản khách tạm: 8/8 ca (4 bữa × 10/20 món) tạo, join, snapshot đúng release, SHA `09e30368…5509`, bữa và UUID duy nhất; phòng được hủy. Hai tài khoản xóa bằng Edge Function `delete-account` (2/2 đạt); sau đó 0 người dùng, 0 phòng. Captcha cho đăng nhập khách và SMTP chưa cấu hình/kiểm. |
 
 Receipt QA được dựng từ SHA đã có trong hồ sơ ảnh để kiểm logic offline.
 SHA bundle trên fixture thử nghiệm là
@@ -43,3 +43,18 @@ và trả `RESULT: identical` cho `0001–0014` so với bản lưu trữ. Chu�
   `610bb94e534658f8e95c2782ede82a32e4b4591ef849d06049cf835cd6724164`.
   Trang của tác giả ghi đây là bún riêu chay tại quán chay Việt Nam ở Viêng Chăn.
   [Nguồn Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Vietnamese_vegetarian_crab_noodle_soup.jpg)
+
+## Báo cáo kiểm bundle hosted (2026-12-08)
+
+Chạy trên bundle trong repo, đúng mã băm đã nạp ngày 03/12, ngoại tuyến:
+
+```
+python scripts/release_catalogue_check.py --bundle <bundle> --require-photo-ratio --json <báo cáo>
+```
+
+| Đích | Bundle | SHA-256 | Kết quả | Báo cáo (gồm coverage theo bữa, nhóm, miền, vị) |
+| --- | --- | --- | --- | --- |
+| staging | `supabase/seed/catalogue/hosted/staging/dishes.json` | `694c3428dfe46562e9bbaba5caaf65a6301d86e8fcbd35902cb0e8796b4dbd37` | PASS 49/49 | [release-floor-staging.json](release-floor-staging.json) |
+| production | `supabase/seed/catalogue/hosted/production/dishes.json` | `09e303681cec8822a4fba097ca3249d55c5181ef83667bae464ff00656265509` | PASS 49/49 | [release-floor-production.json](release-floor-production.json) |
+
+Cảnh báo không chặn trong báo cáo: 137 món có giá quan sát (mục tiêu 202); 79 ảnh AI chưa khai nguồn gốc theo xác nhận của chủ dự án. `usageRights=unknown` còn lại trong bundle nằm ở nguồn tham chiếu (`dataSources`); mô tả hiển thị do nhóm tự viết theo quyết định ghi ở CHECKS GM-47. Rollback trên project hosted chưa chạy.

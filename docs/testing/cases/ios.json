@@ -48,29 +48,6 @@
    ]
   },
   {
-   "id": "TC-IOS-003",
-   "title": "Vị trí chỉ khi dùng và Places trên iOS",
-   "req": [
-    "REQ-IOS-02"
-   ],
-   "priority": "P0",
-   "type": "functional",
-   "level": "e2e",
-   "preconditions": "iPhone, kết quả có winner.",
-   "steps": [
-    "Cho phép vị trí khi dùng.",
-    "Mở kết quả.",
-    "Lặp lại khi từ chối."
-   ],
-   "expected": "Hiện quán và bản đồ khi cho phép; từ chối thì kết quả giữ nguyên.",
-   "automation": [
-    "manual"
-   ],
-   "env": [
-    "ios"
-   ]
-  },
-  {
    "id": "TC-IOS-004",
    "title": "Phiên khôi phục sau khi mở lại bằng Keychain",
    "req": [

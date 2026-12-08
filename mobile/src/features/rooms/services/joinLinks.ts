@@ -48,7 +48,7 @@ export function isSuspiciousSearchParams(params: Record<string, unknown>): boole
       continue;
     }
     // Allowed dev/test query parameters for AVD simulation: ONLY in dev/QA mode!
-    if (Boolean(__DEV__) && (key === 'simulatedScanner' || key === 'simulatedPlaces')) {
+    if (Boolean(__DEV__) && key === 'simulatedScanner') {
       continue;
     }
     if (isSuspiciousWord(key)) return true;

@@ -4,7 +4,7 @@ import { Platform } from 'react-native';
 import type { ErrorCode } from '../../data/api/contracts';
 
 /** Same address as the public support page (GM-50). */
-export const SUPPORT_EMAIL = '23521645@gm.uit.edu.vn';
+export const SUPPORT_EMAIL = 'uit.gicungduoc@gmail.com';
 
 const QUEUE_KEY = 'gcd.error_reports.queue.v1';
 const INSTALL_KEY = 'gcd.error_reports.install.v1';

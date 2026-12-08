@@ -23,9 +23,6 @@ test.each(['Lỗi tải kết quả', 'Chưa xác nhận kết quả', 'Kết qu
   await press('Chạm để bỏ qua');
   expect(screen.queryByRole('button', { name: 'Chạm để bỏ qua' })).toBeNull();
   expect(within(screen.getByTestId('podium-group-1')).getByLabelText(/Phở bò tái nạm.* · Món chiến thắng$/)).toBeOnTheScreen();
-  await press('Tình huống kiểm thử kết quả');
-  await fireEvent.changeText(screen.getByLabelText('Tìm tình huống kết quả'), 'Lỗi tải quán');
-  await press('Quán · Lỗi tải quán');
   expect(screen.getByRole('button', { name: 'Mở Google Maps' })).toBeOnTheScreen();
   expect(screen.queryByRole('button', { name: /^Thử lại/ })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Chạm để bỏ qua' })).toBeNull();

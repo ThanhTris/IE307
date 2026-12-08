@@ -34,7 +34,7 @@ MODULES = {  # code -> (file, title)
     'PREF': ('preferences', 'Khẩu vị và bộ lọc'),
     'VOTE1': ('vote_round1', 'Bình chọn vòng 1 và chờ kết quả'),
     'VOTE2': ('vote_round2', 'Bình chọn vòng 2'),
-    'RES': ('result', 'Kết quả, Top 3 và Places'),
+    'RES': ('result', 'Kết quả, Top 3 và liên kết ngoài'),
     'SOC': ('social', 'Bạn bè, lời mời và hộp thư'),
     'HIS': ('history', 'Lịch sử và đồng ý lưu'),
     'RT': ('realtime', 'Realtime, phục hồi và ngoại tuyến'),

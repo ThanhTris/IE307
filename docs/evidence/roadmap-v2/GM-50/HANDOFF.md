@@ -15,7 +15,7 @@ Jekyll build đã thành công trên PR #219 ở commit `8dc9f10` (run `45449865
 
 ## Việc còn lại trước khi công bố
 
-1. Tên nhà phát hành **Nguyễn Thanh Trí** và email công khai `23521645@gm.uit.edu.vn` đã được chủ dự án cung cấp ngày 2026-11-24.
+1. Tên nhà phát hành **Nguyễn Thanh Trí** và email công khai `uit.gicungduoc@gmail.com` đã được chủ dự án cung cấp ngày 2026-11-24.
 2. Đối chiếu tài liệu với APK/AAB phát hành và cấu hình Supabase production, đặc biệt Sentry, push, khu vực dữ liệu, thời hạn backup và hành vi xóa tài khoản.
 3. Quản trị viên repo cần bật GitHub Pages với nguồn **GitHub Actions**. Tài khoản hiện tại không có quyền admin; thao tác cấu hình trả về 404. Sau khi Pages được bật và PR được merge, kiểm tra các URL mở được khi chưa đăng nhập:
    - `https://thanhtris.github.io/IE307/privacy/`
@@ -27,3 +27,5 @@ Jekyll build đã thành công trên PR #219 ở commit `8dc9f10` (run `45449865
 6. Hoàn tất GM-53 trước GM-59 vì trang xóa tài khoản hiện mô tả khả năng xóa từ ứng dụng theo thời điểm tính năng được hỗ trợ. Nếu bật Sentry hoặc push trong đợt sau, cập nhật chính sách và `STORE_PRIVACY_ANSWERS.md` trước khi phát hành đợt đó.
 
 `python scripts/task_readiness.py --task GM-50 --gate merge --base-ref origin/main --verify-outputs` trả về `READY_FOR_MERGE_REVIEW` ngày 2026-11-25 cho target `d9332f73679eead23844ec927515c5ca623c9e`. PR #219 đang mở để review; trạng thái Project và phê duyệt không thay đổi.
+
+Ghi chú 2026-12-08: email liên hệ công khai đã đổi sang `uit.gicungduoc@gmail.com` theo yêu cầu chủ dự án; các dòng trên đã thay địa chỉ cũ.
