@@ -20,7 +20,7 @@
    "expected": "Mở màn chào mà không tự tạo khách; sau khi xác nhận tên mới vào Home.",
    "automation": [
     "mobile/tests/component/guestEntryScreen.test.tsx::opening welcome and account placeholders never creates a guest; guest entry stays available",
-    "mobile/tests/component/tutorialScreen.test.tsx::tutorial only advances after the requested NO/OK choice",
+    "mobile/tests/component/tutorialScreen.test.tsx::tutorial walks five steps and finishes once without touching a room",
     "mobile/tests/integration/guestEntryRoute.test.tsx::confirmed no-session entry creates a guest through the existing seam only after name confirmation"
    ],
    "env": [

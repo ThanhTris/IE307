@@ -194,7 +194,7 @@ Tổng cộng 189 test case, 15 module.
   2. Đi qua màn chào và hướng dẫn.
   3. Nhập tên khách.
 - **Kết quả mong đợi:** Mở màn chào mà không tự tạo khách; sau khi xác nhận tên mới vào Home.
-- **Tự động hóa:** `mobile/tests/component/guestEntryScreen.test.tsx::opening welcome and account placeholders never creates a guest; guest entry stays available`, `mobile/tests/component/tutorialScreen.test.tsx::tutorial only advances after the requested NO/OK choice`, `mobile/tests/integration/guestEntryRoute.test.tsx::confirmed no-session entry creates a guest through the existing seam only after name confirmation`
+- **Tự động hóa:** `mobile/tests/component/guestEntryScreen.test.tsx::opening welcome and account placeholders never creates a guest; guest entry stays available`, `mobile/tests/component/tutorialScreen.test.tsx::tutorial walks five steps and finishes once without touching a room`, `mobile/tests/integration/guestEntryRoute.test.tsx::confirmed no-session entry creates a guest through the existing seam only after name confirmation`
 
 ### TC-ENTRY-002 — Xin quyền lần đầu: từ chối vẫn dùng được app
 
