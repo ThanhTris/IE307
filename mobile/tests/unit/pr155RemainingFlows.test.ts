@@ -263,6 +263,23 @@ describe('PR155 complete consumer paths after fff8b88', () => {
     expect(settingsRequests[1]!.settings).toEqual(settingsRequests[0]!.settings);
   });
 
+  it('a guest saving preferences keeps the history setting the server has (ADR-034)', async () => {
+    const h = await harness();
+    h.consent.personal = true;
+    const before = await h.gateway.read();
+    expect(before.historyConsent).toEqual({ personal: true, group: false });
+    const reply = await h.gateway.write({
+      kind: 'preferences',
+      requestId: 'guest-keeps-history',
+      room: before.room!,
+      preferences: { ...before.ownRoomPreferences!, cuisineIds: ['d7bf6ad7-596c-5ee0-bf45-ccedfcf6460b'] },
+      changedFields: ['cuisineIds'],
+    });
+    expect(reply.ok).toBe(true);
+    expect(h.calls.filter(call => call.rpc === 'update_history_consent')).toHaveLength(0);
+    expect(h.consent.personal).toBe(true);
+  });
+
   it('replays the same consent write after a lost response without repeating acknowledged preferences', async () => {
     const h = await harness();
     const before = await h.gateway.read();
