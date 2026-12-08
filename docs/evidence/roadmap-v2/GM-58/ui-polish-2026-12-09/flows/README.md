@@ -19,12 +19,16 @@ email").
   "Lưu thay đổi" ở màn khẩu vị.
 - Đã sửa: khách cũng đọc lựa chọn từ máy chủ. Thêm test `a guest saving preferences keeps the history setting the
   server has (ADR-034)`; bỏ bản sửa thì test này hỏng.
-- Kiểm lại trên AVD với khách mới "Vy Khach": lưu khẩu vị xong vẫn là `personal=true, version 1`. Chơi đến khi chốt,
-  liên kết email, Lịch sử có bữa vừa chơi. Xem luồng 7, ảnh 1 (trước khi sửa) và ảnh 8 (sau khi sửa).
+- Kiểm lại trên AVD cả 2 đường, mỗi đường một khách mới; lưu khẩu vị xong vẫn là `personal=true, version 1`:
+  - "Vy Khach" vào phòng người khác. Vy chơi đến khi chốt, liên kết email, Lịch sử có bữa vừa chơi. Xem luồng 7,
+    ảnh 1 (trước khi sửa) và ảnh 8 (sau khi sửa).
+  - "Tam Khach" tự tạo phòng. Đây là đường làm "Mai Khach" bị tắt.
 - Ca API của commit trước chỉ chứng minh máy chủ bật sẵn; nó không đi qua bước khách lưu khẩu vị trong app.
 
 **Hướng dẫn không tự mở cho người mới.** Màn xin quyền xong thì vào thẳng Trang chủ. Đã sửa: hướng dẫn mở một lần
-ngay sau màn xin quyền (luồng 1, ảnh 6–11). 4 luồng Maestro được thêm bước bấm "Bỏ qua" hướng dẫn.
+ngay sau màn xin quyền (luồng 1, ảnh 6–11). Cả 4 luồng Maestro đi qua màn xin quyền đều được thêm bước bấm "Bỏ qua"
+hướng dẫn. Chưa có test Jest cho bước "xin quyền xong thì mở hướng dẫn": test route hiện thay màn xin quyền bằng
+chữ giả. Bước này mới được chứng minh qua ảnh AVD và luồng Maestro (chưa chạy lại Maestro).
 
 ## Luồng 1 · Vào app lần đầu (khách)
 
@@ -183,5 +187,9 @@ nút này.
 ## Chưa kiểm
 
 - TikTok mở app, thông báo đẩy, camera QR thật: cần điện thoại thật.
-- Bản sửa lịch sử của khách mới chạy trên backend local. Staging cần Metro mới và một phòng mới; Trí kiểm trên điện
-  thoại.
+- Bản sửa lịch sử của khách mới chạy trên backend local, chưa chạy trên staging. Metro 8082 cho điện thoại đọc thẳng
+  thư mục code nên đã có bản sửa; trên máy chỉ cần tải lại app.
+  - Khách trên staging đã lưu khẩu vị bằng bản cũ có thể đang bị ghi tắt lịch sử; bản sửa và `0019` không bật lại.
+  - Để thử: xóa dữ liệu Expo Go rồi vào khách mới, hoặc bật lại "Lưu lịch sử bữa ăn" trong Cá nhân trước khi chơi.
+- APK `d9f4ea97` build trước bản sửa này nên vẫn còn lỗi. Nếu `0019` lên production mà người dùng vẫn cài APK đó,
+  khách lưu khẩu vị vẫn bị tắt lịch sử. Cần build APK mới trước khi đưa `0019` lên production.
