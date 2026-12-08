@@ -10,7 +10,7 @@ export function ResultCompanions({ members }: { members: readonly ResultCompanio
   if (!members.length) return null;
   return <View style={[styles.card, { borderColor: colors.line }]}><Text accessibilityRole="header" style={[styles.heading, { color: colors.text }, textStyle(600)]}>Cùng ăn</Text>
     {/* Names wrap onto new lines instead of scrolling sideways, so no chip is cut by the card border. */}
-    <View style={styles.list} accessibilityLabel="Thành viên được phép hiển thị">
+    <View style={styles.list} collapsable={false} accessibilityRole="list" accessibilityLabel="Thành viên được phép hiển thị">
       {members.map(member => <View key={member.id} style={[styles.chip, { backgroundColor: colors.soft }]}><AppIcon name="profile" size={18} color={colors.text} /><Text style={[styles.label, { color: colors.text }, textStyle(500)]}>{member.label}</Text></View>)}
     </View>
   </View>;

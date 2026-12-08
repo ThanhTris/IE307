@@ -14,7 +14,7 @@ Trang này ghi những gì đã đổi, chữ trước/sau, và kết quả ki�
 | `9e37cd26` | 10 | Hướng dẫn 1 mạch 5 bước, có tập vuốt vòng 1 và loại món vòng 2 |
 | `48d69ab7` | 13 | Lịch sử cá nhân bật sẵn cho mọi tài khoản kể cả khách (ADR-034, migration `0019`) |
 | `27706c84` | 15 | Test case khớp UI mới, thêm TC-REL-013 |
-| (commit này) | 14, 8 | Sửa 2 lỗi tìm thấy khi chụp AVD (xem dưới) và thêm ảnh |
+| `74ea17bc` | 14, 8 | Sửa 2 lỗi tìm thấy khi chụp AVD (xem dưới) và thêm ảnh |
 
 ## Chữ trước → sau
 
@@ -61,7 +61,7 @@ không đồng ý; thêm ca "tài khoản mới có lịch sử cá nhân mà kh
 
 ## Ảnh AVD (09/12, Expo Go nối backend QA local `gcd-test` đã có `0019`)
 
-Máy ảo Pixel API 37 đặt 360dp (1080×2400, mật độ 480) và máy tính bảng (1600×2560, mật độ 320, 800dp). Tài khoản thử
+Máy ảo `Medium_Phone_API_37.0` đặt 360dp (1080×2400, mật độ 480) và máy tính bảng (1600×2560, mật độ 320, 800dp). Tài khoản thử
 `chu.phong@qa.test`; một thành viên giả chơi cùng qua REST. Ảnh ở `shots/` (JPEG thu nhỏ). Nút bánh răng xám góc trên
 phải là nút của Expo Go, APK không có.
 
@@ -70,7 +70,7 @@ phải là nút của Expo Go, APK không có.
 | 6. Đăng nhập, đăng ký vừa 1 màn, nút quay lại nổi | `p02-dang-nhap-360`, `p04-dang-ky-360` |
 | 5. Sai mật khẩu báo ngay dưới ô, không toast | `p03-dang-nhap-sai-mat-khau-360` |
 | 13. Màn xin quyền: ô lưu lịch sử đã tích | `p05-xin-quyen-lich-su-tich-san-360` |
-| 13. Bữa vừa chơi tự vào Lịch sử, không cần bật | `p19-lich-su-360`, `d01-lich-su-toi` |
+| 13. Bữa vừa chơi tự vào Lịch sử, không cần bật (tài khoản email đã có trước `0019`) | `p19-lich-su-360`, `d01-lich-su-toi` |
 | 8. Thẻ Kèo nhanh có đệm | `p06-trang-chu-360` |
 | 14. Hộp thư: 4 loại (rủ ăn, mời kết bạn, đã kết bạn, đã chốt) | `p07-hop-thu-360-a`, `p08-hop-thu-360-b`, `t01-hop-thu-tablet`, `d02-hop-thu-toi`, `l01-hop-thu-chu-200` |
 | 9, 11. Cá nhân: thẻ hồ sơ trên cùng, nhóm có icon, Đăng xuất cuối | `p10-ca-nhan-360`, `p11-ca-nhan-360-cuoi`, `t03-ca-nhan-tablet`, `d03-ca-nhan-toi`, `l02-ca-nhan-chu-200` |
@@ -90,6 +90,7 @@ phải là nút của Expo Go, APK không có.
 - **Nút "Đồng ý" chỉ hiện "Đồng":** chữ đo hụt nên "ý" rơi xuống dòng bị ẩn. Thêm `numberOfLines={1}` như nút ở
   màn Bạn bè.
 - **Mục Cùng ăn ở màn kết quả:** thẻ tên thứ hai bị cắt sát viền vì cuộn ngang. Đổi sang xuống dòng, đệm 16/14.
+  Nhãn TalkBack "Thành viên được phép hiển thị" giữ bằng `accessibilityRole="list"`; chưa kiểm lại trên máy.
 
 Chưa chụp: thông báo "Chưa chốt được món" (dữ liệu thử không có phòng không chốt), màn đăng nhập trên máy tính bảng.
 
@@ -99,4 +100,7 @@ Chưa chụp: thông báo "Chưa chốt được món" (dữ liệu thử không
 - TikTok mở thẳng app: chưa thử trên máy thật (không có máy cắm USB lúc sửa). Nếu chỉ mở trình duyệt, cần gói
   `expo-intent-launcher` và phải hỏi Trí trước khi thêm.
 - Khách chơi một phòng mới trên staging, liên kết email rồi thấy bữa đó trong Lịch sử: cần một phòng mở sau khi `0019`
-  lên staging. Bữa chơi trước đó không được tạo lại.
+  lên staging. Bữa chơi trước đó không được tạo lại. Đã kiểm: khách ẩn danh mới có lịch sử sau khi chốt (ca API
+  "new accounts keep personal history without choosing" tạo khách bằng đăng ký ẩn danh). Chưa kiểm đầu-cuối: bước
+  liên kết email rồi mở Lịch sử; liên kết giữ nguyên mã tài khoản nên lịch sử vẫn thuộc người đó, nhưng chỉ chứng minh
+  được khi Trí thử trên máy.
