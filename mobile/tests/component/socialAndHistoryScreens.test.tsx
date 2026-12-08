@@ -79,7 +79,7 @@ test('notification retry resolves the same event from authenticated inbox after 
     notificationStatus="retry"
   />);
   expect(await screen.findByRole('button', { name: 'Thử lại tải thông báo' })).toBeOnTheScreen();
-  expect(screen.getByText('Chưa tải được thông báo từ máy chủ. Hãy thử lại cùng thông báo.')).toBeOnTheScreen();
+  expect(screen.getByText('Chưa tải được thông báo. Hãy thử lại.')).toBeOnTheScreen();
 
   online = true;
   await user.press(screen.getByRole('button', { name: 'Thử lại tải thông báo' }));
@@ -162,7 +162,7 @@ test('live inbox marks all pages read and keeps the request ID after an uncertai
   };
   await render(<InboxScreen repository={repository as any} displayName="Trí" onNavigate={nav} onHome={home} />);
   await user.press(await screen.findByRole('button', { name: 'Đánh dấu tất cả đã đọc' }));
-  expect(await screen.findByText(/thử lại an toàn/)).toBeOnTheScreen();
+  expect(await screen.findByText(/Chưa đánh dấu được/)).toBeOnTheScreen();
   await user.press(screen.getByRole('button', { name: 'Đánh dấu tất cả đã đọc' }));
   // Success needs no toast: the list simply shows everything as read.
   await waitFor(() => expect(requestIds).toHaveLength(2));
