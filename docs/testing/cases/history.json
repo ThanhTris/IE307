@@ -4,23 +4,23 @@
  "cases": [
   {
    "id": "TC-HIS-001",
-   "title": "Lưu lịch sử mặc định tắt, chỉ bật khi người dùng đồng ý",
+   "title": "Lưu lịch sử cá nhân bật sẵn, tắt được ngay từ màn chào",
    "req": [
     "REQ-HIS-01"
    ],
    "priority": "P0",
    "type": "privacy",
    "level": "component",
-   "preconditions": "Tài khoản mới đăng nhập lần đầu.",
+   "preconditions": "Tài khoản mới hoặc khách đăng nhập lần đầu.",
    "steps": [
-    "Đi qua màn xin quyền đầu tiên mà không tích lưu lịch sử.",
+    "Ở màn xin quyền đầu tiên, để nguyên ô \"Lưu lịch sử bữa ăn của tôi\" (đã tích).",
     "Chơi hết một ván.",
-    "Mở Lịch sử."
+    "Mở Lịch sử (khách: liên kết email trước)."
    ],
-   "expected": "Không có lịch sử nào được lưu; tích đồng ý thì consent được ghi lên tài khoản.",
+   "expected": "Bữa vừa chốt có trong Lịch sử. Bỏ tích ô này thì app ghi tắt lên tài khoản và bữa sau không được lưu.",
    "automation": [
-    "mobile/tests/component/permissionsWelcome.test.tsx::keeping the meal history is off until ticked and is saved on the account when ticked",
-    "mobile/tests/component/permissionsWelcome.test.tsx::history is not saved when the box stays unticked"
+    "mobile/tests/component/permissionsWelcome.test.tsx::meal history starts ticked; unticking turns it off on the account",
+    "mobile/tests/component/permissionsWelcome.test.tsx::leaving the box ticked keeps the default and writes nothing"
    ],
    "env": [
     "ci"
@@ -52,14 +52,14 @@
   },
   {
    "id": "TC-HIS-003",
-   "title": "Không lưu lịch sử khi thiếu consent",
+   "title": "Không lưu lịch sử khi người dùng đã tắt",
    "req": [
     "REQ-HIS-01"
    ],
    "priority": "P0",
    "type": "negative",
    "level": "api",
-   "preconditions": "Không ai bật lưu lịch sử.",
+   "preconditions": "Mọi thành viên đã tắt \"Lưu lịch sử bữa ăn\" và không bật lịch sử nhóm.",
    "steps": [
     "Chốt một phòng.",
     "Đọc lịch sử của từng thành viên."

@@ -1255,9 +1255,9 @@ Tổng cộng 189 test case, 15 module.
 
 | ID | Ưu tiên | Loại | Tầng | Tiêu đề | Yêu cầu | Tự động | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| TC-HIS-001 | P0 | privacy | component | Lưu lịch sử mặc định tắt, chỉ bật khi người dùng đồng ý | REQ-HIS-01 | 2 | Pass |
+| TC-HIS-001 | P0 | privacy | component | Lưu lịch sử cá nhân bật sẵn, tắt được ngay từ màn chào | REQ-HIS-01 | 2 | Pass |
 | TC-HIS-002 | P0 | privacy | api | Consent cá nhân và nhóm độc lập | REQ-HIS-01 | 3 | Not run |
-| TC-HIS-003 | P0 | negative | api | Không lưu lịch sử khi thiếu consent | REQ-HIS-01 | 2 | Not run |
+| TC-HIS-003 | P0 | negative | api | Không lưu lịch sử khi người dùng đã tắt | REQ-HIS-01 | 2 | Not run |
 | TC-HIS-004 | P0 | functional | api | Xóa lịch sử cá nhân | REQ-HIS-02 | 3 | Not run |
 | TC-HIS-005 | P0 | functional | api | Thu hồi consent và hết hạn | REQ-HIS-02 | 2 | Not run |
 | TC-HIS-006 | P0 | security | unit | Cache lịch sử không vượt sang tài khoản khác | REQ-HIS-02 | 2 | Pass |
@@ -1266,16 +1266,16 @@ Tổng cộng 189 test case, 15 module.
 | TC-HIS-009 | P1 | resilience | component | Lịch sử trống và lỗi offline | REQ-UI-04 | 1 | Pass |
 | TC-HIS-010 | P1 | negative | unit | Winner kết quả hợp lệ mới được lưu | REQ-HIS-01 | 1 | Pass |
 
-### TC-HIS-001 — Lưu lịch sử mặc định tắt, chỉ bật khi người dùng đồng ý
+### TC-HIS-001 — Lưu lịch sử cá nhân bật sẵn, tắt được ngay từ màn chào
 
 - **Yêu cầu:** REQ-HIS-01 · **Ưu tiên:** P0 · **Loại:** privacy · **Tầng:** component · **Môi trường:** ci
-- **Tiền điều kiện:** Tài khoản mới đăng nhập lần đầu.
+- **Tiền điều kiện:** Tài khoản mới hoặc khách đăng nhập lần đầu.
 - **Các bước:**
-  1. Đi qua màn xin quyền đầu tiên mà không tích lưu lịch sử.
+  1. Ở màn xin quyền đầu tiên, để nguyên ô "Lưu lịch sử bữa ăn của tôi" (đã tích).
   2. Chơi hết một ván.
-  3. Mở Lịch sử.
-- **Kết quả mong đợi:** Không có lịch sử nào được lưu; tích đồng ý thì consent được ghi lên tài khoản.
-- **Tự động hóa:** `mobile/tests/component/permissionsWelcome.test.tsx::keeping the meal history is off until ticked and is saved on the account when ticked`, `mobile/tests/component/permissionsWelcome.test.tsx::history is not saved when the box stays unticked`
+  3. Mở Lịch sử (khách: liên kết email trước).
+- **Kết quả mong đợi:** Bữa vừa chốt có trong Lịch sử. Bỏ tích ô này thì app ghi tắt lên tài khoản và bữa sau không được lưu.
+- **Tự động hóa:** `mobile/tests/component/permissionsWelcome.test.tsx::meal history starts ticked; unticking turns it off on the account`, `mobile/tests/component/permissionsWelcome.test.tsx::leaving the box ticked keeps the default and writes nothing`
 
 ### TC-HIS-002 — Consent cá nhân và nhóm độc lập
 
@@ -1287,10 +1287,10 @@ Tổng cộng 189 test case, 15 module.
 - **Kết quả mong đợi:** Mỗi phạm vi lưu đúng theo consent riêng; thiếu consent thì không lưu phạm vi đó.
 - **Tự động hóa:** `supabase/tests/http/GM-21.http`, `supabase/tests/http/GM-21-canonical.http`, `supabase/tests/history.sql`
 
-### TC-HIS-003 — Không lưu lịch sử khi thiếu consent
+### TC-HIS-003 — Không lưu lịch sử khi người dùng đã tắt
 
 - **Yêu cầu:** REQ-HIS-01 · **Ưu tiên:** P0 · **Loại:** negative · **Tầng:** api · **Môi trường:** qa-local
-- **Tiền điều kiện:** Không ai bật lưu lịch sử.
+- **Tiền điều kiện:** Mọi thành viên đã tắt "Lưu lịch sử bữa ăn" và không bật lịch sử nhóm.
 - **Các bước:**
   1. Chốt một phòng.
   2. Đọc lịch sử của từng thành viên.

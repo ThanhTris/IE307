@@ -29,6 +29,8 @@ Các file thêm sau bản gộp (không thuộc phép so baseline):
 | `0015_history_hide_per_member.sql` | Xóa một bữa trong Lịch sử chỉ ẩn ở người xóa (xóa mềm); thành viên khác vẫn giữ |
 | `0016_results_enable_new_sessions.sql` | Bật tạo phòng theo hợp đồng hiện hành, để database dựng mới tạo được phòng |
 | `0017_catalogue_allow_production_dataset.sql` | Bỏ ràng buộc `CHECK (test_only)` trên `dish_v3_private.catalogues` để nhận catalogue production (D08) |
+| `0018_dish_catalogue_hosted.sql` | Nhận bản phát hành catalogue có số phiên bản trên hosted (GM-51) |
+| `0019_history_personal_default_on.sql` | Lịch sử cá nhân bật sẵn cho mọi tài khoản, gồm khách (ADR-034) |
 
 ## Sau khi pull bản gộp (một lần)
 

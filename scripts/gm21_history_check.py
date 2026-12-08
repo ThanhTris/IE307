@@ -103,6 +103,8 @@ def exercise(t):
     # v4 account defaults must never overwrite a legacy room's explicit opt-in.
     legacy=t.clone('legacy-consent-policy-isolation',lobby=True)['roomId']
     try:
+        # New accounts get personal history on (0019); this case is about accounts without any default.
+        t.db.psql("delete from gm21_private.settings where user_id in ('"+a+"','"+b+"');")
         def prepare_legacy():
             version=t.scalar("(select version from public.rooms where id='"+legacy+"')")
             t.db.psql("begin;set local request.jwt.claims="+food.literal(json.dumps({'sub':a,'role':'authenticated'}))+";select gm21_private.prepare_consents('"+legacy+"',"+str(version)+');commit;')

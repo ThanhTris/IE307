@@ -373,7 +373,7 @@ pass('legacy B invitation snapshot preserves original wire fields',false,invited
 const invitationInbox=await legacyRpc(outsider,'list_partner_inbox',{cursor:null});assert.equal(invitationInbox.status,200);
 pass('answered invitation is removed from actionable inbox',false,invitationInbox.body.some(i=>i.type==='room_invite'&&i.metadata?.roomId===invitedRoomId));
 
-// History is created only from explicit consent, immutable result projection, and is removed on revoke/delete/expiry.
+// History follows account consent (personal is on by default since 0019, group is opt-in), keeps an immutable result projection, and is removed on revoke/delete/expiry.
 for(const [user,scope] of [[host,'personal'],[host,'group'],[member,'personal'],[member,'group']]){
  const consent=await legacyRpc(user,'update_history_consent',{requestId:randomUUID(),scope,consent:true});assert.equal(consent.status,200);assert.equal(consent.body.ok,true);
 }
@@ -433,7 +433,13 @@ const personalOnly=await finishConsentRoom(personalHost,personalMember,'personal
 pass('personal-only consent writes each personal projection',true,Boolean(roomHistory(personalOnly.hostItems,personalOnly.madeRoom.roomId,'personal')&&roomHistory(personalOnly.memberItems,personalOnly.madeRoom.roomId,'personal')));
 pass('personal-only consent does not write group projection',false,Boolean(roomHistory(personalOnly.hostItems,personalOnly.madeRoom.roomId,'group')));
 
+const defaultHost=await guest('consent-default-host'),defaultMember=await guest('consent-default-member');
+const byDefault=await finishConsentRoom(defaultHost,defaultMember,'default');
+pass('new accounts keep personal history without choosing',true,Boolean(roomHistory(byDefault.hostItems,byDefault.madeRoom.roomId,'personal')&&roomHistory(byDefault.memberItems,byDefault.madeRoom.roomId,'personal')));
+pass('group history stays off until chosen',false,Boolean(roomHistory(byDefault.hostItems,byDefault.madeRoom.roomId,'group')));
+
 const groupHost=await guest('consent-group-host'),groupMember=await guest('consent-group-member');
+await setHistoryConsent(groupHost,'personal',false);await setHistoryConsent(groupMember,'personal',false);
 await setHistoryConsent(groupHost,'group',true);await setHistoryConsent(groupMember,'group',true);
 const groupOnly=await finishConsentRoom(groupHost,groupMember,'group-only');
 pass('group-only consent writes shared projection',true,Boolean(roomHistory(groupOnly.hostItems,groupOnly.madeRoom.roomId,'group')&&roomHistory(groupOnly.memberItems,groupOnly.madeRoom.roomId,'group')));
@@ -445,11 +451,12 @@ const partialGroup=await finishConsentRoom(partialHost,partialMember,'partial-gr
 pass('group projection requires every roster member consent',false,Boolean(roomHistory(partialGroup.hostItems,partialGroup.madeRoom.roomId,'group')));
 
 const lobbyHost=await guest('consent-lobby-host'),lobbyMember=await guest('consent-lobby-member');
-await setHistoryConsent(lobbyMember,'personal',true);
+await setHistoryConsent(lobbyHost,'personal',false);await setHistoryConsent(lobbyMember,'personal',true);
 const lobbyGrant=await finishConsentRoom(lobbyHost,lobbyMember,'lobby-grant',{beforeStart:async()=>setHistoryConsent(lobbyHost,'personal',true)});
 pass('consent enabled during lobby is included at start',true,Boolean(roomHistory(lobbyGrant.hostItems,lobbyGrant.madeRoom.roomId,'personal')&&roomHistory(lobbyGrant.memberItems,lobbyGrant.madeRoom.roomId,'personal')));
 
 const lateHost=await guest('consent-late-host'),lateMember=await guest('consent-late-member');
+await setHistoryConsent(lateHost,'personal',false);await setHistoryConsent(lateMember,'personal',false);
 const lateOptIn=await finishConsentRoom(lateHost,lateMember,'late-opt-in',{afterStart:async()=>{await setHistoryConsent(lateHost,'personal',true);await setHistoryConsent(lateMember,'personal',true);}});
 pass('post-start opt-in does not grant consent retroactively',false,Boolean(roomHistory(lateOptIn.hostItems,lateOptIn.madeRoom.roomId,'personal')||roomHistory(lateOptIn.memberItems,lateOptIn.madeRoom.roomId,'personal')));
 

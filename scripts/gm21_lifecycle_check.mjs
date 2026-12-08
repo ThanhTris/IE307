@@ -106,7 +106,9 @@ const historyRows=room=>sql(`(select coalesce(jsonb_agg(to_jsonb(h) order by h.s
 const frozen=room=>sql(`(select dish_ids from gm21_private.recent_snapshots where room_id='${room}')`);
 async function tests(){
  await fixture('expand');
- await check('GM19 -> GM20 default opt-out produces no history',async()=>{const done=await finish(await start(await room()));assert.deepEqual(await historyRows(done.roomId),[]);return {histories:0,state:done.state};});
+ // Personal history is on by default (0019), so both accounts opt out first.
+ await consent(host,'personal',false);await consent(member,'personal',false);
+ await check('GM19 -> GM20 opted-out accounts produce no history',async()=>{const done=await finish(await start(await room()));assert.deepEqual(await historyRows(done.roomId),[]);return {histories:0,state:done.state};});
  await consent(host,'personal',true);await consent(host,'group',true);
  await check('partial group consent records only opted personal summary',async()=>{const done=await finish(await start(await room()));const rows=await historyRows(done.roomId);assert.equal(rows.length,1);assert.equal(rows[0].owner_user_id,guests[0].user.id);return {personal:1,group:0};});
  await consent(member,'personal',true);await consent(member,'group',true);

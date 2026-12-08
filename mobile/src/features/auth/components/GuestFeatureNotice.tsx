@@ -6,8 +6,9 @@ import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { radii, spacing, typography } from '../../../shared/theme/tokens';
 
 const copy = {
-  friends: { title: 'Bạn bè', message: 'Đăng nhập để kết bạn và rủ hội thân đi ăn dễ hơn.' },
-  history: { title: 'Lịch sử', message: 'Đăng nhập để lưu lại những bữa đã chốt và xem lại bất cứ lúc nào.' },
+  friends: { title: 'Bạn bè', message: 'Đăng nhập để kết bạn và rủ hội thân đi ăn dễ hơn.', action: 'Đăng nhập', path: '/account/sign-in' },
+  // Guest meals are already kept (ADR-034); linking an email keeps the same account, so they show up here.
+  history: { title: 'Lịch sử', message: 'Liên kết email để xem lại các bữa đã chốt.', action: 'Liên kết email', path: '/account/link' },
 };
 
 export function GuestFeatureNotice({ feature, onNavigate, onHome, onBack }: {
@@ -17,7 +18,7 @@ export function GuestFeatureNotice({ feature, onNavigate, onHome, onBack }: {
   onBack?: () => void;
 }) {
   const { colors } = useShellTheme();
-  const { title, message } = copy[feature];
+  const { title, message, action, path } = copy[feature];
   const header = <AppHeader onPressBrand={onHome} showFriends={false} showInbox={false} showProfile={false}
     allowTitleWrap hideDivider colors={{ ...colors, surface: colors.background }} />;
   return <ApiFeatureFrame active={feature} title={title} onNavigate={onNavigate} onHome={onHome} onBack={onBack} topBar={header}>
@@ -27,7 +28,7 @@ export function GuestFeatureNotice({ feature, onNavigate, onHome, onBack }: {
       </View>
       <Text accessibilityRole="header" style={[typography.titleLarge, { color: colors.text }]}>{title}</Text>
       <Text style={[typography.body, styles.message, { color: colors.muted }]}>{message}</Text>
-      <AppButton label="Đăng nhập" onPress={() => onNavigate('/account/sign-in')} colors={colors} />
+      <AppButton label={action} onPress={() => onNavigate(path)} colors={colors} />
     </View>
   </ApiFeatureFrame>;
 }

@@ -159,6 +159,7 @@ const rollbackCommitted=(await snapshot(h,rolled.id)).result;
 pass('retry after rollback creates exactly one canonical notification','1',sql("select count(*) from gm23_private.canonical_notifications where result_id='"+rollbackCommitted.resultId+"'"));
 assert.deepEqual((await Promise.all([1,2].map(()=>sqlSession('gm23-dedupe-'+randomUUID(),"begin;select gm23_private.materialize_terminal('"+rollbackCommitted.resultId+"');commit;")))).map(r=>r.code),[0,0]);
 pass('concurrent materializer replay keeps one event and audience','1|2',sql("select count(*)||'|'||(select count(*) from public.inbox where event_id in(select event_id from gm23_private.canonical_notifications where result_id='"+rollbackCommitted.resultId+"')) from gm23_private.canonical_notifications where result_id='"+rollbackCommitted.resultId+"'"));
+await scopes([h,m],false,false);
 const none=await room();const noneResult=(await finish(none)).result;
 pass('canonical event TTL is capped by outbox and seven days','t',sql("select bool_and(e.expires_at<=o.expires_at and e.expires_at<=e.created_at+interval '7 days') from gm23_private.canonical_notifications n join public.events e on e.id=n.event_id join gm20_canonical_private.terminal_outbox o on o.result_id=n.result_id"));
 pass('no consent does not create personal/group histories',[0,0],[historyCount(noneResult,'personal'),historyCount(noneResult)]);
@@ -261,6 +262,7 @@ pass('concurrent revoke preserves two personal scopes',2,historyCount(raced,'per
 // Actual held SQL sessions exercise both lock orders, not a mocked scheduler.
 async function retentionPair(){
  const people=[await guest('retained-host'),await guest('retained-member')];
+ await scopes(people,false,false);
  const late=await room(people);
  await scopes(people,true,true);
  const retained=await room(people);const saved=(await finish(retained)).result;

@@ -45,7 +45,7 @@ Phạm vi là bản release v1 ([RELEASE_V1_SCOPE](../project/RELEASE_V1_SCOPE.m
 | REQ-SOC-01 | P0 | Kết bạn hai chiều: gửi, chấp nhận, từ chối, hủy kết bạn; tìm bạn theo mã; không tự thành bạn | GM-22, GM-28 | Active |
 | REQ-SOC-02 | P0 | Mời bạn vào phòng từ danh sách bạn; người nhận chấp nhận thì vào qua kiểm tra như vào bằng mã; lời mời hết hạn hoặc đã trả lời được xử lý đúng | GM-22 | Active |
 | REQ-SOC-03 | P0 | Hộp thư nhận sự kiện hợp lệ (mời, kết bạn, chấp nhận, kết quả); banner khi app mở nhận dòng mới qua Realtime, mất kết nối thì đọc lại mỗi 30 giây; đánh dấu đã đọc | ADR-026, GM-23 | Active |
-| REQ-HIS-01 | P0 | Lưu lịch sử là opt-in theo tài khoản (không bật mặc định); phạm vi cá nhân và nhóm độc lập; thiếu consent thì không lưu lịch sử | GM-21, ADR-026 | Active |
+| REQ-HIS-01 | P0 | Lịch sử cá nhân bật sẵn cho mọi tài khoản, kể cả khách, và tắt được; lịch sử nhóm phải tự bật; phạm vi cá nhân và nhóm độc lập; đã tắt thì không lưu | GM-21, ADR-034 | Active |
 | REQ-HIS-02 | P0 | Xóa, thu hồi hoặc hết hạn lịch sử làm dữ liệu biến mất ở mọi lần đọc; cache không vượt sang tài khoản khác | GM-21, GM-31 | Active |
 | REQ-HIS-03 | P1 | Lịch sử nhóm hiển thị danh sách "Cùng ăn" chỉ gồm người đã đồng ý | GM-42 | Active |
 | REQ-RT-01 | P0 | Thay đổi version phòng đến app qua Realtime (chỉ room_id/version), app đọc lại snapshot theo contract; mất kết nối thì đọc bù và polling có backoff | GM-45 | Active |

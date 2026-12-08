@@ -23,14 +23,15 @@ export interface HistoryConsentWriter {
 }
 
 /**
- * Shown once, right after the first sign-in on this phone: asks for notifications and camera together and
- * offers to keep the meal history. Skipping is fine: each feature asks again when it is used.
+ * Shown once, right after the first sign-in on this phone: asks for notifications and camera together.
+ * Meal history is on for every account (ADR-034); the box starts ticked and unticking it turns history off.
+ * Skipping is fine: each feature asks again when it is used.
  */
 export function PermissionsWelcomeScreen({ service, history, onDone }: { service: PermissionService; history?: HistoryConsentWriter; onDone: () => void }) {
   const { colors } = useShellTheme(), { textStyle } = useAppFonts();
   const toast = useToast();
   const [states, setStates] = useState<Partial<Record<PermissionKind, RawPermission>>>({});
-  const [keepHistory, setKeepHistory] = useState(false);
+  const [keepHistory, setKeepHistory] = useState(true);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -51,8 +52,8 @@ export function PermissionsWelcomeScreen({ service, history, onDone }: { service
           setStates(current => ({ ...current, [kind]: outcome === 'granted' ? 'granted' : outcome === 'unavailable' ? 'unavailable' : 'denied' }));
         }
       }
-      if (keepHistory && history && !(await history.save(true))) {
-        toast?.show({ title: 'Chưa bật được lưu lịch sử', message: 'Bạn có thể bật lại trong màn Lịch sử.', tone: 'error' });
+      if (!keepHistory && history && !(await history.save(false))) {
+        toast?.show({ title: 'Chưa tắt được lưu lịch sử', message: 'Bạn có thể tắt trong Cá nhân.', tone: 'error' });
       }
     } finally {
       setBusy(false);
@@ -78,7 +79,7 @@ export function PermissionsWelcomeScreen({ service, history, onDone }: { service
           </View>;
         })}
       </View>
-      {history ? <SetupCheckboxRow label="Lưu lịch sử bữa ăn của tôi" helper="Chỉ bạn xem được. Có thể tắt trong màn Lịch sử." checked={keepHistory} disabled={busy} onPress={() => setKeepHistory(value => !value)} highlight /> : null}
+      {history ? <SetupCheckboxRow label="Lưu lịch sử bữa ăn của tôi" helper="Chỉ bạn xem được, giữ 30 ngày." checked={keepHistory} disabled={busy} onPress={() => setKeepHistory(value => !value)} highlight /> : null}
       <View style={styles.actions}>
         <AppButton testID="permissions-allow-btn" label="Cho phép" loading={busy} disabled={busy} onPress={() => { void finish(true); }} colors={colors} />
         <AppButton testID="permissions-skip-btn" label="Để sau" variant="text" disabled={busy} onPress={() => { void finish(false); }} colors={colors} />

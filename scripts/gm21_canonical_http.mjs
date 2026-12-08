@@ -77,10 +77,12 @@ async function readConsent(u){return expectOk(await legacyRpc(u,'get_history_con
 async function scopes(people,personal,group){
  for(const u of people){await consent(u,'personal',personal);await consent(u,'group',group);}
 }
-pass('missing personal/group consent defaults to false',{personal:false,group:false},await readConsent(h));
-pass('another account cannot read host consent',{personal:false,group:false},await readConsent(m));
+pass('new account starts with personal history on and group off',{personal:true,group:false},await readConsent(h));
+pass('another account cannot read host consent',{personal:true,group:false},await readConsent(m));
 const anonymousConsent=await legacyRpc(null,'get_history_consent',{});
 pass('anonymous caller cannot read history consent',true,anonymousConsent.status>=400);
+await consent(h,'personal',false);await consent(m,'personal',false);
+pass('personal history can be turned off',{personal:false,group:false},await readConsent(h));
 await consent(h,'personal',true);
 pass('personal consent toggles without enabling group',{personal:true,group:false},await readConsent(h));
 pass('other account remains on its own consent',{personal:false,group:false},await readConsent(m));
@@ -236,6 +238,7 @@ pass('concurrent revoke preserves two personal scopes',2,historyCount(raced,'per
 // Actual held SQL sessions exercise both lock orders, not a mocked scheduler.
 async function retentionPair(){
  const people=[await guest('retained-host'),await guest('retained-member')];
+ await scopes(people,false,false);
  const late=await room(people);
  await scopes(people,true,true);
  const retained=await room(people);const saved=(await finish(retained)).result;

@@ -244,7 +244,7 @@ export function HistoryScreen({ repository, onNavigate, onHome, onAuthExpired }:
             {/* Figma 263:2012 "Lịch sử · Chưa có bữa đã lưu" */}
             <View style={[styles.emptyIcon, { backgroundColor: colors.warm }]}>{filter === 'all' ? <AppIcon name="bowl" size={36} color={colors.text} /> : <AppIcon name="minus" size={20} color={colors.text} />}</View>
             <Text accessibilityRole="header" style={[styles.emptyTitle, { color: colors.text }]}>{filter === 'all' ? 'Chưa có bữa ăn đã lưu' : 'Không có mục phù hợp'}</Text>
-            <Text style={[styles.emptyBody, { color: colors.muted }]}>{filter === 'all' ? (consent === false ? 'Bật Lưu lịch sử ở trên để lưu các bữa sau.' : 'Bữa đã chốt sẽ hiện ở đây khi bật lưu lịch sử.') : 'Thử chọn bộ lọc khác.'}</Text>
+            <Text style={[styles.emptyBody, { color: colors.muted }]}>{filter === 'all' ? (consent === false ? 'Bật Lưu lịch sử ở trên để lưu các bữa sau.' : 'Bữa đã chốt sẽ hiện ở đây.') : 'Thử chọn bộ lọc khác.'}</Text>
             {filter === 'all'
               ? <AppButton label="Tạo phòng" onPress={() => onNavigate('/room/create')} colors={colors} />
               : <AppButton label="Xem tất cả" variant="text" onPress={() => setFilter('all')} colors={colors} />}

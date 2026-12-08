@@ -278,7 +278,7 @@ export async function mockGetHistoryConsent(ctx: MockStateContext): Promise<Read
   if (fail) return { ok: false, error: { messageKey: fail } };
   return {
     ok: true,
-    data: { ...(ctx.historyConsents.get(ctx.currentUser.id) ?? { personal: false, group: false }) },
+    data: { ...(ctx.historyConsents.get(ctx.currentUser.id) ?? { personal: true, group: false }) },
   };
 }
 
@@ -300,7 +300,7 @@ export async function mockUpdateHistoryConsent(
   if (conflictError) return conflictError;
 
   const response: WriteResult<void> = { ok: true, requestId, data: undefined };
-  const current = ctx.historyConsents.get(ctx.currentUser.id) ?? { personal: false, group: false };
+  const current = ctx.historyConsents.get(ctx.currentUser.id) ?? { personal: true, group: false };
   ctx.historyConsents.set(ctx.currentUser.id, { ...current, [req.scope]: req.consent });
   ctx.recordIdempotency('updateHistoryConsent', requestId, signature, response);
   return response;
