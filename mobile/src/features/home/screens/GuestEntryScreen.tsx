@@ -153,8 +153,7 @@ export function GuestEntryScreen({ onContinue, onComplete, session, onSignIn, on
       onAction={guestHelp ? () => setReport(guestHelp) : undefined}
     /> : null;
   const retrying = !blocked && (uncertain || description?.action === 'retry');
-  const reportSheet = <ReportErrorSheet context={report} onClose={() => setReport(undefined)}
-    onRetry={blocked ? undefined : () => { if (step === 'name') void submit(); else setStep('name'); }} colors={colors} />;
+  const reportSheet = <ReportErrorSheet context={report} onClose={() => setReport(undefined)} colors={colors} />;
   const signIn = () => { if (onSignIn) onSignIn(); else setAccountPanel('Đăng nhập'); };
   const signUp = () => { if (onSignUp) onSignUp(); else setAccountPanel('Đăng ký'); };
   const accountDialog = <SheetDialog visible={!!accountPanel} title={accountPanel ?? 'Tài khoản'} onClose={() => setAccountPanel(undefined)} colors={colors}>

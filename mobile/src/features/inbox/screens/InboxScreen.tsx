@@ -359,7 +359,7 @@ export function InboxScreen({ repository, displayName, onNavigate, onHome, onAut
         {group.items.map((item, index) => renderInboxItem(item, index === group.items.length - 1))}
       </View>) : null}
       {!loading && !error && cursor ? <AppButton label="Tải thông báo cũ hơn" variant="text" onPress={() => { void load(true); }} disabled={loadingMore || busy} loading={loadingMore} colors={colors} /> : null}
-      {displayedMessage ? <ToastNotice title="Chưa thực hiện được" message={displayedMessage} tone="error" /> : null}
+      {displayedMessage ? <ToastNotice title={displayedMessage} tone="error" /> : null}
       {openEventId && notificationRetry ? <AppButton label="Thử lại tải thông báo" variant="text" onPress={() => setNotificationRetryRevision(value => value + 1)} disabled={notificationLoading || busy} loading={notificationLoading} colors={colors} /> : null}
     </ApiFeatureFrame>
   );

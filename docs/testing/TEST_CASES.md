@@ -168,7 +168,7 @@ Tổng cộng 189 test case, 15 module.
 - **Yêu cầu:** REQ-AUTH-08 · **Ưu tiên:** P0 · **Loại:** functional · **Tầng:** e2e · **Môi trường:** avd, android, ios
 - **Tiền điều kiện:** Đã đăng nhập, có dữ liệu cá nhân và không ở trong phòng đang chơi.
 - **Các bước:**
-  1. Vào Hồ sơ, chọn Xóa tài khoản.
+  1. Vào Cá nhân, chạm thẻ tên để mở Sửa hồ sơ, chọn Xóa tài khoản (khách: chọn Xóa dữ liệu khách ở Cá nhân).
   2. Gõ chữ xác nhận (và nhập mật khẩu nếu là tài khoản email).
   3. Đăng nhập lại bằng thông tin cũ.
 - **Kết quả mong đợi:** Về màn chào, token cũ không còn đọc được dữ liệu, đăng nhập cũ thất bại; người khác không bị ảnh hưởng.
@@ -2077,7 +2077,7 @@ Tổng cộng 189 test case, 15 module.
 - **Yêu cầu:** REQ-AUTH-08 · **Ưu tiên:** P0 · **Loại:** functional · **Tầng:** e2e · **Môi trường:** ios
 - **Tiền điều kiện:** iPhone đã đăng nhập.
 - **Các bước:**
-  1. Vào Hồ sơ, Xóa tài khoản, xác nhận.
+  1. Vào Cá nhân, chạm thẻ tên để mở Sửa hồ sơ, Xóa tài khoản, xác nhận.
 - **Kết quả mong đợi:** Về màn chào, dữ liệu bị xóa theo yêu cầu của App Store.
 - **Tự động hóa:** chưa có
 

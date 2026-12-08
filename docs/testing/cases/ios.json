@@ -145,7 +145,7 @@
    "level": "e2e",
    "preconditions": "iPhone đã đăng nhập.",
    "steps": [
-    "Vào Hồ sơ, Xóa tài khoản, xác nhận."
+    "Vào Cá nhân, chạm thẻ tên để mở Sửa hồ sơ, Xóa tài khoản, xác nhận."
    ],
    "expected": "Về màn chào, dữ liệu bị xóa theo yêu cầu của App Store.",
    "automation": [

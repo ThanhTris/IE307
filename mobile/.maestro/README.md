@@ -28,7 +28,7 @@ Tất cả selector đều dùng `id:` (`testID`) ổn định — không phụ 
 | `guest_create_room.yaml` | Vào bằng khách → bỏ qua màn quyền (nếu hiện) → Trang chủ → Tạo phòng → Khẩu vị → Phòng chờ (`lobby-room-code`) | Tự tạo khách mới mỗi lần chạy |
 | `vote_and_result.yaml` | Tham gia phòng do người chơi thứ 2 tạo bằng `scripts/e2e/two_client_flow.mjs` (truyền `ROOM_CODE`) → Khẩu vị → Vòng 1 → (Vòng 2 nếu chưa chốt) → Màn Kết quả (`dish-result-screen`) | Phối hợp 2 client trên cùng backend |
 | `permissions_denied.yaml` | Vào bằng khách với mọi quyền bị từ chối (`permissions: { all: deny }`) → bỏ qua màn quyền → mở Quét QR khi camera bị từ chối → quay lại nhập mã bằng tay → app vẫn dùng bình thường | Không crash, có đường quay lại |
-| `delete_account.yaml` | Vào bằng khách → Cá nhân (`nav-tab-profile`) → Xóa tài khoản → nhập `XÓA` → xác nhận → quay lại màn Chào mừng (`welcome-screen`) | Tự dọn sạch tài khoản thử sau khi chạy |
+| `delete_account.yaml` | Vào bằng khách → Cá nhân (`nav-tab-profile`) → Xóa dữ liệu khách (`profile-delete-account-btn`) → nhập `XÓA` → xác nhận → quay lại màn Chào mừng (`welcome-screen`) | Tự dọn sạch tài khoản thử sau khi chạy |
 
 ## 4. Cách chạy từng luồng
 

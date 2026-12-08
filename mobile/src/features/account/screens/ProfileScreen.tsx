@@ -4,7 +4,7 @@ import { Text } from '../../../shared/ui/forms/ScaledText';
 import type { ReadResult, SessionUser } from '../../../data/api/contracts';
 import type { AccountService } from '../../../data/auth';
 import type { AccountProfile } from '../../../data/auth/types';
-import { ApiFeatureFrame, AppButton, AppHeader, AppIcon, SheetDialog } from '../../../shared/ui';
+import { ApiFeatureFrame, AppButton, AppIcon, SheetDialog } from '../../../shared/ui';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { radii, spacing, typography } from '../../../shared/theme/tokens';
 import { useAccountAction } from '../hooks/useAccountAction';
@@ -12,6 +12,7 @@ import { accountErrorMessage } from '../services/accountMessages';
 import type { PersonalHistorySettings } from '../services/profileHistorySettings';
 import { ProfileSettings } from '../components/ProfileSettings';
 import { ProfileLegalLinks } from '../components/ProfileLegalLinks';
+import { SettingsGroup, SettingsRow } from '../components/SettingsGroup';
 
 type Props = {
   user: SessionUser;
@@ -38,64 +39,50 @@ export function ProfileScreen({ user, account, historySettings, canDeleteAccount
     return () => { active = false; };
   }, [guest, account, profileRequest, user.id]);
 
-  const header = <AppHeader onPressBrand={onHome} onInbox={() => onNavigate('/inbox')} showInbox={!guest} showFriends={false} showProfile={false}
-    allowTitleWrap hideDivider colors={{ ...colors, surface: colors.background }} />;
-  const accountTitle = <Text accessibilityRole="header" style={[typography.titleMedium, { color: colors.text }]}>Tài khoản</Text>;
-  const rowGroupStyle = [styles.rows, { backgroundColor: colors.surface, borderColor: colors.line }];
-  const rowDivider = { borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line };
-  // A named row: the chevron is decoration, so TalkBack reads only the label.
-  const row = (label: string, onPress: () => void, divided?: boolean) => (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={[styles.row, divided && rowDivider]}>
-      <Text style={[typography.bodyBold, styles.rowLabel, { color: colors.text }]}>{label}</Text>
-      <AppIcon name="next" size={20} color={colors.muted} />
-    </Pressable>
-  );
+  const email = !guest && profile?.ok ? profile.data.email : undefined;
+  const secondLine = guest ? 'Khách' : email ?? (account && !profile ? 'Đang tải email…' : undefined);
+  const avatar = <View style={[styles.avatar, { backgroundColor: colors.surface, borderColor: colors.line }]}
+    accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <Text style={[typography.titleMedium, { color: colors.text }]}>{user.displayName.trim().slice(0, 1).toUpperCase()}</Text>
+  </View>;
+  const identity = <View style={styles.identity}>
+    <Text accessibilityRole={guest ? 'header' : undefined} style={[typography.titleMedium, { color: colors.text }]}>{user.displayName}</Text>
+    {secondLine ? <Text style={[typography.caption, { color: colors.muted }]}>{secondLine}</Text> : null}
+  </View>;
 
-  return <ApiFeatureFrame active="profile" title="Cá nhân" onNavigate={onNavigate} onHome={onHome} topBar={header}>
-    <Text accessibilityRole="header" style={[typography.titleLarge, { color: colors.text }]}>{guest ? 'Khách' : 'Cá nhân'}</Text>
-    <View style={[styles.card, { backgroundColor: colors.warm }]}>
-      <View style={[styles.avatar, { backgroundColor: colors.surface, borderColor: colors.line }]}
-        accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <Text style={[typography.titleLarge, { color: colors.text }]}>{user.displayName.trim().slice(0, 1).toUpperCase()}</Text>
+  // No brand bar or page title: the card with the person's name is the top of this screen.
+  return <ApiFeatureFrame active="profile" title="Cá nhân" onNavigate={onNavigate} onHome={onHome}>
+    {guest ? <View style={[styles.card, { backgroundColor: colors.warm }]}>
+      <View style={styles.who}>{avatar}{identity}</View>
+      <Text style={[typography.body, { color: colors.text }]}>Liên kết email để giữ dữ liệu</Text>
+      <View style={styles.guestActions}>
+        <AppButton label="Liên kết email" onPress={() => onNavigate('/account/link')} colors={colors} style={styles.guestAction} />
+        <AppButton label="Đăng nhập" variant="secondary" onPress={() => onNavigate('/account/sign-in')} colors={colors} style={styles.guestAction} />
       </View>
-      <Text accessibilityRole="header" style={[typography.titleMedium, styles.center, { color: colors.text }]}>
-        {user.displayName}
-      </Text>
-      {!guest && account && !profile ? <Text accessibilityLiveRegion="polite" style={[typography.caption, { color: colors.muted }]}>Đang tải email…</Text> : null}
-      {!guest && profile?.ok ? <Text style={[typography.body, styles.center, { color: colors.muted }]}>{profile.data.email}</Text> : null}
-      {!guest && profile?.ok === false ? <>
-        <Text style={[typography.caption, styles.center, { color: colors.muted }]}>{accountErrorMessage(profile.error)}</Text>
-        <AppButton label="Tải lại email" variant="text" colors={colors} onPress={() => {
-          setProfile(undefined);
-          setProfileRequest(value => value + 1);
-        }} />
-      </> : null}
-    </View>
-    {guest ? <>
-      <Text style={[typography.body, styles.center, { color: colors.muted }]}>Giữ bạn bè và lịch sử khi đổi máy.</Text>
-      <AppButton label="Đăng nhập" onPress={() => onNavigate('/account/sign-in')} colors={colors} />
-      <AppButton label="Liên kết email" variant="text" onPress={() => onNavigate('/account/link')} colors={colors} />
-      <Text style={[typography.caption, { color: colors.muted }]}>Bạn vẫn có thể tạo hoặc tham gia phòng với tư cách khách.</Text>
-      <ProfileSettings onTutorial={() => onNavigate('/tutorial')} />
-    </> : <>
-      {accountTitle}
-      <View style={rowGroupStyle}>
-        {row('Sửa hồ sơ', () => onNavigate('/account/edit-profile'), true)}
-        {row('Đổi mật khẩu', () => onNavigate('/account/change-password'))}
-      </View>
-      {historySettings
-        ? <ProfileSettings history={historySettings} onTutorial={() => onNavigate('/tutorial')} />
-        : <ProfileSettings onTutorial={() => onNavigate('/tutorial')} />}
-    </>}
-    <ProfileLegalLinks />
-    {!guest ? <View style={rowGroupStyle}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Đăng xuất" onPress={() => setConfirmLogout(true)} style={styles.row}>
-        <AppIcon name="logout" size={20} color={colors.text} />
-        <Text style={[typography.bodyBold, styles.rowLabel, { color: colors.text }]}>Đăng xuất</Text>
-      </Pressable>
+    </View> : <Pressable accessibilityRole="button" accessibilityLabel="Sửa hồ sơ"
+      accessibilityHint={[user.displayName, email].filter(Boolean).join(', ')} onPress={() => onNavigate('/account/edit-profile')}
+      style={({ pressed }) => [styles.card, styles.who, { backgroundColor: colors.warm, opacity: pressed ? 0.8 : 1 }]}>
+      {avatar}{identity}
+      <AppIcon name="next" size={20} color={colors.muted} />
+    </Pressable>}
+    {!guest && profile?.ok === false ? <View>
+      <Text style={[typography.caption, styles.center, { color: colors.muted }]}>{accountErrorMessage(profile.error)}</Text>
+      <AppButton label="Tải lại email" variant="text" colors={colors} onPress={() => {
+        setProfile(undefined);
+        setProfileRequest(value => value + 1);
+      }} />
     </View> : null}
-    {/* Deleting the account is rare and cannot be undone: last on the screen, plain red words. */}
-    {canDeleteAccount ? <AppButton testID="profile-delete-account-btn" label="Xóa tài khoản" variant="dangerText" onPress={() => onNavigate('/account/delete-account')} colors={colors} /> : null}
+    <ProfileSettings
+      guest={guest}
+      history={historySettings}
+      onChangePassword={guest ? undefined : () => onNavigate('/account/change-password')}
+      onDeleteGuest={guest && canDeleteAccount ? () => onNavigate('/account/delete-account') : undefined}
+      onTutorial={() => onNavigate('/tutorial')}
+    />
+    <ProfileLegalLinks />
+    {!guest ? <SettingsGroup>
+      <SettingsRow icon="logout" label="Đăng xuất" danger onPress={() => setConfirmLogout(true)} />
+    </SettingsGroup> : null}
     <SheetDialog visible={confirmLogout} title="Đăng xuất?" showClose={false}
       onClose={() => { if (!pending) setConfirmLogout(false); }} colors={colors}>
       <Text style={[typography.body, { color: colors.text }]}>Bạn có thể tiếp tục sử dụng ứng dụng với tài khoản khách</Text>
@@ -111,10 +98,11 @@ export function ProfileScreen({ user, account, historySettings, canDeleteAccount
 }
 
 const styles = StyleSheet.create({
-  card: { alignItems: 'center', borderRadius: radii.xl, paddingVertical: 28, paddingHorizontal: spacing.xl, gap: spacing.md },
-  avatar: { width: 80, height: 80, borderRadius: 40, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  card: { borderRadius: radii.xl, padding: spacing.lg, gap: spacing.md },
+  who: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  avatar: { width: 56, height: 56, borderRadius: 28, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  identity: { flex: 1, gap: 2 },
   center: { textAlign: 'center' },
-  rows: { borderRadius: radii.lg, borderWidth: 1 },
-  row: { minHeight: 56, paddingVertical: spacing.md, paddingHorizontal: spacing.lg, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  rowLabel: { flex: 1 },
+  guestActions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
+  guestAction: { flexGrow: 1, flexBasis: 130 },
 });

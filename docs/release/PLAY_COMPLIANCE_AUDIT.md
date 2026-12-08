@@ -25,7 +25,7 @@ Tài liệu này không phải nghiệm thu của task nào và không thay form
 | `allowBackup=true`, DB outbox cục bộ có nháp phiếu | `allowBackup: false` |
 | Foreground service vị trí | Tắt rõ trong plugin expo-location |
 | Câu "Tọa độ không gửi lên máy chủ" chưa đủ, vì tọa độ gửi tới Google Places | Ghi rõ tọa độ chỉ gửi tới Google, không lưu trên máy chủ của nhóm |
-| Chưa có cách báo cáo người dùng khác | Màn Bạn bè thêm liên kết tới trang Hỗ trợ |
+| Chưa có cách báo cáo người dùng khác | Màn Bạn bè thêm liên kết tới trang Hỗ trợ. Từ 09/12/2026 thay bằng **Cá nhân → Trợ giúp & báo lỗi → Báo lỗi → Báo cáo người dùng** (gửi trong app hoặc email), trang Hỗ trợ ghi cùng đường này |
 
 ## Kiểm manifest đã gộp của bản release
 

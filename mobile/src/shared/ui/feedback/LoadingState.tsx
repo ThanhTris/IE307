@@ -22,6 +22,6 @@ export function LoadingState({ label = 'Đang tải', rows = 3, colors }: Compon
 
 const styles = StyleSheet.create({
   list: { gap: spacing.sm },
-  row: { minHeight: 72, borderWidth: 1, borderRadius: radii.lg, padding: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  row: { minHeight: 72, borderWidth: 1, borderRadius: radii.lg, paddingHorizontal: spacing.lg, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   copy: { flex: 1, gap: spacing.sm },
 });

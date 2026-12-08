@@ -249,7 +249,7 @@ const styles = StyleSheet.create({
   smallChipText: { fontSize: 11, fontWeight: '700' },
   ackBox: { gap: 12 },
   waitingContainer: { gap: 10 },
-  waitingRuleCard: { padding: 12, borderRadius: 12, borderWidth: 1, gap: 4 },
+  waitingRuleCard: { paddingHorizontal: 16, paddingVertical: 14, borderRadius: 12, borderWidth: 1, gap: 4 },
   waitingRuleText: { fontSize: 12, fontWeight: '700' },
   waitingRuleSubtext: { fontSize: 11, lineHeight: 16 },
   roundTwoBox: { gap: 12 },

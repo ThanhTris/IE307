@@ -33,7 +33,7 @@ export function ContinueSessionScreen({ repository, receipt, lookup, userId, ena
     <Text accessibilityRole="header" style={[styles.title, { color: colors.text }, textStyle(700)]}>{room.active ? 'Bạn có phiên đang diễn ra' : 'Kiểm tra phiên của bạn'}</Text>
     {!receipt && !lookup?.error && !lookup?.loading && !isInitializing && enabled && userId ? <StatusNotice title="Không có phòng để tiếp tục" message="Về trang chủ để tạo hoặc tham gia phòng." colors={colors} /> : null}
     {isInitializing ? <StatusNotice title="Đang khôi phục phiên…" colors={colors} /> : null}
-    {!isInitializing && (!enabled || !userId) ? <StatusNotice title="Cần khôi phục danh tính" message="Về trang chủ và khôi phục phiên trước khi tìm phòng." colors={colors} /> : null}
+    {!isInitializing && (!enabled || !userId) ? <StatusNotice title="Cần khôi phục danh tính" message="Về trang chủ để tiếp tục." colors={colors} /> : null}
     {lookup?.loading || room.loading ? <StatusNotice title="Đang kiểm tra phòng…" colors={colors} /> : null}
     {lookup?.error ? <StatusNotice title="Chưa kiểm tra được phòng" message={lookup.error === 'CONTRACT_MISMATCH' ? activeRoomBackendCopy : describeError({ messageKey: lookup.error }).message} actionLabel="Kiểm tra lại phòng" onAction={lookup.retry} tone="error" colors={colors} /> : null}
     {room.error ? <StatusNotice title={room.unavailable ? 'Không thể tiếp tục phòng này' : 'Chưa kiểm tra được phòng'} message={describeError({ messageKey: room.error }).message} actionLabel={room.unavailable ? undefined : 'Kiểm tra lại phòng'} onAction={room.unavailable ? undefined : room.retry} tone={room.unavailable ? undefined : 'error'} colors={colors} /> : null}

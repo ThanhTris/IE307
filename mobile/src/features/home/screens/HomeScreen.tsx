@@ -229,11 +229,10 @@ export function HomeScreen({ repository, liveSession, activeRoom, onReturnToRoom
       {sessionLoading ? <StatusNotice title="Đang khôi phục phiên…" colors={colors} /> : null}
     </ScrollView>
     <AppBottomNavigation items={bottomTabs} activeId="home" bottomInset={insets.bottom} allowLabelWrap labelTextStyle={textStyle(500)} colors={colors} />
-    <SheetDialog visible={!!guestDestination} title={guestDestination === 'join' ? 'Bắt đầu phiên để vào phòng' : 'Bắt đầu phiên khách'} onClose={closeGuestSheet} colors={colors}>
-      <Text style={[homeStyles.dialogBody, { color: colors.text }, textStyle(500)]}>Nhập tên hiển thị để bắt đầu phiên khách trên thiết bị này.</Text>
-      <FormField label="Tên khách" value={guestName} onChangeText={value => { setGuestName(value); setGuestError(''); }} editable={!guestBusy} placeholder="Mọi người gọi bạn là…" helperText="Tên hiển thị · 1–24 ký tự" colors={colors} />
+    <SheetDialog visible={!!guestDestination} title={guestDestination === 'join' ? 'Đặt tên để vào phòng' : 'Đặt tên để tạo phòng'} onClose={closeGuestSheet} colors={colors}>
+      <FormField label="Tên khách" value={guestName} onChangeText={value => { setGuestName(value); setGuestError(''); }} editable={!guestBusy} placeholder="Mọi người gọi bạn là…" helperText="1–24 ký tự" colors={colors} />
       {guestError ? <ToastNotice title={guestError} tone="error" /> : null}
-      <AppButton label={guestDestination === 'join' ? 'Tạo phiên rồi nhập mã' : 'Tạo phiên rồi tạo phòng'} onPress={() => { void startGuest(); }} loading={guestBusy} colors={colors} />
+      <AppButton label={guestDestination === 'join' ? 'Tiếp tục vào phòng' : 'Tiếp tục tạo phòng'} onPress={() => { void startGuest(); }} loading={guestBusy} colors={colors} />
       {(liveSession.issue === 'signup-uncertain' || liveSession.issue === 'storage-unavailable' || liveSession.issue === 'unknown-error' || liveSession.status === 'blocked')
         ? <AppButton label="Bắt đầu lại" variant="danger" disabled={guestBusy} onPress={() => { void liveSession.logout(); setGuestError(''); }} colors={colors} />
         : null}
@@ -256,8 +255,9 @@ const homeStyles = StyleSheet.create({
   actions: { flexDirection: 'row', gap: spacing.lg, alignItems: 'stretch' },
   actionTile: { flex: 1, minWidth: 0, aspectRatio: 1, minHeight: 0, maxHeight: 200, borderRadius: radii.xl, padding: spacing.md },
   scaledTile: { aspectRatio: undefined, minHeight: 174 },
-  quickCard: { borderWidth: 1.5, borderRadius: radii.xl, padding: spacing.lg, gap: spacing.lg },
-  quickHeading: { minHeight: 48, marginVertical: -15, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.xs },
+  // The 48dp heading already gives air above the title, so the top padding is smaller than the bottom one.
+  quickCard: { borderWidth: 1.5, borderRadius: radii.xl, paddingHorizontal: spacing.xl, paddingTop: spacing.sm, paddingBottom: spacing.xl, gap: spacing.sm },
+  quickHeading: { minHeight: 48, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.xs },
   quickTitle: { flex: 1, fontSize: 12, lineHeight: 18, fontWeight: '700' },
   allFriends: { minHeight: 48, justifyContent: 'center', paddingHorizontal: spacing.xs },
   allFriendsText: { fontSize: 12, lineHeight: 18 },

@@ -13,7 +13,7 @@ import { AppIcon } from '../icons/AppIcon';
 import type { ComponentThemeProps } from '../types';
 
 export type FormFieldProps = ComponentThemeProps &
-  Pick<TextInputProps, 'autoCapitalize' | 'autoComplete' | 'autoCorrect' | 'editable' | 'keyboardType' | 'maxLength' | 'secureTextEntry' | 'testID'> & {
+  Pick<TextInputProps, 'autoCapitalize' | 'autoComplete' | 'autoCorrect' | 'editable' | 'keyboardType' | 'maxLength' | 'multiline' | 'secureTextEntry' | 'testID'> & {
     label: string;
     value: string;
     onChangeText: (value: string) => void;
@@ -59,6 +59,7 @@ export function FormField({
             borderWidth: error ? 1.5 : 1,
             color: colors?.text,
           },
+          inputProps.multiline ? styles.multiline : undefined,
           inputStyle,
           trailingAction ? styles.actionInset : undefined,
         ]}
@@ -83,6 +84,7 @@ const styles = StyleSheet.create({
   field: { gap: spacing.xs },
   fieldLabel: { ...typography.bodyBold },
   input: { minHeight: 48, borderRadius: radii.md, borderWidth: 1, paddingHorizontal: spacing.md, ...typography.body },
+  multiline: { minHeight: 120, paddingVertical: spacing.md, textAlignVertical: 'top' },
   withAction: { justifyContent: 'center' },
   actionInset: { paddingRight: 52 },
   action: { position: 'absolute', right: 2 },

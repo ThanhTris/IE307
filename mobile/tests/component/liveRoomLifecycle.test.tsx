@@ -186,7 +186,7 @@ describe('GM-25 Review Feedback Regression Suite', () => {
     await user.press(screen.getByRole('button', { name: 'Tạo phòng' }));
     expect(fixture.auth.createGuest).not.toHaveBeenCalled();
     await user.type(screen.getByLabelText('Tên khách'), 'Trang');
-    await user.press(screen.getByRole('button', { name: 'Tạo phiên rồi tạo phòng' }));
+    await user.press(screen.getByRole('button', { name: 'Tiếp tục tạo phòng' }));
 
     expect(await screen.findByRole('button', { name: 'Tiếp tục thiết lập' })).toBeOnTheScreen();
     expect(screen.getByText('Chủ phòng: Trang')).toBeOnTheScreen();
@@ -220,7 +220,7 @@ describe('GM-25 Review Feedback Regression Suite', () => {
     await user.press(screen.getByRole('button', { name: 'Tham gia phòng' }));
     await user.type(screen.getByLabelText('Tên khách'), 'Hà');
     expect(fixture.auth.createGuest).not.toHaveBeenCalled();
-    await user.press(screen.getByRole('button', { name: 'Tạo phiên rồi nhập mã' }));
+    await user.press(screen.getByRole('button', { name: 'Tiếp tục vào phòng' }));
 
     // The prefilled valid code is checked automatically, so the confirmation appears without a continue tap.
     expect(await screen.findByRole('button', { name: 'Xác nhận vào phòng' })).toBeOnTheScreen();
@@ -243,7 +243,7 @@ describe('GM-25 Review Feedback Regression Suite', () => {
 
     await user.press(screen.getByRole('button', { name: 'Tạo phòng' }));
     await user.type(screen.getByLabelText('Tên khách'), 'Trang');
-    await user.press(screen.getByRole('button', { name: 'Tạo phiên rồi tạo phòng' }));
+    await user.press(screen.getByRole('button', { name: 'Tiếp tục tạo phòng' }));
 
     expect(await screen.findByText('Chưa xác nhận được lần tạo trước')).toBeOnTheScreen();
     expect(fixture.auth.createGuest).toHaveBeenCalledTimes(1);
@@ -252,7 +252,7 @@ describe('GM-25 Review Feedback Regression Suite', () => {
 
     await user.press(screen.getAllByRole('button', { name: 'Bắt đầu lại' })[0]!);
     await waitFor(() => expect(repository.getSessionSnapshot()).toMatchObject({ status: 'empty', issue: 'no-session' }));
-    await user.press(screen.getByRole('button', { name: 'Tạo phiên rồi tạo phòng' }));
+    await user.press(screen.getByRole('button', { name: 'Tiếp tục tạo phòng' }));
     expect(await screen.findByRole('button', { name: 'Tiếp tục thiết lập' })).toBeOnTheScreen();
     expect(fixture.auth.createGuest).toHaveBeenCalledTimes(2);
   });

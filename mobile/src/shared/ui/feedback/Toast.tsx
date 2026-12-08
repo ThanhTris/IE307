@@ -182,7 +182,7 @@ function ToastCard({ item, onDone }: { item: ToastItem; onDone: (id: number) => 
       </View>
       <View style={styles.texts}>
         <View style={styles.header}>
-          <Text style={[styles.title, styles.headerTitle, { color: palette.text, marginTop: titleOffset }]}>{item.title}</Text>
+          <Text style={[styles.title, !item.message && styles.titleOnly, styles.headerTitle, { color: palette.text, marginTop: titleOffset }]}>{item.title}</Text>
           <Pressable accessibilityRole="button" accessibilityLabel="Đóng thông báo" hitSlop={8}
             onPress={event => { event.stopPropagation?.(); hide(); }}
             style={({ pressed }) => [styles.closeBtn, { marginTop: sideOffset, opacity: pressed ? 0.6 : 0.8 }]}>
@@ -237,7 +237,7 @@ export function ToastNotice({ title, message, tone, duration, actionLabel, actio
         <AppIcon name={resolvedTone} size={18} color={palette.accent} />
       </View>
       <View style={styles.texts}>
-        <Text style={[styles.title, { color: palette.text }]}>{title}</Text>
+        <Text style={[styles.title, !message && styles.titleOnly, { color: palette.text }]}>{title}</Text>
         {message ? <Text style={[styles.body, { color: dark ? '#CBD5E1' : '#4B5563' }]}>{message}</Text> : null}
         {actionLabel && onAction ? (
           <Pressable accessibilityRole="button" accessibilityLabel={actionAccessibilityLabel ?? actionLabel}
@@ -266,6 +266,8 @@ const styles = StyleSheet.create({
   cardAction: { alignSelf: 'flex-start', marginTop: spacing.sm, minHeight: 36, paddingHorizontal: spacing.lg, paddingVertical: 6, borderRadius: radii.pill, borderWidth: 1, justifyContent: 'center' },
   cardActionText: { ...typography.caption, fontSize: 13, lineHeight: 19, fontFamily: 'InterSemiBold' },
   title: { ...typography.bodyBold },
+  // A one-line result is a sentence, not a heading.
+  titleOnly: { fontFamily: 'InterMedium' },
   message: { ...typography.caption, lineHeight: 18 },
   actionChip: { paddingHorizontal: spacing.md, minHeight: 32, borderRadius: radii.pill, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   actionText: { ...typography.caption, fontFamily: 'InterSemiBold' },

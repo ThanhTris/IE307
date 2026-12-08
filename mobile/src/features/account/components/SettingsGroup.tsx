@@ -1,0 +1,66 @@
+import { Children, type ReactNode } from 'react';
+import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Text } from '../../../shared/ui/forms/ScaledText';
+import { AppIcon, type AppIconName } from '../../../shared/ui';
+import { useShellTheme } from '../../../shared/lib/useShellTheme';
+import { radii, spacing, typography } from '../../../shared/theme/tokens';
+
+/** A titled card of settings rows with a thin line between them. */
+export function SettingsGroup({ title, children }: { title?: string; children: ReactNode }) {
+  const { colors } = useShellTheme();
+  const rows = Children.toArray(children);
+  if (!rows.length) return null;
+  return <View style={styles.section}>
+    {title ? <Text accessibilityRole="header" style={[typography.titleMedium, { color: colors.text }]}>{title}</Text> : null}
+    <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+      {rows.map((child, index) => <View key={index} style={index > 0 && [styles.divided, { borderColor: colors.line }]}>{child}</View>)}
+    </View>
+  </View>;
+}
+
+type RowProps = {
+  icon: AppIconName;
+  label: string;
+  value?: string;
+  /** Short second line, only when the row has a consequence the person must know. */
+  note?: string;
+  onPress?: () => void;
+  disabled?: boolean;
+  danger?: boolean;
+  /** Replaces the chevron, e.g. with a switch. */
+  control?: ReactNode;
+  role?: 'button' | 'link';
+  hint?: string;
+  testID?: string;
+};
+
+export function SettingsRow({ icon, label, value, note, onPress, disabled, danger, control, role = 'button', hint, testID }: RowProps) {
+  const { colors } = useShellTheme();
+  const { width, fontScale } = useWindowDimensions();
+  const stackValue = width <= 360 || fontScale >= 1.5;
+  const color = danger ? colors.danger : colors.text;
+  const below = note ?? (stackValue ? value : undefined);
+  const content = <>
+    <AppIcon name={icon} size={20} color={danger ? colors.danger : colors.muted} />
+    <View style={styles.label}>
+      <Text style={[typography.body, { color }]}>{label}</Text>
+      {below ? <Text style={[typography.caption, { color: colors.muted }]}>{below}</Text> : null}
+    </View>
+    {value && !stackValue ? <Text style={[typography.caption, { color: colors.muted }]}>{value}</Text> : null}
+    {control ?? (danger ? null : <AppIcon name={role === 'link' ? 'external' : 'next'} size={18} color={colors.muted} />)}
+  </>;
+  if (control) return <View testID={testID} style={styles.row}>{content}</View>;
+  return <Pressable testID={testID} accessibilityRole={role} accessibilityLabel={label} accessibilityHint={hint ?? value}
+    accessibilityState={{ disabled: Boolean(disabled) }} disabled={disabled} onPress={onPress}
+    style={({ pressed }) => [styles.row, { opacity: pressed ? 0.7 : 1 }]}>
+    {content}
+  </Pressable>;
+}
+
+const styles = StyleSheet.create({
+  section: { gap: spacing.sm },
+  card: { borderRadius: radii.lg, borderWidth: 1 },
+  divided: { borderTopWidth: StyleSheet.hairlineWidth },
+  row: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, paddingVertical: 14 },
+  label: { flex: 1, gap: 2 },
+});

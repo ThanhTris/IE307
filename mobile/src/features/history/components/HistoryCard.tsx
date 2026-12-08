@@ -41,7 +41,7 @@ export const HistoryCard = memo(function HistoryCard({ title, meta, decided, ima
 });
 
 const styles = StyleSheet.create({
-  card: { borderWidth: 1, borderRadius: 16, padding: 15, gap: 10 },
+  card: { borderWidth: 1, borderRadius: 16, padding: 16, gap: 10 },
   main: { minHeight: 68, flexDirection: 'row', alignItems: 'center', gap: 16 },
   icon: { width: 68, height: 68, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   copy: { flex: 1, minWidth: 0, gap: 4 },

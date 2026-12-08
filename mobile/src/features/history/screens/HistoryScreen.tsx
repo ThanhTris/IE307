@@ -267,7 +267,7 @@ export function HistoryScreen({ repository, onNavigate, onHome, onAuthExpired }:
           })}</View>)}
         </View> : null}
 
-        {message ? <ToastNotice title={message.tone === 'success' ? 'Đã xóa' : 'Chưa xóa được'} message={message.text} tone={message.tone} /> : null}
+        {message ? <ToastNotice title={message.text} tone={message.tone} /> : null}
       </View>
 
       <SheetDialog visible={action !== null} title="Xóa mục lịch sử?" onClose={closeConfirm} colors={colors}>
@@ -310,7 +310,7 @@ function SavedHistoryDetail({ item, largeText, colors, onCreateNew, onDelete, bu
     <Text style={[styles.detailTitle, largeText && styles.detailTitleLarge, { color: colors.text }]}>{winner ?? 'Chưa có món được chọn'}</Text>
     <View style={[styles.detailWinner, { backgroundColor: colors.warm }]}>
       <ResultDishArtwork uri={winnerArtwork} label={winner ?? 'Chưa có món được chọn'} winner={decided} size={168} colors={colors} />
-      {!scored && decided ? <Text style={[styles.caption, { color: colors.muted }]}>Phiên bản kết quả cũ không lưu điểm hoặc bảng xếp hạng.</Text> : null}
+      {!scored && decided ? <Text style={[styles.caption, { color: colors.muted }]}>Bữa cũ này không lưu bảng xếp hạng.</Text> : null}
     </View>
 
     <Text accessibilityRole="header" style={[styles.detailSectionTitle, { color: colors.text }]}>Xếp hạng của nhóm</Text>
@@ -413,13 +413,13 @@ const styles = StyleSheet.create({
   detailTitleLarge: { fontSize: 32, lineHeight: 40 },
   detailWinner: { borderRadius: 18, paddingVertical: 20, paddingHorizontal: 16, gap: 12, alignItems: 'center' },
   detailSectionTitle: { fontFamily: 'InterBold', fontSize: 18, lineHeight: 26, marginTop: 4 },
-  detailRanking: { borderWidth: 1, borderRadius: 18, paddingHorizontal: 14 },
+  detailRanking: { borderWidth: 1, borderRadius: 18, paddingHorizontal: 16 },
   detailRankRow: { minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: 12 },
   rankBadge: { width: 34, height: 34, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
   rankBadgeText: { fontFamily: 'InterBold', fontSize: 18, lineHeight: 24 },
   detailRankDish: { flex: 1, minWidth: 0, fontFamily: 'InterSemiBold', fontSize: 14, lineHeight: 20 },
   detailRankScore: { fontFamily: 'InterSemiBold', fontSize: 14, lineHeight: 20 },
-  participantCard: { borderWidth: 1, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 12, gap: 10 },
+  participantCard: { borderWidth: 1, borderRadius: 16, paddingHorizontal: 16, paddingVertical: 14, gap: 10 },
   infoRow: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 10, paddingBottom: 10 },
   infoIcon: { width: 28, height: 28, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   infoLabel: { fontFamily: 'InterRegular', fontSize: 13, lineHeight: 18 },

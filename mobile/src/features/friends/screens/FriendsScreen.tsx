@@ -26,8 +26,6 @@ type Props = {
   initialSearch?: string;
 };
 type PendingAction = { kind: 'unfriend'; friend: Friend } | null;
-// Published by GM-50 on GitHub Pages; it carries the support email used to report another user.
-const SUPPORT_URL = 'https://thanhtris.github.io/IE307/support/';
 const FRIEND_CODE = /^[A-HJ-NP-Z2-9]{10}$/;
 
 export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome, onAuthExpired, onBack, initialSearch = '' }: Props) {
@@ -310,10 +308,6 @@ export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome,
             </SwipeToDeleteRow>
           ))}
         </View> : null}
-        <Pressable accessibilityRole="link" accessibilityLabel="Báo cáo người dùng qua trang Hỗ trợ" style={styles.report}
-          onPress={() => { void Linking.openURL(SUPPORT_URL).catch(() => toast?.show({ title: 'Chưa mở được trang Hỗ trợ', message: SUPPORT_URL, tone: 'error' })); }}>
-          <Text style={[styles.reportText, { color: colors.muted }]}>Gặp người dùng quấy rối? Báo qua email hỗ trợ</Text>
-        </Pressable>
         {message ? <ToastNotice title={message} tone={messageTone} /> : null}
       </View>
 
@@ -389,8 +383,6 @@ const styles = StyleSheet.create({
   inviteActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8 },
   pill: { minHeight: 36, minWidth: 72, paddingHorizontal: 14, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   pillText: { fontFamily: 'InterSemiBold', fontSize: 13, lineHeight: 18 },
-  report: { minHeight: 48, alignItems: 'center', justifyContent: 'center' },
-  reportText: { fontFamily: 'InterRegular', fontSize: 13, lineHeight: 19, textAlign: 'center', textDecorationLine: 'underline' },
   iconAction: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   dialogText: { fontFamily: 'InterRegular', fontSize: 14, lineHeight: 20 },
   dialogActions: { flexDirection: 'row', gap: 12 },

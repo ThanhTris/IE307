@@ -1,4 +1,4 @@
-import { Bell, CheckCheck, CircleHelp, Heart, Undo2, Cake, CameraOff, Ellipsis, CalendarDays, Check, Citrus, CookingPot, Copy, Flame, Globe, Hand, Leaf, LogOut, Pencil, Trash2, UserPlus, Wheat, CircleCheck, CircleX, Info, TriangleAlert, ChevronDown, ChevronLeft, ChevronRight, Clock, Coins, Cookie, Hourglass, House, Infinity as InfinityIcon, LogIn, Minus, Moon, Package, Plus, QrCode, Search, Share2, Salad, Soup, Sun, User, Users, Utensils, UtensilsCrossed, Wallet, X, Zap, type LucideIcon } from 'lucide-react-native';
+import { BookOpen, ExternalLink, FileText, LifeBuoy, Lock, Palette, ShieldCheck, Type, Bell, CheckCheck, CircleHelp, Heart, Undo2, Cake, CameraOff, Ellipsis, CalendarDays, Check, Citrus, CookingPot, Copy, Flame, Globe, Hand, Leaf, LogOut, Pencil, Trash2, UserPlus, Wheat, CircleCheck, CircleX, Info, TriangleAlert, ChevronDown, ChevronLeft, ChevronRight, Clock, Coins, Cookie, Hourglass, House, Infinity as InfinityIcon, LogIn, Minus, Moon, Package, Plus, QrCode, Search, Share2, Salad, Soup, Sun, User, Users, Utensils, UtensilsCrossed, Wallet, X, Zap, type LucideIcon } from 'lucide-react-native';
 
 import { SunriseIcon } from './SunriseIcon';
 
@@ -58,6 +58,14 @@ const icons = {
   readAll: CheckCheck,
   help: CircleHelp,
   heart: Heart,
+  lock: Lock,
+  palette: Palette,
+  textSize: Type,
+  book: BookOpen,
+  lifebuoy: LifeBuoy,
+  shield: ShieldCheck,
+  file: FileText,
+  external: ExternalLink,
 } satisfies Record<string, LucideIcon>;
 
 export type AppIconName = keyof typeof icons;

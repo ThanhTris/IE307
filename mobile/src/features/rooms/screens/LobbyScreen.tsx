@@ -120,7 +120,7 @@ export function LobbyScreen({
         {room && loadState === 'ready' && !viewer ? (
           <StatusNotice
             title={currentUserId ? 'Bạn không thuộc phòng này' : 'Chưa xác định được danh tính phiên'}
-            message={currentUserId ? 'Phòng không xác nhận bạn là thành viên nên thông tin và thao tác đang bị khóa.' : 'Đang chờ khôi phục phiên. Thông tin và thao tác phòng đang bị khóa.'}
+            message={currentUserId ? 'Bạn không còn trong danh sách của phòng.' : 'Đang khôi phục phiên…'}
             tone="error"
             colors={colors}
           />
@@ -368,7 +368,7 @@ const styles = StyleSheet.create({
   cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   cardTitle: { fontSize: 17, lineHeight: 24 },
   mealGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  mealItem: { flexBasis: '47%', flexGrow: 1, borderWidth: 1, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, gap: 4 },
+  mealItem: { flexBasis: '47%', flexGrow: 1, borderWidth: 1, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 14, gap: 4 },
   mealCaptionRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   mealCopy: { flex: 1, minWidth: 0, gap: 2 },
   mealCaption: { fontSize: 12, lineHeight: 16 },
@@ -377,7 +377,7 @@ const styles = StyleSheet.create({
   anythingIcon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   inviteList: { maxHeight: 320 },
   inviteListContent: { gap: 8 },
-  inviteRow: { minHeight: 56, borderWidth: 1, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  inviteRow: { minHeight: 60, borderWidth: 1, borderRadius: 14, paddingHorizontal: 16, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 10 },
   inviteButton: { minHeight: 36, minWidth: 64, borderRadius: 18, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center' },
   inviteButtonText: { fontSize: 14, lineHeight: 20 },
   dialogActions: { flexDirection: 'row', gap: 10 },
@@ -390,7 +390,7 @@ const styles = StyleSheet.create({
   sectionTitle: { fontSize: 18, lineHeight: 26 },
   linkButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 },
   link: { fontSize: 14, lineHeight: 20 },
-  memberRow: { minHeight: 60, borderWidth: 1, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  memberRow: { minHeight: 64, borderWidth: 1, borderRadius: 14, paddingHorizontal: 16, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 12 },
   avatar: { width: 36, height: 36, borderRadius: 18, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   avatarText: { fontSize: 15, lineHeight: 20 },
   memberCopy: { flex: 1, gap: 2 },

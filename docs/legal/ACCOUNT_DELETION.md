@@ -10,7 +10,7 @@ Gì Cũng Được cho phép người dùng yêu cầu xóa tài khoản và d�
 
 ## Xóa trong ứng dụng
 
-Khi tùy chọn này có trong bản cài đặt, mở **Hồ sơ → Xóa tài khoản**, đọc phần giải thích và xác nhận theo hướng dẫn trong ứng dụng. Yêu cầu được gửi tới backend sau khi xác thực; ứng dụng chỉ báo thành công khi máy chủ xác nhận.
+Khi tùy chọn này có trong bản cài đặt, mở mục **Cá nhân**. Tài khoản email: chạm thẻ tên ở trên cùng để mở **Sửa hồ sơ**, rồi chọn **Xóa tài khoản** ở cuối màn. Phiên khách: chọn **Xóa dữ liệu khách**. Đọc phần giải thích và xác nhận theo hướng dẫn trong ứng dụng. Yêu cầu được gửi tới backend sau khi xác thực; ứng dụng chỉ báo thành công khi máy chủ xác nhận.
 
 Nếu tài khoản đang ở phòng chưa kết thúc, backend có thể từ chối tạm thời. Hoàn tất hoặc rời phòng rồi gửi lại yêu cầu. Không tạo tài khoản mới để thay thế trước khi biết yêu cầu cũ đã được xử lý.
 

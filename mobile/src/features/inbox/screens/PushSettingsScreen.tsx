@@ -231,7 +231,7 @@ export function PushSettingsScreen({ repository, onHome, onInbox }: {
           </View> : null}
           <AppButton label="Mở Hộp thư" variant="text" onPress={onInbox} colors={colors} />
         </View>
-        {message ? <ToastNotice title={messageTone === 'success' ? 'Đã lưu cài đặt' : messageTone === 'warning' ? 'Chưa bật thông báo' : 'Chưa lưu được'} message={message} tone={messageTone} /> : null}
+        {message ? <ToastNotice title={message} tone={messageTone} /> : null}
       </ScrollView>
     </SafeAreaView>
   );

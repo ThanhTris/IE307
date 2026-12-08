@@ -32,7 +32,7 @@ export function RequireActiveSession({ children, onHome, onSignIn, loading }: {
 
   const isAccount = live.user?.isGuest === false || live.lastKnownGuest === false;
   let title = 'Chưa có phiên';
-  let message = 'Về màn hình chính để bắt đầu phiên làm việc trước khi mở phòng.';
+  let message = 'Về trang chủ để bắt đầu.';
   let primaryLabel: string | undefined;
   let primaryAction: (() => void) | undefined;
   if (live.isInitializing) {
