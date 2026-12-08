@@ -2,7 +2,7 @@
 
 Sinh từ `docs/testing/cases/*.json` bằng `python scripts/test_cases.py --write`; không sửa tay. Trạng thái lấy từ `docs/testing/results/*.json` (mặc định `Not run`, không suy từ việc có test tự động). Yêu cầu xem [REQUIREMENTS](REQUIREMENTS.md), truy vết xem [TRACEABILITY](TRACEABILITY.md), thống kê xem [TEST_REPORT](TEST_REPORT.md).
 
-Tổng cộng 189 test case, 15 module.
+Tổng cộng 190 test case, 15 module.
 
 ## AUTH — Tài khoản và phiên (14 ca)
 
@@ -14,14 +14,14 @@ Tổng cộng 189 test case, 15 module.
 | TC-AUTH-004 | P0 | resilience | unit | Phiên bị thu hồi hoặc hết hạn | REQ-AUTH-02 | 2 | Pass |
 | TC-AUTH-005 | P0 | resilience | unit | Đăng xuất xóa dữ liệu cục bộ kể cả khi offline | REQ-AUTH-07 | 2 | Pass |
 | TC-AUTH-006 | P0 | security | unit | Đổi danh tính chặn thao tác của phiên cũ | REQ-AUTH-07 | 2 | Pass |
-| TC-AUTH-007 | P0 | functional | component | Đăng ký tài khoản email và xác minh mã | REQ-AUTH-03 | — | Not run |
-| TC-AUTH-008 | P0 | negative | component | Đăng nhập bằng email, sai mật khẩu và đúng mật khẩu | REQ-AUTH-03 | — | Not run |
+| TC-AUTH-007 | P0 | functional | component | Đăng ký tài khoản email và xác minh mã | REQ-AUTH-03 | 2 | Not run |
+| TC-AUTH-008 | P0 | negative | component | Đăng nhập bằng email, sai mật khẩu và đúng mật khẩu | REQ-AUTH-03 | 2 | Not run |
 | TC-AUTH-009 | P0 | functional | e2e | Khôi phục mật khẩu bằng mã gửi qua email | REQ-AUTH-03 | — | Not run |
 | TC-AUTH-010 | P0 | functional | api | Liên kết khách thành tài khoản giữ nguyên UUID | REQ-AUTH-04 | — | Not run |
-| TC-AUTH-011 | P0 | functional | component | Khách bị giới hạn Bạn bè, Lịch sử, Hộp thư | REQ-AUTH-05 | — | Not run |
+| TC-AUTH-011 | P0 | functional | component | Khách bị giới hạn Bạn bè, Lịch sử, Hộp thư | REQ-AUTH-05 | 2 | Not run |
 | TC-AUTH-012 | P0 | resilience | component | Sửa tên hồ sơ: pending, lỗi và thử lại | REQ-AUTH-06 | — | Not run |
 | TC-AUTH-013 | P0 | negative | component | Đổi mật khẩu: chặn gửi lặp và xóa ba ô khi lỗi | REQ-AUTH-06 | — | Not run |
-| TC-AUTH-014 | P0 | functional | e2e | Xóa tài khoản trong app | REQ-AUTH-08 | — | Not run |
+| TC-AUTH-014 | P0 | functional | e2e | Xóa tài khoản trong app | REQ-AUTH-08 | 3 | Not run |
 
 ### TC-AUTH-001 — Khách vào app với tên hợp lệ
 
@@ -98,7 +98,7 @@ Tổng cộng 189 test case, 15 module.
   2. Lấy mã 6 số trong hộp thư.
   3. Nhập mã và xác minh.
 - **Kết quả mong đợi:** Tài khoản được tạo, mã đúng cho vào Home, mã sai báo lỗi dưới ô mã và không gọi xác minh sai chỗ.
-- **Tự động hóa:** chưa có — Test của GM-35 nằm ở PR #182; nối vào bộ test case khi PR đó merge (GM-56).
+- **Tự động hóa:** `mobile/tests/component/accountAccessScreen.test.tsx::signup shows invalid email and mismatched password under their own fields`, `mobile/tests/component/accountAccessScreen.test.tsx::a wrong verification code is written under the code field`
 
 ### TC-AUTH-008 — Đăng nhập bằng email, sai mật khẩu và đúng mật khẩu
 
@@ -107,8 +107,8 @@ Tổng cộng 189 test case, 15 module.
 - **Các bước:**
   1. Đăng nhập với mật khẩu sai.
   2. Đăng nhập với mật khẩu đúng.
-- **Kết quả mong đợi:** Mật khẩu sai hiện toast, giữ nguyên email đã nhập; mật khẩu đúng vào Home.
-- **Tự động hóa:** chưa có — Test của GM-35 nằm ở PR #182; nối vào bộ test case khi PR đó merge (GM-56).
+- **Kết quả mong đợi:** Mật khẩu sai hiện lỗi ngay dưới ô mật khẩu, không toast, giữ nguyên email đã nhập; mất mạng hiện toast có tiêu đề và việc cần làm; mật khẩu đúng vào Home.
+- **Tự động hóa:** `mobile/tests/component/accountAccessScreen.test.tsx::sign-in writes a credential rejection under the password field, without a toast heading`, `mobile/tests/component/accountAccessScreen.test.tsx::a network failure keeps a toast with a heading and the next step`
 
 ### TC-AUTH-009 — Khôi phục mật khẩu bằng mã gửi qua email
 
@@ -139,8 +139,8 @@ Tổng cộng 189 test case, 15 module.
   1. Mở Bạn bè.
   2. Mở Lịch sử.
   3. Vào Hồ sơ và chỉnh Giao diện, Cỡ chữ.
-- **Kết quả mong đợi:** Bạn bè và Lịch sử hiện lời mời đăng nhập; chỉnh giao diện và cỡ chữ vẫn hoạt động; tạo hoặc vào phòng vẫn dùng được.
-- **Tự động hóa:** chưa có — Test của GM-35 nằm ở PR #182; nối vào bộ test case khi PR đó merge (GM-56).
+- **Kết quả mong đợi:** Bạn bè hiện lời mời đăng nhập; Lịch sử hiện lời mời liên kết email để xem lại các bữa đã chốt; chỉnh giao diện và cỡ chữ vẫn hoạt động; tạo hoặc vào phòng vẫn dùng được.
+- **Tự động hóa:** `mobile/tests/component/profileScreen.test.tsx::guest can change and save appearance and font size without account settings`, `mobile/tests/component/profileScreen.test.tsx::guest profile opens the live sign-in and link-email routes`
 
 ### TC-AUTH-012 — Sửa tên hồ sơ: pending, lỗi và thử lại
 
@@ -172,7 +172,7 @@ Tổng cộng 189 test case, 15 module.
   2. Gõ chữ xác nhận (và nhập mật khẩu nếu là tài khoản email).
   3. Đăng nhập lại bằng thông tin cũ.
 - **Kết quả mong đợi:** Về màn chào, token cũ không còn đọc được dữ liệu, đăng nhập cũ thất bại; người khác không bị ảnh hưởng.
-- **Tự động hóa:** chưa có
+- **Tự động hóa:** `mobile/tests/component/profileScreen.test.tsx::the account screen starts with the profile card, ends with log out and has no delete row`, `mobile/tests/component/profileScreen.test.tsx::a guest deletes the guest data from the account group`, `mobile/.maestro/delete_account.yaml`
 
 ## ENTRY — Khởi động, hướng dẫn và quyền (6 ca)
 
@@ -985,8 +985,8 @@ Tổng cộng 189 test case, 15 module.
 
 | ID | Ưu tiên | Loại | Tầng | Tiêu đề | Yêu cầu | Tự động | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| TC-RES-001 | P0 | functional | component | Kết quả winner và Top 3 hiển thị đúng | REQ-RES-02 | 2 | Fail |
-| TC-RES-002 | P0 | boundary | component | Đồng hạng: cùng hạng, bục riêng theo thứ tự server | REQ-RES-02 | 3 | Pass |
+| TC-RES-001 | P0 | functional | component | Kết quả winner và Top 3 hiển thị đúng | REQ-RES-02 | 6 | Fail |
+| TC-RES-002 | P0 | boundary | component | Đồng hạng: cùng hạng, bục riêng theo thứ tự server | REQ-RES-02 | 4 | Pass |
 | TC-RES-003 | P0 | resilience | e2e | Kết quả ổn định khi tải lại và thử lại | REQ-RES-01 | 4 | Not run |
 | TC-RES-004 | P0 | security | unit | Server từ chối kết quả sai schema | REQ-RES-01 | 3 | Pass |
 | TC-RES-005 | P0 | functional | component | NO_CONSENSUS hiện đúng lý do | REQ-RES-03 | 1 | Pass |
@@ -996,7 +996,7 @@ Tổng cộng 189 test case, 15 module.
 | TC-RES-013 | P1 | resilience | component | Màn kết quả có lỗi và thử lại | REQ-UI-04 | 2 | Pass |
 | TC-RES-014 | P0 | security | component | Kết quả khi cache khác tài khoản | REQ-HIS-02 | 1 | Pass |
 | TC-RES-015 | P2 | accessibility | component | Hiệu ứng ăn mừng tôn trọng giảm chuyển động | REQ-UI-03 | 1 | Pass |
-| TC-RES-016 | P0 | functional | component | Kết quả chỉ liên kết ra ngoài, không Places, không vị trí | REQ-RES-04 | 3 | Not run |
+| TC-RES-016 | P0 | functional | component | Kết quả chỉ liên kết ra ngoài, không Places, không vị trí | REQ-RES-04 | 5 | Not run |
 
 ### TC-RES-001 — Kết quả winner và Top 3 hiển thị đúng
 
@@ -1004,8 +1004,8 @@ Tổng cộng 189 test case, 15 module.
 - **Tiền điều kiện:** Phòng có kết quả DECIDED.
 - **Các bước:**
   1. Mở màn kết quả.
-- **Kết quả mong đợi:** Hiện winner, tối đa 3 món trên bục kèm điểm. Màn kết quả không có dòng giá; giá hiện ở góc ảnh thẻ bình chọn.
-- **Tự động hóa:** `mobile/tests/component/liveDishResultScreen.test.tsx::renders DECIDED result with Top 3 podium and winner, without a price line`, `mobile/tests/component/dishResultPodium.test.tsx::podium %s shows one dish on each pedestal, in server order`
+- **Kết quả mong đợi:** Hiện winner, tối đa 3 món trên bục kèm điểm; ảnh món hiện cùng lúc với thẻ (chờ tối đa 3 giây). Không có dòng "Ảnh: …" dưới ảnh; nguồn ảnh nằm sau nút "Nguồn ảnh" và giữ đủ dòng ghi công. Màn kết quả không có dòng giá; giá hiện ở góc ảnh thẻ bình chọn.
+- **Tự động hóa:** `mobile/tests/component/liveDishResultScreen.test.tsx::renders DECIDED result with Top 3 podium and winner, without a price line`, `mobile/tests/component/dishResultPodium.test.tsx::podium %s shows one dish on each pedestal, in server order`, `mobile/tests/component/imageCredits.test.tsx::photo credit is kept behind one button, in full`, `mobile/tests/component/imageCredits.test.tsx::no credit, no button`, `mobile/tests/component/imagePrefetch.test.tsx::waits for the first photos only, and fetches all of them`, `mobile/tests/component/imagePrefetch.test.tsx::a slow network never holds the screen for more than three seconds`
 
 ### TC-RES-002 — Đồng hạng: cùng hạng, bục riêng theo thứ tự server
 
@@ -1013,8 +1013,8 @@ Tổng cộng 189 test case, 15 module.
 - **Tiền điều kiện:** Kết quả có hai món đồng hạng 1.
 - **Các bước:**
   1. Mở màn kết quả.
-- **Kết quả mong đợi:** Thứ hạng dày (1, 1, 2); món đồng hạng đứng bục riêng theo thứ tự server; app không tự tính lại.
-- **Tự động hóa:** `mobile/tests/unit/resultRepository.test.ts::maps valid tied podium (dense ranks 1, 1, 2)`, `mobile/tests/component/liveDishResultScreen.test.tsx::puts tied dishes on separate pedestals in server order`, `mobile/tests/unit/podiumOrder.test.ts::keeps score order and the server order for equal scores`
+- **Kết quả mong đợi:** Thứ hạng dày (1, 1, 2); món đồng hạng đứng bục riêng theo thứ tự server; app không tự tính lại. Khi có món bằng điểm, ô thông tin giải thích cách xếp; không bằng điểm thì không hiện.
+- **Tự động hóa:** `mobile/tests/unit/resultRepository.test.ts::maps valid tied podium (dense ranks 1, 1, 2)`, `mobile/tests/component/liveDishResultScreen.test.tsx::puts tied dishes on separate pedestals in server order`, `mobile/tests/unit/podiumOrder.test.ts::keeps score order and the server order for equal scores`, `mobile/tests/component/dishResultPodium.test.tsx::podium %s shows one dish on each pedestal, in server order`
 
 ### TC-RES-003 — Kết quả ổn định khi tải lại và thử lại
 
@@ -1106,8 +1106,8 @@ Tổng cộng 189 test case, 15 module.
 - **Các bước:**
   1. Mở kết quả.
   2. Bấm Mở Google Maps.
-- **Kết quả mong đợi:** Có nút Mở Google Maps, TikTok, YouTube; không có danh sách quán, bản đồ hay lời xin vị trí; mở lỗi thì winner và Top 3 giữ nguyên.
-- **Tự động hóa:** `mobile/tests/component/resultLinks.test.tsx::a decided result links out to Maps, TikTok and YouTube without places or location (ADR-033)`, `mobile/tests/component/resultLinks.test.tsx::double action is locked and failure retains the winner`, `mobile/tests/component/resultLinks.test.tsx::late action response from a previous result cannot update the new result feedback`
+- **Kết quả mong đợi:** Có nút Mở Google Maps, TikTok, YouTube; TikTok mở thẳng ứng dụng nếu đã cài, chưa cài thì mở trang tìm kiếm web; không có danh sách quán, bản đồ hay lời xin vị trí; mở lỗi thì winner và Top 3 giữ nguyên.
+- **Tự động hóa:** `mobile/tests/component/resultLinks.test.tsx::a decided result links out to Maps, TikTok and YouTube without places or location (ADR-033)`, `mobile/tests/component/resultLinks.test.tsx::double action is locked and failure retains the winner`, `mobile/tests/component/resultLinks.test.tsx::late action response from a previous result cannot update the new result feedback`, `mobile/tests/unit/externalLinks.test.ts::TikTok opens the app search without asking canOpenURL first`, `mobile/tests/unit/externalLinks.test.ts::TikTok falls back to the web search when the app is not installed`
 
 ## SOC — Bạn bè, lời mời và hộp thư (13 ca)
 
@@ -1119,7 +1119,7 @@ Tổng cộng 189 test case, 15 module.
 | TC-SOC-004 | P1 | resilience | component | Danh sách bạn phân biệt lỗi mạng và rỗng | REQ-UI-04 | 1 | Pass |
 | TC-SOC-005 | P0 | functional | api | Mời bạn vào phòng và bạn chấp nhận | REQ-SOC-02 | 2 | Not run |
 | TC-SOC-006 | P1 | negative | sql | Lời mời hết hạn hoặc đã trả lời | REQ-SOC-02 | 2 | Not run |
-| TC-SOC-007 | P0 | functional | component | Hộp thư hiển thị sự kiện và đánh dấu đã đọc | REQ-SOC-03 | 2 | Not run |
+| TC-SOC-007 | P0 | functional | component | Hộp thư hiển thị sự kiện và đánh dấu đã đọc | REQ-SOC-03 | 4 | Not run |
 | TC-SOC-008 | P0 | functional | unit | Banner khi có dòng mới qua Realtime | REQ-SOC-03 | 3 | Not run |
 | TC-SOC-009 | P0 | resilience | component | Mất Realtime thì đọc mỗi 30 giây và đóng khi nền | REQ-SOC-03 | 2 | Pass |
 | TC-SOC-010 | P1 | functional | sql | Sự kiện chấp nhận kết bạn có trong hộp thư | REQ-SOC-03 | 1 | Not run |
@@ -1192,8 +1192,8 @@ Tổng cộng 189 test case, 15 module.
 - **Các bước:**
   1. Mở hộp thư.
   2. Chạm một thông báo.
-- **Kết quả mong đợi:** Chỉ thông báo đó được đánh dấu đã đọc; lời mời hiện người gửi; kết quả mở đúng màn.
-- **Tự động hóa:** `mobile/tests/component/socialAndHistoryScreens.test.tsx::tapping a notification marks that one read; an invite shows the sender, with Từ chối left of Đồng ý`, `supabase/tests/database/GM-28_inbox_read_all.test.sql`
+- **Kết quả mong đợi:** Chỉ thông báo đó được đánh dấu đã đọc; mỗi dòng là một câu có tên người hoặc món in đậm và thời gian ở dòng riêng; màn hẹp thì nút xuống dưới chữ; lời mời hiện người gửi; kết quả mở đúng màn.
+- **Tự động hóa:** `mobile/tests/component/socialAndHistoryScreens.test.tsx::tapping a notification marks that one read; an invite shows the sender, with Từ chối left of Đồng ý`, `supabase/tests/database/GM-28_inbox_read_all.test.sql`, `mobile/tests/unit/inboxRow.test.ts::the five notification kinds read as one sentence with the name or dish in bold`, `mobile/tests/unit/inboxRow.test.ts::time reads as minutes, hours, yesterday with the clock, then the date`
 
 ### TC-SOC-008 — Banner khi có dòng mới qua Realtime
 
@@ -1869,7 +1869,7 @@ Tổng cộng 189 test case, 15 module.
 - **Kết quả mong đợi:** Khác biệt nằm trong phần đã được Trí chấp nhận bằng văn bản.
 - **Tự động hóa:** chưa có
 
-## REL — Phát hành và nâng cấp (12 ca)
+## REL — Phát hành và nâng cấp (13 ca)
 
 | ID | Ưu tiên | Loại | Tầng | Tiêu đề | Yêu cầu | Tự động | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -1885,6 +1885,7 @@ Tổng cộng 189 test case, 15 module.
 | TC-REL-010 | P1 | functional | e2e | Phiên bản và build ghi nhận đúng | REQ-REL-01 | — | Not run |
 | TC-REL-011 | P0 | privacy | e2e | Chỉ xin camera khi dùng, không có quyền vị trí, không chạy nền | REQ-ENTRY-02 | — | Not run |
 | TC-REL-012 | P0 | functional | e2e | Closed testing và hướng dẫn cho người review | REQ-REL-03 | — | Not run |
+| TC-REL-013 | P0 | functional | component | Báo lỗi và báo cáo người dùng từ Trợ giúp | REQ-REL-04 | 3 | Not run |
 
 ### TC-REL-001 — Cài mới chạy được
 
@@ -1997,6 +1998,17 @@ Tổng cộng 189 test case, 15 module.
   1. Người review làm theo ghi chú: cần hai người mới bắt đầu phòng.
 - **Kết quả mong đợi:** Người review chơi hết một ván với tài khoản hoặc người thứ hai được chuẩn bị.
 - **Tự động hóa:** chưa có
+
+### TC-REL-013 — Báo lỗi và báo cáo người dùng từ Trợ giúp
+
+- **Yêu cầu:** REQ-REL-04 · **Ưu tiên:** P0 · **Loại:** functional · **Tầng:** component · **Môi trường:** ci, avd
+- **Tiền điều kiện:** Đã vào app (khách hoặc tài khoản).
+- **Các bước:**
+  1. Vào Cá nhân, chọn Trợ giúp & báo lỗi, chọn Báo lỗi.
+  2. Chọn loại Báo lỗi hoặc Báo cáo người dùng, nhập mô tả, giữ công tắc gửi kèm lỗi gần nhất.
+  3. Gửi, rồi bấm mã báo lỗi.
+- **Kết quả mong đợi:** Gửi xong hiện "Đã gửi, cảm ơn bạn" và mã báo lỗi chép được; gửi lại y nguyên giữ cùng mã, đổi loại hoặc phần đính kèm thì là báo cáo mới; màn Bạn bè không còn dòng báo cáo quấy rối.
+- **Tự động hóa:** `mobile/tests/component/profileScreen.test.tsx::Profile opens Help from its settings, with the recent incident ready to attach`, `mobile/tests/component/reportErrorSheet.test.tsx::a changed kind or attachment is a new report, an unchanged retry keeps its id`, `mobile/tests/component/reportErrorSheet.test.tsx::a sent report thanks the person and shows the code to copy`
 
 ## IOS — iOS (9 ca)
 

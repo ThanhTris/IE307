@@ -154,10 +154,12 @@
     "Mở hộp thư.",
     "Chạm một thông báo."
    ],
-   "expected": "Chỉ thông báo đó được đánh dấu đã đọc; lời mời hiện người gửi; kết quả mở đúng màn.",
+   "expected": "Chỉ thông báo đó được đánh dấu đã đọc; mỗi dòng là một câu có tên người hoặc món in đậm và thời gian ở dòng riêng; màn hẹp thì nút xuống dưới chữ; lời mời hiện người gửi; kết quả mở đúng màn.",
    "automation": [
     "mobile/tests/component/socialAndHistoryScreens.test.tsx::tapping a notification marks that one read; an invite shows the sender, with Từ chối left of Đồng ý",
-    "supabase/tests/database/GM-28_inbox_read_all.test.sql"
+    "supabase/tests/database/GM-28_inbox_read_all.test.sql",
+    "mobile/tests/unit/inboxRow.test.ts::the five notification kinds read as one sentence with the name or dish in bold",
+    "mobile/tests/unit/inboxRow.test.ts::time reads as minutes, hours, yesterday with the clock, then the date"
    ],
    "env": [
     "ci",

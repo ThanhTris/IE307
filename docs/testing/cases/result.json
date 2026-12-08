@@ -15,10 +15,14 @@
    "steps": [
     "Mở màn kết quả."
    ],
-   "expected": "Hiện winner, tối đa 3 món trên bục kèm điểm. Màn kết quả không có dòng giá; giá hiện ở góc ảnh thẻ bình chọn.",
+   "expected": "Hiện winner, tối đa 3 món trên bục kèm điểm; ảnh món hiện cùng lúc với thẻ (chờ tối đa 3 giây). Không có dòng \"Ảnh: …\" dưới ảnh; nguồn ảnh nằm sau nút \"Nguồn ảnh\" và giữ đủ dòng ghi công. Màn kết quả không có dòng giá; giá hiện ở góc ảnh thẻ bình chọn.",
    "automation": [
     "mobile/tests/component/liveDishResultScreen.test.tsx::renders DECIDED result with Top 3 podium and winner, without a price line",
-    "mobile/tests/component/dishResultPodium.test.tsx::podium %s shows one dish on each pedestal, in server order"
+    "mobile/tests/component/dishResultPodium.test.tsx::podium %s shows one dish on each pedestal, in server order",
+    "mobile/tests/component/imageCredits.test.tsx::photo credit is kept behind one button, in full",
+    "mobile/tests/component/imageCredits.test.tsx::no credit, no button",
+    "mobile/tests/component/imagePrefetch.test.tsx::waits for the first photos only, and fetches all of them",
+    "mobile/tests/component/imagePrefetch.test.tsx::a slow network never holds the screen for more than three seconds"
    ],
    "env": [
     "ci"
@@ -37,11 +41,12 @@
    "steps": [
     "Mở màn kết quả."
    ],
-   "expected": "Thứ hạng dày (1, 1, 2); món đồng hạng đứng bục riêng theo thứ tự server; app không tự tính lại.",
+   "expected": "Thứ hạng dày (1, 1, 2); món đồng hạng đứng bục riêng theo thứ tự server; app không tự tính lại. Khi có món bằng điểm, ô thông tin giải thích cách xếp; không bằng điểm thì không hiện.",
    "automation": [
     "mobile/tests/unit/resultRepository.test.ts::maps valid tied podium (dense ranks 1, 1, 2)",
     "mobile/tests/component/liveDishResultScreen.test.tsx::puts tied dishes on separate pedestals in server order",
-    "mobile/tests/unit/podiumOrder.test.ts::keeps score order and the server order for equal scores"
+    "mobile/tests/unit/podiumOrder.test.ts::keeps score order and the server order for equal scores",
+    "mobile/tests/component/dishResultPodium.test.tsx::podium %s shows one dish on each pedestal, in server order"
    ],
    "env": [
     "ci"
@@ -260,11 +265,13 @@
     "Mở kết quả.",
     "Bấm Mở Google Maps."
    ],
-   "expected": "Có nút Mở Google Maps, TikTok, YouTube; không có danh sách quán, bản đồ hay lời xin vị trí; mở lỗi thì winner và Top 3 giữ nguyên.",
+   "expected": "Có nút Mở Google Maps, TikTok, YouTube; TikTok mở thẳng ứng dụng nếu đã cài, chưa cài thì mở trang tìm kiếm web; không có danh sách quán, bản đồ hay lời xin vị trí; mở lỗi thì winner và Top 3 giữ nguyên.",
    "automation": [
     "mobile/tests/component/resultLinks.test.tsx::a decided result links out to Maps, TikTok and YouTube without places or location (ADR-033)",
     "mobile/tests/component/resultLinks.test.tsx::double action is locked and failure retains the winner",
-    "mobile/tests/component/resultLinks.test.tsx::late action response from a previous result cannot update the new result feedback"
+    "mobile/tests/component/resultLinks.test.tsx::late action response from a previous result cannot update the new result feedback",
+    "mobile/tests/unit/externalLinks.test.ts::TikTok opens the app search without asking canOpenURL first",
+    "mobile/tests/unit/externalLinks.test.ts::TikTok falls back to the web search when the app is not installed"
    ],
    "env": [
     "ci",

@@ -264,6 +264,32 @@
    "env": [
     "staging"
    ]
+  },
+  {
+   "id": "TC-REL-013",
+   "title": "Báo lỗi và báo cáo người dùng từ Trợ giúp",
+   "req": [
+    "REQ-REL-04"
+   ],
+   "priority": "P0",
+   "type": "functional",
+   "level": "component",
+   "preconditions": "Đã vào app (khách hoặc tài khoản).",
+   "steps": [
+    "Vào Cá nhân, chọn Trợ giúp & báo lỗi, chọn Báo lỗi.",
+    "Chọn loại Báo lỗi hoặc Báo cáo người dùng, nhập mô tả, giữ công tắc gửi kèm lỗi gần nhất.",
+    "Gửi, rồi bấm mã báo lỗi."
+   ],
+   "expected": "Gửi xong hiện \"Đã gửi, cảm ơn bạn\" và mã báo lỗi chép được; gửi lại y nguyên giữ cùng mã, đổi loại hoặc phần đính kèm thì là báo cáo mới; màn Bạn bè không còn dòng báo cáo quấy rối.",
+   "automation": [
+    "mobile/tests/component/profileScreen.test.tsx::Profile opens Help from its settings, with the recent incident ready to attach",
+    "mobile/tests/component/reportErrorSheet.test.tsx::a changed kind or attachment is a new report, an unchanged retry keeps its id",
+    "mobile/tests/component/reportErrorSheet.test.tsx::a sent report thanks the person and shows the code to copy"
+   ],
+   "env": [
+    "ci",
+    "avd"
+   ]
   }
  ]
 }

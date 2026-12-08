@@ -2,9 +2,9 @@
 
 Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và `docs/testing/results`; không sửa tay. `Not run` nghĩa là chưa có kết quả được ghi, không phải đạt.
 
-- Tổng số test case: **189** (15 module)
-- Có liên kết test tự động: **150**; chưa có: **39**
-- Trạng thái: Pass 80, Fail 1, Blocked 0, Partial 9, Not run 99
+- Tổng số test case: **190** (15 module)
+- Có liên kết test tự động: **155**; chưa có: **35**
+- Trạng thái: Pass 80, Fail 1, Blocked 0, Partial 9, Not run 100
 
 ## Theo module
 
@@ -23,14 +23,14 @@ Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và
 | SEC — Bảo mật và quyền riêng tư | 4 | 0 | 0 | 0 | 7 | 11 |
 | DATA — Dữ liệu món ăn | 7 | 0 | 0 | 0 | 3 | 10 |
 | UI — Giao diện và trợ năng | 5 | 0 | 0 | 3 | 5 | 13 |
-| REL — Phát hành và nâng cấp | 0 | 0 | 0 | 0 | 12 | 12 |
+| REL — Phát hành và nâng cấp | 0 | 0 | 0 | 0 | 13 | 13 |
 | IOS — iOS | 0 | 0 | 0 | 0 | 9 | 9 |
 
 ## Theo ưu tiên
 
 | Giá trị | Số ca |
 | --- | --- |
-| P0 | 142 |
+| P0 | 143 |
 | P1 | 43 |
 | P2 | 4 |
 
@@ -41,7 +41,7 @@ Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và
 | accessibility | 8 |
 | boundary | 18 |
 | compatibility | 5 |
-| functional | 75 |
+| functional | 76 |
 | negative | 20 |
 | privacy | 11 |
 | resilience | 31 |
@@ -52,7 +52,7 @@ Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và
 | Giá trị | Số ca |
 | --- | --- |
 | api | 33 |
-| component | 61 |
+| component | 62 |
 | e2e | 33 |
 | sql | 15 |
 | unit | 47 |
@@ -71,14 +71,10 @@ Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và
 
 | ID | Tầng | Lý do |
 | --- | --- | --- |
-| TC-AUTH-007 | component | Test của GM-35 nằm ở PR #182; nối vào bộ test case khi PR đó merge (GM-56). |
-| TC-AUTH-008 | component | Test của GM-35 nằm ở PR #182; nối vào bộ test case khi PR đó merge (GM-56). |
 | TC-AUTH-009 | e2e |  |
 | TC-AUTH-010 | api | Test của GM-35 nằm ở PR #182; nối vào bộ test case khi PR đó merge (GM-56). |
-| TC-AUTH-011 | component | Test của GM-35 nằm ở PR #182; nối vào bộ test case khi PR đó merge (GM-56). |
 | TC-AUTH-012 | component | Test của GM-35 nằm ở PR #182; nối vào bộ test case khi PR đó merge (GM-56). |
 | TC-AUTH-013 | component | Test của GM-35 nằm ở PR #182; nối vào bộ test case khi PR đó merge (GM-56). |
-| TC-AUTH-014 | e2e |  |
 | TC-DATA-003 | unit | Chức năng thuộc GM-51 chưa có; test thêm khi GM-51 hoàn tất. |
 | TC-DATA-010 | unit | Bundle kế tiếp thuộc GM-41/GM-47 chưa có; kiểm bằng scripts/dish_filter_coverage.py khi bàn giao. |
 | TC-IOS-001 | e2e |  |
