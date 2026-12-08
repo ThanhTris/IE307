@@ -1,6 +1,7 @@
 import type { ExpoConfig } from 'expo/config';
 
-const easProjectId = process.env.EXPO_PUBLIC_EAS_PROJECT_ID?.trim();
+// Public identifier of @rosy179/gi-cung-duoc; the env var only overrides it.
+const easProjectId = process.env.EXPO_PUBLIC_EAS_PROJECT_ID?.trim() || '411bf7e3-cf2c-4fc3-8d4d-45c0ed954aa9';
 const appEnv = process.env.EXPO_PUBLIC_APP_ENV?.trim();
 const sentryOrg = process.env.SENTRY_ORG?.trim();
 const sentryProject = process.env.SENTRY_PROJECT?.trim();
@@ -12,6 +13,7 @@ if (easProjectId) extra.eas = { projectId: easProjectId };
 const config: ExpoConfig = {
   name: 'Gì Cũng Được',
   slug: 'gi-cung-duoc',
+  owner: 'rosy179',
   version: '1.0.0',
   icon: './assets/brand/gi-cung-duoc-icon.png',
   scheme: 'gi-cung-duoc',
