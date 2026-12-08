@@ -64,6 +64,15 @@ export function buildTikTokUrl(target: ResultActionTarget): string {
   return `https://www.tiktok.com/search?q=${encodeURIComponent(cleanName)}`;
 }
 
+/**
+ * The TikTok app's own search link (international build in Vietnam, then the other build). TikTok does not document
+ * these, so the web search stays as the fallback. They are tried only here and never accepted from outside.
+ */
+export function buildTikTokAppUrls(target: ResultActionTarget): string[] {
+  const keyword = encodeURIComponent((target.dishName || '').trim());
+  return [`snssdk1180://search?keyword=${keyword}`, `snssdk1233://search?keyword=${keyword}`];
+}
+
 export function buildYouTubeUrl(target: ResultActionTarget): string {
   const cleanName = (target.dishName || '').trim();
   return `https://www.youtube.com/results?search_query=${encodeURIComponent(`món ${cleanName}`.trim())}`;
@@ -94,6 +103,16 @@ export async function openExternalAction(
   const url = buildExternalUrl(action, target);
   if (!isValidExternalUrl(url)) {
     return { ok: false, error: 'DISALLOWED_EXTERNAL_URL' };
+  }
+
+  if (action === 'tiktok' && !opener) {
+    // No `canOpenURL` first: Android 11+ answers "no" for schemes the manifest does not list, even when they open.
+    for (const appUrl of buildTikTokAppUrls(target)) {
+      try {
+        await Linking.openURL(appUrl);
+        return { ok: true, url: appUrl };
+      } catch { /* not installed: try the next one, then the web search */ }
+    }
   }
 
   const open = opener ?? (async (u: string) => {

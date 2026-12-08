@@ -25,6 +25,7 @@ export function DishCardFace({ dish, colors }: { dish: PoolDish; colors: Palette
       <DishImage
         uri={dish.artwork?.url}
         contentFit="cover"
+        transition={0}
         style={styles.image}
         iconSize={56}
         fallbackTestID="dish-image-fallback"

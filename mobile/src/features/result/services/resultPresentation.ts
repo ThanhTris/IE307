@@ -65,3 +65,12 @@ export function podiumOrder<T extends { score: number; isWinner: boolean }>(entr
     .sort((a, b) => b.entry.score - a.entry.score || Number(b.entry.isWinner) - Number(a.entry.isWinner) || a.index - b.index)
     .map(item => item.entry);
 }
+
+/** Says which dishes share a score and how the server ranked them; nothing when every score differs. */
+export function tieNote(ordered: readonly RankedDish[]): string | undefined {
+  const tied = ordered.filter(entry => ordered.filter(other => other.score === entry.score).length > 1);
+  if (!tied.length) return undefined;
+  const names = tied.filter(entry => entry.score === tied[0]!.score).map(entry => entry.dish.name);
+  const list = `${names.slice(0, -1).join(', ')} và ${names.at(-1)}`;
+  return `${list} cùng ${tied[0]!.score} điểm. Món nhiều người chọn Muốn ăn hơn xếp trên; vẫn bằng thì món được chọn sớm hơn xếp trên.`;
+}

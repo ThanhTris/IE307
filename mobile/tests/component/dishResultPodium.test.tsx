@@ -34,7 +34,7 @@ test.each(['one', 'two', 'top3', 'tie-two', 'tie-first', 'tie-last', 'tie-all'] 
     }
   }
   const tied = result.topDishes.some((entry, index) => index > 0 && entry.score === result.topDishes[index - 1]!.score);
-  expect(screen.queryByText(/Đồng điểm: xếp theo/) !== null).toBe(tied);
+  expect(screen.queryByText(/ điểm. Món nhiều người chọn Muốn ăn hơn xếp trên/) !== null).toBe(tied);
   expect(screen.queryByText('Món được chọn')).toBeNull();
   expect(screen.getByText('Cùng ăn')).toBeOnTheScreen();
   expect(screen.getAllByLabelText(/ · Chưa có ảnh/)).toHaveLength(result.topDishes.length);

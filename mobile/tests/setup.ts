@@ -11,8 +11,7 @@ jest.mock('@sentry/react-native', () => ({
 jest.mock('expo-image', () => {
   const { createElement } = jest.requireActual<typeof import('react')>('react');
   const { Image } = jest.requireActual<typeof import('react-native')>('react-native');
-  return {
-    Image: ({ contentFit, cachePolicy, transition, ...rest }: Record<string, unknown>) =>
-      createElement(Image, { ...rest, contentFit, cachePolicy, transition, resizeMode: contentFit === 'contain' ? 'contain' : 'cover' } as never),
-  };
+  const MockImage = ({ contentFit, cachePolicy, transition, ...rest }: Record<string, unknown>) =>
+    createElement(Image, { ...rest, contentFit, cachePolicy, transition, resizeMode: contentFit === 'contain' ? 'contain' : 'cover' } as never);
+  return { Image: Object.assign(MockImage, { prefetch: () => Promise.resolve(true) }) };
 });

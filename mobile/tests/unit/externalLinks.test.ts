@@ -131,5 +131,33 @@ describe('GM-30 externalLinks — Results Maps & External Action Integration', (
       canOpenSpy.mockRestore();
       openSpy.mockRestore();
     });
+
+    test('TikTok opens the app search without asking canOpenURL first', async () => {
+      const canOpenSpy = jest.spyOn(Linking, 'canOpenURL').mockResolvedValue(false);
+      const openSpy = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined as any);
+
+      const res = await openExternalAction('tiktok', { resultId: 'r1', dishId: 'd1', dishName: 'Bún bò' });
+      expect(res).toEqual({ ok: true, url: `snssdk1180://search?keyword=${encodeURIComponent('Bún bò')}` });
+      expect(openSpy).toHaveBeenCalledTimes(1);
+      expect(canOpenSpy).not.toHaveBeenCalled();
+
+      canOpenSpy.mockRestore();
+      openSpy.mockRestore();
+    });
+
+    test('TikTok falls back to the web search when the app is not installed', async () => {
+      const canOpenSpy = jest.spyOn(Linking, 'canOpenURL').mockResolvedValue(true);
+      const openSpy = jest.spyOn(Linking, 'openURL').mockImplementation(async url => {
+        if (url.startsWith('snssdk')) throw new Error('ActivityNotFoundException');
+        return undefined as any;
+      });
+
+      const res = await openExternalAction('tiktok', { resultId: 'r1', dishId: 'd1', dishName: 'Bún bò' });
+      expect(res).toEqual({ ok: true, url: `https://www.tiktok.com/search?q=${encodeURIComponent('Bún bò')}` });
+      expect(openSpy).toHaveBeenCalledTimes(3);
+
+      canOpenSpy.mockRestore();
+      openSpy.mockRestore();
+    });
   });
 });

@@ -423,7 +423,7 @@ describe('LiveDishResultScreen & DishResultEntry Component Tests', () => {
     expect(within(screen.getByTestId('podium-bar-3')).getByText('6 điểm')).toBeOnTheScreen();
     expect(within(screen.getByTestId('podium-group-1')).getByText(tieResult.topDishes[0]!.dish.name)).toBeOnTheScreen();
     expect(within(screen.getByTestId('podium-group-2')).getByText('Bún chả Hà Nội')).toBeOnTheScreen();
-    expect(screen.getByText(/Đồng điểm: xếp theo/)).toBeOnTheScreen();
+    expect(screen.getByText(/và Bún chả Hà Nội cùng 8 điểm./)).toBeOnTheScreen();
   });
 
   test('a successful external action stays silent', async () => {
