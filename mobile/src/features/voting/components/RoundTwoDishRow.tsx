@@ -11,7 +11,7 @@ import type { FinalChoice } from '../hooks/useRoundTwoVoting';
  */
 export const RoundTwoDishRow = memo(function RoundTwoDishRow({ dish, choice, locked, canRemove, onChoose, colors }: {
   dish: PoolDish; choice: FinalChoice; locked: boolean; canRemove: boolean;
-  onChoose: (roundDishId: string, choice: FinalChoice) => void; colors: Palette;
+  onChoose: (roundDishId: string, choice: FinalChoice) => void; colors: Pick<Palette, 'surface' | 'danger' | 'line' | 'muted' | 'onPrimary' | 'text'>;
 }) {
   const ticked = choice === 'REMOVE';
   const disabled = locked || (!ticked && !canRemove);

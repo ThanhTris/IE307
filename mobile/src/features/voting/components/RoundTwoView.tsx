@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, View, type ListRenderItem } from 'react-native';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import type { PoolDish } from '../../../data/api';
@@ -18,17 +18,23 @@ export function RoundTwoView({ candidates, choices, cap, removed, locked, submit
   onChoose: (roundDishId: string, choice: FinalChoice) => void; onKeepAll: () => void; onSubmit: () => void; colors: Palette;
 }) {
   const [help, setHelp] = useState(false);
+  const canRemove = removed < cap;
+  const { surface, danger, line, muted, onPrimary, text } = colors;
+  const rowColors = useMemo(
+    () => ({ surface, danger, line, muted, onPrimary, text }),
+    [surface, danger, line, muted, onPrimary, text],
+  );
   const keyExtractor = useCallback((dish: PoolDish) => dish.roundDishId, []);
   const renderItem: ListRenderItem<PoolDish> = useCallback(({ item }) => (
     <RoundTwoDishRow
       dish={item}
       choice={choices[item.roundDishId] ?? 'KEEP'}
       locked={locked}
-      canRemove={removed < cap}
+      canRemove={canRemove}
       onChoose={onChoose}
-      colors={colors}
+      colors={rowColors}
     />
-  ), [cap, choices, colors, locked, onChoose, removed]);
+  ), [canRemove, choices, locked, onChoose, rowColors]);
   return <View testID="round-two-screen" style={styles.root}>
     <RoundHeader title="Vòng 2" colors={colors}>
       <Pressable accessibilityRole="button" accessibilityLabel="Hướng dẫn" hitSlop={6} onPress={() => setHelp(true)}
