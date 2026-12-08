@@ -25,3 +25,4 @@
 - QA riêng `gm64-dec08` đạt `qa:verify` với 18 migration và heartbeat worker. Tạo phiên khách rồi gọi `get_dish_catalogue` trả HTTP 200, 39 món test, 0 ảnh. Đã dọn stack QA sau khi kiểm.
 - Bucket staging trả bốn object công khai khớp SHA-256 với repo. [Kích thước hai cặp ảnh](PERFORMANCE.md#đối-chiếu-ảnh-thu-nhỏ-ngày-08122026).
 - AVD Android 16 nhận kết nối ADB nhưng lần khởi động chưa báo hoàn tất trước khi dừng emulator. Chưa có lượt thao tác app, TalkBack hoặc ảnh đối chiếu. Chưa có phép đo trên APK và điện thoại thật.
+- Hồi quy Python 3.12 toàn repo chạy 763 ca. Lượt đầu có 1 failure, 2 error và 8 skipped. Hai ca Git của field contracts và task readiness đều đạt khi chạy riêng. Ca tạo symlink GM-40 gặp `WinError 1314` trên Windows.
