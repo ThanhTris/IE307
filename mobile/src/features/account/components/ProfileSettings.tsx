@@ -72,7 +72,7 @@ export function ProfileSettings({ history, guest = false, onChangePassword, onDe
 
   function toggle(label: string, value: boolean, disabled: boolean, onValueChange: (next: boolean) => void) {
     return <Switch accessibilityLabel={label} value={value} disabled={disabled} onValueChange={onValueChange}
-      trackColor={{ false: colors.line, true: colors.primary }} />;
+      trackColor={{ false: colors.line, true: colors.primary }} thumbColor={colors.onPrimary} />;
   }
 
   const errorToast = error ? accountToast(error) : undefined;

@@ -47,11 +47,13 @@ export type HomeScreenProps = {
   onInbox?: () => void;
   onProfile?: () => void;
   onSignIn?: () => void;
+  /** Opens sign-in from a guest card; unlike onSignIn it keeps the guest session until the person signs in. */
+  onGuestSignIn?: () => void;
   onTutorial?: () => void;
 };
 
 
-export function HomeScreen({ repository, liveSession, activeRoom, onReturnToRoom, roomRevision, onCreate, onJoin, onResume, onFriends, onQuickInvite, onHistory, onInbox, onProfile, onSignIn, onTutorial }: HomeScreenProps) {
+export function HomeScreen({ repository, liveSession, activeRoom, onReturnToRoom, roomRevision, onCreate, onJoin, onResume, onFriends, onQuickInvite, onHistory, onInbox, onProfile, onSignIn, onGuestSignIn, onTutorial }: HomeScreenProps) {
   const { colors, dark } = useShellTheme();
   const { unread: unreadInbox } = useInboxBadge();
   const { textStyle } = useAppFonts();
@@ -215,7 +217,10 @@ export function HomeScreen({ repository, liveSession, activeRoom, onReturnToRoom
             <Text style={[homeStyles.allFriendsText, { color: colors.text }, textStyle(500)]}>{friends.data ? `Tất cả (${quickFriends.length}) ›` : 'Tất cả ›'}</Text>
           </Pressable> : null}
         </View>
-        {isGuest ? <Text style={[homeStyles.emptyFriends, { color: colors.muted }, textStyle(400)]}>Đăng nhập để mở kèo nhanh với bạn bè.</Text> : <>
+        {isGuest ? <>
+          <Text style={[homeStyles.emptyFriends, { color: colors.muted }, textStyle(400)]}>Đăng nhập để mở kèo nhanh với bạn bè.</Text>
+          {onGuestSignIn ? <AppButton testID="home-guest-sign-in-btn" label="Đăng nhập" variant="secondary" onPress={onGuestSignIn} colors={colors} /> : null}
+        </> : <>
         {friends.loading ? <LoadingState label="Đang tải bạn bè" colors={colors} /> : null}
         {friends.error ? <>
           <ToastNotice title="Chưa tải được bạn bè" message={describeError({ messageKey: friends.error }).message} tone="error" />

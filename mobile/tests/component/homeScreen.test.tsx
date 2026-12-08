@@ -18,10 +18,14 @@ test('guests see footer tabs and can enter rooms without loading quick-invite fr
   const repository = client();
   const friends = jest.spyOn(repository, 'listFriends');
   const guest = { ...session(), user: { ...user, isGuest: true } };
-  const openFriends = jest.fn();
+  const openFriends = jest.fn(), signIn = jest.fn();
   await render(<HomeScreen repository={repository} liveSession={guest}
-    onCreate={jest.fn()} onJoin={jest.fn()} onResume={jest.fn()} onFriends={openFriends} />);
+    onCreate={jest.fn()} onJoin={jest.fn()} onResume={jest.fn()} onFriends={openFriends} onGuestSignIn={signIn} />);
   expect(screen.getByText('Đăng nhập để mở kèo nhanh với bạn bè.')).toBeOnTheScreen();
+  // Signing in from the card must not throw the guest session away first.
+  await fireEvent.press(screen.getByRole('button', { name: 'Đăng nhập' }));
+  expect(signIn).toHaveBeenCalledTimes(1);
+  expect(guest.logout).not.toHaveBeenCalled();
   expect(screen.queryByRole('button', { name: 'Tất cả bạn bè' })).toBeNull();
   expect(screen.getByRole('button', { name: 'Tạo phòng' })).toBeEnabled();
   expect(screen.getByRole('button', { name: 'Tham gia phòng' })).toBeEnabled();

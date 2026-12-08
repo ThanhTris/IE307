@@ -6,7 +6,7 @@ import { useAppFonts } from '../../../bootstrap/AppFontProvider';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { CONTAINER_STYLE } from '../../../shared/ui/layout/ScreenContainer';
 
-/** One way out: the X in the header goes home, where a new room is started. */
+/** The X in the header goes home; a screen with a dead end (no consensus) adds its next steps below. */
 export function DishResultFrame({ children, onHome }: { children: ReactNode; onHome: () => void; onNewSession?: () => void }) {
   const { colors } = useShellTheme(), { textStyle } = useAppFonts();
   useEffect(() => { const listener = BackHandler.addEventListener('hardwareBackPress', () => { onHome(); return true; }); return () => listener.remove(); }, [onHome]);

@@ -148,7 +148,7 @@ function HelpCenter({ context, recentFailure, onClose, send }: Props & { context
               <Text style={[typography.caption, { color: colors.muted }]}>{failureTitle ? `${failureTitle} · ` : ''}{failure.errorCode}</Text>
             </View>
             <Switch accessibilityLabel="Gửi kèm thông tin lỗi gần nhất" value={attach} disabled={busy}
-              onValueChange={next => change(() => setAttach(next))} trackColor={{ false: colors.line, true: colors.primary }} />
+              onValueChange={next => change(() => setAttach(next))} trackColor={{ false: colors.line, true: colors.primary }} thumbColor={colors.onPrimary} />
           </View> : null}
           <AppButton label="Gửi" loading={busy} disabled={missingNote}
             accessibilityHint={missingNote ? 'Hãy mô tả vấn đề trước' : undefined}

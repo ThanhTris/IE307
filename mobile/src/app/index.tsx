@@ -42,6 +42,7 @@ export default function IndexRoute() {
       onSignIn={() => {
         void live.logout().then(() => router.replace({ pathname: '/account/[flow]', params: { flow: 'sign-in' } }));
       }}
+      onGuestSignIn={() => router.push('/account/sign-in')}
       onTutorial={() => router.push('/tutorial')}
     />
   );
