@@ -16,6 +16,7 @@ Trang này ghi những gì đã đổi, chữ trước/sau, và kết quả ki�
 | `27706c84` | 15 | Test case khớp UI mới, thêm TC-REL-013 |
 | `74ea17bc` | 14, 8 | Sửa 2 lỗi tìm thấy khi chụp AVD (xem dưới) và thêm ảnh |
 | (đợt chụp theo luồng) | 13, 10 | Khách lưu khẩu vị không còn tắt lịch sử; hướng dẫn tự mở sau màn xin quyền; ảnh theo luồng |
+| (đợt chữ lớn) | chữ lớn, mã bạn | Luật cỡ chữ chung, bố cục chữ lớn từng màn, mã bạn bè 8 ký tự (migration `0020`), bỏ nút thử lại phòng chờ khi đang tự vào; xem [`large-text/README.md`](large-text/README.md) |
 
 ## Chữ trước → sau
 
@@ -56,6 +57,7 @@ Trang này ghi những gì đã đổi, chữ trước/sau, và kết quả ki�
 | `gm17_access_check.py`, `gm06_canonical_check.py`, `gm06_isolated_http_check.py`, `dish_policy_sql_check.py` | Đạt |
 | `npm run backend:test` (pgTAP) | Đạt, 162 test |
 | Migration `0019` trên staging | Đã áp 09/12; 5/5 tài khoản có dòng lịch sử cá nhân bật, sổ migration tới `0019`. Production chưa áp |
+| Migration `0020` trên staging | Đã áp 09/12; 5/5 tài khoản mã 8 ký tự, sổ migration tới `0020`. Production chưa áp |
 
 Các bài kiểm SQL/HTTP cũ coi "chưa chọn = tắt" đã được sửa: tài khoản thử tự tắt lịch sử cá nhân trước khi kiểm ca
 không đồng ý; thêm ca "tài khoản mới có lịch sử cá nhân mà không cần chọn" và "lịch sử nhóm vẫn tắt".
