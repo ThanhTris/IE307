@@ -15,3 +15,9 @@ jest.mock('expo-image', () => {
     createElement(Image, { ...rest, contentFit, cachePolicy, transition, resizeMode: contentFit === 'contain' ? 'contain' : 'cover' } as never);
   return { Image: Object.assign(MockImage, { prefetch: () => Promise.resolve(true) }) };
 });
+
+// The React Native preset reports a font scale of 2. Tests run at the normal size unless they ask for large text.
+beforeEach(() => {
+  const { Dimensions } = jest.requireActual<typeof import('react-native')>('react-native');
+  Dimensions.set({ window: { ...Dimensions.get('window'), fontScale: 1 } });
+});

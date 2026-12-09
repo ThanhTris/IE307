@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Text } from '../../../shared/ui/forms/ScaledText';
+import { useTextScale } from '../../../shared/lib/textScale';
 
 /**
  * Header shared by the round screens and their skeletons: the title centred, round buttons on the right. One place for
@@ -8,7 +9,7 @@ import { Text } from '../../../shared/ui/forms/ScaledText';
  */
 export function RoundHeader({ title, colors, children }: { title: string; colors: { text: string }; children?: ReactNode }) {
   // With large text the balancing column is dropped and the title takes its space, so it never breaks mid-title.
-  const largeText = useWindowDimensions().fontScale >= 1.3;
+  const largeText = useTextScale().large;
   return <View style={styles.header}>
     {largeText ? null : <View style={styles.side} />}
     <Text accessibilityRole="header" style={[styles.title, largeText && styles.titleLarge, { color: colors.text }]}>{title}</Text>

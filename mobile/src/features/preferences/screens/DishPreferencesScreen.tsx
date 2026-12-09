@@ -14,13 +14,14 @@ import { categoriesForMeal } from '../../context/services/dishSetupCatalogue';
 import { preferenceAssets } from '../components/preferenceAssets';
 // import { PreferenceAdvancedPanel } from '../components/PreferenceAdvancedPanel';
 import { ToastNotice } from '../../../shared/ui/feedback/Toast';
+import { useTextScale } from '../../../shared/lib/textScale';
 
 export function DishPreferencesScreen({ preferences, catalogue, mealSlot, onChange, onBack, onSave, busy, submitDisabled, notice, noticeTone = 'error', noticeTriggerKey, onReportError, editing, extra }: {
   preferences: UserPreferences; catalogue: SetupCatalogue; /** "snack" shows the snack dish groups. */ mealSlot?: string; onChange: (value: UserPreferences) => void;
   onBack: () => void; onSave: (skip: boolean) => void; busy?: boolean; submitDisabled?: boolean; notice?: string; /** Red (server problem) or amber (offline, stale, blocked form). */ noticeTone?: 'error' | 'warning'; noticeTriggerKey?: number; onReportError?: () => void; editing?: boolean; extra?: ReactNode;
 }) {
-  const { colors } = useShellTheme(), { textStyle } = useAppFonts();
-  const heading = (label: string) => <Text accessibilityRole="header" style={[styles.heading, { color: colors.text }, textStyle(700)]}>{label}</Text>;
+  const { colors } = useShellTheme(), { textStyle } = useAppFonts(), { large } = useTextScale();
+  const heading = (label: string) => <Text accessibilityRole="header" style={[styles.heading, large && styles.headingLarge, { color: colors.text }, textStyle(700)]}>{label}</Text>;
   return <DishSetupFrame title="Khẩu vị" onBack={onBack} busy={busy}
     action={<Pressable testID="preferences-skip-btn" accessibilityRole="button" accessibilityLabel="Bỏ qua" disabled={busy || submitDisabled} hitSlop={12} onPress={() => onSave(true)}><Text style={[styles.skip, { color: colors.primary, opacity: busy || submitDisabled ? 0.5 : 1 }, textStyle(700)]}>Bỏ qua</Text></Pressable>}
     footer={<AppButton testID="preferences-save-btn" label={editing ? 'Lưu thay đổi →' : 'Vào phòng chờ →'} loading={busy} disabled={busy || submitDisabled} onPress={() => onSave(false)} colors={colors} />}>
@@ -45,4 +46,6 @@ export function DishPreferencesScreen({ preferences, catalogue, mealSlot, onChan
     {extra}
   </DishSetupFrame>;
 }
-const styles = StyleSheet.create({ section: { gap: 12 }, grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, heading: { fontSize: 17, lineHeight: 24 }, note: { fontSize: 13, lineHeight: 20 }, skip: { fontSize: 15, lineHeight: 21 } });
+const styles = StyleSheet.create({ section: { gap: 12 }, grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, heading: { fontSize: 17, lineHeight: 24 },
+  // Android grows a fixed line height less than the letters, which cuts stacked accents such as in "Ẩ".
+  headingLarge: { lineHeight: undefined }, note: { fontSize: 13, lineHeight: 20 }, skip: { fontSize: 15, lineHeight: 21 } });

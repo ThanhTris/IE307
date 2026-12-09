@@ -6,17 +6,21 @@ import { useActionsBeside } from '../../../shared/lib/useActionsBeside';
 import type { ThemeColors } from '../../../shared/theme/tokens';
 import type { InboxItem } from '../../../data/api/contracts';
 import { inboxRowContent, inboxTime } from '../services/inboxRow';
+import { useTextScale } from '../../../shared/lib/textScale';
 
 /**
  * One notification: avatar with a type badge, one sentence, the time on its own line. Actions sit to the right only when
- * the sentence still keeps `SENTENCE_WIDTH` beside them; otherwise they go under the sentence, aligned with it.
+ * the sentence still keeps `SENTENCE_WIDTH` beside them; otherwise they go under the sentence, aligned with it. With
+ * large text they take a full line of their own, each button half of it.
  */
 export function InboxRow({ item, colors, actions, problem }: { item: InboxItem; colors: ThemeColors; actions?: ReactNode; problem?: string }) {
   const content = inboxRowContent(item);
   const avatarColor = item.read ? colors.soft : colors.surface;
   const fit = useActionsBeside(SENTENCE_WIDTH, GAP);
-  const beside = !!actions && fit.beside;
-  return <View style={[styles.row, !item.read && { backgroundColor: colors.warm }]}>
+  const { large } = useTextScale();
+  const beside = !large && !!actions && fit.beside;
+  const buttons = actions ? <View testID="inbox-row-actions" style={[styles.actions, beside && styles.actionsBeside, large && styles.actionsFull]} onLayout={fit.onActionsLayout}>{actions}</View> : null;
+  return <View style={[styles.row, large && styles.rowLarge, !item.read && { backgroundColor: colors.warm }]}>
     <View style={styles.avatarWrap}>
       <View style={[styles.avatar, { backgroundColor: avatarColor, borderColor: colors.line }]}>
         {content.initial
@@ -40,8 +44,9 @@ export function InboxRow({ item, colors, actions, problem }: { item: InboxItem; 
         </View>
         {problem ? <Text style={[styles.time, { color: colors.warning }]}>{problem}</Text> : null}
       </View>
-      {actions ? <View testID="inbox-row-actions" style={[styles.actions, beside && styles.actionsBeside]} onLayout={fit.onActionsLayout}>{actions}</View> : null}
+      {large ? null : buttons}
     </View>
+    {large ? buttons : null}
   </View>;
 }
 
@@ -66,4 +71,6 @@ const styles = StyleSheet.create({
   time: { fontFamily: 'InterRegular', fontSize: 12, lineHeight: 18 },
   actions: { alignSelf: 'flex-start', flexShrink: 0, flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   actionsBeside: { alignSelf: 'center' },
+  rowLarge: { flexWrap: 'wrap' },
+  actionsFull: { width: '100%', flexWrap: 'nowrap' },
 });

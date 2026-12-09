@@ -15,11 +15,11 @@ test('G01 friends distinguishes network failure, no friends and no search match'
   listFriends.mockResolvedValueOnce(noNetwork).mockResolvedValueOnce({ ok: true, data: [] }).mockResolvedValue({
     ok: true,
     data: [{ id: '10000000-0000-4000-8000-000000000001', friendUserId: '10000000-0000-4000-8000-000000000002',
-      displayName: 'Minh', friendCode: 'ABCDEFGH23', status: 'active', since: empty.data.fetchedAt }],
+      displayName: 'Minh', friendCode: 'ABCDEF23', status: 'active', since: empty.data.fetchedAt }],
   });
   const repository: SocialRepository = {
     getIdentity: async () => ({ ok: true, data: {
-      id: '10000000-0000-4000-8000-000000000003', displayName: 'QA guest', friendCode: 'ABCDEFGH24', avatarSeed: 'qa',
+      id: '10000000-0000-4000-8000-000000000003', displayName: 'QA guest', friendCode: 'ABCDEF24', avatarSeed: 'qa',
     } }),
     listFriends, invite: jest.fn(), accept: jest.fn(), reject: jest.fn(), removeFriend: jest.fn(),
   };
@@ -74,20 +74,20 @@ test('G03 history without a cache reports offline failure and recovers to an emp
 
 test('a typed friend code shows the owner\'s name (not the bare code); an unknown code says so; the invite names who it went to', async () => {
   const invite = jest.fn(async () => ({ ok: true as const, requestId: 'r', data: { id: 'x' } as never }));
-  const lookupFriendCode = jest.fn(async (code: string) => ({ ok: true as const, data: code === 'ZZZZZZZZZZ' ? null : { displayName: 'Bảo', friendCode: code, self: false, alreadyFriends: false } }));
+  const lookupFriendCode = jest.fn(async (code: string) => ({ ok: true as const, data: code === 'ZZZZZZZZ' ? null : { displayName: 'Bảo', friendCode: code, self: false, alreadyFriends: false } }));
   const repository: SocialRepository = {
-    getIdentity: async () => ({ ok: true, data: { id: '10000000-0000-4000-8000-000000000003', displayName: 'QA guest', friendCode: 'ABCDEFGH24', avatarSeed: 'qa' } }),
+    getIdentity: async () => ({ ok: true, data: { id: '10000000-0000-4000-8000-000000000003', displayName: 'QA guest', friendCode: 'ABCDEF24', avatarSeed: 'qa' } }),
     listFriends: async () => ({ ok: true, data: [] }), invite: invite as never, accept: jest.fn(), reject: jest.fn(), removeFriend: jest.fn(), lookupFriendCode,
   };
   const user = userEvent.setup();
   await render(<FriendsScreen repository={repository} onHome={jest.fn()} onNavigate={jest.fn()} />);
   const input = await screen.findByPlaceholderText('Tìm bạn hoặc nhập mã bạn bè');
-  await user.type(input, 'T4ME7UPZBU');
+  await user.type(input, 'T4ME7UPZ');
   expect(await screen.findByText('Bảo')).toBeOnTheScreen();
-  expect(screen.getByText(/Mã bạn bè · T4ME7UPZBU/)).toBeOnTheScreen();
+  expect(screen.getByText(/Mã bạn bè · T4ME 7UPZ/)).toBeOnTheScreen();
   await user.press(screen.getByRole('button', { name: 'Kết bạn' }));
-  expect(invite).toHaveBeenCalledWith(expect.objectContaining({ friendCode: 'T4ME7UPZBU' }));
+  expect(invite).toHaveBeenCalledWith(expect.objectContaining({ friendCode: 'T4ME7UPZ' }));
   await user.clear(input);
-  await user.type(input, 'ZZZZZZZZZZ');
+  await user.type(input, 'ZZZZZZZZ');
   expect(await screen.findByText('Không tìm thấy mã này')).toBeOnTheScreen();
 });

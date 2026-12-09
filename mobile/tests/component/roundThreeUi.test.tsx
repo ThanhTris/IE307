@@ -20,7 +20,7 @@ test('grid columns: 4 tiles go 2 x 2, 6 tiles go 3 or 2 by width, huge text is o
   expect(gridColumns(4, 390, 1)).toBe(2);
   expect(gridColumns(6, 390, 1)).toBe(3);
   expect(gridColumns(6, 340, 1)).toBe(2);
-  expect(gridColumns(6, 390, 1.3)).toBe(2);
+  expect(gridColumns(6, 390, 1.3)).toBe(1);
   expect(gridColumns(4, 390, 2)).toBe(1);
 });
 

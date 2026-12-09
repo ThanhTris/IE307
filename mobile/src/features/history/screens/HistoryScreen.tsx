@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BackHandler, Pressable, ScrollView, StyleSheet, Switch, useWindowDimensions, View } from 'react-native';
+import { BackHandler, Pressable, StyleSheet, Switch, View } from 'react-native';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import { recordLastFailure } from '../../../shared/errors/incident';
 import { httpStatusOf } from '../../../shared/errors/errorReport';
@@ -12,6 +12,7 @@ import { ToastNotice, useToast } from '../../../shared/ui/feedback/Toast';
 import { ResultDishArtwork } from '../../../shared/ui/result/ResultDishArtwork';
 import { HistoryCard } from '../components/HistoryCard';
 import { podiumOrder } from '../../result/services/resultPresentation';
+import { useTextScale } from '../../../shared/lib/textScale';
 
 const HISTORY_LOAD_TIMEOUT_MS = 15_000;
 
@@ -29,8 +30,7 @@ type PendingAction = { kind: 'delete'; item: HistoryRow } | null;
 
 export function HistoryScreen({ repository, onNavigate, onHome, onAuthExpired }: Props) {
   const { colors } = useShellTheme();
-  const { fontScale } = useWindowDimensions();
-  const largeText = fontScale >= 1.5;
+  const largeText = useTextScale().large;
   const [items, setItems] = useState<HistoryRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -212,12 +212,12 @@ export function HistoryScreen({ repository, onNavigate, onHome, onAuthExpired }:
           onCreateNew={() => onNavigate('/room/create')}
           onDelete={() => setAction({ kind: 'delete', item: selectedHistory })} busy={busy} /> : null}
 
-        {/* One row at every text size: when the labels outgrow the screen the bar scrolls sideways. */}
-        {!selectedHistory ? <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="tablist" style={[styles.filterBar, { backgroundColor: colors.warm }]} contentContainerStyle={styles.filters}>
+        {/* One row; when the labels outgrow the screen they wrap onto a second one, so none is hidden off to the side. */}
+        {!selectedHistory ? <View accessibilityRole="tablist" style={[styles.filters, { backgroundColor: colors.warm }]}>
           <FilterButton title="Tất cả" value="all" selected={filter} onSelect={setFilter} colors={colors} />
           <FilterButton title="Đã chốt" value="decided" selected={filter} onSelect={setFilter} colors={colors} />
           <FilterButton title="Chưa chốt" value="no-consensus" selected={filter} onSelect={setFilter} colors={colors} />
-        </ScrollView> : null}
+        </View> : null}
 
         {!selectedHistory && consent !== undefined ? <View style={[styles.consentCard, { backgroundColor: colors.surface, borderColor: colors.line }]}>
           <View style={styles.consentCopy}>
@@ -430,8 +430,7 @@ const styles = StyleSheet.create({
   participantPill: { minHeight: 36, borderRadius: 18, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 6 },
   participantInitial: { fontFamily: 'InterBold', fontSize: 11, lineHeight: 16 },
   participantName: { fontFamily: 'InterMedium', fontSize: 12, lineHeight: 18 },
-  filterBar: { flexGrow: 0, borderRadius: 14 },
-  filters: { flexGrow: 1, minHeight: 46, padding: 4, flexDirection: 'row', alignItems: 'stretch' },
+  filters: { minHeight: 46, padding: 4, borderRadius: 14, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'stretch' },
   filterButton: { flexGrow: 1, minHeight: 38, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   // Full width: Android measures the custom font too narrow and would wrap "Đã chốt" onto a hidden second line.
   filterText: { textAlign: 'center', fontFamily: 'InterMedium', fontSize: 13, lineHeight: 20 },

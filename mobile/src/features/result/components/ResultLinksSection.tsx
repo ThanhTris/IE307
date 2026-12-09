@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAppFonts } from '../../../bootstrap/AppFontProvider';
@@ -6,12 +6,12 @@ import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { ToastNotice } from '../../../shared/ui/feedback/Toast';
 import { useResultAction } from '../hooks/useResultAction';
 import type { ResultExternalAction, ResultPresentationActions, ScoredResult } from '../services/resultPresentation';
+import { useTextScale } from '../../../shared/lib/textScale';
 
 /** Links out for the winning dish. No places API, map key or device location (ADR-033). */
 export function ResultLinksSection({ result, actions }: { result: ScoredResult; actions: ResultPresentationActions }) {
   const { colors } = useShellTheme(), { textStyle } = useAppFonts(), action = useResultAction(result.resultId);
-  const { fontScale } = useWindowDimensions();
-  const stackSocial = fontScale >= 1.3;
+  const stackSocial = useTextScale().large;
   if (result.status !== 'DECIDED' || !result.winner) return null;
   const external = (kind: ResultExternalAction) => { void action.run(kind === 'maps' ? 'Mở bản đồ' : kind, actions.onExternalAction ? () => actions.onExternalAction!(kind, { resultId: result.resultId, dishId: result.winner!.dishId, dishName: result.winner!.name }) : undefined); };
   const disabled = !actions.onExternalAction || action.busy;

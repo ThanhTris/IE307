@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { ReturnToRoomCard } from '../../rooms/components/ReturnToRoomCard';
-import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppFonts } from '../../../bootstrap/AppFontProvider';
@@ -18,6 +18,8 @@ import type { SessionIssue, SessionStatus } from '../../rooms/services/sessionSt
 import { useHomeRoom } from '../hooks/useHomeRoom';
 import { GuestSessionExpiredScreen } from './GuestSessionExpiredScreen';
 import { CONTAINER_STYLE, CONTAINER_GUTTER } from '../../../shared/ui/layout/ScreenContainer';
+import { useTextScale } from '../../../shared/lib/textScale';
+import { QuickFriendsList } from '../components/QuickFriendsList';
 
 export type HomeLiveSession = {
   status: SessionStatus;
@@ -58,7 +60,7 @@ export function HomeScreen({ repository, liveSession, activeRoom, onReturnToRoom
   const { unread: unreadInbox } = useInboxBadge();
   const { textStyle } = useAppFonts();
   const insets = useSafeAreaInsets();
-  const { fontScale } = useWindowDimensions();
+  const { large, huge } = useTextScale();
   const [dismissedExpiry, setDismissedExpiry] = useState<HomeLiveSession>();
   const [panel, setPanel] = useState<string>();
   const [guestDestination, setGuestDestination] = useState<'create' | 'join'>();
@@ -160,7 +162,7 @@ export function HomeScreen({ repository, liveSession, activeRoom, onReturnToRoom
   }
 
   return <SafeAreaView testID="home-screen" edges={['top', 'left', 'right']} style={[homeStyles.root, { backgroundColor: colors.background }]}>
-    <AppHeader colors={colors} onInbox={openInbox} inboxBadge={unreadInbox} showFriends={false} showInbox={!isGuest} showProfile={false} allowTitleWrap hideDivider brandTextStyle={textStyle(700)} />
+    <AppHeader colors={colors} onInbox={openInbox} inboxBadge={unreadInbox} showFriends={false} showInbox={!isGuest} showProfile={false} allowTitleWrap hideDivider hideBrandText={huge} brandTextStyle={textStyle(700)} />
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={homeStyles.content}>
       <FailureNotice destination="home" colors={colors} />
       {sessionNotice}
@@ -171,24 +173,25 @@ export function HomeScreen({ repository, liveSession, activeRoom, onReturnToRoom
       {room.data && !room.active ? <ToastNotice title={room.data.state === 'EXPIRED' ? 'Phòng đã hết hạn' : 'Phòng đã kết thúc'} message="Bạn có thể tạo hoặc tham gia một phòng khác." tone="info" /> : null}
 
       <View style={homeStyles.intro}>
-        <Text accessibilityRole="header" style={[homeStyles.title, { color: colors.text }, textStyle(700)]}>{'Hôm nay\ncả nhóm ăn gì?'}</Text>
+        <Text accessibilityRole="header" style={[homeStyles.title, large && homeStyles.titleLarge, { color: colors.text }, textStyle(700)]}>{'Hôm nay\ncả nhóm ăn gì?'}</Text>
       </View>
 
-      <BrandBanner colors={colors} dark={dark} titleTextStyle={textStyle(700)} illustrationSource={require('../../../../assets/brand/home/friends-dining-slot.png')} />
+      <BrandBanner colors={colors} dark={dark} titleTextStyle={textStyle(700)} illustrationSource={require('../../../../assets/brand/home/friends-dining-slot.png')} showIllustration={!huge} smallIllustration={large} />
 
       <View style={homeStyles.entryGroup}>
-      <View style={homeStyles.actions}>
+      <View style={[homeStyles.actions, large && homeStyles.actionsStacked]}>
         <AppButton
           testID="home-create-room-btn"
           label="Tạo phòng"
           onPress={() => openEntry('create')}
           disabled={entryDisabled}
           icon="plus"
-          iconSize={32}
+          iconSize={large ? 24 : 32}
           iconTintColor={colors.onPrimary}
-          iconLayout="stacked"
-          textStyle={{ fontSize: 18, lineHeight: 25, minHeight: 25, ...textStyle(700) }}
-          style={[homeStyles.actionTile, fontScale > 1.3 && homeStyles.scaledTile, { borderColor: colors.green }]}
+          iconLayout={large ? 'inline' : 'stacked'}
+          textStyle={{ fontSize: 18, lineHeight: 25, ...(large ? { paddingHorizontal: 0, flexShrink: 1, textAlign: 'left' } : { minHeight: 25 }), ...textStyle(700) }}
+          labelMaxScale={large ? 1.4 : undefined}
+          style={[large ? homeStyles.actionRow : homeStyles.actionTile, { borderColor: colors.green }]}
           colors={colors}
         />
         <AppButton
@@ -198,11 +201,12 @@ export function HomeScreen({ repository, liveSession, activeRoom, onReturnToRoom
           onPress={() => openEntry('join')}
           disabled={entryDisabled}
           icon="join"
-          iconSize={32}
+          iconSize={large ? 24 : 32}
           iconTintColor={colors.text}
-          iconLayout="stacked"
-          textStyle={{ fontSize: 18, lineHeight: 25, minHeight: 25, ...textStyle(700) }}
-          style={[homeStyles.actionTile, fontScale > 1.3 && homeStyles.scaledTile, { borderColor: colors.line }]}
+          iconLayout={large ? 'inline' : 'stacked'}
+          textStyle={{ fontSize: 18, lineHeight: 25, ...(large ? { paddingHorizontal: 0, flexShrink: 1, textAlign: 'left' } : { minHeight: 25 }), ...textStyle(700) }}
+          labelMaxScale={large ? 1.4 : undefined}
+          style={[large ? homeStyles.actionRow : homeStyles.actionTile, { borderColor: colors.line }]}
           colors={colors}
         />
       </View>
@@ -212,8 +216,8 @@ export function HomeScreen({ repository, liveSession, activeRoom, onReturnToRoom
       <View style={[homeStyles.quickCard, { backgroundColor: colors.surface, borderColor: colors.line }]}>
         <View style={homeStyles.quickHeading}>
           <AppIcon name="lightning" size={16} color={colors.text} />
-          <Text style={[homeStyles.quickTitle, { color: colors.text }, textStyle(700)]}>KÈO NHANH VỚI BẠN THÂN</Text>
-          {!isGuest ? <Pressable accessibilityRole="button" accessibilityLabel="Tất cả bạn bè" onPress={openFriends} style={homeStyles.allFriends}>
+          <Text style={[homeStyles.quickTitle, large && homeStyles.quickTitleLarge, { color: colors.text }, textStyle(700)]}>{large ? 'Kèo nhanh' : 'KÈO NHANH VỚI BẠN THÂN'}</Text>
+          {!isGuest && !large ? <Pressable accessibilityRole="button" accessibilityLabel="Tất cả bạn bè" onPress={openFriends} style={homeStyles.allFriends}>
             <Text style={[homeStyles.allFriendsText, { color: colors.text }, textStyle(500)]}>{friends.data ? `Tất cả (${quickFriends.length}) ›` : 'Tất cả ›'}</Text>
           </Pressable> : null}
         </View>
@@ -227,7 +231,9 @@ export function HomeScreen({ repository, liveSession, activeRoom, onReturnToRoom
           <AppButton label="Tải lại bạn bè" variant="text" onPress={friends.retry} colors={colors} />
         </> : null}
         {friends.data && sessionReady && quickFriends.length === 0 ? <Text style={[homeStyles.emptyFriends, { color: colors.muted }, textStyle(400)]}>Mời bạn để bắt đầu kèo nhanh.</Text> : null}
-        {sessionReady && !friends.loading && !friends.error ? <AvatarRow items={quickFriends.slice(0, 4).map(friend => ({ id: friend.friendUserId, label: friend.displayName }))} onAdd={openFriends} onSelect={onQuickInvite} labelTextStyle={textStyle(600)} colors={colors} /> : null}
+        {sessionReady && !friends.loading && !friends.error ? large
+          ? <QuickFriendsList friends={quickFriends.map(friend => ({ id: friend.friendUserId, label: friend.displayName }))} total={friends.data ? quickFriends.length : undefined} onSelect={onQuickInvite} onAll={openFriends} onAdd={openFriends} textStyle={textStyle} colors={colors} />
+          : <AvatarRow items={quickFriends.slice(0, 4).map(friend => ({ id: friend.friendUserId, label: friend.displayName }))} onAdd={openFriends} onSelect={onQuickInvite} labelTextStyle={textStyle(600)} colors={colors} /> : null}
         </>}
       </View>
 
@@ -256,14 +262,17 @@ const homeStyles = StyleSheet.create({
   modeLabel: { alignSelf: 'flex-start', overflow: 'hidden', paddingHorizontal: spacing.md, paddingVertical: spacing.xs, borderRadius: radii.pill, fontSize: 12, lineHeight: 18 },
   intro: { gap: spacing.sm },
   title: { fontSize: 36, lineHeight: 44, fontWeight: '700' },
+  titleLarge: { fontSize: 28, lineHeight: 36 },
   entryGroup: { gap: spacing.md },
   actions: { flexDirection: 'row', gap: spacing.lg, alignItems: 'stretch' },
+  actionsStacked: { flexDirection: 'column', gap: spacing.md },
+  actionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: spacing.md, minHeight: 64, borderRadius: radii.xl, paddingHorizontal: spacing.xl, paddingVertical: spacing.md },
   actionTile: { flex: 1, minWidth: 0, aspectRatio: 1, minHeight: 0, maxHeight: 200, borderRadius: radii.xl, padding: spacing.md },
-  scaledTile: { aspectRatio: undefined, minHeight: 174 },
   // The 48dp heading already gives air above the title, so the top padding is smaller than the bottom one.
   quickCard: { borderWidth: 1.5, borderRadius: radii.xl, paddingHorizontal: spacing.xl, paddingTop: spacing.sm, paddingBottom: spacing.xl, gap: spacing.sm },
   quickHeading: { minHeight: 48, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.xs },
   quickTitle: { flex: 1, fontSize: 12, lineHeight: 18, fontWeight: '700' },
+  quickTitleLarge: { fontSize: 15, lineHeight: 21 },
   allFriends: { minHeight: 48, justifyContent: 'center', paddingHorizontal: spacing.xs },
   allFriendsText: { fontSize: 12, lineHeight: 18 },
   emptyFriends: { ...typography.body },

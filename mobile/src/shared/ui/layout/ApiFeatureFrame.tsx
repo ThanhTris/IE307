@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppBottomNavigation } from './AppBottomNavigation';
 import { AppHeader } from './AppHeader';
 import type { AppIconName } from '../icons/AppIcon';
 import { useShellTheme } from '../../lib/useShellTheme';
 import { CONTAINER_STYLE, CONTAINER_GUTTER } from './ScreenContainer';
+import { useTextScale } from '../../lib/textScale';
 
 export type ApiFeature = 'friends' | 'inbox' | 'history' | 'profile';
 
@@ -25,8 +26,7 @@ export function ApiFeatureFrame({ active, title, onNavigate, onHome, onBack, hea
 }) {
   const { colors } = useShellTheme();
   const insets = useSafeAreaInsets();
-  const { fontScale } = useWindowDimensions();
-  const largeText = fontScale >= 1.5;
+  const largeText = useTextScale().large;
   const isInbox = active === 'inbox';
   const standalone = isInbox || Boolean(onBack);
   const bottomTabs = [

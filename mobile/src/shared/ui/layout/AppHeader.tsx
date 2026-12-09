@@ -30,6 +30,8 @@ export type AppHeaderProps = ComponentThemeProps & {
   allowTitleWrap?: boolean;
   centeredTitle?: boolean;
   hideDivider?: boolean;
+  /** Keep only the logo (largest text sizes); the brand button keeps its accessibility label. */
+  hideBrandText?: boolean;
   /** Short text action on the right of a back header (e.g. "Đọc hết"). */
   rightAction?: { label: string; icon?: AppIconName; onPress: () => void; disabled?: boolean };
 };
@@ -53,6 +55,7 @@ export function AppHeader({
   allowTitleWrap = false,
   centeredTitle = false,
   hideDivider = false,
+  hideBrandText = false,
   rightAction,
   colors,
 }: AppHeaderProps) {
@@ -69,9 +72,9 @@ export function AppHeader({
           style={styles.brand}
         >
           <BrandLogo size={44} />
-          <Text numberOfLines={allowTitleWrap ? undefined : 1} style={[styles.brandText, { color: colors?.text }, brandTextStyle]}>
+          {hideBrandText ? null : <Text numberOfLines={allowTitleWrap ? undefined : 1} style={[styles.brandText, { color: colors?.text }, brandTextStyle]}>
             {title}
-          </Text>
+          </Text>}
         </Pressable>
       ) : (
         <View style={styles.headerVariant}>

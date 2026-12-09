@@ -111,7 +111,7 @@ describe('Social, inbox, and history live adapters', () => {
       acceptPartner: jest.fn().mockResolvedValue({ ok: true, data: undefined }),
       rejectPartner: jest.fn().mockResolvedValue({ ok: true, data: undefined }),
       unfriend: jest.fn().mockResolvedValue({ ok: true, data: undefined }),
-      getMySocialIdentity: jest.fn().mockResolvedValue({ ok: true, data: { id: uuidFrom('user-1'), displayName: 'Minh', friendCode: 'MNH2345678', avatarSeed: 'm' } }),
+      getMySocialIdentity: jest.fn().mockResolvedValue({ ok: true, data: { id: uuidFrom('user-1'), displayName: 'Minh', friendCode: 'MNH23456', avatarSeed: 'm' } }),
       listFriends: jest.fn().mockResolvedValue({ ok: true, data: [] as Friend[] }),
     } as unknown as ApiClient;
     const roomRepository = createRoomRepository({ client, requestIdGenerator: () => 'gm28-request-1' });
@@ -131,11 +131,11 @@ describe('Social, inbox, and history live adapters', () => {
   test('social feature adapter rejects malformed identity and friend projections', async () => {
     const client = {
       getMySocialIdentity: jest.fn().mockResolvedValue({ ok: true, data: {
-        id: uuidFrom('social-user'), displayName: 'Minh', friendCode: 'MNH2345678',
+        id: uuidFrom('social-user'), displayName: 'Minh', friendCode: 'MNH23456',
       } }),
       listFriends: jest.fn().mockResolvedValue({ ok: true, data: [{
         id: uuidFrom('friend-row'), friendUserId: uuidFrom('friend-user'), displayName: 'Linh',
-        friendCode: 'LNH2345678', status: 'pending', since: '2026-10-18T00:00:00Z',
+        friendCode: 'LNH23456', status: 'pending', since: '2026-10-18T00:00:00Z',
       }] }),
     } as unknown as ApiClient;
     const social = createSocialRepository(createRoomRepository({ client }));

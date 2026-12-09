@@ -1,0 +1,204 @@
+import { act } from 'react';
+import { fireEvent, render, renderHook, screen } from '@testing-library/react-native';
+import { Dimensions, StyleSheet } from 'react-native';
+import * as SecureStore from 'expo-secure-store';
+import type { SessionUser } from '../../src/data/api/contracts';
+import type { PoolDish } from '../../src/data/api';
+import { createMockApiClient } from '../mocks/api/mockApiClient';
+import { HomeScreen, type HomeLiveSession } from '../../src/features/home/screens/HomeScreen';
+import { DishCardFace } from '../../src/features/voting/components/SwipeDishCard';
+import { useWaitingRetryOffer, WAITING_RETRY_DELAY_MS } from '../../src/features/voting/hooks/useWaitingRetryOffer';
+import { formatFriendCode, parseFriendCode } from '../../src/shared/lib/friendCode';
+import { maxTextScale, useTextScale } from '../../src/shared/lib/textScale';
+import { getThemeColors } from '../../src/shared/theme/tokens';
+import { Text } from '../../src/shared/ui/forms/ScaledText';
+import { AppPreferencesProvider } from '../../src/shared/lib/AppPreferences';
+import { ReturnToRoomCard } from '../../src/features/rooms/components/ReturnToRoomCard';
+import { ResultPodiumGraphic } from '../../src/shared/ui/result/ResultPodiumGraphic';
+
+const base = getThemeColors('light');
+const palette = { ...base, background: base.bg, border: base.line };
+const setFontScale = (fontScale: number) => Dimensions.set({ window: { ...Dimensions.get('window'), fontScale } });
+const style = (testID: string) => StyleSheet.flatten(screen.getByTestId(testID).props.style);
+
+describe('shared text size rule', () => {
+  test('headings grow less than body text and never end up smaller than it', () => {
+    expect([12, 14, 16].map(maxTextScale)).toEqual([2, 2, 2]);
+    expect(maxTextScale(20)).toBe(1.6);
+    expect(maxTextScale(36)).toBe(1.35);
+    const sizes = [12, 14, 16, 18, 20, 28, 36, 52].map(size => size * maxTextScale(size));
+    expect(sizes).toEqual([...sizes].sort((a, b) => a - b));
+  });
+
+  test('Text hands React Native the cap for its own size', async () => {
+    await render(<><Text style={{ fontSize: 36 }}>Tiêu đề</Text><Text style={{ fontSize: 14 }}>Nội dung</Text><Text maxFontSizeMultiplier={1.3} style={{ fontSize: 14 }}>Tự đặt</Text></>);
+    expect(screen.getByText('Tiêu đề').props.maxFontSizeMultiplier).toBe(1.35);
+    expect(screen.getByText('Nội dung').props.maxFontSizeMultiplier).toBe(2);
+    expect(screen.getByText('Tự đặt').props.maxFontSizeMultiplier).toBe(1.3);
+  });
+
+  test('a cap counts the in-app size too, so "Lớn" cannot push past it', async () => {
+    const stored = jest.spyOn(SecureStore, 'getItemAsync').mockResolvedValue('{"textSize":"large"}');
+    await render(<AppPreferencesProvider><Text maxFontSizeMultiplier={1.3} style={{ fontSize: 12 }}>Trang chủ</Text></AppPreferencesProvider>);
+    await screen.findByText('Trang chủ');
+    await act(async () => {});
+    const label = screen.getByText('Trang chủ');
+    expect(StyleSheet.flatten(label.props.style).fontSize).toBeCloseTo(12 * 1.15);
+    expect(label.props.maxFontSizeMultiplier * 1.15).toBeCloseTo(1.3);
+    stored.mockRestore();
+  });
+
+  test.each([
+    [1, false, false],
+    [1.15, false, false],
+    // Android reports its "1.3" setting as a float just under it.
+    [1.2999999523162842, true, false],
+    [1.5, true, false],
+    [2, true, true],
+  ])('font scale %p gives large=%p huge=%p', async (fontScale, large, huge) => {
+    setFontScale(fontScale);
+    const { result } = await renderHook(() => useTextScale());
+    expect(result.current).toMatchObject({ large, huge });
+  });
+});
+
+const user: SessionUser = { id: 'large-text-user', displayName: 'Minh', isGuest: false, createdAt: '2026-11-01T00:00:00Z' };
+const session: HomeLiveSession = { status: 'active', issue: 'none', user, isInitializing: false, ensureSession: jest.fn(), restoreSession: jest.fn(), logout: jest.fn() };
+
+async function renderHome(onQuickInvite = jest.fn()) {
+  const repository = createMockApiClient({ currentUser: user, delayMs: 0 });
+  jest.spyOn(repository, 'listFriends').mockResolvedValue({
+    ok: true,
+    data: ['Lan Bạn Thân', 'Huy Đồng Nghiệp', 'Vy Hàng Xóm', 'An Đàn Anh'].map((displayName, index) => ({
+      id: `f${index}`, friendUserId: `u${index}`, displayName, friendCode: 'ABCDEF23', status: 'active' as const, since: '2026-11-01T00:00:00Z',
+    })),
+  });
+  await render(<HomeScreen repository={repository} liveSession={session} onCreate={jest.fn()} onJoin={jest.fn()} onResume={jest.fn()} onQuickInvite={onQuickInvite} />);
+  return onQuickInvite;
+}
+
+describe('home screen', () => {
+  test('normal size keeps the avatar row and the illustration', async () => {
+    await renderHome();
+    expect(await screen.findByText('KÈO NHANH VỚI BẠN THÂN', {}, { timeout: 8000 })).toBeOnTheScreen();
+    expect(screen.getByLabelText('Danh sách bạn ăn cùng')).toBeOnTheScreen();
+    expect(screen.getByTestId('brand-banner-illustration')).toBeOnTheScreen();
+    expect(screen.queryByText('Rủ ăn')).toBeNull();
+  });
+
+  test('very large text lists three friends by full name and drops the illustration', async () => {
+    setFontScale(2);
+    const invite = await renderHome();
+    expect(await screen.findByText('Huy Đồng Nghiệp', {}, { timeout: 8000 })).toBeOnTheScreen();
+    expect(screen.getByText('Kèo nhanh')).toBeOnTheScreen();
+    expect(screen.getAllByText('Rủ ăn')).toHaveLength(3);
+    expect(screen.queryByText('An Đàn Anh')).toBeNull();
+    expect(screen.getByText('Xem tất cả (4)')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Thêm bạn' })).toBeOnTheScreen();
+    expect(screen.queryByTestId('brand-banner-illustration')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Rủ Vy Hàng Xóm ăn' }));
+    expect(invite).toHaveBeenCalledWith('u2');
+  });
+});
+
+describe('result podium', () => {
+  const dishes = [
+    { id: 'a', name: 'Cơm chiên', rank: 1 as const, scoreLabel: '2 điểm', winner: true },
+    { id: 'b', name: 'Sandwich gà', rank: 2 as const, scoreLabel: '2 điểm' },
+  ];
+
+  test('normal size keeps names on the podium', async () => {
+    await render(<ResultPodiumGraphic dishes={dishes} />);
+    expect(screen.getByText('Sandwich gà')).toBeOnTheScreen();
+    expect(screen.queryByTestId('podium-list')).toBeNull();
+  });
+
+  test('large text moves names and scores to a list under the pedestals', async () => {
+    setFontScale(2);
+    await render(<ResultPodiumGraphic dishes={dishes} />);
+    expect(screen.getByTestId('podium-list')).toBeOnTheScreen();
+    expect(screen.getByText(/^2\. Sandwich gà/)).toBeOnTheScreen();
+    // The pedestal keeps its spoken label with the score.
+    expect(screen.getByLabelText('Hạng 2 · 2 điểm')).toBeOnTheScreen();
+  });
+});
+
+describe('round one card', () => {
+  const dish = { roundDishId: 'r1', name: 'Lẩu cá linh điên điển', description: 'Cá linh và bông điên điển.' } as unknown as PoolDish;
+
+  test('normal size keeps one fixed card height', async () => {
+    await render(<DishCardFace dish={dish} colors={palette} />);
+    expect(style('dish-card-info').height).toBe(236);
+    expect(screen.getByText(dish.name).props.numberOfLines).toBe(1);
+  });
+
+  test('large text lets the card grow instead of clipping or shrinking', async () => {
+    setFontScale(1.5);
+    await render(<DishCardFace dish={dish} colors={palette} />);
+    expect(style('dish-card-info').height).toBeUndefined();
+    expect(screen.getByText(dish.name).props.numberOfLines).toBeUndefined();
+    expect(screen.getByText(dish.name).props.adjustsFontSizeToFit).toBeUndefined();
+  });
+});
+
+describe('waiting room retry link', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  const start = () => renderHook(
+    ({ error, pending }: { error: string | null; pending: boolean }) => useWaitingRetryOffer(error, pending),
+    { initialProps: { error: null as string | null, pending: false } },
+  );
+
+  test('stays hidden while the app enters by itself, then offers a retry if nothing happens', async () => {
+    const { result, rerender } = await start();
+    await rerender({ error: null, pending: true });
+    expect(result.current).toBe(false);
+    await act(async () => { jest.advanceTimersByTime(WAITING_RETRY_DELAY_MS); });
+    expect(result.current).toBe(true);
+  });
+
+  test('appears on a failure, stays through the manual retry and leaves once the room is entered', async () => {
+    const { result, rerender } = await start();
+    await rerender({ error: 'Mất kết nối', pending: true });
+    expect(result.current).toBe(true);
+    await rerender({ error: null, pending: true });
+    expect(result.current).toBe(true);
+    await rerender({ error: null, pending: false });
+    expect(result.current).toBe(false);
+  });
+});
+
+describe('return to room card', () => {
+  const repository = {
+    getActiveRoom: jest.fn(async () => ({ ok: true, data: { roomId: 'room-1', code: 'F7XFRP', version: 3, state: 'ROUND_1' } })),
+    getRoomSnapshot: jest.fn(async () => ({ ok: true, data: { roomId: 'room-1', code: 'F7XFRP', version: 3, state: 'ROUND_1', members: [{ userId: 'u1' }] } })),
+  };
+
+  test('large text gives the button its own line so the room code is not split', async () => {
+    setFontScale(1.5);
+    await render(<ReturnToRoomCard repository={repository as never} userId="u1" onReturn={jest.fn()} />);
+    const card = await screen.findByRole('button', { name: 'Quay lại phòng' }, { timeout: 8000 });
+    expect(StyleSheet.flatten(card.props.style).flexWrap).toBe('wrap');
+    expect(screen.getByText('Phòng #F7XFRP')).toBeOnTheScreen();
+  });
+});
+
+describe('friend codes', () => {
+  test('are shown as two groups of four', () => {
+    expect(formatFriendCode('WJ5WWJPX')).toBe('WJ5W WJPX');
+  });
+
+  test.each([
+    ['WJ5WWJPX', 'WJ5WWJPX'],
+    ['wj5wwjpx', 'WJ5WWJPX'],
+    ['WJ5W WJPX', 'WJ5WWJPX'],
+    ['wj5w-wjpx', 'WJ5WWJPX'],
+    [' WJ5W WJPX ', 'WJ5WWJPX'],
+    ['Tran Hang', ''],
+    ['WJ5WWJPXAB', ''],
+    ['Minh', ''],
+  ])('search %p reads as code %p', (typed, code) => {
+    expect(parseFriendCode(typed)).toBe(code);
+  });
+});

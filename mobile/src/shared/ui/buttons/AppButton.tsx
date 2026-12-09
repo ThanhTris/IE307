@@ -26,6 +26,8 @@ export type AppButtonProps = ComponentThemeProps & {
   iconLayout?: 'inline' | 'stacked';
   iconSize?: number;
   textStyle?: TextStyle;
+  /** Cap on how far the label follows the system text size, for labels that must stay on one line. */
+  labelMaxScale?: number;
   /** Keep the label on one line (shrinks slightly) so the button height never changes with the text. */
   singleLine?: boolean;
   testID?: string;
@@ -46,6 +48,7 @@ export function AppButton({
   iconLayout = 'inline',
   iconSize = 24,
   textStyle,
+  labelMaxScale,
   align = 'center',
   testID,
 }: AppButtonProps) {
@@ -90,6 +93,7 @@ export function AppButton({
       {icon && !loading ? <AppIcon testID="app-button-icon" name={icon} size={iconSize} color={iconTintColor ?? foreground} /> : null}
       <Text
         textBreakStrategy="balanced"
+        maxFontSizeMultiplier={labelMaxScale}
         {...(singleLine ? { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.8 } : null)}
         style={[
           styles.buttonText,

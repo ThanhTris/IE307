@@ -7,6 +7,7 @@ import { recordLastFailure } from '../../../shared/errors/incident';
 import { httpStatusOf } from '../../../shared/errors/errorReport';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { AppButton, AppIcon, CollectionState, LoadingState, ApiFeatureFrame } from '../../../shared/ui';
+import { useTextScale } from '../../../shared/lib/textScale';
 import { useInboxBadge } from '../../../shared/lib/inboxBadge';
 import { errorMessage } from '../../friends/screens/FriendsScreen';
 import { createDurableRequestId } from '../../rooms/services/roomRepository';
@@ -33,6 +34,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function InboxScreen({ repository, displayName, onNavigate, onHome, onAuthExpired, onPushSettings, isSessionCurrent, openEventId, notificationStatus, topNotice }: Props) {
   const { colors } = useShellTheme();
+  const { large } = useTextScale();
   const { setUnread, syncFriends, revision } = useInboxBadge();
   const seenRevision = useRef(revision);
   const [items, setItems] = useState<InboxItem[]>([]);
@@ -364,6 +366,7 @@ export function InboxScreen({ repository, displayName, onNavigate, onHome, onAut
   );
 
   function renderInboxItem(item: InboxItem) {
+    const pill = [styles.pill, large && styles.pillHalf];
     const invitation = item.type === 'friend_invite' || item.type === 'room_invite';
     const invitationId = invitation ? readInvitationId(item) : undefined;
     const resultReference = item.type === 'room_result' ? readRoomResultReference(item) : undefined;
@@ -374,12 +377,12 @@ export function InboxScreen({ repository, displayName, onNavigate, onHome, onAut
     const off = busy || !invitationId;
     const actions = invitation ? <>
       <Pressable accessibilityRole="button" accessibilityLabel="Từ chối" accessibilityState={{ disabled: off }} disabled={off} onPress={() => { void answer(item, 'reject'); }}
-        style={({ pressed }) => [styles.pill, { backgroundColor: pressed ? colors.soft : colors.surface, borderColor: colors.line, opacity: busy ? 0.5 : 1 }]}>
-        <Text numberOfLines={1} style={[styles.pillText, { color: colors.text }]}>Từ chối</Text>
+        style={({ pressed }) => [pill, { backgroundColor: pressed ? colors.soft : colors.surface, borderColor: colors.line, opacity: busy ? 0.5 : 1 }]}>
+        <Text numberOfLines={large ? undefined : 1} style={[styles.pillText, { color: colors.text }]}>Từ chối</Text>
       </Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel={acceptLabel} accessibilityState={{ disabled: off }} disabled={off} onPress={() => { void answer(item, 'accept'); }}
-        style={({ pressed }) => [styles.pill, { backgroundColor: colors.primary, borderColor: colors.primary, opacity: busy ? 0.5 : pressed ? 0.85 : 1 }]}>
-        <Text numberOfLines={1} style={[styles.pillText, { color: colors.onPrimary }]}>{acceptLabel}</Text>
+        style={({ pressed }) => [pill, { backgroundColor: colors.primary, borderColor: colors.primary, opacity: busy ? 0.5 : pressed ? 0.85 : 1 }]}>
+        <Text numberOfLines={large ? undefined : 1} style={[styles.pillText, { color: colors.onPrimary }]}>{acceptLabel}</Text>
       </Pressable>
     </> : undefined;
     const content = <InboxRow item={item} colors={colors} actions={actions} problem={problem} />;
@@ -442,5 +445,6 @@ const styles = StyleSheet.create({
   section: { gap: 4 },
   sectionTitle: { fontFamily: 'InterSemiBold', fontSize: 13, lineHeight: 20, marginTop: 8, marginBottom: 4 },
   pill: { minHeight: 40, minWidth: 84, paddingHorizontal: 16, borderRadius: 20, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  pillText: { fontFamily: 'InterSemiBold', fontSize: 13, lineHeight: 18 },
+  pillHalf: { flex: 1, minWidth: 0, minHeight: 48, borderRadius: 24, paddingHorizontal: 8, paddingVertical: 8 },
+  pillText: { fontFamily: 'InterSemiBold', fontSize: 13, lineHeight: 18, textAlign: 'center' },
 });

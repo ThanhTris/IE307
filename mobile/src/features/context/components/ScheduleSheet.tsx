@@ -9,15 +9,16 @@ import { ToastNotice } from '../../../shared/ui/feedback/Toast';
 import { parseSchedule, scheduleParts } from '../services/dishSetup';
 import { ScheduleCalendar } from './ScheduleCalendar';
 import { ScheduleWheel } from './ScheduleWheel';
+import { useTextScale } from '../../../shared/lib/textScale';
 
 export function ScheduleSheet({ initial, now, onConfirm, onClose, initialCalendar = false }: {
   initial: string; now: () => number; onConfirm: (iso: string) => void; onClose: () => void; initialCalendar?: boolean;
 }) {
-  const { colors, dark } = useShellTheme(), { textStyle } = useAppFonts(), { height, fontScale } = useWindowDimensions(), insets = useSafeAreaInsets();
+  const { colors, dark } = useShellTheme(), { textStyle } = useAppFonts(), { height } = useWindowDimensions(), { scale, large } = useTextScale(), insets = useSafeAreaInsets();
   const initialParts = scheduleParts(initial);
   const [date, setDate] = useState(initialParts.date), [hour, setHour] = useState(Number(initialParts.hour)), [minute, setMinute] = useState(Number(initialParts.minute));
   const [calendar, setCalendar] = useState(initialCalendar), [error, setError] = useState<string>();
-  const rowHeight = Math.max(48, Math.ceil(30 * fontScale)), rows = height < 840 || fontScale > 1.3 ? 3 : 5;
+  const rowHeight = Math.max(48, Math.ceil(30 * scale)), rows = height < 840 || large ? 3 : 5;
   const confirm = () => {
     const iso = parseSchedule(date, String(hour), String(minute));
     if (!iso || Date.parse(iso) <= now()) { setError('Ngày và giờ phải hợp lệ, ở tương lai (UTC+7).'); return; }

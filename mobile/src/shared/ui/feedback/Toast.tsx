@@ -1,12 +1,12 @@
 import { CONTAINER_STYLE } from '../layout/ScreenContainer';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type PropsWithChildren } from 'react';
-import { Animated, PanResponder, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Animated, PanResponder, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../forms/ScaledText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { appTextScales, useAppPreferences } from '../../lib/AppPreferences';
 import { useShellTheme } from '../../lib/useShellTheme';
 import { darkColors, radii, spacing, typography } from '../../theme/tokens';
 import { AppIcon } from '../icons/AppIcon';
+import { useTextScale } from '../../lib/textScale';
 
 /**
  * Feedback kinds (see docs/design/FEEDBACK_TOAST_NOTIFICATION.md):
@@ -135,9 +135,8 @@ export function ToastHost() {
 
 function ToastLayer({ hostId }: { hostId: number }) {
   const visible = useContext(ToastItemsContext), insets = useSafeAreaInsets();
-  const { textSize } = useAppPreferences(), { fontScale } = useWindowDimensions();
+  const { scale } = useTextScale();
   if (!visible || visible.top !== hostId) return null;
-  const scale = appTextScales[textSize] * fontScale;
   const headerClearance = scale > 1.2 ? Math.round(TOAST_HEADER_CLEARANCE * Math.min(scale, 1.85)) : TOAST_HEADER_CLEARANCE;
   return <View pointerEvents="box-none" style={[styles.host, { top: insets.top + headerClearance }]}>
     {visible.items.map(item => <ToastCard key={item.id} item={item} onDone={visible.dismiss} />)}
@@ -149,9 +148,9 @@ function ToastCard({ item, onDone }: { item: ToastItem; onDone: (id: number) => 
   const [progress] = useState(() => new Animated.Value(0));
   const [drag] = useState(() => new Animated.Value(0));
   const palette = (dark ? darkToastPalette : toastPalette)[item.tone];
-  const { textSize } = useAppPreferences(), { fontScale } = useWindowDimensions();
+  const { scale } = useTextScale();
   // Keeps the icon, the first title line and "×" on one axis at any text size.
-  const titleLine = typography.bodyBold.lineHeight * appTextScales[textSize] * fontScale;
+  const titleLine = typography.bodyBold.lineHeight * scale;
   const sideOffset = Math.max(0, (titleLine - BADGE_SIZE) / 2);
   const titleOffset = Math.max(0, (BADGE_SIZE - titleLine) / 2);
   const hide = useCallback(() => {

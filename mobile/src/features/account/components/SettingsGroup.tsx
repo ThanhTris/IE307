@@ -4,6 +4,7 @@ import { Text } from '../../../shared/ui/forms/ScaledText';
 import { AppIcon, type AppIconName } from '../../../shared/ui';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { radii, spacing, typography } from '../../../shared/theme/tokens';
+import { useTextScale } from '../../../shared/lib/textScale';
 
 /** A titled card of settings rows with a thin line between them. */
 export function SettingsGroup({ title, children }: { title?: string; children: ReactNode }) {
@@ -36,8 +37,9 @@ type RowProps = {
 
 export function SettingsRow({ icon, label, value, note, onPress, disabled, danger, control, role = 'button', hint, testID }: RowProps) {
   const { colors } = useShellTheme();
-  const { width, fontScale } = useWindowDimensions();
-  const stackValue = width <= 360 || fontScale >= 1.5;
+  const { width } = useWindowDimensions();
+  const { large } = useTextScale();
+  const stackValue = width <= 360 || large;
   const color = danger ? colors.danger : colors.text;
   const below = note ?? (stackValue ? value : undefined);
   const content = <>

@@ -22,6 +22,8 @@ import { useHelp } from '../../../shared/help/HelpContext';
 import { describeError } from '../../../shared/errors/describeError';
 import type { FailureExit } from '../../../shared/errors/failure';
 import { CONTAINER_STYLE, CONTAINER_GUTTER, ICON_BUTTON_INSET } from '../../../shared/ui/layout/ScreenContainer';
+import { useTextScale } from '../../../shared/lib/textScale';
+import { formatFriendCode } from '../../../shared/lib/friendCode';
 
 type Colors = ReturnType<typeof useShellTheme>['colors'];
 
@@ -61,6 +63,10 @@ export function LobbyScreen({
   const { colors } = useShellTheme();
   const { textStyle } = useAppFonts();
   const insets = useSafeAreaInsets();
+  const { large, scale } = useTextScale();
+  // Avatars grow with the text, up to a point.
+  const avatarSize = Math.round(36 * Math.max(1, Math.min(scale, 1.35)));
+  const avatarFrame = { width: avatarSize, height: avatarSize, borderRadius: avatarSize / 2 };
   const [showQr, setShowQr] = useState(false);
   const [editField, setEditField] = useState<MealField | null>(null);
   const [inviteOpen, setInviteOpen] = useState(false);
@@ -135,15 +141,15 @@ export function LobbyScreen({
                 <AppIcon name={copied ? 'check' : 'copy'} size={20} color={copied ? colors.primary : colors.text} />
               </IconButton>
             </View>
-            <View style={styles.codeActions}>
-              <CardAction label="Chia sẻ lời mời" onPress={share} disabled={busy} colors={colors} icon={<AppIcon name="share" size={18} color={colors.text} />} />
-              <CardAction label="Hiện QR" onPress={() => setShowQr(true)} disabled={busy} colors={colors} icon={<AppIcon name="qr" size={18} color={colors.text} />} />
+            <View style={[styles.codeActions, large && styles.codeActionsLarge]}>
+              <CardAction label="Chia sẻ lời mời" stacked={large} onPress={share} disabled={busy} colors={colors} icon={<AppIcon name="share" size={18} color={colors.text} />} />
+              <CardAction label="Hiện QR" stacked={large} onPress={() => setShowQr(true)} disabled={busy} colors={colors} icon={<AppIcon name="qr" size={18} color={colors.text} />} />
             </View>
           </View>
 
           <MealCard room={room} canEdit={isHost && inLobby && Boolean(settingsGateway)} disabled={busy} onEdit={setEditField} colors={colors} />
 
-          <View style={styles.sectionHeader}>
+          <View style={[styles.sectionHeader, large && styles.sectionHeaderLarge]}>
             <Text accessibilityRole="header" style={[styles.sectionTitle, { color: colors.text }, textStyle(700)]}>{`Thành viên (${room.members.length})`}</Text>
             {isHost && inLobby && canInviteFriends ? <Pressable accessibilityRole="button" accessibilityLabel="Mời thêm" disabled={busy || room.members.length >= 20} onPress={() => setInviteOpen(true)} style={styles.linkButton}>
               <Text style={[styles.link, { color: colors.text }, textStyle(600)]}>+  Mời thêm</Text>
@@ -153,14 +159,15 @@ export function LobbyScreen({
             const you = member.userId === viewer?.userId;
             const host = member.userId === room.hostUserId;
             const row = <View key={member.userId} style={[styles.memberRow, { borderColor: colors.line, backgroundColor: colors.surface }]}>
-              <View style={[styles.avatar, { backgroundColor: host ? colors.warm : colors.soft, borderColor: colors.line }]}>
-                <Text style={[styles.avatarText, { color: colors.text }, textStyle(600)]}>{(member.displayName.trim() || '?').slice(0, 1).toUpperCase()}</Text>
+              <View style={[styles.avatar, avatarFrame, { backgroundColor: host ? colors.warm : colors.soft, borderColor: colors.line }]}>
+                <Text maxFontSizeMultiplier={1.35} style={[styles.avatarText, { color: colors.text }, textStyle(600)]}>{(member.displayName.trim() || '?').slice(0, 1).toUpperCase()}</Text>
               </View>
               <View style={styles.memberCopy}>
                 <Text style={[styles.memberName, { color: colors.text }, textStyle(600)]}>{you ? `${member.displayName} (Bạn)` : member.displayName}</Text>
                 {host ? <Text style={[styles.caption, { color: colors.muted }, textStyle(400)]}>Chủ phòng</Text> : null}
+                {large && !host && inLobby ? <ReadyBadge below ready={(member as { ready?: boolean }).ready !== false} colors={colors} /> : null}
               </View>
-              {!host && inLobby ? <ReadyBadge ready={(member as { ready?: boolean }).ready !== false} colors={colors} /> : null}
+              {!large && !host && inLobby ? <ReadyBadge ready={(member as { ready?: boolean }).ready !== false} colors={colors} /> : null}
             </View>;
             // The host swipes a member's row to reveal "Xóa"; removing someone still asks first.
             return isHost && inLobby && !host && Boolean(repository.removeRoomMember)
@@ -221,9 +228,9 @@ function LoadFailure({ code, failureCount, onRetry, colors }: { code: ErrorCode;
     colors={colors} />;
 }
 
-function ReadyBadge({ ready, colors }: { ready: boolean; colors: Colors }) {
+function ReadyBadge({ ready, below, colors }: { ready: boolean; /** Under the name instead of beside it (large text). */ below?: boolean; colors: Colors }) {
   const tint = ready ? colors.green : colors.warning;
-  return <View accessibilityLabel={ready ? 'Sẵn sàng' : 'Đang chọn khẩu vị'} style={[styles.readyBadge, { borderColor: tint, backgroundColor: ready ? colors.warm : 'transparent' }]}>
+  return <View accessibilityLabel={ready ? 'Sẵn sàng' : 'Đang chọn khẩu vị'} style={[styles.readyBadge, below && styles.readyBadgeBelow, { borderColor: tint, backgroundColor: ready ? colors.warm : 'transparent' }]}>
     <View style={[styles.readyDot, { backgroundColor: tint }]} />
     <Text style={[styles.readyText, { color: tint }]}>{ready ? 'Sẵn sàng' : 'Đang chọn khẩu vị'}</Text>
   </View>;
@@ -235,15 +242,16 @@ function IconButton({ label, onPress, disabled, colors, children }: { label: str
   </Pressable>;
 }
 
-function CardAction({ label, icon, onPress, disabled, colors }: { label: string; icon: ReactNode; onPress: () => void; disabled?: boolean; colors: Colors }) {
+function CardAction({ label, icon, onPress, disabled, stacked, colors }: { label: string; icon: ReactNode; onPress: () => void; disabled?: boolean; stacked?: boolean; colors: Colors }) {
   const { textStyle } = useAppFonts();
-  return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} style={({ pressed }) => [styles.cardAction, { borderColor: colors.line, backgroundColor: pressed ? colors.soft : colors.surface }]}>
+  return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} style={({ pressed }) => [styles.cardAction, stacked && styles.cardActionStacked, { borderColor: colors.line, backgroundColor: pressed ? colors.soft : colors.surface }]}>
     {icon}<Text style={[styles.cardActionText, { color: colors.text }, textStyle(600)]}>{label}</Text>
   </Pressable>;
 }
 
 function MealCard({ room, canEdit, disabled, onEdit, colors }: { room: RoomSnapshot; canEdit: boolean; disabled: boolean; onEdit: (field: MealField) => void; colors: Colors }) {
   const { textStyle } = useAppFonts();
+  const { large, huge } = useTextScale();
   const summary = lobbyMealSummary(room);
   const when = summary.scheduled ? `${summary.timeLabel} · ${summary.dayLabel}` : 'Ăn ngay';
   const tiles: { field: MealField; icon: AppIconName; label: string; value: string }[] = [
@@ -254,7 +262,16 @@ function MealCard({ room, canEdit, disabled, onEdit, colors }: { room: RoomSnaps
   ];
   return <View style={[styles.card, { borderColor: colors.line, backgroundColor: colors.surface }]}>
     <Text accessibilityRole="header" style={[styles.cardTitle, { color: colors.text }, textStyle(700)]}>{summary.title}</Text>
-    <View style={styles.mealGrid}>
+    {large ? <View testID="lobby-meal-list" style={styles.mealList}>
+      {tiles.map(tile => <Pressable key={tile.field} accessibilityRole={canEdit ? 'button' : 'text'} accessibilityLabel={`${tile.label}: ${tile.value}${canEdit ? ', chạm để thay đổi' : ''}`}
+        disabled={!canEdit || disabled} onPress={() => onEdit(tile.field)}
+        style={({ pressed }) => [styles.mealLine, { backgroundColor: pressed ? colors.soft : colors.background, borderColor: colors.line }]}>
+        <AppIcon name={tile.icon} size={20} color={colors.muted} />
+        {/* Very large text: the value gets its own line, so it never breaks after its first word. */}
+        <Text style={[styles.mealLineText, { color: colors.muted }, textStyle(500)]}>{`${tile.label}${huge ? '\n' : ' · '}`}<Text style={[{ color: colors.text }, textStyle(700)]}>{tile.value}</Text></Text>
+        {canEdit ? <AppIcon name="next" size={18} color={colors.muted} /> : null}
+      </Pressable>)}
+    </View> : <View style={styles.mealGrid}>
       {tiles.map(tile => <Pressable key={tile.field} accessibilityRole={canEdit ? 'button' : 'text'} accessibilityLabel={`${tile.label}: ${tile.value}${canEdit ? ', chạm để thay đổi' : ''}`}
         disabled={!canEdit || disabled} onPress={() => onEdit(tile.field)}
         style={({ pressed }) => [styles.mealItem, { backgroundColor: pressed ? colors.soft : colors.background, borderColor: colors.line }]}>
@@ -264,15 +281,16 @@ function MealCard({ room, canEdit, disabled, onEdit, colors }: { room: RoomSnaps
         </View>
         <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={[styles.mealLabel, { color: colors.text }, textStyle(700)]}>{tile.value}</Text>
       </Pressable>)}
-    </View>
+    </View>}
   </View>;
 }
 
 function PreferencesCard({ room, disabled, onEdit, colors }: { room: RoomSnapshot; disabled: boolean; onEdit: () => void; colors: Colors }) {
   const { textStyle } = useAppFonts();
+  const { large } = useTextScale();
   const rows = lobbyPreferenceRows(room.ownPreferences);
   return <Pressable accessibilityRole="button" accessibilityLabel="Khẩu vị của bạn, sửa" accessibilityState={{ disabled }} disabled={disabled} onPress={onEdit} style={({ pressed }) => [styles.card, { borderColor: colors.line, backgroundColor: pressed ? colors.soft : colors.surface }]}>
-    <View style={styles.cardHeader}>
+    <View style={[styles.cardHeader, large && styles.cardHeaderLarge]}>
       <Text style={[styles.cardTitle, { color: colors.text }, textStyle(700)]}>Khẩu vị của bạn</Text>
       {disabled ? null : <View style={styles.editInline}><Text style={[styles.link, { color: colors.text }, textStyle(600)]}>Sửa</Text><AppIcon name="next" size={16} color={colors.text} /></View>}
     </View>
@@ -283,9 +301,9 @@ function PreferencesCard({ room, disabled, onEdit, colors }: { room: RoomSnapsho
           <Text style={[styles.memberName, { color: colors.text }, textStyle(600)]}>Ăn gì cũng được</Text>
         </View>
       </View>
-      : rows.map(row => <View key={row.label} style={styles.prefRow}>
-        <Text style={[styles.prefLabel, { color: colors.muted }, textStyle(400)]}>{row.label}</Text>
-        <View style={styles.chips}>{row.values.map(value => <View key={value} style={[styles.chip, { backgroundColor: colors.warm, borderColor: colors.line }]}><Text style={[styles.chipText, { color: colors.text }, textStyle(500)]}>{value}</Text></View>)}</View>
+      : rows.map(row => <View key={row.label} style={[styles.prefRow, large && styles.prefRowLarge]}>
+        <Text style={[styles.prefLabel, large && styles.prefLabelLarge, { color: colors.muted }, textStyle(400)]}>{row.label}</Text>
+        <View style={[styles.chips, large && styles.chipsLarge]}>{row.values.map(value => <View key={value} style={[styles.chip, { backgroundColor: colors.warm, borderColor: colors.line }]}><Text style={[styles.chipText, { color: colors.text }, textStyle(500)]}>{value}</Text></View>)}</View>
       </View>)}
   </Pressable>;
 }
@@ -301,6 +319,7 @@ function RoomInviteSheet({ visible, onClose, repository, snapshot, busy, colors,
   onFindFriends?: () => void;
 }) {
   const { textStyle } = useAppFonts();
+  const { large } = useTextScale();
   // null = not loaded for this opening yet; reset from event handlers so the effect only sets state asynchronously.
   const [loaded, setLoaded] = useState<{ friends: Friend[]; error: string } | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -338,8 +357,8 @@ function RoomInviteSheet({ visible, onClose, repository, snapshot, busy, colors,
           <Text style={[styles.avatarText, { color: colors.text }, textStyle(600)]}>{(friend.displayName.trim() || '?').slice(0, 1).toUpperCase()}</Text>
         </View>
         <View style={styles.memberCopy}>
-          <Text numberOfLines={1} style={[styles.memberName, { color: colors.text }, textStyle(600)]}>{friend.displayName}</Text>
-          <Text numberOfLines={1} style={[styles.caption, { color: colors.muted }, textStyle(400)]}>{friend.friendCode}</Text>
+          <Text numberOfLines={large ? undefined : 1} style={[styles.memberName, { color: colors.text }, textStyle(600)]}>{friend.displayName}</Text>
+          <Text numberOfLines={large ? undefined : 1} style={[styles.caption, { color: colors.muted }, textStyle(400)]}>{formatFriendCode(friend.friendCode)}</Text>
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel={`Mời ${friend.displayName}`} accessibilityState={{ disabled: busy || full }} disabled={busy || full}
           onPress={() => { setLoaded(null); onInvite(friend.friendUserId); }}
@@ -361,12 +380,18 @@ const styles = StyleSheet.create({
   codeRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   code: { fontSize: 36, lineHeight: 44, letterSpacing: 1 },
   codeActions: { flexDirection: 'row', gap: 10, marginTop: 4 },
+  codeActionsLarge: { flexDirection: 'column' },
   cardAction: { flex: 1, minHeight: 48, borderWidth: 1, borderRadius: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 8 },
-  cardActionText: { fontSize: 14, lineHeight: 20 },
+  cardActionStacked: { flex: 0, paddingVertical: 8 },
+  cardActionText: { flexShrink: 1, fontSize: 14, lineHeight: 20, textAlign: 'center' },
   qrIcon: { width: 18, height: 18 },
   card: { borderWidth: 1, borderRadius: 16, padding: 16, gap: 10 },
   cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  cardHeaderLarge: { flexDirection: 'column', alignItems: 'flex-start' },
   cardTitle: { fontSize: 17, lineHeight: 24 },
+  mealList: { gap: 8 },
+  mealLine: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12 },
+  mealLineText: { flex: 1, minWidth: 0, fontSize: 14, lineHeight: 20 },
   mealGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   mealItem: { flexBasis: '47%', flexGrow: 1, borderWidth: 1, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 14, gap: 4 },
   mealCaptionRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
@@ -387,6 +412,7 @@ const styles = StyleSheet.create({
   centerText: { textAlign: 'center' },
   mealLabel: { fontSize: 14, lineHeight: 20 },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 },
+  sectionHeaderLarge: { flexDirection: 'column', alignItems: 'flex-start' },
   sectionTitle: { fontSize: 18, lineHeight: 26 },
   linkButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 },
   link: { fontSize: 14, lineHeight: 20 },
@@ -397,11 +423,15 @@ const styles = StyleSheet.create({
   memberName: { fontSize: 15, lineHeight: 21 },
   prefRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   prefLabel: { width: 72, fontSize: 13, lineHeight: 18 },
+  prefRowLarge: { flexDirection: 'column', alignItems: 'flex-start', gap: 6 },
+  prefLabelLarge: { width: 'auto' },
   chips: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  chipsLarge: { flex: 0, alignSelf: 'stretch' },
   chip: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
   chipText: { fontSize: 13, lineHeight: 18 },
   caption: { fontSize: 13, lineHeight: 18 },
   startColumn: { gap: 8 }, startHint: { fontSize: 13, lineHeight: 18, textAlign: 'center' },
+  readyBadgeBelow: { alignSelf: 'flex-start' },
   readyBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
   readyDot: { width: 7, height: 7, borderRadius: 4 }, readyText: { fontSize: 12, lineHeight: 16, fontWeight: '600' },
   body: { fontSize: 14, lineHeight: 20 },

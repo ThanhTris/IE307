@@ -6,16 +6,18 @@ import { useAppFonts } from '../../../bootstrap/AppFontProvider';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { AppIcon } from '../../../shared/ui/icons/AppIcon';
 import { normalizeRoomCode } from '../services/roomEntry';
+import { useTextScale } from '../../../shared/lib/textScale';
 
 /** Native glyphs and carets: no transparent IME input over simulated text. */
 export function RoomCodeField({ value, onChange, disabled, error }: { value: string; onChange: (value: string) => void; disabled?: boolean; error?: string }) {
   const { colors, dark } = useShellTheme(), { textStyle } = useAppFonts();
-  const { width, fontScale } = useWindowDimensions();
+  const { width } = useWindowDimensions();
+  const { large } = useTextScale();
   const inputs = useRef<(ComponentRef<typeof TextInput> | null)[]>([]);
   const [active, setActive] = useState<number | null>(null);
   const [focusRequest, setFocusRequest] = useState<number>();
   const [measuredWidth, setMeasuredWidth] = useState<number>();
-  const columns = fontScale > 1.3 || (measuredWidth ?? Math.min(width, 480) - 82) < 328 ? 3 : 6;
+  const columns = large || (measuredWidth ?? Math.min(width, 480) - 82) < 328 ? 3 : 6;
   useEffect(() => {
     if (focusRequest !== undefined && !disabled) inputs.current[focusRequest]?.focus();
   }, [focusRequest, value, disabled]);

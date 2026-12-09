@@ -5,6 +5,7 @@ import { lightColors, spacing, typography } from '../../theme/tokens';
 import type { ComponentThemeProps } from '../types';
 import type { PodiumDish } from './ResultPodium';
 import { ResultDishArtwork } from './ResultDishArtwork';
+import { useTextScale } from '../../lib/textScale';
 import RankOneBase from '../../../../assets/brand/result/rank-1-base.svg';
 import RankOneLaurel from '../../../../assets/brand/result/rank-1-laurel.svg';
 import RankTwoBase from '../../../../assets/brand/result/rank-2-base.svg';
@@ -22,6 +23,8 @@ const rankArt = {
 /** One dish per pedestal: the rank is the dish's position in the server's order (ties are already broken there). */
 export function ResultPodiumGraphic({ dishes, colors = lightColors }: ComponentThemeProps & { dishes: PodiumDish[] }) {
   const { width, fontScale } = useWindowDimensions();
+  // Large text: names and scores would break inside a 100dp column, so they move to a list under the pedestals.
+  const { large } = useTextScale();
   const layoutKey = JSON.stringify([width, fontScale, dishes.map(item => [item.id, item.rank, item.name])]);
   const [measured, setMeasured] = useState({ key: layoutKey, name: 0 });
   // Names share one height so the pedestals start level.
@@ -40,7 +43,7 @@ export function ResultPodiumGraphic({ dishes, colors = lightColors }: ComponentT
   const contentWidth = Math.min(width, 480) - 2 * spacing.xxl;
   const columnWidth = Math.min(artworkWidth, contentWidth / 3);
   const columnScale = columnWidth / artworkWidth;
-  const heightScale = Math.max(columnScale, fontScale * 0.8);
+  const heightScale = large ? columnScale : Math.max(columnScale, fontScale * 0.8);
   return <View style={styles.group}>
     <View accessibilityLabel="Bảng xếp hạng món ăn" style={[styles.row, { borderBottomColor: colors?.line }]}>
       {podiumOrder.map(rank => {
@@ -52,22 +55,29 @@ export function ResultPodiumGraphic({ dishes, colors = lightColors }: ComponentT
               {item ? <View testID={`podium-dishes-${rank}`} style={styles.dishStack}>
                 <View testID={`podium-${item.id}`} style={[styles.column, { width: columnWidth }]}>
                   <ResultDishArtwork source={item.imageSource} uri={item.imageUri} imageScale={item.imageScale} label={item.name} size={imageSize} winner={item.winner} colors={colors} />
-                  <View testID={`podium-name-${item.id}`} style={[styles.textSlot, { minHeight: nameHeight }]}>
+                  {large ? null : <View testID={`podium-name-${item.id}`} style={[styles.textSlot, { minHeight: nameHeight }]}>
                     <Text textBreakStrategy="balanced" onLayout={event => measureName(event.nativeEvent.layout.height)} style={[styles.name, { color: colors.text }]}>{item.name}</Text>
-                  </View>
+                  </View>}
                 </View>
               </View> : null}
-              <RankPedestal rank={rank} scoreLabel={item?.scoreLabel} heightScale={heightScale} />
+              <RankPedestal rank={rank} scoreLabel={item?.scoreLabel} showScore={!large} heightScale={heightScale} />
             </View>
           </View>
         );
       })}
     </View>
+    {/* The score is glued to its unit: a long dish name moves "· 1 điểm" down as a whole. */}
+    {large ? <View testID="podium-list" style={styles.list}>
+      {([1, 2, 3] as const).map(rank => bySlot.get(rank)).map(item => item ? <View key={item.id} testID={`podium-name-${item.id}`} style={[styles.listRow, { borderBottomColor: colors?.line }]}>
+        <Text style={[styles.listName, { color: colors.text }]}>{`${item.rank}. ${item.name}`}{item.scoreLabel ? <Text style={{ color: colors.muted }}>{` ·\u00a0${item.scoreLabel.replace(/ /g, '\u00a0')}`}</Text> : null}</Text>
+      </View> : null)}
+    </View> : null}
   </View>;
 }
-function RankPedestal({ rank, scoreLabel, heightScale }: {
+function RankPedestal({ rank, scoreLabel, showScore, heightScale }: {
   rank: PodiumDish['rank'];
   scoreLabel?: string;
+  showScore: boolean;
   heightScale: number;
 }) {
   const { Base, Laurel, height } = rankArt[rank];
@@ -77,7 +87,7 @@ function RankPedestal({ rank, scoreLabel, heightScale }: {
       accessible
       accessibilityLabel={scoreLabel ? `Hạng ${rank} · ${scoreLabel}` : `Hạng ${rank}`}
       testID={`podium-bar-${rank}`}
-      style={[styles.bar, { minHeight: artHeight + (scoreLabel ? spacing.lg : 0) }]}
+      style={[styles.bar, { minHeight: artHeight + (scoreLabel && showScore ? spacing.lg : 0) }]}
     >
       <Base width="100%" height="100%" style={styles.vector} accessible={false} pointerEvents="none" />
       <View style={styles.rankArea}>
@@ -90,7 +100,7 @@ function RankPedestal({ rank, scoreLabel, heightScale }: {
         />
         <Text style={[styles.rank, { color: rank === 1 ? lightColors.onPrimary : lightColors.text }]}>{rank}</Text>
       </View>
-      {scoreLabel ? <Text style={styles.score}>{scoreLabel}</Text> : null}
+      {scoreLabel && showScore ? <Text style={styles.score}>{scoreLabel}</Text> : null}
     </View>
   );
 }
@@ -109,4 +119,7 @@ const styles = StyleSheet.create({
   rank: { fontFamily: 'InterBold', fontSize: 52, lineHeight: 64 },
   score: { ...typography.bodyBold, color: lightColors.text, textAlign: 'center', paddingHorizontal: spacing.xs, marginBottom: spacing.xs },
   vector: { position: 'absolute', top: 0, left: 0 },
+  list: { marginTop: spacing.md },
+  listRow: { paddingVertical: spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth },
+  listName: { ...typography.bodyBold },
 });
