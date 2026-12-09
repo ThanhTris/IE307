@@ -11,6 +11,7 @@ import type { ApiClient, ErrorCode, PoolDish, RoomResult } from '../../../data/a
 import { MOCK_DISHES } from '../fixtures';
 import {
   AppButton,
+  DialogActions,
   ErrorRecovery,
   AppHeader,
   SheetDialog,
@@ -177,10 +178,10 @@ export function VoteScreen({
   const leaveDialog = onBack ? (
     <SheetDialog visible={confirmExit} presentation="dialog" showClose={false} title="Rời màn hình bình chọn?" onClose={() => setConfirmExit(false)} colors={colors}>
       <Text style={[styles.leaveBody, { color: colors.muted }]}>Nhóm vẫn đang chọn món. Bạn có thể quay lại phòng từ Trang chủ.</Text>
-      <View style={styles.leaveActions}>
-        <AppButton label="Ở lại" variant="secondary" onPress={() => setConfirmExit(false)} colors={colors} style={styles.leaveButton} />
-        <AppButton label="Về trang chủ" onPress={() => { setConfirmExit(false); onBack(); }} colors={colors} style={styles.leaveButton} />
-      </View>
+      <DialogActions>
+        <AppButton label="Ở lại" variant="secondary" onPress={() => setConfirmExit(false)} colors={colors} />
+        <AppButton label="Về trang chủ" onPress={() => { setConfirmExit(false); onBack(); }} colors={colors} />
+      </DialogActions>
     </SheetDialog>
   ) : null;
 
@@ -401,8 +402,6 @@ const styles = StyleSheet.create({
   content: { padding: CONTAINER_GUTTER, gap: 16, ...CONTAINER_STYLE },
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, gap: 16 },
   leaveBody: { fontSize: 14, lineHeight: 20 },
-  leaveActions: { flexDirection: 'row', gap: 10 },
-  leaveButton: { flex: 1 },
   loadingText: { fontSize: 14, fontWeight: '600', textAlign: 'center' },
   viewModeRow: { flexDirection: 'row', gap: 10, justifyContent: 'center' },
   viewModeBtn: { flex: 1, minHeight: 44, borderRadius: 10, borderWidth: 1.5, justifyContent: 'center', alignItems: 'center' },

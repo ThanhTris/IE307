@@ -19,12 +19,43 @@ export function maxTextScale(fontSize: number): number {
 }
 
 /**
+ * How much room grows with the text: 1 at the normal size, 1.5 at double size. Bigger words need more air around them,
+ * or the screen feels cramped even when nothing is cut off.
+ */
+export function spaceScale(scale: number): number {
+  return Math.min(1.5, Math.max(1, 1 + (scale - 1) * 0.6));
+}
+
+/**
+ * Vertical room (padding top/bottom, gaps between rows, minimum heights) grows fully with `spaceScale`; side padding
+ * grows by at most 4, because on a narrow phone every pixel of width costs wrapped words.
+ */
+export function spacing(scale: number) {
+  const factor = spaceScale(scale);
+  return {
+    v: (base: number) => Math.round(base * factor),
+    h: (base: number) => base + Math.min(4, Math.round((factor - 1) * 8)),
+  };
+}
+
+/**
  * The text size in use: system setting × in-app setting, capped. `large` turns side-by-side layouts into stacked ones;
- * `huge` also drops decoration.
+ * `huge` also drops decoration. `v` and `h` scale vertical and side spacing with the text (see `spacing`).
  */
 export function useTextScale() {
   const { textSize } = useAppPreferences();
   const { fontScale } = useWindowDimensions();
   const scale = Math.min(MAX_TEXT_SCALE, fontScale * appTextScales[textSize]);
-  return { scale, large: scale >= LARGE_TEXT, huge: scale >= HUGE_TEXT };
+  return { scale, large: scale >= LARGE_TEXT, huge: scale >= HUGE_TEXT, ...spacing(scale) };
+}
+
+/**
+ * Glues the last two words of a short centred label, so a wrap never leaves one word alone on the last line
+ * ("Không / giới hạn" instead of "Không giới / hạn").
+ */
+const NO_BREAK_SPACE = String.fromCharCode(0xa0);
+export function keepLastWordsTogether(label: string): string {
+  const words = label.trim().split(/\s+/);
+  if (words.length < 3) return label;
+  return `${words.slice(0, -2).join(' ')} ${words.slice(-2).join(NO_BREAK_SPACE)}`;
 }

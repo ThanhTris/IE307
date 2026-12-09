@@ -4,6 +4,7 @@ import { Text } from '../../../shared/ui/forms/ScaledText';
 import type { PoolDish } from '../../../data/api';
 import { AppIcon, type Palette } from '../../../shared/ui';
 import type { FinalChoice } from '../hooks/useRoundTwoVoting';
+import { useTextScale } from '../../../shared/lib/textScale';
 
 /**
  * One survivor of round 1: a checkbox on the left and the dish name. Ticking means REMOVE; unticked means KEEP.
@@ -14,6 +15,7 @@ export const RoundTwoDishRow = memo(function RoundTwoDishRow({ dish, choice, loc
   onChoose: (roundDishId: string, choice: FinalChoice) => void; colors: Palette;
 }) {
   const ticked = choice === 'REMOVE';
+  const { v, h } = useTextScale();
   const disabled = locked || (!ticked && !canRemove);
   return <Pressable
     testID={`round-two-row-${dish.roundDishId}`}
@@ -22,7 +24,7 @@ export const RoundTwoDishRow = memo(function RoundTwoDishRow({ dish, choice, loc
     accessibilityState={{ checked: ticked, disabled }}
     disabled={disabled}
     onPress={() => onChoose(dish.roundDishId, ticked ? 'KEEP' : 'REMOVE')}
-    style={[styles.row, { backgroundColor: colors.surface, borderColor: ticked ? colors.danger : colors.line, opacity: disabled && !ticked ? 0.45 : 1 }]}
+    style={[styles.row, { minHeight: v(60), paddingHorizontal: h(16), paddingVertical: v(14), gap: h(14) }, { backgroundColor: colors.surface, borderColor: ticked ? colors.danger : colors.line, opacity: disabled && !ticked ? 0.45 : 1 }]}
   >
     <View style={[styles.box, { borderColor: ticked ? colors.danger : colors.muted, backgroundColor: ticked ? colors.danger : 'transparent' }]}>
       {ticked ? <AppIcon name="check" size={18} color={colors.onPrimary} /> : null}

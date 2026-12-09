@@ -16,11 +16,14 @@ test('a tile inside a grid row shares the row equally', async () => {
   expect(screen.getByRole('button', { name: 'Cơm' })).toHaveStyle({ flexGrow: 1, flexBasis: 0 });
 });
 
-test('grid columns: 4 tiles go 2 x 2, 6 tiles go 3 or 2 by width, huge text is one column', () => {
+test('grid columns: 4 tiles go 2 x 2, 6 tiles go 3 or 2 by width, large text keeps 2, huge text is one column', () => {
   expect(gridColumns(4, 390, 1)).toBe(2);
   expect(gridColumns(6, 390, 1)).toBe(3);
   expect(gridColumns(6, 340, 1)).toBe(2);
-  expect(gridColumns(6, 390, 1.3)).toBe(1);
+  // Large text: two taller tiles with centred content, not a column of left-aligned rows.
+  expect(gridColumns(6, 390, 1.3)).toBe(2);
+  expect(gridColumns(4, 390, 1.5)).toBe(2);
+  expect(gridColumns(4, 300, 1.5)).toBe(1);
   expect(gridColumns(4, 390, 2)).toBe(1);
 });
 

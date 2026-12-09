@@ -15,6 +15,7 @@ import { validDisplayName, validRoomCode, type CameraAction, type RequestIdFacto
 import type { JoinRoomPreviewPort } from '../services/joinPreview';
 import type { QrScannerAdapter } from '../services/joinLinks';
 import { ToastNotice } from '../../../shared/ui/feedback/Toast';
+import { useTextScale } from '../../../shared/lib/textScale';
 
 export type JoinRoomEntryProps = {
   repository: Pick<RoomEntryRepository, 'joinRoom'>;
@@ -37,6 +38,7 @@ export type JoinRoomEntryProps = {
 
 export function JoinRoomScreen(props: JoinRoomEntryProps) {
   const { colors, dark } = useShellTheme();
+  const { v, h } = useTextScale();
   const { textStyle } = useAppFonts();
   const [simulatedInput, setSimulatedInput] = useState('');
   const [retryCount, setRetryCount] = useState(0);
@@ -198,7 +200,7 @@ export function JoinRoomScreen(props: JoinRoomEntryProps) {
           onHome={props.onBack} />
       ) : (
         <>
-          {props.returnToRoom}
+          {props.returnToRoom ? <View style={{ marginBottom: v(24) }}>{props.returnToRoom}</View> : null}
           {props.linkError ? (
             <ToastNotice
               title="Liên kết bị chặn"
@@ -217,7 +219,7 @@ export function JoinRoomScreen(props: JoinRoomEntryProps) {
             accessibilityState={{ disabled: flow.disabled }}
             disabled={flow.disabled}
             onPress={flow.openCamera}
-            style={[styles.scanCard, { borderColor: colors.line, backgroundColor: dark ? colors.surface : '#FFFFFF' }]}
+            style={[styles.scanCard, { padding: h(16), gap: h(14) }, { borderColor: colors.line, backgroundColor: dark ? colors.surface : '#FFFFFF' }]}
           >
             <View style={[styles.qrIcon, { backgroundColor: colors.warm, alignItems: 'center', justifyContent: 'center' }]}><AppIcon name="qr" size={26} color={colors.text} /></View>
             <View style={styles.scanCopy}>

@@ -8,10 +8,10 @@ import { useTextScale } from '../../../shared/lib/textScale';
 
 /** A titled card of settings rows with a thin line between them. */
 export function SettingsGroup({ title, children }: { title?: string; children: ReactNode }) {
-  const { colors } = useShellTheme();
+  const { colors } = useShellTheme(), { v } = useTextScale();
   const rows = Children.toArray(children);
   if (!rows.length) return null;
-  return <View style={styles.section}>
+  return <View style={[styles.section, { gap: v(spacing.sm) }]}>
     {title ? <Text accessibilityRole="header" style={[typography.titleMedium, { color: colors.text }]}>{title}</Text> : null}
     <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
       {rows.map((child, index) => <View key={index} style={index > 0 && [styles.divided, { borderColor: colors.line }]}>{child}</View>)}
@@ -38,23 +38,24 @@ type RowProps = {
 export function SettingsRow({ icon, label, value, note, onPress, disabled, danger, control, role = 'button', hint, testID }: RowProps) {
   const { colors } = useShellTheme();
   const { width } = useWindowDimensions();
-  const { large } = useTextScale();
+  const { large, v, h } = useTextScale();
+  const room = { minHeight: v(56), paddingVertical: v(14), paddingHorizontal: h(spacing.lg), gap: h(spacing.md) };
   const stackValue = width <= 360 || large;
   const color = danger ? colors.danger : colors.text;
   const below = note ?? (stackValue ? value : undefined);
   const content = <>
     <AppIcon name={icon} size={20} color={danger ? colors.danger : colors.muted} />
-    <View style={styles.label}>
+    <View style={[styles.label, { gap: v(2) }]}>
       <Text style={[typography.body, { color }]}>{label}</Text>
       {below ? <Text style={[typography.caption, { color: colors.muted }]}>{below}</Text> : null}
     </View>
     {value && !stackValue ? <Text style={[typography.caption, { color: colors.muted }]}>{value}</Text> : null}
     {control ?? (danger ? null : <AppIcon name={role === 'link' ? 'external' : 'next'} size={18} color={colors.muted} />)}
   </>;
-  if (control) return <View testID={testID} style={styles.row}>{content}</View>;
+  if (control) return <View testID={testID} style={[styles.row, room]}>{content}</View>;
   return <Pressable testID={testID} accessibilityRole={role} accessibilityLabel={label} accessibilityHint={hint ?? value}
     accessibilityState={{ disabled: Boolean(disabled) }} disabled={disabled} onPress={onPress}
-    style={({ pressed }) => [styles.row, { opacity: pressed ? 0.7 : 1 }]}>
+    style={({ pressed }) => [styles.row, room, { opacity: pressed ? 0.7 : 1 }]}>
     {content}
   </Pressable>;
 }

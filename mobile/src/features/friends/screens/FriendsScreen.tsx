@@ -9,7 +9,7 @@ import { recordLastFailure } from '../../../shared/errors/incident';
 import { httpStatusOf } from '../../../shared/errors/errorReport';
 import { useInboxBadge } from '../../../shared/lib/inboxBadge';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
-import { AppButton, AppIcon, FormField, SkeletonBlock, type AppIconName, LoadingState, SheetDialog, StatusNotice, ApiFeatureFrame, SwipeToDeleteRow } from '../../../shared/ui';
+import { AppButton, AppIcon, DialogActions, FormField, SkeletonBlock, type AppIconName, LoadingState, SheetDialog, StatusNotice, ApiFeatureFrame, SwipeToDeleteRow } from '../../../shared/ui';
 import type { InboxRepository } from '../../inbox/services/inboxRepository';
 import type { FriendCodeOwner, SocialRepository } from '../services/socialRepository';
 import { ToastNotice, useToast } from '../../../shared/ui/feedback/Toast';
@@ -32,7 +32,8 @@ type PendingAction = { kind: 'unfriend'; friend: Friend } | null;
 
 export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome, onAuthExpired, onBack, initialSearch = '' }: Props) {
   const { colors } = useShellTheme();
-  const largeText = useTextScale().large;
+  const { large: largeText, v, h } = useTextScale();
+  const rowRoom = { minHeight: v(64), paddingVertical: v(10), gap: h(12), rowGap: v(10) };
   const [identity, setIdentity] = useState<SocialIdentity | null>(null);
   const [friends, setFriends] = useState<Friend[]>([]);
   const [incoming, setIncoming] = useState<InboxItem[]>([]);
@@ -243,7 +244,7 @@ export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome,
 
   return (
     <ApiFeatureFrame active="friends" title="Bạn bè" onNavigate={onNavigate} onHome={onHome} onBack={onBack}>
-      <View style={styles.content}>
+      <View style={[styles.content, { gap: v(20) }]}>
         {!onBack ? <Text accessibilityRole="header" style={[styles.pageTitle, { color: colors.text }]}>Bạn bè</Text> : null}
         <View style={[styles.search, { backgroundColor: colors.surface, borderColor: colors.line }]}>
           <AppIcon name="search" size={20} color={colors.muted} />
@@ -265,7 +266,7 @@ export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome,
           <View style={[styles.emptyIcon, { backgroundColor: colors.warm }]}><AppIcon name="search" size={26} color={colors.primary} /></View>
           <Text style={[styles.emptyTitle, { color: colors.text }]}>Không tìm thấy mã này</Text>
           <Text style={[styles.emptyHint, { color: colors.muted }]}>Kiểm tra lại mã bạn bè rồi thử lại.</Text>
-        </View> : <View style={[styles.row, largeText && styles.rowLarge]}>
+        </View> : <View style={[styles.row, rowRoom, largeText && styles.rowLarge]}>
           <View style={[styles.avatar, { backgroundColor: found ? avatarTint(found.displayName) : colors.warm }]}>
             {found ? <Text style={[styles.avatarText, { color: AVATAR_INK }]}>{initialFrom(found.displayName)}</Text> : <AppIcon name="inviteUser" size={20} color={colors.primary} />}
           </View>
@@ -280,7 +281,7 @@ export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome,
         {!loading && error ? <StatusNotice title="Chưa tải được bạn bè" message={errorMessage(error)} tone="error" actionLabel="Thử lại" onAction={() => { void load(true); }} colors={colors} /> : null}
         {inboxError && !loading && !error ? <StatusNotice title="Không tải được lời mời" message={errorMessage(inboxError)} tone="error" actionLabel="Tải lại" onAction={() => { void load(true); }} colors={colors} /> : null}
 
-        {!loading && !error && incoming.length > 0 ? <View style={styles.section}>
+        {!loading && !error && incoming.length > 0 ? <View style={[styles.section, { gap: v(4) }]}>
           <Text accessibilityRole="header" style={[styles.sectionTitle, { color: colors.muted }]}>{`Lời mời kết bạn · ${incoming.length}`}</Text>
           {incoming.map(item => <FriendRequestRow key={item.eventId} colors={colors} name={item.title}
             caption={`${item.body.charAt(0).toLocaleUpperCase('vi')}${item.body.slice(1)} · ${shortAgo(item.createdAt)}`}
@@ -291,7 +292,7 @@ export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome,
             </>} />)}
         </View> : null}
 
-        {!loading && !error ? <View style={styles.section}>
+        {!loading && !error ? <View style={[styles.section, { gap: v(4) }]}>
           <Text accessibilityRole="header" style={[styles.sectionTitle, { color: colors.muted }]}>{query ? `Kết quả · ${visibleFriends.length}` : `Bạn bè · ${friends.length}`}</Text>
           {visibleFriends.length === 0 ? (newFriendCode ? null : <View style={styles.empty}>
             <View style={[styles.emptyIcon, { backgroundColor: colors.warm }]}><AppIcon name={friends.length === 0 && !query ? 'friends' : 'search'} size={26} color={colors.primary} /></View>
@@ -299,7 +300,7 @@ export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome,
             <Text style={[styles.emptyHint, { color: colors.muted }]}>{emptyHint}</Text>
           </View>) : visibleFriends.map(friend => (
             <SwipeToDeleteRow key={friend.id} accessibilityLabel={`Xóa ${friend.displayName}`} disabled={busy} onDelete={() => askUnfriend(friend)} colors={colors}>
-              <View style={[styles.row, largeText && styles.rowLarge]}>
+              <View style={[styles.row, rowRoom, largeText && styles.rowLarge]}>
                 <View style={[styles.avatar, { backgroundColor: avatarTint(friend.displayName) }]}><Text allowFontScaling={false} style={[styles.avatarText, { color: AVATAR_INK }]}>{initialFrom(friend.displayName)}</Text></View>
                 <View style={styles.rowCopy}><Text numberOfLines={largeText ? undefined : 1} style={[styles.name, { color: colors.text }]}>{friend.displayName}</Text></View>
                 <RowAction below={largeText}><PillButton label="Rủ ăn" below={largeText} onPress={() => onNavigate(`/room/setup?invite=${encodeURIComponent(friend.friendUserId)}`)} disabled={busy} colors={colors} /></RowAction>
@@ -312,10 +313,10 @@ export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome,
 
       <SheetDialog visible={action !== null} title={`Xóa ${action?.friend.displayName ?? 'bạn'} khỏi bạn bè?`} presentation="dialog" showHandle={false} showClose={false} onClose={closeUnfriend} colors={colors}>
         <Text style={[styles.dialogText, { color: colors.muted }]}>Hai bạn sẽ không còn trong danh sách bạn bè của nhau. Phòng đang chơi không bị ảnh hưởng.</Text>
-        <View style={styles.dialogActions}>
-          <AppButton label="Hủy" variant="secondary" disabled={busy} onPress={closeUnfriend} colors={colors} style={styles.dialogButton} singleLine />
-          <AppButton label="Xác nhận xóa bạn" variant="danger" onPress={confirm} loading={busy} colors={colors} style={styles.dialogButton} singleLine />
-        </View>
+        <DialogActions>
+          <AppButton label="Hủy" variant="secondary" disabled={busy} onPress={closeUnfriend} colors={colors} singleLine />
+          <AppButton label="Xác nhận xóa bạn" variant="danger" onPress={confirm} loading={busy} colors={colors} singleLine />
+        </DialogActions>
       </SheetDialog>
     </ApiFeatureFrame>
   );
@@ -392,8 +393,6 @@ const styles = StyleSheet.create({
   pillText: { fontFamily: 'InterSemiBold', fontSize: 13, lineHeight: 18, textAlign: 'center' },
   iconAction: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   dialogText: { fontFamily: 'InterRegular', fontSize: 14, lineHeight: 20 },
-  dialogActions: { flexDirection: 'row', gap: 12 },
-  dialogButton: { flex: 1 },
   empty: { alignItems: 'center', gap: 6, paddingVertical: 32 },
   emptyIcon: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
   emptyTitle: { fontFamily: 'InterSemiBold', fontSize: 16, lineHeight: 22 },

@@ -6,7 +6,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import Svg, { Path } from 'react-native-svg';
 import { useAppFonts } from '../../../bootstrap/AppFontProvider';
 import type { ErrorCode, Friend, RoomSnapshot } from '../../../data/api';
-import { AppButton, AppIcon, LoadingState, SheetDialog, StatusNotice, SwipeToDeleteRow, type AppIconName } from '../../../shared/ui';
+import { AppButton, AppIcon, DialogActions, LoadingState, SheetDialog, StatusNotice, SwipeToDeleteRow, type AppIconName } from '../../../shared/ui';
 import { ChoiceIconView } from '../../../shared/ui/icons/ChoiceIcon';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { createJoinRoomShareMessage } from '../services/joinLinks';
@@ -22,7 +22,7 @@ import { useHelp } from '../../../shared/help/HelpContext';
 import { describeError } from '../../../shared/errors/describeError';
 import type { FailureExit } from '../../../shared/errors/failure';
 import { CONTAINER_STYLE, CONTAINER_GUTTER, ICON_BUTTON_INSET } from '../../../shared/ui/layout/ScreenContainer';
-import { useTextScale } from '../../../shared/lib/textScale';
+import { keepLastWordsTogether, useTextScale } from '../../../shared/lib/textScale';
 import { formatFriendCode } from '../../../shared/lib/friendCode';
 
 type Colors = ReturnType<typeof useShellTheme>['colors'];
@@ -63,7 +63,7 @@ export function LobbyScreen({
   const { colors } = useShellTheme();
   const { textStyle } = useAppFonts();
   const insets = useSafeAreaInsets();
-  const { large, scale } = useTextScale();
+  const { large, scale, v, h } = useTextScale();
   // Avatars grow with the text, up to a point.
   const avatarSize = Math.round(36 * Math.max(1, Math.min(scale, 1.35)));
   const avatarFrame = { width: avatarSize, height: avatarSize, borderRadius: avatarSize / 2 };
@@ -120,7 +120,7 @@ export function LobbyScreen({
         <View style={styles.iconButton} />
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.content, { gap: v(16) }]}>
         {loadState === 'loading' ? <LoadingState label="Đang tải phòng" colors={colors} /> : null}
         {loadState === 'error' ? <LoadFailure code={loadError as ErrorCode} failureCount={lobby.loadFailureCount} onRetry={reload} colors={colors} /> : null}
         {room && loadState === 'ready' && !viewer ? (
@@ -133,7 +133,7 @@ export function LobbyScreen({
         ) : null}
 
         {room && ready ? <>
-          <View style={[styles.codeCard, { backgroundColor: colors.warm, borderColor: colors.line }]}>
+          <View style={[styles.codeCard, { padding: h(16), gap: v(10) }, { backgroundColor: colors.warm, borderColor: colors.line }]}>
             <Text style={[styles.caption, { color: colors.muted }, textStyle(500)]}>Mã phòng</Text>
             <View style={styles.codeRow}>
               <Text testID="lobby-room-code" accessibilityLabel={`Mã phòng ${room.code}`} selectable style={[styles.code, { color: colors.text }, textStyle(700)]}>{room.code}</Text>
@@ -141,7 +141,7 @@ export function LobbyScreen({
                 <AppIcon name={copied ? 'check' : 'copy'} size={20} color={copied ? colors.primary : colors.text} />
               </IconButton>
             </View>
-            <View style={[styles.codeActions, large && styles.codeActionsLarge]}>
+            <View style={[styles.codeActions, large && styles.codeActionsLarge, { gap: v(10) }]}>
               <CardAction label="Chia sẻ lời mời" stacked={large} onPress={share} disabled={busy} colors={colors} icon={<AppIcon name="share" size={18} color={colors.text} />} />
               <CardAction label="Hiện QR" stacked={large} onPress={() => setShowQr(true)} disabled={busy} colors={colors} icon={<AppIcon name="qr" size={18} color={colors.text} />} />
             </View>
@@ -158,7 +158,7 @@ export function LobbyScreen({
           {room.members.map(member => {
             const you = member.userId === viewer?.userId;
             const host = member.userId === room.hostUserId;
-            const row = <View key={member.userId} style={[styles.memberRow, { borderColor: colors.line, backgroundColor: colors.surface }]}>
+            const row = <View key={member.userId} style={[styles.memberRow, { minHeight: v(64), paddingHorizontal: h(16), paddingVertical: v(12), gap: h(12) }, { borderColor: colors.line, backgroundColor: colors.surface }]}>
               <View style={[styles.avatar, avatarFrame, { backgroundColor: host ? colors.warm : colors.soft, borderColor: colors.line }]}>
                 <Text maxFontSizeMultiplier={1.35} style={[styles.avatarText, { color: colors.text }, textStyle(600)]}>{(member.displayName.trim() || '?').slice(0, 1).toUpperCase()}</Text>
               </View>
@@ -193,8 +193,8 @@ export function LobbyScreen({
       {room && ready ? <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16), backgroundColor: colors.background }]}>
         {isHost
           ? <View style={styles.startColumn}>
-            {inLobby && needsMoreMembers ? <Text style={[styles.startHint, { color: colors.muted }, textStyle(500)]}>Cần ít nhất 2 người để bắt đầu</Text> : null}
-            {inLobby && !needsMoreMembers && waitingFor > 0 ? <Text style={[styles.startHint, { color: colors.muted }, textStyle(500)]}>{`Chờ ${waitingFor} người chọn khẩu vị`}</Text> : null}
+            {inLobby && needsMoreMembers ? <Text style={[styles.startHint, { color: colors.muted }, textStyle(500)]}>{keepLastWordsTogether('Cần ít nhất 2 người để bắt đầu')}</Text> : null}
+            {inLobby && !needsMoreMembers && waitingFor > 0 ? <Text style={[styles.startHint, { color: colors.muted }, textStyle(500)]}>{keepLastWordsTogether(`Chờ ${waitingFor} người chọn khẩu vị`)}</Text> : null}
             <AppButton testID="lobby-start-btn" label="Bắt đầu chọn món" onPress={() => void runWrite('start')} disabled={!inLobby || Boolean(eligibilityError) || needsMoreMembers || waitingFor > 0} loading={busy} colors={colors} textStyle={textStyle(600)} />
           </View>
           : <AppButton label="Đang chờ chủ phòng" disabled onPress={() => undefined} colors={colors} textStyle={textStyle(600)} />}
@@ -208,10 +208,10 @@ export function LobbyScreen({
 
       <SheetDialog visible={confirm !== null} presentation="dialog" showClose={false} title={confirm === 'cancel' ? 'Xác nhận hủy phòng?' : 'Xác nhận rời phòng?'} onClose={() => setConfirm(null)} colors={colors}>
         <Text style={[styles.body, { color: colors.muted }, textStyle(400)]}>{confirm === 'cancel' ? 'Phòng sẽ đóng với mọi thành viên.' : 'Bạn có thể vào lại bằng mã phòng khi phòng còn mở.'}</Text>
-        <View style={styles.dialogActions}>
-          <AppButton label="Đóng" variant="secondary" onPress={() => setConfirm(null)} colors={colors} style={styles.dialogButton} />
-          <AppButton label={confirm === 'cancel' ? 'Hủy phòng' : 'Rời phòng'} variant="danger" onPress={() => { const action = confirm; setConfirm(null); if (action) void runWrite(action); }} colors={colors} style={styles.dialogButton} />
-        </View>
+        <DialogActions>
+          <AppButton label="Đóng" variant="secondary" onPress={() => setConfirm(null)} colors={colors} />
+          <AppButton label={confirm === 'cancel' ? 'Hủy phòng' : 'Rời phòng'} variant="danger" onPress={() => { const action = confirm; setConfirm(null); if (action) void runWrite(action); }} colors={colors} />
+        </DialogActions>
       </SheetDialog>
     </SafeAreaView>
   );
@@ -243,15 +243,15 @@ function IconButton({ label, onPress, disabled, colors, children }: { label: str
 }
 
 function CardAction({ label, icon, onPress, disabled, stacked, colors }: { label: string; icon: ReactNode; onPress: () => void; disabled?: boolean; stacked?: boolean; colors: Colors }) {
-  const { textStyle } = useAppFonts();
-  return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} style={({ pressed }) => [styles.cardAction, stacked && styles.cardActionStacked, { borderColor: colors.line, backgroundColor: pressed ? colors.soft : colors.surface }]}>
+  const { textStyle } = useAppFonts(), { v, h } = useTextScale();
+  return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} style={({ pressed }) => [styles.cardAction, stacked && styles.cardActionStacked, { minHeight: v(48), paddingHorizontal: h(12), paddingVertical: v(stacked ? 10 : 0), gap: h(8) }, { borderColor: colors.line, backgroundColor: pressed ? colors.soft : colors.surface }]}>
     {icon}<Text style={[styles.cardActionText, { color: colors.text }, textStyle(600)]}>{label}</Text>
   </Pressable>;
 }
 
 function MealCard({ room, canEdit, disabled, onEdit, colors }: { room: RoomSnapshot; canEdit: boolean; disabled: boolean; onEdit: (field: MealField) => void; colors: Colors }) {
   const { textStyle } = useAppFonts();
-  const { large, huge } = useTextScale();
+  const { large, huge, v, h } = useTextScale();
   const summary = lobbyMealSummary(room);
   const when = summary.scheduled ? `${summary.timeLabel} · ${summary.dayLabel}` : 'Ăn ngay';
   const tiles: { field: MealField; icon: AppIconName; label: string; value: string }[] = [
@@ -260,36 +260,46 @@ function MealCard({ room, canEdit, disabled, onEdit, colors }: { room: RoomSnaps
     { field: 'count', icon: 'bowl', label: 'Số món', value: summary.dishCount ? `${summary.dishCount} món` : 'Chưa rõ' },
     { field: 'budget', icon: 'coins', label: 'Ngân sách', value: summary.budgetLabel ?? 'Không giới hạn' },
   ];
-  return <View style={[styles.card, { borderColor: colors.line, backgroundColor: colors.surface }]}>
+  const label = (tile: typeof tiles[number]) => `${tile.label}: ${tile.value}${canEdit ? ', chạm để thay đổi' : ''}`;
+  return <View style={[styles.card, { padding: h(16), gap: v(12), borderColor: colors.line, backgroundColor: colors.surface }]}>
     <Text accessibilityRole="header" style={[styles.cardTitle, { color: colors.text }, textStyle(700)]}>{summary.title}</Text>
-    {large ? <View testID="lobby-meal-list" style={styles.mealList}>
-      {tiles.map(tile => <Pressable key={tile.field} accessibilityRole={canEdit ? 'button' : 'text'} accessibilityLabel={`${tile.label}: ${tile.value}${canEdit ? ', chạm để thay đổi' : ''}`}
-        disabled={!canEdit || disabled} onPress={() => onEdit(tile.field)}
-        style={({ pressed }) => [styles.mealLine, { backgroundColor: pressed ? colors.soft : colors.background, borderColor: colors.line }]}>
-        <AppIcon name={tile.icon} size={20} color={colors.muted} />
-        {/* Very large text: the value gets its own line, so it never breaks after its first word. */}
-        <Text style={[styles.mealLineText, { color: colors.muted }, textStyle(500)]}>{`${tile.label}${huge ? '\n' : ' · '}`}<Text style={[{ color: colors.text }, textStyle(700)]}>{tile.value}</Text></Text>
-        {canEdit ? <AppIcon name="next" size={18} color={colors.muted} /> : null}
-      </Pressable>)}
-    </View> : <View style={styles.mealGrid}>
-      {tiles.map(tile => <Pressable key={tile.field} accessibilityRole={canEdit ? 'button' : 'text'} accessibilityLabel={`${tile.label}: ${tile.value}${canEdit ? ', chạm để thay đổi' : ''}`}
-        disabled={!canEdit || disabled} onPress={() => onEdit(tile.field)}
-        style={({ pressed }) => [styles.mealItem, { backgroundColor: pressed ? colors.soft : colors.background, borderColor: colors.line }]}>
-        <View style={styles.mealCaptionRow}>
-          <AppIcon name={tile.icon} size={14} color={colors.muted} />
-          <Text style={[styles.mealCaption, { color: colors.muted }, textStyle(500)]}>{tile.label}</Text>
-        </View>
-        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={[styles.mealLabel, { color: colors.text }, textStyle(700)]}>{tile.value}</Text>
-      </Pressable>)}
-    </View>}
+    {huge
+      // Very large text: one column of list rows, split by lines rather than boxed, so the words get the full width.
+      ? <View testID="lobby-meal-list">
+        {tiles.map((tile, index) => <Pressable key={tile.field} accessibilityRole={canEdit ? 'button' : 'text'} accessibilityLabel={label(tile)}
+          disabled={!canEdit || disabled} onPress={() => onEdit(tile.field)}
+          style={({ pressed }) => [styles.mealLine, { paddingVertical: v(12), gap: h(12), borderTopWidth: index ? StyleSheet.hairlineWidth : 0, borderColor: colors.line, backgroundColor: pressed ? colors.soft : 'transparent' }]}>
+          <AppIcon name={tile.icon} size={22} color={colors.muted} />
+          <View style={styles.mealCopy}>
+            <Text style={[styles.mealCaption, { color: colors.muted }, textStyle(500)]}>{tile.label}</Text>
+            <Text style={[styles.mealLabel, { color: colors.text }, textStyle(700)]}>{tile.value}</Text>
+          </View>
+          {canEdit ? <AppIcon name="next" size={18} color={colors.muted} /> : null}
+        </Pressable>)}
+      </View>
+      // Two columns: everything in a tile is centred. Large text drops the tile borders (no box inside a box) and lets
+      // the value wrap instead of shrinking it.
+      : <View testID="lobby-meal-grid" style={[styles.mealGrid, { gap: v(8) }]}>
+        {[tiles.slice(0, 2), tiles.slice(2)].map((pair, row) => <View key={row} style={[styles.mealRow, { gap: h(8) }]}>
+          {pair.map(tile => <Pressable key={tile.field} accessibilityRole={canEdit ? 'button' : 'text'} accessibilityLabel={label(tile)}
+            disabled={!canEdit || disabled} onPress={() => onEdit(tile.field)}
+            style={({ pressed }) => [styles.mealItem, large && styles.mealItemLarge, { paddingHorizontal: h(large ? 10 : 12), paddingVertical: v(14), gap: v(4), backgroundColor: pressed ? colors.soft : large ? colors.soft : colors.background, borderColor: colors.line }]}>
+            <View style={styles.mealCaptionRow}>
+              <AppIcon name={tile.icon} size={large ? 18 : 14} color={colors.muted} />
+              <Text style={[styles.mealCaption, styles.centerText, { color: colors.muted }, textStyle(500)]}>{tile.label}</Text>
+            </View>
+            <Text testID="lobby-meal-value" {...(large ? null : { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.75 })} style={[styles.mealLabel, styles.centerText, { color: colors.text }, textStyle(700)]}>{large ? keepLastWordsTogether(tile.value) : tile.value}</Text>
+          </Pressable>)}
+        </View>)}
+      </View>}
   </View>;
 }
 
 function PreferencesCard({ room, disabled, onEdit, colors }: { room: RoomSnapshot; disabled: boolean; onEdit: () => void; colors: Colors }) {
   const { textStyle } = useAppFonts();
-  const { large } = useTextScale();
+  const { large, v, h } = useTextScale();
   const rows = lobbyPreferenceRows(room.ownPreferences);
-  return <Pressable accessibilityRole="button" accessibilityLabel="Khẩu vị của bạn, sửa" accessibilityState={{ disabled }} disabled={disabled} onPress={onEdit} style={({ pressed }) => [styles.card, { borderColor: colors.line, backgroundColor: pressed ? colors.soft : colors.surface }]}>
+  return <Pressable accessibilityRole="button" accessibilityLabel="Khẩu vị của bạn, sửa" accessibilityState={{ disabled }} disabled={disabled} onPress={onEdit} style={({ pressed }) => [styles.card, { padding: h(16), gap: v(12) }, { borderColor: colors.line, backgroundColor: pressed ? colors.soft : colors.surface }]}>
     <View style={[styles.cardHeader, large && styles.cardHeaderLarge]}>
       <Text style={[styles.cardTitle, { color: colors.text }, textStyle(700)]}>Khẩu vị của bạn</Text>
       {disabled ? null : <View style={styles.editInline}><Text style={[styles.link, { color: colors.text }, textStyle(600)]}>Sửa</Text><AppIcon name="next" size={16} color={colors.text} /></View>}
@@ -301,7 +311,7 @@ function PreferencesCard({ room, disabled, onEdit, colors }: { room: RoomSnapsho
           <Text style={[styles.memberName, { color: colors.text }, textStyle(600)]}>Ăn gì cũng được</Text>
         </View>
       </View>
-      : rows.map(row => <View key={row.label} style={[styles.prefRow, large && styles.prefRowLarge]}>
+      : rows.map(row => <View key={row.label} style={[styles.prefRow, large && styles.prefRowLarge, large && { gap: v(8) }]}>
         <Text style={[styles.prefLabel, large && styles.prefLabelLarge, { color: colors.muted }, textStyle(400)]}>{row.label}</Text>
         <View style={[styles.chips, large && styles.chipsLarge]}>{row.values.map(value => <View key={value} style={[styles.chip, { backgroundColor: colors.warm, borderColor: colors.line }]}><Text style={[styles.chipText, { color: colors.text }, textStyle(500)]}>{value}</Text></View>)}</View>
       </View>)}
@@ -319,7 +329,7 @@ function RoomInviteSheet({ visible, onClose, repository, snapshot, busy, colors,
   onFindFriends?: () => void;
 }) {
   const { textStyle } = useAppFonts();
-  const { large } = useTextScale();
+  const { large, v, h } = useTextScale();
   // null = not loaded for this opening yet; reset from event handlers so the effect only sets state asynchronously.
   const [loaded, setLoaded] = useState<{ friends: Friend[]; error: string } | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -351,8 +361,8 @@ function RoomInviteSheet({ visible, onClose, repository, snapshot, busy, colors,
       </Text>
       {!full && friends.length === 0 && onFindFriends ? <AppButton label="Tìm bạn bè" onPress={onFindFriends} colors={colors} /> : null}
     </View> : null}
-    {!loading && !error && eligible.length > 0 ? <ScrollView style={styles.inviteList} contentContainerStyle={styles.inviteListContent} showsVerticalScrollIndicator={false}>
-      {eligible.map(friend => <View key={friend.id} style={[styles.inviteRow, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+    {!loading && !error && eligible.length > 0 ? <ScrollView style={styles.inviteList} contentContainerStyle={[styles.inviteListContent, { gap: v(8) }]} showsVerticalScrollIndicator={false}>
+      {eligible.map(friend => <View key={friend.id} style={[styles.inviteRow, { minHeight: v(60), paddingHorizontal: h(16), paddingVertical: v(12), gap: h(12) }, { backgroundColor: colors.surface, borderColor: colors.line }]}>
         <View style={[styles.avatar, { backgroundColor: colors.soft, borderColor: colors.line }]}>
           <Text style={[styles.avatarText, { color: colors.text }, textStyle(600)]}>{(friend.displayName.trim() || '?').slice(0, 1).toUpperCase()}</Text>
         </View>
@@ -387,14 +397,14 @@ const styles = StyleSheet.create({
   qrIcon: { width: 18, height: 18 },
   card: { borderWidth: 1, borderRadius: 16, padding: 16, gap: 10 },
   cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  cardHeaderLarge: { flexDirection: 'column', alignItems: 'flex-start' },
+  cardHeaderLarge: { flexWrap: 'wrap', columnGap: 12 },
   cardTitle: { fontSize: 17, lineHeight: 24 },
-  mealList: { gap: 8 },
-  mealLine: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12 },
-  mealLineText: { flex: 1, minWidth: 0, fontSize: 14, lineHeight: 20 },
-  mealGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  mealItem: { flexBasis: '47%', flexGrow: 1, borderWidth: 1, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 14, gap: 4 },
-  mealCaptionRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  mealLine: { flexDirection: 'row', alignItems: 'center' },
+  mealGrid: { alignSelf: 'stretch' },
+  mealRow: { flexDirection: 'row' },
+  mealItem: { flex: 1, flexBasis: 0, minWidth: 0, borderWidth: 1, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  mealItemLarge: { borderWidth: 0 },
+  mealCaptionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: 6 },
   mealCopy: { flex: 1, minWidth: 0, gap: 2 },
   mealCaption: { fontSize: 12, lineHeight: 16 },
   editInline: { flexDirection: 'row', alignItems: 'center', gap: 2 },
@@ -405,14 +415,13 @@ const styles = StyleSheet.create({
   inviteRow: { minHeight: 60, borderWidth: 1, borderRadius: 14, paddingHorizontal: 16, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 10 },
   inviteButton: { minHeight: 36, minWidth: 64, borderRadius: 18, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center' },
   inviteButtonText: { fontSize: 14, lineHeight: 20 },
-  dialogActions: { flexDirection: 'row', gap: 10 },
-  dialogButton: { flex: 1 },
   inviteEmpty: { alignItems: 'stretch', gap: 12, paddingVertical: 8 },
   inviteEmptyIcon: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', alignSelf: 'center' },
   centerText: { textAlign: 'center' },
   mealLabel: { fontSize: 14, lineHeight: 20 },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 },
-  sectionHeaderLarge: { flexDirection: 'column', alignItems: 'flex-start' },
+  // Large text: the link moves under the title only when both do not fit on one line.
+  sectionHeaderLarge: { flexWrap: 'wrap', columnGap: 12 },
   sectionTitle: { fontSize: 18, lineHeight: 26 },
   linkButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 },
   link: { fontSize: 14, lineHeight: 20 },

@@ -17,10 +17,10 @@ export function InboxRow({ item, colors, actions, problem }: { item: InboxItem; 
   const content = inboxRowContent(item);
   const avatarColor = item.read ? colors.soft : colors.surface;
   const fit = useActionsBeside(SENTENCE_WIDTH, GAP);
-  const { large } = useTextScale();
+  const { large, v, h } = useTextScale();
   const beside = !large && !!actions && fit.beside;
-  const buttons = actions ? <View testID="inbox-row-actions" style={[styles.actions, beside && styles.actionsBeside, large && styles.actionsFull]} onLayout={fit.onActionsLayout}>{actions}</View> : null;
-  return <View style={[styles.row, large && styles.rowLarge, !item.read && { backgroundColor: colors.warm }]}>
+  const buttons = actions ? <View testID="inbox-row-actions" style={[styles.actions, { gap: h(8) }, beside && styles.actionsBeside, large && styles.actionsFull, large && { marginTop: v(4) }]} onLayout={fit.onActionsLayout}>{actions}</View> : null;
+  return <View style={[styles.row, { gap: h(12), paddingHorizontal: h(12), paddingVertical: v(14) }, large && styles.rowLarge, large && { rowGap: v(10) }, !item.read && { backgroundColor: colors.warm }]}>
     <View style={styles.avatarWrap}>
       <View style={[styles.avatar, { backgroundColor: avatarColor, borderColor: colors.line }]}>
         {content.initial
@@ -32,7 +32,7 @@ export function InboxRow({ item, colors, actions, problem }: { item: InboxItem; 
       </View>
     </View>
     <View testID="inbox-row-body" style={[styles.body, beside && styles.bodyBeside]} onLayout={actions ? fit.onBodyLayout : undefined}>
-      <View style={[styles.copy, beside && styles.copyBeside]}>
+      <View style={[styles.copy, { gap: v(4) }, beside && styles.copyBeside]}>
         <Text style={[styles.sentence, { color: colors.text }]}>
           {content.parts.map((part, index) => part.strong
             ? <Text key={index} style={styles.strong}>{part.text}</Text>

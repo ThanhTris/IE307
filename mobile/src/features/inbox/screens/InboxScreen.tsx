@@ -34,7 +34,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function InboxScreen({ repository, displayName, onNavigate, onHome, onAuthExpired, onPushSettings, isSessionCurrent, openEventId, notificationStatus, topNotice }: Props) {
   const { colors } = useShellTheme();
-  const { large } = useTextScale();
+  const { large, v } = useTextScale();
   const { setUnread, syncFriends, revision } = useInboxBadge();
   const seenRevision = useRef(revision);
   const [items, setItems] = useState<InboxItem[]>([]);
@@ -355,7 +355,7 @@ export function InboxScreen({ repository, displayName, onNavigate, onHome, onAut
         ))}
       </ScrollView> : null}
       {!loading && !error && items.length > 0 && visible.length === 0 ? <Text style={[styles.empty, { color: colors.muted }]}>Không có thông báo chưa đọc</Text> : null}
-      {!loading && !error ? groups.map(group => <View key={group.key} style={styles.section}>
+      {!loading && !error ? groups.map(group => <View key={group.key} style={[styles.section, { gap: v(6) }]}>
         <Text accessibilityRole="header" style={[styles.sectionTitle, { color: colors.muted }]}>{group.label}</Text>
         {group.items.map(item => renderInboxItem(item))}
       </View>) : null}

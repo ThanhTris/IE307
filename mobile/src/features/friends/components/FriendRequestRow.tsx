@@ -17,13 +17,13 @@ export function FriendRequestRow({ avatar, name, caption, actions, colors }: {
   colors: ThemeColors;
 }) {
   const fit = useActionsBeside(TEXT_WIDTH, GAP);
-  const { large } = useTextScale();
+  const { large, v, h } = useTextScale();
   const beside = !large && fit.beside;
-  const buttons = <View testID="friend-request-actions" style={[styles.actions, beside && styles.actionsBeside, large && styles.actionsFull]} onLayout={fit.onActionsLayout}>{actions}</View>;
-  return <View style={[styles.row, large && styles.rowLarge]}>
+  const buttons = <View testID="friend-request-actions" style={[styles.actions, { gap: h(8) }, beside && styles.actionsBeside, large && styles.actionsFull, large && { marginTop: v(4) }]} onLayout={fit.onActionsLayout}>{actions}</View>;
+  return <View style={[styles.row, { gap: h(12), paddingVertical: v(12) }, large && styles.rowLarge, large && { rowGap: v(10) }]}>
     {avatar}
     <View testID="friend-request-body" style={[styles.body, beside && styles.bodyBeside]} onLayout={fit.onBodyLayout}>
-      <View style={[styles.copy, beside && styles.copyBeside]}>
+      <View style={[styles.copy, { gap: v(4) }, beside && styles.copyBeside]}>
         <Text style={[styles.name, { color: colors.text }]}>{name}</Text>
         <Text style={[styles.caption, { color: colors.muted }]}>{caption}</Text>
       </View>

@@ -3,6 +3,7 @@ import { PanResponder, Pressable, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from './ScaledText';
 import { radii, spacing, typography } from '../../theme/tokens';
 import { AppIcon } from '../icons/AppIcon';
+import { useTextScale } from '../../lib/textScale';
 import type { ComponentThemeProps } from '../types';
 
 export type DishCountProps = ComponentThemeProps & {
@@ -50,6 +51,7 @@ export function DishCount({ value, onChange, min = 10, max = 20, disabled = fals
   const [dragging, setDragging] = useState<number | null>(null);
   const count = Math.min(max, Math.max(min, dragging ?? value));
   const inline = layout === 'inline';
+  const { v, h } = useTextScale();
   const [draft, setDraft] = useState<string | null>(null);
   const commit = () => {
     const typed = Number(draft);
@@ -59,7 +61,7 @@ export function DishCount({ value, onChange, min = 10, max = 20, disabled = fals
   return (
     <View
       accessibilityRole="summary"
-      style={[styles.dishCount, inline && styles.inline, { backgroundColor: colors?.surface, borderColor: colors?.line }]}
+      style={[styles.dishCount, inline && styles.inline, inline && { paddingHorizontal: h(spacing.sm), paddingVertical: v(spacing.sm) }, { backgroundColor: colors?.surface, borderColor: colors?.line }]}
     >
       {!inline ? <Text style={[styles.dishCountLabel, { color: colors?.muted }]}>SỐ MÓN</Text> : null}
       <View style={[styles.dishCountControls, inline && styles.inlineControls]}>

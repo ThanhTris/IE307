@@ -49,7 +49,7 @@ export function ApiFeatureFrame({ active, title, onNavigate, onHome, onBack, hea
           {children}
         </View>
       )}
-      {!standalone ? <AppBottomNavigation items={bottomTabs} activeId={active} bottomInset={insets.bottom} allowLabelWrap={largeText} colors={colors} /> : null}
+      {!standalone ? <AppBottomNavigation items={bottomTabs} activeId={active} bottomInset={insets.bottom} colors={colors} /> : null}
     </SafeAreaView>
   );
 }

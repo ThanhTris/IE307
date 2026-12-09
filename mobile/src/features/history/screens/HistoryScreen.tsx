@@ -284,8 +284,10 @@ function FilterButton({ title, value, selected, onSelect, colors }: {
   onSelect: (value: HistoryFilter) => void; colors: ReturnType<typeof useShellTheme>['colors'];
 }) {
   const active = selected === value;
-  return <Pressable accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={() => onSelect(value)} style={[styles.filterButton, active && { backgroundColor: colors.surface }]}>
-    <Text numberOfLines={1} style={[styles.filterText, { color: active ? colors.text : colors.muted }]}>{title}</Text>
+  const { v, h } = useTextScale();
+  // Three equal columns; with large text a label wraps inside its own column, centred, instead of a button dropping to a new row.
+  return <Pressable accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={() => onSelect(value)} style={[styles.filterButton, { minHeight: v(38), paddingHorizontal: h(8), paddingVertical: v(6) }, active && { backgroundColor: colors.surface }]}>
+    <Text style={[styles.filterText, { color: active ? colors.text : colors.muted }]}>{title}</Text>
   </Pressable>;
 }
 
@@ -430,8 +432,8 @@ const styles = StyleSheet.create({
   participantPill: { minHeight: 36, borderRadius: 18, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 6 },
   participantInitial: { fontFamily: 'InterBold', fontSize: 11, lineHeight: 16 },
   participantName: { fontFamily: 'InterMedium', fontSize: 12, lineHeight: 18 },
-  filters: { minHeight: 46, padding: 4, borderRadius: 14, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'stretch' },
-  filterButton: { flexGrow: 1, minHeight: 38, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  filters: { minHeight: 46, padding: 4, borderRadius: 14, flexDirection: 'row', alignItems: 'stretch' },
+  filterButton: { flex: 1, flexBasis: 0, minWidth: 0, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   // Full width: Android measures the custom font too narrow and would wrap "Đã chốt" onto a hidden second line.
   filterText: { textAlign: 'center', fontFamily: 'InterMedium', fontSize: 13, lineHeight: 20 },
   section: { gap: 12 },

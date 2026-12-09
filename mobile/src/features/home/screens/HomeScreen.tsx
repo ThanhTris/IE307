@@ -239,7 +239,7 @@ export function HomeScreen({ repository, liveSession, activeRoom, onReturnToRoom
 
       {sessionLoading ? <StatusNotice title="Đang khôi phục phiên…" colors={colors} /> : null}
     </ScrollView>
-    <AppBottomNavigation items={bottomTabs} activeId="home" bottomInset={insets.bottom} allowLabelWrap labelTextStyle={textStyle(500)} colors={colors} />
+    <AppBottomNavigation items={bottomTabs} activeId="home" bottomInset={insets.bottom} labelTextStyle={textStyle(500)} colors={colors} />
     <SheetDialog visible={!!guestDestination} title={guestDestination === 'join' ? 'Đặt tên để vào phòng' : 'Đặt tên để tạo phòng'} onClose={closeGuestSheet} colors={colors}>
       <FormField label="Tên khách" value={guestName} onChangeText={value => { setGuestName(value); setGuestError(''); }} editable={!guestBusy} placeholder="Mọi người gọi bạn là…" helperText="1–24 ký tự" colors={colors} />
       {guestError ? <ToastNotice title={guestError} tone="error" /> : null}

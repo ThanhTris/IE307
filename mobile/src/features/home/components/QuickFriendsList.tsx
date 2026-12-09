@@ -22,7 +22,8 @@ export function QuickFriendsList({ friends, total, onSelect, onAll, onAdd, textS
   textStyle: TextStyleFor;
   colors: ThemeColors;
 }) {
-  return <View style={styles.list}>
+  const { v } = useTextScale();
+  return <View style={[styles.list, { gap: v(spacing.md) }]}>
     {friends.slice(0, SHOWN).map(friend => <Row key={friend.id} friend={friend} onSelect={onSelect} textStyle={textStyle} colors={colors} />)}
     <View style={styles.footer}>
       <Pressable accessibilityRole="button" accessibilityLabel="Tất cả bạn bè" onPress={onAll} style={styles.link}>
@@ -41,10 +42,10 @@ function Row({ friend, onSelect, textStyle, colors }: {
   textStyle: TextStyleFor;
   colors: ThemeColors;
 }) {
-  const { scale } = useTextScale();
+  const { scale, v } = useTextScale();
   const size = Math.round(40 * Math.min(scale, 1.35));
   const { beside, onBodyLayout, onActionsLayout } = useActionsBeside(NAME_WIDTH, spacing.sm);
-  return <View style={styles.row}>
+  return <View style={[styles.row, { paddingVertical: v(4) }]}>
     <View style={[styles.avatar, { width: size, height: size, borderRadius: size / 2, borderColor: colors.line }]}>
       <Text allowFontScaling={false} style={[styles.initial, { color: colors.text }, textStyle(700)]}>{friend.label.slice(0, 1).toUpperCase()}</Text>
     </View>

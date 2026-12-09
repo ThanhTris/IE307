@@ -11,11 +11,12 @@ import { useTextScale } from '../../../shared/lib/textScale';
 /** Links out for the winning dish. No places API, map key or device location (ADR-033). */
 export function ResultLinksSection({ result, actions }: { result: ScoredResult; actions: ResultPresentationActions }) {
   const { colors } = useShellTheme(), { textStyle } = useAppFonts(), action = useResultAction(result.resultId);
-  const stackSocial = useTextScale().large;
+  // Two short labels stay side by side, centred, until the text is very large.
+  const { huge: stackSocial, v } = useTextScale();
   if (result.status !== 'DECIDED' || !result.winner) return null;
   const external = (kind: ResultExternalAction) => { void action.run(kind === 'maps' ? 'Mở bản đồ' : kind, actions.onExternalAction ? () => actions.onExternalAction!(kind, { resultId: result.resultId, dishId: result.winner!.dishId, dishName: result.winner!.name }) : undefined); };
   const disabled = !actions.onExternalAction || action.busy;
-  return <View style={styles.group}>
+  return <View style={[styles.group, { gap: v(12) }]}>
     <Text accessibilityRole="header" style={[styles.heading, { color: colors.text }, textStyle(700)]}>Tìm quán ăn</Text>
     <LinkButton label="Mở Google Maps" icon={<MaterialCommunityIcons name="google-maps" size={20} color={colors.onPrimary} />} primary colors={colors} disabled={disabled} onPress={() => external('maps')} />
     <Text accessibilityRole="header" style={[styles.subheading, { color: colors.text }, textStyle(600)]}>Xem review món</Text>
@@ -29,9 +30,9 @@ export function ResultLinksSection({ result, actions }: { result: ScoredResult; 
 const styles = StyleSheet.create({ group: { gap: 12 }, heading: { fontSize: 18, lineHeight: 26 }, subheading: { fontSize: 15, lineHeight: 22, marginTop: 4 }, social: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 }, socialStacked: { flexDirection: 'column' }, button: { flexGrow: 1, flexBasis: 130 }, buttonStacked: { flexBasis: undefined, width: '100%' } });
 
 function LinkButton({ label, icon, primary, disabled, onPress, colors, style }: { label: string; icon: React.ReactNode; primary?: boolean; disabled?: boolean; onPress: () => void; colors: ReturnType<typeof useShellTheme>['colors']; style?: object }) {
-  const { textStyle } = useAppFonts();
+  const { textStyle } = useAppFonts(), { v, h } = useTextScale();
   return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
-    style={({ pressed }) => [linkStyles.button, { backgroundColor: primary ? colors.primary : colors.surface, borderColor: primary ? colors.primary : colors.line, opacity: disabled ? 0.5 : pressed ? 0.85 : 1 }, style]}>
+    style={({ pressed }) => [linkStyles.button, { minHeight: v(48), paddingHorizontal: h(16), paddingVertical: v(10) }, { backgroundColor: primary ? colors.primary : colors.surface, borderColor: primary ? colors.primary : colors.line, opacity: disabled ? 0.5 : pressed ? 0.85 : 1 }, style]}>
     {icon}<Text numberOfLines={1} style={[linkStyles.label, { color: primary ? colors.onPrimary : colors.text }, textStyle(600)]}>{label}</Text>
   </Pressable>;
 }

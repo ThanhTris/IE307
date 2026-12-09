@@ -22,14 +22,12 @@ export function AppBottomNavigation({
   activeId,
   bottomInset = 0,
   labelTextStyle,
-  allowLabelWrap = false,
   colors,
 }: ComponentThemeProps & {
   items: HomeBottomNavigationItem[];
   activeId: string;
   bottomInset?: number;
   labelTextStyle?: TextStyle;
-  allowLabelWrap?: boolean;
 }) {
   return (
     <View
@@ -56,7 +54,8 @@ export function AppBottomNavigation({
             style={({ pressed }) => [styles.bottomNavItem, { opacity: pressed ? 0.42 : selected ? 1 : 0.6 }]}
           >
             <AppIcon name={item.icon} size={24} color={colors?.text} strokeWidth={selected ? 2.4 : 2} />
-            <Text maxFontSizeMultiplier={1.3} numberOfLines={allowLabelWrap ? undefined : 1} style={[styles.bottomNavLabel, allowLabelWrap && styles.bottomNavLabelWrapped, { color: colors?.text }, labelTextStyle]}>
+            {/* Tab labels stay on one line at every size, as in the system apps: they grow a little, then shrink to fit. */}
+            <Text maxFontSizeMultiplier={1.3} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.bottomNavLabel, { color: colors?.text }, labelTextStyle]}>
               {item.label}
             </Text>
           </Pressable>
@@ -77,5 +76,4 @@ const styles = StyleSheet.create({
   tabs: { flexDirection: 'row', alignItems: 'stretch' },
   bottomNavItem: { flex: 1, minWidth: 0, minHeight: 64, alignItems: 'center', justifyContent: 'center', gap: spacing.xs, paddingVertical: spacing.xs },
   bottomNavLabel: { ...typography.caption, width: '100%', maxWidth: '100%', minWidth: 0, fontSize: 12, lineHeight: 18, fontWeight: '500', textAlign: 'center' },
-  bottomNavLabelWrapped: { alignSelf: 'stretch', flexShrink: 1, flexWrap: 'wrap' },
 });

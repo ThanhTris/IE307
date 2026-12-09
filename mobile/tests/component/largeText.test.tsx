@@ -9,7 +9,12 @@ import { HomeScreen, type HomeLiveSession } from '../../src/features/home/screen
 import { DishCardFace } from '../../src/features/voting/components/SwipeDishCard';
 import { useWaitingRetryOffer, WAITING_RETRY_DELAY_MS } from '../../src/features/voting/hooks/useWaitingRetryOffer';
 import { formatFriendCode, parseFriendCode } from '../../src/shared/lib/friendCode';
-import { maxTextScale, useTextScale } from '../../src/shared/lib/textScale';
+import { keepLastWordsTogether, maxTextScale, spaceScale, spacing, useTextScale } from '../../src/shared/lib/textScale';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { ChoiceGrid } from '../../src/features/context/components/ChoiceGrid';
+import { SetupChoice } from '../../src/features/context/components/SetupChoice';
+import { DialogActions } from '../../src/shared/ui/dialogs/DialogActions';
+import { AppButton } from '../../src/shared/ui/buttons/AppButton';
 import { getThemeColors } from '../../src/shared/theme/tokens';
 import { Text } from '../../src/shared/ui/forms/ScaledText';
 import { AppPreferencesProvider } from '../../src/shared/lib/AppPreferences';
@@ -216,5 +221,64 @@ describe('friend codes', () => {
     ['Minh', ''],
   ])('search %p reads as code %p', (typed, code) => {
     expect(parseFriendCode(typed)).toBe(code);
+  });
+});
+
+describe('large text layout rules', () => {
+  afterEach(() => setFontScale(1));
+
+  test('room around the text grows with it, vertical room more than side room', () => {
+    expect(spaceScale(1)).toBe(1);
+    expect(spaceScale(0.9)).toBe(1);
+    expect(spaceScale(1.5)).toBeCloseTo(1.3);
+    expect(spaceScale(2)).toBe(1.5);
+    const { v, h } = spacing(2);
+    expect(v(12)).toBe(18);
+    // Side padding grows by at most 4, so a narrow phone keeps its width for words.
+    expect(h(16)).toBe(20);
+    expect(spacing(1).h(16)).toBe(16);
+  });
+
+  test('a short centred label never leaves its last word alone on a line', () => {
+    expect(keepLastWordsTogether('Không giới hạn')).toBe('Không giới hạn');
+    expect(keepLastWordsTogether('Ăn trưa')).toBe('Ăn trưa');
+  });
+
+  const meals = ['Ăn sáng', 'Ăn trưa', 'Ăn tối', 'Ăn vặt'];
+  const grid = () => render(<SafeAreaProvider><ChoiceGrid>{meals.map(label => <SetupChoice key={label} fill stacked label={label} selected={false} onPress={jest.fn()} />)}</ChoiceGrid></SafeAreaProvider>);
+
+  test.each([1, 1.5])('at font scale %p tiles that share a row centre their content', async fontScale => {
+    setFontScale(fontScale);
+    await grid();
+    const tile = StyleSheet.flatten(screen.getByRole('button', { name: 'Ăn sáng' }).props.style);
+    expect(tile).toMatchObject({ flexDirection: 'column', justifyContent: 'center' });
+    for (const label of screen.getAllByTestId('setup-choice-label')) expect(StyleSheet.flatten(label.props.style).textAlign).toBe('center');
+  });
+
+  test('large text never shrinks a tile label to fit', async () => {
+    setFontScale(1.5);
+    await grid();
+    for (const label of screen.getAllByTestId('setup-choice-label')) {
+      expect(label.props.adjustsFontSizeToFit).toBeFalsy();
+      expect(label.props.numberOfLines).toBeUndefined();
+    }
+  });
+
+  test('very large text turns the grid into one column of list rows, read from the left', async () => {
+    setFontScale(2);
+    await grid();
+    const tile = StyleSheet.flatten(screen.getByRole('button', { name: 'Ăn sáng' }).props.style);
+    expect(tile.flexDirection).not.toBe('column');
+    expect(tile.justifyContent).toBe('flex-start');
+    expect(StyleSheet.flatten(screen.getAllByTestId('setup-choice-label')[0]!.props.style).textAlign).toBe('left');
+  });
+
+  test('dialog buttons share a row, and stack with the main action on top when the text is very large', async () => {
+    const buttons = <DialogActions><AppButton label="Đóng" variant="secondary" onPress={jest.fn()} colors={base} /><AppButton label="Hủy phòng" variant="danger" onPress={jest.fn()} colors={base} /></DialogActions>;
+    await render(buttons);
+    expect(style('dialog-actions').flexDirection).toBe('row');
+    setFontScale(2);
+    await render(buttons);
+    expect(style('dialog-actions').flexDirection).toBe('column-reverse');
   });
 });

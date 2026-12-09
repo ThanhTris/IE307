@@ -11,6 +11,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import type { ApiClient, ErrorCode, PoolDish, RoomResult } from '../../../data/api';
 import {
   AppButton,
+  DialogActions,
   ErrorRecovery,
   AppHeader,
   SheetDialog,
@@ -156,10 +157,10 @@ export function FinalRoundScreen({
   const leaveDialog = onBack ? (
     <SheetDialog visible={confirmExit} presentation="dialog" showClose={false} title="Rời màn hình bình chọn?" onClose={() => setConfirmExit(false)} colors={colors}>
       <Text style={[styles.leaveBody, { color: colors.muted }]}>Bạn đang ở Vòng 2 và không thể quay lại Vòng 1. Bạn có muốn về Trang chủ không?</Text>
-      <View style={styles.leaveActions}>
-        <AppButton label="Ở lại" variant="secondary" onPress={() => setConfirmExit(false)} colors={colors} style={styles.leaveButton} />
-        <AppButton label="Về trang chủ" variant="danger" onPress={() => { setConfirmExit(false); onBack(); }} colors={colors} style={styles.leaveButton} />
-      </View>
+      <DialogActions>
+        <AppButton label="Ở lại" variant="secondary" onPress={() => setConfirmExit(false)} colors={colors} />
+        <AppButton label="Về trang chủ" variant="danger" onPress={() => { setConfirmExit(false); onBack(); }} colors={colors} />
+      </DialogActions>
     </SheetDialog>
   ) : null;
 
@@ -435,8 +436,6 @@ const styles = StyleSheet.create({
   sentButton: { marginHorizontal: 24, marginBottom: 24 },
   helpFooter: { paddingBottom: 16, alignItems: 'center' },
   leaveBody: { fontSize: 14, lineHeight: 20 },
-  leaveActions: { flexDirection: 'row', gap: 10 },
-  leaveButton: { flex: 1 },
   content: { padding: CONTAINER_GUTTER, gap: 16, ...CONTAINER_STYLE },
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, gap: 16 },
   loadingText: { fontSize: 14, fontWeight: '600', textAlign: 'center' },

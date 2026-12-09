@@ -10,14 +10,14 @@ import { useTextScale } from '../../../shared/lib/textScale';
 export function DishSetupFrame({ title, onBack, busy, children, footer, action }: {
   title: string; onBack: () => void; busy?: boolean; children: ReactNode; footer: ReactNode; action?: ReactNode;
 }) {
-  const { colors } = useShellTheme(), { textStyle } = useAppFonts(), { large } = useTextScale();
+  const { colors } = useShellTheme(), { textStyle } = useAppFonts(), { large, v } = useTextScale();
   useEffect(() => { const listener = BackHandler.addEventListener('hardwareBackPress', () => { if (!busy) onBack(); return true; }); return () => listener.remove(); }, [busy, onBack]);
   return <SafeAreaView style={[styles.root, { backgroundColor: colors.background }]}>
     <View style={styles.header}><View style={styles.title}><AppHeader variant="back" title={title} centeredTitle hideDivider allowTitleWrap colors={colors} onPressBack={busy ? undefined : onBack} brandTextStyle={textStyle(700)} /></View>{action && !large ? <View pointerEvents="box-none" style={styles.actionLayer}><View pointerEvents="box-none" style={styles.actionInner}><View style={styles.action}>{action}</View></View></View> : null}</View>
     {/* Large text: the action gets its own line instead of lying over the title. */}
     {action && large ? <View testID="setup-header-action-row" style={styles.actionRow}>{action}</View> : null}
     <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-      <ScrollView testID="screen-content" showsVerticalScrollIndicator={false} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView testID="screen-content" showsVerticalScrollIndicator={false} contentContainerStyle={[styles.content, { gap: v(20) }]} keyboardShouldPersistTaps="handled">
         {children}<View style={styles.footer}>{footer}</View>
       </ScrollView>
     </KeyboardAvoidingView>
