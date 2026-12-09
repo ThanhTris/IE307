@@ -51,7 +51,7 @@ density 320. Sau khi chụp, AVD đã trả về mặc định.
 | --- | --- |
 | `npm run typecheck`, `lint`, `check:architecture` | Đạt |
 | Jest toàn bộ (`--maxWorkers=4`) | 1647/1649 đạt, 1 bỏ qua có sẵn; 1 test "V01 … Báo lỗi chip" trượt khi chạy song song, chạy riêng file đạt 5/5 (lần chạy trước đó toàn bộ đạt 1646/1647) |
-| Test mới `tests/component/largeText.test.tsx` | 27 test: luật cỡ chữ, giới hạn tính cả "Cỡ chữ" trong app, trang chủ, bục kết quả, thẻ vòng 1, thẻ quay lại phòng, nút thử lại phòng chờ, mã bạn bè |
+| Test mới `tests/component/largeText.test.tsx` | 26 test: luật cỡ chữ, giới hạn tính cả "Cỡ chữ" trong app, trang chủ, bục kết quả, thẻ vòng 1, thẻ quay lại phòng, nút thử lại phòng chờ, mã bạn bè |
 | `python scripts/migration_baseline_check.py` | `identical` |
 | `0020` trên `gcd-test` local + `supabase/tests/database/GM-22_social.test.sql` | 13/13 tài khoản mã 8 ký tự, không trùng; SQL 35/35 đạt |
 | `0020` trên staging (`db push --linked`, đã chạy thử trước) | Sổ tới `0020`; 5/5 tài khoản mã 8 ký tự, không trùng; ràng buộc và hàm tìm mã là `{8}`; có dòng `schema_versions` `0.39.0` |
