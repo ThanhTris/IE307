@@ -4,6 +4,7 @@ import { Eye, EyeOff } from 'lucide-react-native';
 import { FormField } from '../../../shared/ui';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import ShowPassword from '../../../../assets/brand/account/show-password.svg';
+import { useTextScale } from '../../../shared/lib/textScale';
 
 export function PasswordField({ label, value, onChange, disabled, error, helper, isNew = false }: {
   label: string;
@@ -14,6 +15,7 @@ export function PasswordField({ label, value, onChange, disabled, error, helper,
   helper?: string;
   isNew?: boolean;
 }) {
+  const { v } = useTextScale();
   const { colors, dark } = useShellTheme();
   const [visible, setVisible] = useState(false);
   if (!value && visible) setVisible(false);
@@ -21,7 +23,7 @@ export function PasswordField({ label, value, onChange, disabled, error, helper,
   return <FormField label={label} value={value} onChangeText={onChange} placeholder={label} error={error} helperText={helper}
     secureTextEntry={!shown} editable={!disabled} autoCapitalize="none" autoCorrect={false}
     autoComplete={isNew ? 'new-password' : 'current-password'} colors={colors}
-    inputStyle={[styles.input, { backgroundColor: dark ? colors.soft : '#FFFFFF' }, Platform.OS === 'android' && styles.androidInput]}
+    inputStyle={[styles.input, { minHeight: v(54) }, { backgroundColor: dark ? colors.soft : '#FFFFFF' }, Platform.OS === 'android' && styles.androidInput]}
     trailingAction={<Pressable accessibilityRole="button" accessibilityLabel={`${shown ? 'Ẩn' : 'Hiện'} ${label.toLowerCase()}`}
       disabled={disabled || !value} onPress={() => setVisible(!shown)} style={styles.toggle}>
       {shown ? <EyeOff size={22} color={colors.muted} />

@@ -11,6 +11,7 @@ import type { ReactNode } from 'react';
 import { radii, spacing, typography } from '../../theme/tokens';
 import { AppIcon } from '../icons/AppIcon';
 import type { ComponentThemeProps } from '../types';
+import { useTextScale } from '../../lib/textScale';
 
 export type FormFieldProps = ComponentThemeProps &
   Pick<TextInputProps, 'autoCapitalize' | 'autoComplete' | 'autoCorrect' | 'editable' | 'keyboardType' | 'maxLength' | 'multiline' | 'secureTextEntry' | 'testID'> & {
@@ -39,6 +40,7 @@ export function FormField({
   trailingAction,
   ...inputProps
 }: FormFieldProps) {
+  const { v } = useTextScale();
   return (
     <View style={styles.field}>
       {!hideLabel ? <Text style={[styles.fieldLabel, { color: colors?.text }]}>{label}</Text> : null}
@@ -52,7 +54,7 @@ export function FormField({
         placeholder={placeholder}
         placeholderTextColor={colors?.muted}
         style={[
-          styles.input,
+          styles.input, { minHeight: v(48) },
           {
             backgroundColor: colors?.soft,
             borderColor: error ? colors?.danger : colors?.line,

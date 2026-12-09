@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from './ScaledText';
 import { radii, spacing, typography } from '../../theme/tokens';
 import type { ComponentThemeProps } from '../types';
+import { useTextScale } from '../../lib/textScale';
 
 export type PreferenceChoiceOption = { id: string; label: string; unknown?: boolean };
 
@@ -19,6 +20,7 @@ export function PreferenceChoice({
   disabled?: boolean;
   layout?: 'wrap' | 'stack';
 }) {
+  const { box } = useTextScale();
   return (
     <View accessibilityRole="radiogroup" style={layout === 'stack' ? styles.stack : styles.preferenceChoice}>
       {options.map(option => {
@@ -34,7 +36,7 @@ export function PreferenceChoice({
             onPress={() => onSelect(option.id)}
             style={({ pressed }) => [
               styles.preferenceOption,
-              layout === 'stack' && styles.stackedOption,
+              layout === 'stack' && styles.stackedOption, box(56),
               {
                 backgroundColor: selected ? colors?.warm : colors?.surface,
                 borderColor: selected ? colors?.primary : colors?.line,

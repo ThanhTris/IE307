@@ -63,7 +63,7 @@ export function LobbyScreen({
   const { colors } = useShellTheme();
   const { textStyle } = useAppFonts();
   const insets = useSafeAreaInsets();
-  const { large, scale, v, h } = useTextScale();
+  const { large, scale, v, h, box, iconSize } = useTextScale();
   // Avatars grow with the text, up to a point.
   const avatarSize = Math.round(36 * Math.max(1, Math.min(scale, 1.35)));
   const avatarFrame = { width: avatarSize, height: avatarSize, borderRadius: avatarSize / 2 };
@@ -138,12 +138,12 @@ export function LobbyScreen({
             <View style={styles.codeRow}>
               <Text testID="lobby-room-code" accessibilityLabel={`Mã phòng ${room.code}`} selectable style={[styles.code, { color: colors.text }, textStyle(700)]}>{room.code}</Text>
               <IconButton label={copied ? 'Đã sao chép mã' : 'Sao chép mã'} onPress={copyCode} colors={colors}>
-                <AppIcon name={copied ? 'check' : 'copy'} size={20} color={copied ? colors.primary : colors.text} />
+                <AppIcon name={copied ? 'check' : 'copy'} size={iconSize(20)} color={copied ? colors.primary : colors.text} />
               </IconButton>
             </View>
             <View style={[styles.codeActions, large && styles.codeActionsLarge, { gap: v(10) }]}>
-              <CardAction label="Chia sẻ lời mời" stacked={large} onPress={share} disabled={busy} colors={colors} icon={<AppIcon name="share" size={18} color={colors.text} />} />
-              <CardAction label="Hiện QR" stacked={large} onPress={() => setShowQr(true)} disabled={busy} colors={colors} icon={<AppIcon name="qr" size={18} color={colors.text} />} />
+              <CardAction label="Chia sẻ lời mời" stacked={large} onPress={share} disabled={busy} colors={colors} icon={<AppIcon name="share" size={iconSize(18)} color={colors.text} />} />
+              <CardAction label="Hiện QR" stacked={large} onPress={() => setShowQr(true)} disabled={busy} colors={colors} icon={<AppIcon name="qr" size={iconSize(18)} color={colors.text} />} />
             </View>
           </View>
 
@@ -151,7 +151,7 @@ export function LobbyScreen({
 
           <View style={[styles.sectionHeader, large && styles.sectionHeaderLarge]}>
             <Text accessibilityRole="header" style={[styles.sectionTitle, { color: colors.text }, textStyle(700)]}>{`Thành viên (${room.members.length})`}</Text>
-            {isHost && inLobby && canInviteFriends ? <Pressable accessibilityRole="button" accessibilityLabel="Mời thêm" disabled={busy || room.members.length >= 20} onPress={() => setInviteOpen(true)} style={styles.linkButton}>
+            {isHost && inLobby && canInviteFriends ? <Pressable accessibilityRole="button" accessibilityLabel="Mời thêm" disabled={busy || room.members.length >= 20} onPress={() => setInviteOpen(true)} style={[styles.linkButton, box(44)]}>
               <Text style={[styles.link, { color: colors.text }, textStyle(600)]}>+  Mời thêm</Text>
             </Pressable> : null}
           </View>
@@ -251,7 +251,7 @@ function CardAction({ label, icon, onPress, disabled, stacked, colors }: { label
 
 function MealCard({ room, canEdit, disabled, onEdit, colors }: { room: RoomSnapshot; canEdit: boolean; disabled: boolean; onEdit: (field: MealField) => void; colors: Colors }) {
   const { textStyle } = useAppFonts();
-  const { large, huge, v, h } = useTextScale();
+  const { large, huge, v, h, iconSize } = useTextScale();
   const summary = lobbyMealSummary(room);
   const when = summary.scheduled ? `${summary.timeLabel} · ${summary.dayLabel}` : 'Ăn ngay';
   const tiles: { field: MealField; icon: AppIconName; label: string; value: string }[] = [
@@ -269,7 +269,7 @@ function MealCard({ room, canEdit, disabled, onEdit, colors }: { room: RoomSnaps
         {tiles.map((tile, index) => <Pressable key={tile.field} accessibilityRole={canEdit ? 'button' : 'text'} accessibilityLabel={label(tile)}
           disabled={!canEdit || disabled} onPress={() => onEdit(tile.field)}
           style={({ pressed }) => [styles.mealLine, { paddingVertical: v(12), gap: h(12), borderTopWidth: index ? StyleSheet.hairlineWidth : 0, borderColor: colors.line, backgroundColor: pressed ? colors.soft : 'transparent' }]}>
-          <AppIcon name={tile.icon} size={22} color={colors.muted} />
+          <AppIcon name={tile.icon} size={iconSize(22)} color={colors.muted} />
           <View style={styles.mealCopy}>
             <Text style={[styles.mealCaption, { color: colors.muted }, textStyle(500)]}>{tile.label}</Text>
             <Text style={[styles.mealLabel, { color: colors.text }, textStyle(700)]}>{tile.value}</Text>
@@ -297,7 +297,7 @@ function MealCard({ room, canEdit, disabled, onEdit, colors }: { room: RoomSnaps
 
 function PreferencesCard({ room, disabled, onEdit, colors }: { room: RoomSnapshot; disabled: boolean; onEdit: () => void; colors: Colors }) {
   const { textStyle } = useAppFonts();
-  const { large, v, h } = useTextScale();
+  const { large, v, h, iconSize } = useTextScale();
   const rows = lobbyPreferenceRows(room.ownPreferences);
   return <Pressable accessibilityRole="button" accessibilityLabel="Khẩu vị của bạn, sửa" accessibilityState={{ disabled }} disabled={disabled} onPress={onEdit} style={({ pressed }) => [styles.card, { padding: h(16), gap: v(12) }, { borderColor: colors.line, backgroundColor: pressed ? colors.soft : colors.surface }]}>
     <View style={[styles.cardHeader, large && styles.cardHeaderLarge]}>
@@ -306,7 +306,7 @@ function PreferencesCard({ room, disabled, onEdit, colors }: { room: RoomSnapsho
     </View>
     {rows.length === 0
       ? <View style={styles.anythingRow}>
-        <View style={[styles.anythingIcon, { backgroundColor: colors.warm }]}><ChoiceIconView icon={{ food: 'silverware-fork-knife' }} size={20} color={colors.primary} /></View>
+        <View style={[styles.anythingIcon, { backgroundColor: colors.warm }]}><ChoiceIconView icon={{ food: 'silverware-fork-knife' }} size={iconSize(20)} color={colors.primary} /></View>
         <View style={styles.mealCopy}>
           <Text style={[styles.memberName, { color: colors.text }, textStyle(600)]}>Ăn gì cũng được</Text>
         </View>
@@ -329,7 +329,7 @@ function RoomInviteSheet({ visible, onClose, repository, snapshot, busy, colors,
   onFindFriends?: () => void;
 }) {
   const { textStyle } = useAppFonts();
-  const { large, v, h } = useTextScale();
+  const { large, v, h, box } = useTextScale();
   // null = not loaded for this opening yet; reset from event handlers so the effect only sets state asynchronously.
   const [loaded, setLoaded] = useState<{ friends: Friend[]; error: string } | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -372,7 +372,7 @@ function RoomInviteSheet({ visible, onClose, repository, snapshot, busy, colors,
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel={`Mời ${friend.displayName}`} accessibilityState={{ disabled: busy || full }} disabled={busy || full}
           onPress={() => { setLoaded(null); onInvite(friend.friendUserId); }}
-          style={({ pressed }) => [styles.inviteButton, { backgroundColor: pressed ? colors.soft : colors.primary, opacity: busy || full ? 0.5 : 1 }]}>
+          style={({ pressed }) => [styles.inviteButton, box(36), { backgroundColor: pressed ? colors.soft : colors.primary, opacity: busy || full ? 0.5 : 1 }]}>
           <Text style={[styles.inviteButtonText, { color: colors.onPrimary }, textStyle(600)]}>Mời</Text>
         </Pressable>
       </View>)}

@@ -13,6 +13,7 @@ import type { ComponentThemeProps } from '../../../shared/ui/types';
 import { describeError } from '../../../shared/errors/describeError';
 import { clearLastFailure } from '../../../shared/errors/incident';
 import { HelpTopics } from './HelpTopics';
+import { useTextScale } from '../../../shared/lib/textScale';
 import {
   SUPPORT_EMAIL, buildErrorReport, reportSummary, sendErrorReport, supportMailUrl,
   type ErrorReport, type ReportContext, type SendResult,
@@ -43,6 +44,7 @@ export function ReportErrorSheet({ context, recentFailure, onClose, send = sendE
 }
 
 function HelpCenter({ context, recentFailure, onClose, send }: Props & { context: ReportContext; send: typeof sendErrorReport }) {
+  const { box } = useTextScale();
   const { colors } = useShellTheme();
   const insets = useSafeAreaInsets();
   const toast = useToast();
@@ -128,7 +130,7 @@ function HelpCenter({ context, recentFailure, onClose, send }: Props & { context
             {result?.status === 'sent' ? 'Đã gửi, cảm ơn bạn' : 'Đã lưu, sẽ gửi khi có mạng'}
           </Text>
           {reportCode ? <Pressable accessibilityRole="button" accessibilityLabel={`Sao chép mã báo lỗi ${reportCode}`}
-            onPress={() => { void copyCode(); }} style={[styles.pill, { backgroundColor: colors.soft, borderColor: colors.line }]}>
+            onPress={() => { void copyCode(); }} style={[styles.pill, box(44), { backgroundColor: colors.soft, borderColor: colors.line }]}>
             <Text style={[typography.bodyBold, { color: colors.text }]}>{reportCode}</Text>
             <AppIcon name="copy" size={16} color={colors.primary} />
           </Pressable> : null}

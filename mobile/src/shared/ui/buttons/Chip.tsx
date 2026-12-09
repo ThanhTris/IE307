@@ -2,6 +2,7 @@ import { Pressable, StyleSheet} from 'react-native';
 import { Text } from '../forms/ScaledText';
 import { radii, spacing, typography } from '../../theme/tokens';
 import type { ComponentThemeProps } from '../types';
+import { useTextScale } from '../../lib/textScale';
 
 export type ChipProps = ComponentThemeProps & {
   label: string;
@@ -12,6 +13,7 @@ export type ChipProps = ComponentThemeProps & {
 };
 
 export function Chip({ label, selected = false, disabled = false, onPress, leadingIcon, colors }: ChipProps) {
+  const { box } = useTextScale();
   return (
     <Pressable
       accessibilityRole="button"
@@ -20,7 +22,7 @@ export function Chip({ label, selected = false, disabled = false, onPress, leadi
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [
-        styles.chip,
+        styles.chip, box(48),
         {
           backgroundColor: selected ? colors?.warm : colors?.soft,
           borderColor: selected ? colors?.primary : colors?.line,

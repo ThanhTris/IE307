@@ -4,6 +4,7 @@ import { Text } from '../../../shared/ui/forms/ScaledText';
 import { AppIcon } from '../../../shared/ui';
 import { spacing, typography } from '../../../shared/theme/tokens';
 import type { ThemeColors } from '../../../shared/theme/tokens';
+import { useTextScale } from '../../../shared/lib/textScale';
 
 /** Short answers that match the app's current rules. Update them when a rule changes. */
 export const HELP_TOPICS: readonly (readonly [question: string, answer: string])[] = [
@@ -15,13 +16,14 @@ export const HELP_TOPICS: readonly (readonly [question: string, answer: string])
 ];
 
 export function HelpTopics({ colors }: { colors: ThemeColors }) {
+  const { box } = useTextScale();
   const [open, setOpen] = useState<string>();
   return <View>
     {HELP_TOPICS.map(([question, answer], index) => {
       const expanded = open === question;
       return <View key={question} style={[index > 0 && styles.topic, { borderColor: colors.line }]}>
         <Pressable accessibilityRole="button" accessibilityLabel={question} accessibilityState={{ expanded }}
-          onPress={() => setOpen(expanded ? undefined : question)} style={styles.question}>
+          onPress={() => setOpen(expanded ? undefined : question)} style={[styles.question, box(48)]}>
           <Text style={[typography.body, styles.questionText, { color: colors.text }]}>{question}</Text>
           <View style={expanded ? styles.chevronOpen : undefined}>
             <AppIcon name="down" size={18} color={colors.muted} />

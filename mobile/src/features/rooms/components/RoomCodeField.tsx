@@ -12,7 +12,7 @@ import { useTextScale } from '../../../shared/lib/textScale';
 export function RoomCodeField({ value, onChange, disabled, error }: { value: string; onChange: (value: string) => void; disabled?: boolean; error?: string }) {
   const { colors, dark } = useShellTheme(), { textStyle } = useAppFonts();
   const { width } = useWindowDimensions();
-  const { large } = useTextScale();
+  const { large, box } = useTextScale();
   const inputs = useRef<(ComponentRef<typeof TextInput> | null)[]>([]);
   const [active, setActive] = useState<number | null>(null);
   const [focusRequest, setFocusRequest] = useState<number>();
@@ -76,11 +76,11 @@ export function RoomCodeField({ value, onChange, disabled, error }: { value: str
           returnKeyType={index === 5 ? 'done' : 'next'}
           submitBehavior={index === 5 ? 'blurAndSubmit' : 'submit'}
           onSubmitEditing={() => { if (index < 5) setFocusRequest(Math.min(index + 1, value.length, 5)); else inputs.current[index]?.blur(); }}
-          style={[styles.input, { flexBasis: columns === 6 ? '14%' : '30%', color: colors.text, borderColor: active === index ? colors.primary : error ? colors.danger : colors.line, backgroundColor: active === index ? colors.warm : colors.background }, textStyle(700)]}
+          style={[styles.input, box(58, 8), { flexBasis: columns === 6 ? '14%' : '30%', color: colors.text, borderColor: active === index ? colors.primary : error ? colors.danger : colors.line, backgroundColor: active === index ? colors.warm : colors.background }, textStyle(700)]}
         />)}
       </View>
       <Pressable accessibilityRole="button" accessibilityLabel="Dán mã phòng" disabled={disabled} onPress={() => { void paste(); }} hitSlop={8}
-        style={({ pressed }) => [styles.paste, { borderColor: colors.line, backgroundColor: pressed ? colors.soft : colors.warm, opacity: disabled ? 0.5 : 1 }]}>
+        style={({ pressed }) => [styles.paste, box(32), { borderColor: colors.line, backgroundColor: pressed ? colors.soft : colors.warm, opacity: disabled ? 0.5 : 1 }]}>
         <AppIcon name="copy" size={14} color={colors.text} /><Text style={[styles.pasteText, { color: colors.text }, textStyle(600)]}>Dán</Text>
       </Pressable>
     </View>

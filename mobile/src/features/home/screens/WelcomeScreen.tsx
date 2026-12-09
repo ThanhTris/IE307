@@ -7,6 +7,7 @@ import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { AppButton } from '../../../shared/ui';
 import { radii, spacing } from '../../../shared/theme/tokens';
 import { FOCUSED_STYLE } from '../../../shared/ui/layout/ScreenContainer';
+import { useTextScale } from '../../../shared/lib/textScale';
 
 type Props = {
   onGuest: () => void;
@@ -31,6 +32,7 @@ export function WelcomeArtwork({ bottomOffset = 0 }: { bottomOffset?: number }) 
 
 /** Figma 298:2309. System bars belong to Android, not to the screen artwork. */
 export function WelcomeScreen({ onGuest, onSignIn, onSignUp, disabled, notice }: Props) {
+  const { box } = useTextScale();
   const { colors, dark } = useShellTheme();
   const heroColor = dark ? colors.primary : colors.green;
   const { textStyle } = useAppFonts();
@@ -45,9 +47,9 @@ export function WelcomeScreen({ onGuest, onSignIn, onSignUp, disabled, notice }:
       </View>
       <View style={[styles.panel, { backgroundColor: colors.background, paddingBottom: Math.max(insets.bottom, spacing.xxl) }]}>
         {notice}
-        <AppButton testID="welcome-sign-in-btn" label="Đăng nhập" onPress={onSignIn} style={styles.accountButton} textStyle={{ fontSize: 17, lineHeight: 24, ...textStyle(600) }} colors={colors} />
-        <AppButton testID="welcome-sign-up-btn" label="Đăng ký" variant="secondary" onPress={onSignUp} style={styles.accountButton} textStyle={{ fontSize: 17, lineHeight: 24, ...textStyle(600) }} colors={colors} />
-        <Pressable testID="welcome-guest-btn" accessibilityRole="button" accessibilityLabel="Tham gia với tư cách khách" accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onGuest} style={({ pressed }) => [styles.guestButton, { opacity: disabled ? 0.55 : pressed ? 0.65 : 1 }]}>
+        <AppButton testID="welcome-sign-in-btn" label="Đăng nhập" onPress={onSignIn} style={[styles.accountButton, box(60)]} textStyle={{ fontSize: 17, lineHeight: 24, ...textStyle(600) }} colors={colors} />
+        <AppButton testID="welcome-sign-up-btn" label="Đăng ký" variant="secondary" onPress={onSignUp} style={[styles.accountButton, box(60)]} textStyle={{ fontSize: 17, lineHeight: 24, ...textStyle(600) }} colors={colors} />
+        <Pressable testID="welcome-guest-btn" accessibilityRole="button" accessibilityLabel="Tham gia với tư cách khách" accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onGuest} style={({ pressed }) => [styles.guestButton, box(48), { opacity: disabled ? 0.55 : pressed ? 0.65 : 1 }]}>
           <Text style={[styles.guestLabel, { color: dark ? colors.text : '#08765F' }, textStyle(700)]}>Tham gia với tư cách khách</Text>
         </Pressable>
       </View>

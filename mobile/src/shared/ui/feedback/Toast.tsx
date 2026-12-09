@@ -148,7 +148,7 @@ function ToastCard({ item, onDone }: { item: ToastItem; onDone: (id: number) => 
   const [progress] = useState(() => new Animated.Value(0));
   const [drag] = useState(() => new Animated.Value(0));
   const palette = (dark ? darkToastPalette : toastPalette)[item.tone];
-  const { scale } = useTextScale();
+  const { scale, box } = useTextScale();
   // Keeps the icon, the first title line and "×" on one axis at any text size.
   const titleLine = typography.bodyBold.lineHeight * scale;
   const sideOffset = Math.max(0, (titleLine - BADGE_SIZE) / 2);
@@ -192,7 +192,7 @@ function ToastCard({ item, onDone }: { item: ToastItem; onDone: (id: number) => 
         {item.actionLabel && item.onAction ? (
           <Pressable accessibilityRole="button" accessibilityLabel={item.actionAccessibilityLabel ?? item.actionLabel} hitSlop={6}
             onPress={event => { event.stopPropagation?.(); item.onAction?.(); hide(); }}
-            style={[styles.cardAction, { borderColor: palette.accent, backgroundColor: dark ? darkColors.surface : '#FFFFFF' }]}>
+            style={[styles.cardAction, box(36, 6), { borderColor: palette.accent, backgroundColor: dark ? darkColors.surface : '#FFFFFF' }]}>
             <Text style={[styles.cardActionText, { color: item.tone === 'error' ? palette.accent : palette.text }]}>{item.actionLabel}</Text>
           </Pressable>
         ) : null}
@@ -206,6 +206,7 @@ function ToastCard({ item, onDone }: { item: ToastItem; onDone: (id: number) => 
  * Without a ToastProvider (isolated component tests) it falls back to rendering inline so test queries remain functional.
  */
 export function ToastNotice({ title, message, tone, duration, actionLabel, actionAccessibilityLabel, onAction, triggerKey }: ToastInput) {
+  const { box } = useTextScale();
   const { dark } = useShellTheme();
   const toast = useToast();
   const onActionRef = useRef(onAction);
@@ -241,7 +242,7 @@ export function ToastNotice({ title, message, tone, duration, actionLabel, actio
         {actionLabel && onAction ? (
           <Pressable accessibilityRole="button" accessibilityLabel={actionAccessibilityLabel ?? actionLabel}
             onPress={onAction}
-            style={[styles.cardAction, { borderColor: palette.accent, backgroundColor: dark ? darkColors.surface : '#FFFFFF' }]}>
+            style={[styles.cardAction, box(36, 6), { borderColor: palette.accent, backgroundColor: dark ? darkColors.surface : '#FFFFFF' }]}>
             <Text style={[styles.cardActionText, { color: resolvedTone === 'error' ? palette.accent : palette.text }]}>{actionLabel}</Text>
           </Pressable>
         ) : null}

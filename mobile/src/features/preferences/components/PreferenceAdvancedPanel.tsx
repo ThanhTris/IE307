@@ -6,6 +6,7 @@ import { useAppFonts } from '../../../bootstrap/AppFontProvider';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { AppIcon } from '../../../shared/ui/icons/AppIcon';
 import { PreferenceFlavorLevels } from './PreferenceFlavorLevels';
+import { useTextScale } from '../../../shared/lib/textScale';
 
 const options = [
   { id: 'unknown', label: 'Không ưu tiên', description: 'Không ưu tiên nhiệt độ' },
@@ -13,9 +14,10 @@ const options = [
   { id: 'cold', label: 'Lạnh', description: 'Lạnh' }, { id: 'ambient', label: 'Nhiệt độ phòng', description: 'Nhiệt độ phòng' },
 ] as const;
 export function PreferenceAdvancedPanel({ value = 'unknown', flavor, disabled, onChange, onFlavorChange }: { value?: UserPreferences['temperature']; flavor?: FlavorProfile; disabled?: boolean; onChange: (value: NonNullable<UserPreferences['temperature']>) => void; onFlavorChange?: (value: FlavorProfile) => void }) {
+  const { box } = useTextScale();
   const { colors } = useShellTheme(), { textStyle } = useAppFonts(), [open, setOpen] = useState(false);
   return <View style={[styles.card, { borderColor: colors.line, backgroundColor: colors.surface }]}>
-    <Pressable accessibilityRole="button" accessibilityLabel="Tùy chọn nâng cao" accessibilityState={{ expanded: open, disabled }} disabled={disabled} onPress={() => setOpen(previous => !previous)} style={styles.header}>
+    <Pressable accessibilityRole="button" accessibilityLabel="Tùy chọn nâng cao" accessibilityState={{ expanded: open, disabled }} disabled={disabled} onPress={() => setOpen(previous => !previous)} style={[styles.header, box(64, 12)]}>
       <View style={styles.copy}><Text style={[styles.title, { color: colors.text }, textStyle(600)]}>Tùy chọn nâng cao</Text><Text style={[styles.summary, { color: colors.muted }, textStyle(400)]}>{`Nhiệt độ · ${options.find(option => option.id === value)?.label ?? 'Chưa rõ'}`}</Text></View>
       <View style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }}><AppIcon name="down" size={22} color={colors.text} /></View>
     </Pressable>

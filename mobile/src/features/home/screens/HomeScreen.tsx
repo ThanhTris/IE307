@@ -60,7 +60,7 @@ export function HomeScreen({ repository, liveSession, activeRoom, onReturnToRoom
   const { unread: unreadInbox } = useInboxBadge();
   const { textStyle } = useAppFonts();
   const insets = useSafeAreaInsets();
-  const { large, huge } = useTextScale();
+  const { large, huge, box } = useTextScale();
   const [dismissedExpiry, setDismissedExpiry] = useState<HomeLiveSession>();
   const [panel, setPanel] = useState<string>();
   const [guestDestination, setGuestDestination] = useState<'create' | 'join'>();
@@ -190,8 +190,7 @@ export function HomeScreen({ repository, liveSession, activeRoom, onReturnToRoom
           iconTintColor={colors.onPrimary}
           iconLayout={large ? 'inline' : 'stacked'}
           textStyle={{ fontSize: 18, lineHeight: 25, ...(large ? { paddingHorizontal: 0, flexShrink: 1, textAlign: 'left' } : { minHeight: 25 }), ...textStyle(700) }}
-          labelMaxScale={large ? 1.4 : undefined}
-          style={[large ? homeStyles.actionRow : homeStyles.actionTile, { borderColor: colors.green }]}
+          style={[large ? [homeStyles.actionRow, box(64, 12)] : homeStyles.actionTile, { borderColor: colors.green }]}
           colors={colors}
         />
         <AppButton
@@ -205,8 +204,7 @@ export function HomeScreen({ repository, liveSession, activeRoom, onReturnToRoom
           iconTintColor={colors.text}
           iconLayout={large ? 'inline' : 'stacked'}
           textStyle={{ fontSize: 18, lineHeight: 25, ...(large ? { paddingHorizontal: 0, flexShrink: 1, textAlign: 'left' } : { minHeight: 25 }), ...textStyle(700) }}
-          labelMaxScale={large ? 1.4 : undefined}
-          style={[large ? homeStyles.actionRow : homeStyles.actionTile, { borderColor: colors.line }]}
+          style={[large ? [homeStyles.actionRow, box(64, 12)] : homeStyles.actionTile, { borderColor: colors.line }]}
           colors={colors}
         />
       </View>

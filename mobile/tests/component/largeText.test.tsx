@@ -28,16 +28,18 @@ const style = (testID: string) => StyleSheet.flatten(screen.getByTestId(testID).
 
 describe('shared text size rule', () => {
   test('headings grow less than body text and never end up smaller than it', () => {
-    expect([12, 14, 16].map(maxTextScale)).toEqual([2, 2, 2]);
-    expect(maxTextScale(20)).toBe(1.6);
-    expect(maxTextScale(36)).toBe(1.35);
+    expect([12, 14, 15].map(maxTextScale)).toEqual([2, 2, 2]);
+    // At double size a 20 title reaches 30, the same as 15 body text: it stands out by weight, not by sheer size.
+    expect(maxTextScale(20)).toBe(1.5);
+    expect(20 * maxTextScale(20)).toBe(15 * maxTextScale(15));
+    expect(maxTextScale(36)).toBe(1.25);
     const sizes = [12, 14, 16, 18, 20, 28, 36, 52].map(size => size * maxTextScale(size));
     expect(sizes).toEqual([...sizes].sort((a, b) => a - b));
   });
 
   test('Text hands React Native the cap for its own size', async () => {
     await render(<><Text style={{ fontSize: 36 }}>Tiêu đề</Text><Text style={{ fontSize: 14 }}>Nội dung</Text><Text maxFontSizeMultiplier={1.3} style={{ fontSize: 14 }}>Tự đặt</Text></>);
-    expect(screen.getByText('Tiêu đề').props.maxFontSizeMultiplier).toBe(1.35);
+    expect(screen.getByText('Tiêu đề').props.maxFontSizeMultiplier).toBe(1.25);
     expect(screen.getByText('Nội dung').props.maxFontSizeMultiplier).toBe(2);
     expect(screen.getByText('Tự đặt').props.maxFontSizeMultiplier).toBe(1.3);
   });
@@ -237,6 +239,10 @@ describe('large text layout rules', () => {
     // Side padding grows by at most 4, so a narrow phone keeps its width for words.
     expect(h(16)).toBe(20);
     expect(spacing(1).h(16)).toBe(16);
+    // Buttons, pills and inputs grow with the text, and so do the icons beside it.
+    expect(spacing(2).box(52)).toEqual({ minHeight: 78, paddingVertical: 9 });
+    expect(spacing(1).box(52)).toEqual({ minHeight: 52, paddingVertical: 6 });
+    expect(spacing(2).iconSize(24)).toBe(36);
   });
 
   test('a short centred label never leaves its last word alone on a line', () => {

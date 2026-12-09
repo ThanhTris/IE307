@@ -5,11 +5,13 @@ import { useAppFonts } from '../../../bootstrap/AppFontProvider';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { AppIcon } from '../../../shared/ui/icons/AppIcon';
 import { radii, spacing } from '../../../shared/theme/tokens';
+import { useTextScale } from '../../../shared/lib/textScale';
 
 const dishes = ['Phở bò', 'Cơm tấm sườn', 'Bún bò Huế'];
 
 /** Practice list for round 2: one example dish can be ticked at a time. */
 export function TutorialRoundTwoScene() {
+  const { box } = useTextScale();
   const { colors } = useShellTheme(), { textStyle } = useAppFonts();
   const [removed, setRemoved] = useState<string>();
   return <View style={styles.root}>
@@ -17,7 +19,7 @@ export function TutorialRoundTwoScene() {
       const ticked = removed === dish;
       return <Pressable key={dish} accessibilityRole="checkbox" accessibilityLabel={`Loại ${dish}`} accessibilityState={{ checked: ticked }}
         onPress={() => setRemoved(ticked ? undefined : dish)}
-        style={[styles.row, { backgroundColor: colors.surface, borderColor: ticked ? colors.danger : colors.line }]}>
+        style={[styles.row, box(60, 14), { backgroundColor: colors.surface, borderColor: ticked ? colors.danger : colors.line }]}>
         <View style={[styles.box, { borderColor: ticked ? colors.danger : colors.muted, backgroundColor: ticked ? colors.danger : 'transparent' }]}>
           {ticked ? <AppIcon name="check" size={18} color={colors.onPrimary} /> : null}
         </View>

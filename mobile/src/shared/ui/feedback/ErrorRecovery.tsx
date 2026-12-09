@@ -5,11 +5,13 @@ import { AppIcon, type AppIconName } from '../icons/AppIcon';
 import { radii, spacing, typography } from '../../theme/tokens';
 import type { ComponentThemeProps } from '../types';
 import { ToastNotice, useToast } from './Toast';
+import { useTextScale } from '../../lib/textScale';
 
 /** Subtle pill entry to "Trợ giúp & Báo lỗi", shown only on persistent failures (≥2 retries) or structural errors. */
 export function HelpLink({ onPress, colors }: ComponentThemeProps & { onPress: () => void }) {
+  const { box } = useTextScale();
   return <Pressable accessibilityRole="button" accessibilityLabel="Báo lỗi hoặc cần trợ giúp" onPress={onPress}
-    style={({ pressed }) => [styles.help, { backgroundColor: colors?.soft, borderColor: colors?.line, opacity: pressed ? 0.75 : 1 }]}>
+    style={({ pressed }) => [styles.help, box(38), { backgroundColor: colors?.soft, borderColor: colors?.line, opacity: pressed ? 0.75 : 1 }]}>
     <AppIcon name="help" size={15} color={colors?.muted} />
     <Text style={[typography.caption, styles.helpText, { color: colors?.text }]}>Báo lỗi &amp; trợ giúp</Text>
   </Pressable>;

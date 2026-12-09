@@ -38,7 +38,7 @@ export type JoinRoomEntryProps = {
 
 export function JoinRoomScreen(props: JoinRoomEntryProps) {
   const { colors, dark } = useShellTheme();
-  const { v, h } = useTextScale();
+  const { v, h, box } = useTextScale();
   const { textStyle } = useAppFonts();
   const [simulatedInput, setSimulatedInput] = useState('');
   const [retryCount, setRetryCount] = useState(0);
@@ -170,11 +170,11 @@ export function JoinRoomScreen(props: JoinRoomEntryProps) {
             {`Phòng ${summary.code}`}
           </Text>
           <View style={[styles.summary, { backgroundColor: dark ? colors.surface : '#FFFFFF', borderColor: colors.line }]}>
-            <View style={[styles.row, { borderBottomColor: colors.warm, borderBottomWidth: 1 }]}>
+            <View style={[styles.row, box(72, 20), { borderBottomColor: colors.warm, borderBottomWidth: 1 }]}>
               <Text style={[styles.body, { color: colors.muted }, textStyle(400)]}>Mã phòng</Text>
               <Text selectable style={[styles.value, { color: colors.text }, textStyle(600)]}>{summary.code}</Text>
             </View>
-            <View style={styles.row}>
+            <View style={[styles.row, box(72, 20)]}>
               <Text style={[styles.body, { color: colors.muted }, textStyle(400)]}>Thành viên</Text>
               <Text style={[styles.value, { color: colors.text }, textStyle(600)]}>{`${summary.memberCount}/${summary.capacity} thành viên`}</Text>
             </View>

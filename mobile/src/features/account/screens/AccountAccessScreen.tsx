@@ -16,6 +16,7 @@ import { useAccountAction } from '../hooks/useAccountAction';
 import { accountErrorMessage, accountFieldReason, newPasswordError, type AccountFieldReason } from '../services/accountMessages';
 import { maskContact } from '../services/maskContact';
 import { clearHandedOverEmail, handedOverEmail, handOverEmail } from '../services/emailHandoff';
+import { useTextScale } from '../../../shared/lib/textScale';
 
 export type AccountAccessFlow = 'sign-in' | 'sign-up' | 'link' | 'recovery';
 type Stage = 'details' | 'code' | 'password' | 'done';
@@ -31,6 +32,7 @@ export function AccountAccessScreen({ flow, account, isGuest, recoveryForCurrent
   onNavigate: (flow: AccountAccessFlow) => void;
   onComplete: () => void;
 }) {
+  const { box } = useTextScale();
   const { colors, dark } = useShellTheme();
   const [stage, setStage] = useState<Stage>('details');
   const [name, setName] = useState('');
@@ -238,7 +240,7 @@ export function AccountAccessScreen({ flow, account, isGuest, recoveryForCurrent
         onChange={value => { setConfirmation(value); clearFieldError('confirmation'); }}
         error={fieldErrors.confirmation} disabled={busy} isNew /> : null}
       {signingIn ? <AppButton variant="text" align="end" label="Quên mật khẩu?" disabled={busy} colors={colors} onPress={() => navigate('recovery')} /> : null}
-      <AppButton label={pending ?? detailLabel} loading={busy} onPress={submitDetails} colors={colors} style={styles.primary} />
+      <AppButton label={pending ?? detailLabel} loading={busy} onPress={submitDetails} colors={colors} style={[styles.primary, box(56)]} />
       {signingIn && error?.details?.reason === 'email_not_confirmed' ?
         <AppButton label="Gửi lại mã xác minh" variant="text" disabled={busy} onPress={resend} colors={colors} /> : null}
       {showExistingAccount ? <AppButton variant="text" disabled={busy} colors={colors}
@@ -252,7 +254,7 @@ export function AccountAccessScreen({ flow, account, isGuest, recoveryForCurrent
         onChangeText={text => { setCode(text.replace(/\D/g, '')); setCodeError(undefined); }}
         editable={!busy} keyboardType="number-pad" autoComplete="one-time-code" colors={colors} inputStyle={inputStyle} />
       {notice ? <Text accessibilityLiveRegion="polite" style={[typography.body, styles.center, { color: colors.muted }]}>{notice}</Text> : null}
-      <AppButton label={pending ?? 'Xác minh mã'} loading={busy} colors={colors} onPress={verify} style={styles.primary} />
+      <AppButton label={pending ?? 'Xác minh mã'} loading={busy} colors={colors} onPress={verify} style={[styles.primary, box(56)]} />
       <AppButton label="Gửi lại mã" variant="text" disabled={busy} colors={colors} onPress={resend} />
     </> : null}
     {stage === 'password' ? <>
@@ -260,14 +262,14 @@ export function AccountAccessScreen({ flow, account, isGuest, recoveryForCurrent
         error={fieldErrors.password} helper="Ít nhất 8 ký tự" disabled={busy} isNew />
       <PasswordField label="Nhập lại mật khẩu mới" value={confirmation} onChange={value => { setConfirmation(value); clearFieldError('confirmation'); }}
         error={fieldErrors.confirmation} disabled={busy} isNew />
-      <AppButton label={pending ?? 'Lưu mật khẩu'} loading={busy} onPress={savePassword} colors={colors} style={styles.primary} />
+      <AppButton label={pending ?? 'Lưu mật khẩu'} loading={busy} onPress={savePassword} colors={colors} style={[styles.primary, box(56)]} />
     </> : null}
     {stage === 'done' ? <>
       <Text accessibilityLiveRegion="polite" style={[typography.body, styles.center, { color: colors.text }]}>
         {linking ? 'Email đã liên kết với hồ sơ của bạn.' : 'Bạn có thể dùng mật khẩu mới để đăng nhập.'}
       </Text>
       <AppButton label={linking ? 'Về Cá nhân' : 'Quay lại đăng nhập'} colors={colors}
-        onPress={linking ? onComplete : () => navigate('sign-in')} style={styles.primary} />
+        onPress={linking ? onComplete : () => navigate('sign-in')} style={[styles.primary, box(56)]} />
     </> : null}
   </AccountFormFrame>;
 }

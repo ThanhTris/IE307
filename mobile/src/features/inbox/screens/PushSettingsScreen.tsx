@@ -16,12 +16,14 @@ import {
 } from '../services/expoPushDriver';
 import { ToastNotice } from '../../../shared/ui/feedback/Toast';
 import { CONTAINER_STYLE, CONTAINER_GUTTER } from '../../../shared/ui/layout/ScreenContainer';
+import { useTextScale } from '../../../shared/lib/textScale';
 
 export function PushSettingsScreen({ repository, onHome, onInbox }: {
   repository: RoomRepository;
   onHome: () => void;
   onInbox: () => void;
 }) {
+  const { v } = useTextScale();
   const { colors } = useShellTheme();
   const driver = getActivePushDriver();
   const qaPushEnabled = isGm29QaPushEnabled();
@@ -219,7 +221,7 @@ export function PushSettingsScreen({ repository, onHome, onInbox }: {
               autoCapitalize="none"
               autoCorrect={false}
               selectTextOnFocus
-              style={[styles.input, { color: colors.text, borderColor: colors.line, backgroundColor: colors.surface }]}
+              style={[styles.input, { minHeight: v(48) }, { color: colors.text, borderColor: colors.line, backgroundColor: colors.surface }]}
             />
             <AppButton label="Lấy eventId mới nhất từ máy chủ" variant="secondary" onPress={() => { void loadLatestQaEvent(); }} loading={qaBusy} colors={colors} />
             <AppButton label="Tạo thông báo QA trên thiết bị" variant="secondary" onPress={() => { void scheduleQaNotification(); }} loading={qaBusy} colors={colors} />

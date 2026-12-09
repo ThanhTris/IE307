@@ -12,17 +12,17 @@ import { useTextScale } from '../../../shared/lib/textScale';
 export function ResultLinksSection({ result, actions }: { result: ScoredResult; actions: ResultPresentationActions }) {
   const { colors } = useShellTheme(), { textStyle } = useAppFonts(), action = useResultAction(result.resultId);
   // Two short labels stay side by side, centred, until the text is very large.
-  const { huge: stackSocial, v } = useTextScale();
+  const { huge: stackSocial, v, iconSize } = useTextScale();
   if (result.status !== 'DECIDED' || !result.winner) return null;
   const external = (kind: ResultExternalAction) => { void action.run(kind === 'maps' ? 'Mở bản đồ' : kind, actions.onExternalAction ? () => actions.onExternalAction!(kind, { resultId: result.resultId, dishId: result.winner!.dishId, dishName: result.winner!.name }) : undefined); };
   const disabled = !actions.onExternalAction || action.busy;
   return <View style={[styles.group, { gap: v(12) }]}>
     <Text accessibilityRole="header" style={[styles.heading, { color: colors.text }, textStyle(700)]}>Tìm quán ăn</Text>
-    <LinkButton label="Mở Google Maps" icon={<MaterialCommunityIcons name="google-maps" size={20} color={colors.onPrimary} />} primary colors={colors} disabled={disabled} onPress={() => external('maps')} />
+    <LinkButton label="Mở Google Maps" icon={<MaterialCommunityIcons name="google-maps" size={iconSize(20)} color={colors.onPrimary} />} primary colors={colors} disabled={disabled} onPress={() => external('maps')} />
     <Text accessibilityRole="header" style={[styles.subheading, { color: colors.text }, textStyle(600)]}>Xem review món</Text>
     <View style={[styles.social, stackSocial && styles.socialStacked]}>
-      <LinkButton label="TikTok" icon={<Ionicons name="logo-tiktok" size={20} color={colors.text} />} colors={colors} disabled={disabled} onPress={() => external('tiktok')} style={[styles.button, stackSocial && styles.buttonStacked]} />
-      <LinkButton label="YouTube" icon={<Ionicons name="logo-youtube" size={22} color="#E11D48" />} colors={colors} disabled={disabled} onPress={() => external('youtube')} style={[styles.button, stackSocial && styles.buttonStacked]} />
+      <LinkButton label="TikTok" icon={<Ionicons name="logo-tiktok" size={iconSize(20)} color={colors.text} />} colors={colors} disabled={disabled} onPress={() => external('tiktok')} style={[styles.button, stackSocial && styles.buttonStacked]} />
+      <LinkButton label="YouTube" icon={<Ionicons name="logo-youtube" size={iconSize(22)} color="#E11D48" />} colors={colors} disabled={disabled} onPress={() => external('youtube')} style={[styles.button, stackSocial && styles.buttonStacked]} />
     </View>
     {action.message ? <ToastNotice title={action.message} tone="error" /> : null}
   </View>;

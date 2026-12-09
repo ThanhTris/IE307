@@ -34,7 +34,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function InboxScreen({ repository, displayName, onNavigate, onHome, onAuthExpired, onPushSettings, isSessionCurrent, openEventId, notificationStatus, topNotice }: Props) {
   const { colors } = useShellTheme();
-  const { large, huge, v } = useTextScale();
+  const { large, huge, v, box } = useTextScale();
   const { setUnread, syncFriends, revision } = useInboxBadge();
   const seenRevision = useRef(revision);
   const [items, setItems] = useState<InboxItem[]>([]);
@@ -349,7 +349,7 @@ export function InboxScreen({ repository, displayName, onNavigate, onHome, onAut
       {!loading && !error && items.length > 0 ? <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="tablist" style={[styles.tabBar, { backgroundColor: colors.soft }]} contentContainerStyle={styles.tabs}>
         {([['all', 'Tất cả'], ['unread', newItems.length ? `Chưa đọc · ${newItems.length}` : 'Chưa đọc']] as const).map(([id, label]) => (
           <Pressable key={id} accessibilityRole="tab" accessibilityState={{ selected: tab === id }} onPress={() => setTab(id)}
-            style={[styles.tab, tab === id && { backgroundColor: colors.surface }]}>
+            style={[styles.tab, box(36), tab === id && { backgroundColor: colors.surface }]}>
             <Text numberOfLines={1} style={[styles.tabText, { color: tab === id ? colors.text : colors.muted }]}>{label}</Text>
           </Pressable>
         ))}
@@ -367,7 +367,7 @@ export function InboxScreen({ repository, displayName, onNavigate, onHome, onAut
 
   function renderInboxItem(item: InboxItem) {
     // Very large text: the two buttons stack at full width instead of breaking "Vào phòng" in half a line.
-    const pill = [styles.pill, large && styles.pillHalf, huge && styles.pillFull];
+    const pill = [styles.pill, box(40), large && styles.pillHalf, box(48, 8), huge && styles.pillFull];
     const invitation = item.type === 'friend_invite' || item.type === 'room_invite';
     const invitationId = invitation ? readInvitationId(item) : undefined;
     const resultReference = item.type === 'room_result' ? readRoomResultReference(item) : undefined;

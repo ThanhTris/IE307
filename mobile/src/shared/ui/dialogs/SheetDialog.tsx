@@ -8,6 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { radii, spacing, typography } from '../../theme/tokens';
 import { AppButton } from '../buttons/AppButton';
 import type { ComponentThemeProps } from '../types';
+import { useTextScale } from '../../lib/textScale';
 
 export function SheetDialog({
   visible,
@@ -42,6 +43,7 @@ export function SheetDialog({
   /** Tap outside the panel to close; on by default for sheets. */
   dismissOnBackdrop?: boolean;
 }) {
+  const { v, h } = useTextScale();
   return (
     <Modal testID="sheet-dialog" visible={visible} transparent animationType={nativeAnimation} onRequestClose={onClose}>
       <View style={styles.root}>
@@ -49,7 +51,7 @@ export function SheetDialog({
       {dismissOnBackdrop ? <Pressable testID="dialog-dismiss" accessible={false} importantForAccessibility="no" onPress={onClose} style={StyleSheet.absoluteFill} /> : null}
       <SafeAreaView pointerEvents="box-none" edges={['top', 'bottom']} style={[styles.modalBackdrop, presentation === 'dialog' && styles.centered]}>
         <KeyboardAvoidingView pointerEvents="box-none" behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.keyboard}>
-        <Animated.View testID="dialog-panel" accessibilityViewIsModal style={[styles.sheet, presentation === 'dialog' && styles.dialog, { backgroundColor: colors?.surface }, panelAnimation]}>
+        <Animated.View testID="dialog-panel" accessibilityViewIsModal style={[styles.sheet, presentation === 'dialog' && styles.dialog, { backgroundColor: colors?.surface, paddingHorizontal: h(spacing.xl), paddingVertical: v(spacing.xl), gap: v(spacing.lg) }, panelAnimation]}>
           {showHandle && presentation === 'sheet' ? <View style={styles.sheetHandle} /> : null}
           {showTitle ? <Text accessibilityRole="header" style={[styles.contextTitle, { color: colors?.text }]}>
             {title}

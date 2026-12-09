@@ -5,6 +5,7 @@ import { AppButton, AppIcon, SheetDialog } from '../../../shared/ui';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { useAppFonts } from '../../../bootstrap/AppFontProvider';
 import type { SetupFriend } from '../services/dishSetup';
+import { useTextScale } from '../../../shared/lib/textScale';
 
 /** A room holds 20 people, the host included. */
 export const MAX_INVITEES = 19;
@@ -15,6 +16,7 @@ const initialOf = (label: string) => label.trim().slice(0, 1).toLocaleUpperCase(
 export function SetupFriendsSheet({ friends, initial, onConfirm, onClose, initialQuery = '' }: {
   friends: SetupFriend[]; initial: string[]; onConfirm: (ids: string[]) => void; onClose: () => void; initialQuery?: string;
 }) {
+  const { box, v } = useTextScale();
   const { colors, dark } = useShellTheme(), { textStyle } = useAppFonts(), { height } = useWindowDimensions();
   const [query, setQuery] = useState(initialQuery), [selected, setSelected] = useState(initial), [reviewing, setReviewing] = useState(false);
   const chosen = selected.map(id => friends.find(friend => friend.id === id)).filter((friend): friend is SetupFriend => !!friend);
@@ -32,9 +34,9 @@ export function SetupFriendsSheet({ friends, initial, onConfirm, onClose, initia
   const emptyText = reviewing ? 'Bạn chưa chọn ai' : query.trim() ? 'Chưa tìm thấy bạn' : 'Bạn chưa có bạn bè nào';
   return <SheetDialog visible title="Rủ bạn ăn cùng" onClose={onClose} colors={colors} showHandle={false} showClose={false} backdropColor={dark ? undefined : 'rgba(70,195,79,0.22)'}>
     <Text style={[styles.description, { color: colors.muted }, textStyle(400)]}>Chỉ gửi lời mời sau khi tạo phòng.</Text>
-    <View style={[styles.search, { borderColor: colors.line, backgroundColor: colors.surface, opacity: reviewing ? 0.5 : 1 }]}>
+    <View style={[styles.search, box(48), { borderColor: colors.line, backgroundColor: colors.surface, opacity: reviewing ? 0.5 : 1 }]}>
       <AppIcon name="search" size={20} color={colors.muted} />
-      <TextInput accessibilityLabel="Tìm theo tên bạn bè" editable={!reviewing} value={query} onChangeText={setQuery} placeholder="Tìm theo tên bạn bè" placeholderTextColor={colors.muted} autoCorrect={false} style={[styles.searchInput, { color: colors.text }, textStyle(400)]} />
+      <TextInput accessibilityLabel="Tìm theo tên bạn bè" editable={!reviewing} value={query} onChangeText={setQuery} placeholder="Tìm theo tên bạn bè" placeholderTextColor={colors.muted} autoCorrect={false} style={[styles.searchInput, { minHeight: v(46) }, { color: colors.text }, textStyle(400)]} />
     </View>
     <View style={[styles.panel, { backgroundColor: colors.soft, height: panelHeight }]}>
       <SectionList style={styles.list} contentContainerStyle={sections.length ? styles.items : styles.emptyContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} stickySectionHeadersEnabled={false}
@@ -43,7 +45,7 @@ export function SetupFriendsSheet({ friends, initial, onConfirm, onClose, initia
         renderItem={({ item: friend }) => {
           const on = selected.includes(friend.id), blocked = full && !on;
           return <Pressable accessibilityRole="checkbox" accessibilityLabel={friend.label} accessibilityState={{ checked: on, disabled: blocked }} disabled={blocked} onPress={() => toggle(friend.id)}
-            style={({ pressed }) => [styles.friend, { borderWidth: on ? 2 : 1, padding: on ? 9 : 10, borderColor: on ? colors.primary : colors.line, backgroundColor: on ? colors.warm : colors.surface, opacity: blocked ? 0.4 : pressed ? 0.75 : 1 }]}>
+            style={({ pressed }) => [styles.friend, { minHeight: v(56) }, { borderWidth: on ? 2 : 1, padding: on ? 9 : 10, borderColor: on ? colors.primary : colors.line, backgroundColor: on ? colors.warm : colors.surface, opacity: blocked ? 0.4 : pressed ? 0.75 : 1 }]}>
             <View accessible={false} style={[styles.avatar, { backgroundColor: on ? colors.primary : colors.soft }]}><Text style={[styles.initial, { color: on ? colors.onPrimary : colors.text }, textStyle(600)]}>{initialOf(friend.label)}</Text></View>
             <Text numberOfLines={1} style={[styles.name, { color: colors.text }, textStyle(600)]}>{friend.label}</Text>
             <View accessible={false} style={[styles.check, { borderColor: on ? colors.primary : colors.line, backgroundColor: on ? colors.primary : 'transparent' }]}>{on ? <AppIcon name="check" size={16} color={colors.onPrimary} strokeWidth={3} /> : null}</View>
@@ -55,7 +57,7 @@ export function SetupFriendsSheet({ friends, initial, onConfirm, onClose, initia
         </View>} />
     </View>
     <View style={[styles.footer, { borderTopColor: colors.line }]}>
-      <Pressable accessibilityRole="button" accessibilityLabel={reviewing ? 'Quay lại danh sách bạn bè' : 'Xem lại người đã chọn'} accessibilityState={{ disabled: !chosen.length && !reviewing }} disabled={!chosen.length && !reviewing} onPress={() => setReviewing(value => !value)} style={styles.summary}>
+      <Pressable accessibilityRole="button" accessibilityLabel={reviewing ? 'Quay lại danh sách bạn bè' : 'Xem lại người đã chọn'} accessibilityState={{ disabled: !chosen.length && !reviewing }} disabled={!chosen.length && !reviewing} onPress={() => setReviewing(value => !value)} style={[styles.summary, box(44)]}>
         {chosen.length ? <View accessible={false} style={styles.stack}>
           {chosen.slice(0, 4).map((friend, index) => <View key={friend.id} style={[styles.stackAvatar, { marginLeft: index ? -10 : 0, backgroundColor: colors.primary, borderColor: colors.surface }]}><Text style={[styles.stackInitial, { color: colors.onPrimary }, textStyle(600)]}>{initialOf(friend.label)}</Text></View>)}
           {chosen.length > 4 ? <View style={[styles.stackAvatar, { marginLeft: -10, backgroundColor: colors.soft, borderColor: colors.surface }]}><Text style={[styles.stackInitial, { color: colors.text }, textStyle(600)]}>{`+${chosen.length - 4}`}</Text></View> : null}
@@ -63,7 +65,7 @@ export function SetupFriendsSheet({ friends, initial, onConfirm, onClose, initia
         <Text style={[styles.summaryText, { color: chosen.length ? colors.text : colors.muted }, textStyle(500)]}>{chosen.length ? `Đã chọn ${chosen.length}/${MAX_INVITEES}` : `Chưa chọn ai (tối đa ${MAX_INVITEES})`}</Text>
         {chosen.length || reviewing ? <Text style={[styles.clearText, { color: colors.primary }, textStyle(600)]}>{reviewing ? 'Xong' : 'Xem lại'}</Text> : null}
       </Pressable>
-      {chosen.length ? <Pressable accessibilityRole="button" accessibilityLabel="Bỏ chọn tất cả" onPress={() => { setSelected([]); setReviewing(false); }} hitSlop={8} style={styles.clear}><Text style={[styles.clearText, { color: colors.muted }, textStyle(500)]}>Bỏ chọn tất cả</Text></Pressable> : null}
+      {chosen.length ? <Pressable accessibilityRole="button" accessibilityLabel="Bỏ chọn tất cả" onPress={() => { setSelected([]); setReviewing(false); }} hitSlop={8} style={[styles.clear, box(32)]}><Text style={[styles.clearText, { color: colors.muted }, textStyle(500)]}>Bỏ chọn tất cả</Text></Pressable> : null}
       <AppButton label={`Chọn ${selected.length} người bạn`} colors={colors} onPress={() => onConfirm(selected)} />
       <AppButton label="Đóng" variant="text" colors={colors} onPress={onClose} />
     </View>

@@ -38,13 +38,13 @@ type RowProps = {
 export function SettingsRow({ icon, label, value, note, onPress, disabled, danger, control, role = 'button', hint, testID }: RowProps) {
   const { colors } = useShellTheme();
   const { width } = useWindowDimensions();
-  const { large, v, h } = useTextScale();
+  const { large, v, h, iconSize } = useTextScale();
   const room = { minHeight: v(56), paddingVertical: v(14), paddingHorizontal: h(spacing.lg), gap: h(spacing.md) };
   const stackValue = width <= 360 || large;
   const color = danger ? colors.danger : colors.text;
   const below = note ?? (stackValue ? value : undefined);
   const content = <>
-    <AppIcon name={icon} size={20} color={danger ? colors.danger : colors.muted} />
+    <AppIcon name={icon} size={iconSize(20)} color={danger ? colors.danger : colors.muted} />
     <View style={[styles.label, { gap: v(2) }]}>
       <Text style={[typography.body, { color }]}>{label}</Text>
       {below ? <Text style={[typography.caption, { color: colors.muted }]}>{below}</Text> : null}

@@ -22,14 +22,14 @@ export function QuickFriendsList({ friends, total, onSelect, onAll, onAdd, textS
   textStyle: TextStyleFor;
   colors: ThemeColors;
 }) {
-  const { v } = useTextScale();
+  const { v, box } = useTextScale();
   return <View style={[styles.list, { gap: v(spacing.md) }]}>
     {friends.slice(0, SHOWN).map(friend => <Row key={friend.id} friend={friend} onSelect={onSelect} textStyle={textStyle} colors={colors} />)}
     <View style={styles.footer}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Tất cả bạn bè" onPress={onAll} style={styles.link}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Tất cả bạn bè" onPress={onAll} style={[styles.link, box(48)]}>
         <Text style={[styles.linkText, { color: colors.link }, textStyle(600)]}>{total === undefined ? 'Xem tất cả' : `Xem tất cả (${total})`}</Text>
       </Pressable>
-      <Pressable accessibilityRole="button" accessibilityLabel="Thêm bạn" onPress={onAdd} style={styles.link}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Thêm bạn" onPress={onAdd} style={[styles.link, box(48)]}>
         <Text style={[styles.linkText, { color: colors.link }, textStyle(600)]}>+ Thêm bạn</Text>
       </Pressable>
     </View>
@@ -42,7 +42,7 @@ function Row({ friend, onSelect, textStyle, colors }: {
   textStyle: TextStyleFor;
   colors: ThemeColors;
 }) {
-  const { scale, v } = useTextScale();
+  const { scale, v, box } = useTextScale();
   const size = Math.round(40 * Math.min(scale, 1.35));
   const { beside, onBodyLayout, onActionsLayout } = useActionsBeside(NAME_WIDTH, spacing.sm);
   return <View style={[styles.row, { paddingVertical: v(4) }]}>
@@ -53,7 +53,7 @@ function Row({ friend, onSelect, textStyle, colors }: {
       <Text style={[styles.name, beside && styles.nameBeside, { color: colors.text }, textStyle(600)]}>{friend.label}</Text>
       {onSelect ? <View style={[styles.action, beside && styles.actionBeside]} onLayout={onActionsLayout}>
         <Pressable accessibilityRole="button" accessibilityLabel={`Rủ ${friend.label} ăn`} onPress={() => onSelect(friend.id)}
-          style={({ pressed }) => [styles.pill, { backgroundColor: colors.primary, opacity: pressed ? 0.85 : 1 }]}>
+          style={({ pressed }) => [styles.pill, box(44), { backgroundColor: colors.primary, opacity: pressed ? 0.85 : 1 }]}>
           <Text style={[styles.pillText, { color: colors.onPrimary }, textStyle(600)]}>Rủ ăn</Text>
         </Pressable>
       </View> : null}

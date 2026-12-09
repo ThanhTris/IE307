@@ -16,6 +16,7 @@ import { validDisplayName } from '../../rooms/services/roomEntry';
 import type { HomeLiveSession } from './HomeScreen';
 import { WelcomeArtwork, WelcomeScreen } from './WelcomeScreen';
 import { FOCUSED_STYLE } from '../../../shared/ui/layout/ScreenContainer';
+import { useTextScale } from '../../../shared/lib/textScale';
 
 type Props = {
   /** `true` when the guest is ready; `false` or the API error when it is not. */
@@ -28,6 +29,7 @@ type Props = {
 
 /** UI-only guest flow. The caller supplies mock entry or the existing GM-25 session seam. */
 export function GuestEntryScreen({ onContinue, onComplete, session, onSignIn, onSignUp }: Props) {
+  const { box, v } = useTextScale();
   const { colors, dark } = useShellTheme();
   const { textStyle } = useAppFonts();
   const heroColor = dark ? colors.primary : colors.green;
@@ -177,11 +179,11 @@ export function GuestEntryScreen({ onContinue, onComplete, session, onSignIn, on
         <Text accessibilityRole="header" style={[styles.question, { color: '#FFFFFF' }, textStyle(700)]}>Bạn tên gì?</Text>
         <Text style={[styles.description, { color: '#FFFFFF' }, textStyle(400)]}>Tên của bạn sẽ hiện trong phòng ăn.</Text>
         <View style={[styles.card, { backgroundColor: colors.background }]}>
-          <FormField testID="guest-name-input" label="Tên khách" hideLabel value={name} onChangeText={value => { setName(value); setError(''); setFailureCount(0); }} editable={!disabled} placeholder="Nhập tên của bạn" error={error || undefined} autoCorrect={false} inputStyle={[styles.input, { backgroundColor: dark ? colors.surface : colors.onPrimary }, textStyle(500)]} colors={colors} />
+          <FormField testID="guest-name-input" label="Tên khách" hideLabel value={name} onChangeText={value => { setName(value); setError(''); setFailureCount(0); }} editable={!disabled} placeholder="Nhập tên của bạn" error={error || undefined} autoCorrect={false} inputStyle={[styles.input, { minHeight: v(64) }, { backgroundColor: dark ? colors.surface : colors.onPrimary }, textStyle(500)]} colors={colors} />
           {notice}
           {failureToast}
-          <AppButton testID="guest-continue-btn" label={accepted ? 'Đã tiếp tục' : retrying ? 'Thử lại' : 'Tiếp tục'} onPress={() => { void submit(); }} loading={busy} disabled={disabled || blocked} style={styles.continueButton} textStyle={{ fontSize: 17, lineHeight: 24, ...textStyle(600) }} colors={colors} />
-          <Pressable accessibilityRole="button" accessibilityLabel="Đã có tài khoản? Đăng nhập" accessibilityState={{ disabled }} disabled={disabled} onPress={signIn} style={styles.signIn}>
+          <AppButton testID="guest-continue-btn" label={accepted ? 'Đã tiếp tục' : retrying ? 'Thử lại' : 'Tiếp tục'} onPress={() => { void submit(); }} loading={busy} disabled={disabled || blocked} style={[styles.continueButton, box(60)]} textStyle={{ fontSize: 17, lineHeight: 24, ...textStyle(600) }} colors={colors} />
+          <Pressable accessibilityRole="button" accessibilityLabel="Đã có tài khoản? Đăng nhập" accessibilityState={{ disabled }} disabled={disabled} onPress={signIn} style={[styles.signIn, box(48)]}>
             <Text style={[styles.signInLabel, { color: dark ? colors.text : '#08765F' }, textStyle(700)]}>Đã có tài khoản? Đăng nhập</Text>
           </Pressable>
         </View>

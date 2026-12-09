@@ -9,6 +9,7 @@ import { Text } from '../forms/ScaledText';
 import { radii, spacing, typography } from '../../theme/tokens';
 import { AppIcon, type AppIconName } from '../icons/AppIcon';
 import type { ComponentThemeProps } from '../types';
+import { useTextScale } from '../../lib/textScale';
 
 export type AppButtonProps = ComponentThemeProps & {
   label: string;
@@ -53,6 +54,8 @@ export function AppButton({
   testID,
 }: AppButtonProps) {
   const asText = variant === 'text' || variant === 'dangerText';
+  // Bigger words get a bigger button: height, room above and below the label, and the icon all grow with the text.
+  const { box, iconSize: iconFor } = useTextScale();
   const background =
     variant === 'primary'
       ? colors?.primary
@@ -74,6 +77,7 @@ export function AppButton({
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
+        box(asText ? 48 : 52),
         {
           backgroundColor:
             pressed && variant === 'primary'
@@ -90,7 +94,7 @@ export function AppButton({
         style,
       ]}
     >
-      {icon && !loading ? <AppIcon testID="app-button-icon" name={icon} size={iconSize} color={iconTintColor ?? foreground} /> : null}
+      {icon && !loading ? <AppIcon testID="app-button-icon" name={icon} size={iconFor(iconSize)} color={iconTintColor ?? foreground} /> : null}
       <Text
         textBreakStrategy="balanced"
         maxFontSizeMultiplier={labelMaxScale}

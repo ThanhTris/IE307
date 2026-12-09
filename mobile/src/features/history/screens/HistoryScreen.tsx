@@ -299,6 +299,7 @@ function SavedHistoryDetail({ item, largeText, colors, onCreateNew, onDelete, bu
   onDelete: () => void;
   busy: boolean;
 }) {
+  const { box } = useTextScale();
   const result = item.result;
   const decided = result.status === 'DECIDED';
   const scored = 'topDishes' in result ? result : undefined;
@@ -317,7 +318,7 @@ function SavedHistoryDetail({ item, largeText, colors, onCreateNew, onDelete, bu
 
     <Text accessibilityRole="header" style={[styles.detailSectionTitle, { color: colors.text }]}>Xếp hạng của nhóm</Text>
     {scored && scored.topDishes.length > 0 ? <View style={[styles.detailRanking, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-      {podiumOrder(scored.topDishes).map((entry, index) => <View key={entry.dish.roundDishId} style={[styles.detailRankRow, index < scored.topDishes.length - 1 && { borderBottomColor: colors.line, borderBottomWidth: StyleSheet.hairlineWidth }]}>
+      {podiumOrder(scored.topDishes).map((entry, index) => <View key={entry.dish.roundDishId} style={[styles.detailRankRow, box(58), index < scored.topDishes.length - 1 && { borderBottomColor: colors.line, borderBottomWidth: StyleSheet.hairlineWidth }]}>
         <View style={[styles.rankBadge, { backgroundColor: index === 0 ? colors.green : colors.warm }]}>
           <Text style={[styles.rankBadgeText, { color: index === 0 ? colors.surface : colors.text }]}>{index + 1}</Text>
         </View>
@@ -328,7 +329,7 @@ function SavedHistoryDetail({ item, largeText, colors, onCreateNew, onDelete, bu
 
     <Text accessibilityRole="header" style={[styles.detailSectionTitle, { color: colors.text }]}>Cùng ăn</Text>
     <View style={[styles.participantCard, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-      {participants?.length ? <View style={styles.participantList}>{participants.map((person, index) => <View key={`${person.role}-${index}-${person.displayName}`} style={[styles.participantPill, { backgroundColor: colors.warm }]}>
+      {participants?.length ? <View style={styles.participantList}>{participants.map((person, index) => <View key={`${person.role}-${index}-${person.displayName}`} style={[styles.participantPill, box(36), { backgroundColor: colors.warm }]}>
         <Text style={[styles.participantInitial, { color: colors.text }]}>{person.displayName.trim().charAt(0).toLocaleUpperCase()}</Text>
         <Text style={[styles.participantName, { color: colors.text }]}>{person.displayName}</Text>
       </View>)}</View> : null}
@@ -339,14 +340,15 @@ function SavedHistoryDetail({ item, largeText, colors, onCreateNew, onDelete, bu
     </View>
 
     <AppButton label="Tạo phòng mới" onPress={onCreateNew} disabled={busy} colors={colors} />
-    <Pressable accessibilityRole="button" accessibilityLabel="Xóa mục lịch sử" disabled={busy} onPress={onDelete} style={styles.detailDelete}>
+    <Pressable accessibilityRole="button" accessibilityLabel="Xóa mục lịch sử" disabled={busy} onPress={onDelete} style={[styles.detailDelete, box(44)]}>
       <AppIcon name="trash" size={16} color={colors.danger} /><Text style={[styles.detailDeleteText, { color: colors.danger }]}>Xóa mục lịch sử</Text>
     </Pressable>
   </View>;
 }
 
 function InfoRow({ icon, label, value, colors, last }: { icon: Parameters<typeof AppIcon>[0]['name']; label: string; value: string; colors: ReturnType<typeof useShellTheme>['colors']; last?: boolean }) {
-  return <View style={[styles.infoRow, !last && { borderBottomColor: colors.line, borderBottomWidth: StyleSheet.hairlineWidth }]}>
+  const { box } = useTextScale();
+  return <View style={[styles.infoRow, box(44), !last && { borderBottomColor: colors.line, borderBottomWidth: StyleSheet.hairlineWidth }]}>
     <View style={[styles.infoIcon, { backgroundColor: colors.warm }]}><AppIcon name={icon} size={16} color={colors.primary} /></View>
     <Text style={[styles.infoLabel, { color: colors.muted }]}>{label}</Text>
     <Text numberOfLines={2} style={[styles.infoValue, { color: colors.text }]}>{value}</Text>

@@ -4,6 +4,7 @@ import type { PoolDish } from '../../../data/api';
 import type { Palette } from '../../../shared/ui';
 import type { FinalChoice } from '../hooks/useRoundTwoVoting';
 import { formatDishPrice } from '../services/priceLabel';
+import { useTextScale } from '../../../shared/lib/textScale';
 
 export interface CandidateKeepRemoveCardProps {
   dish: PoolDish;
@@ -24,6 +25,7 @@ export function CandidateKeepRemoveCard({
   onToggleChoice,
   colors,
 }: CandidateKeepRemoveCardProps) {
+  const { box } = useTextScale();
   const isKeep = currentChoice === 'KEEP';
   const source = dish.artwork?.url ? { uri: dish.artwork.url } : undefined;
   const isRemoveDisabled = isLocked || (isKeep && !canRemove);
@@ -89,7 +91,7 @@ export function CandidateKeepRemoveCard({
           disabled={isLocked}
           onPress={() => onToggleChoice(dish.roundDishId, 'KEEP')}
           style={[
-            styles.toggleBtn,
+            styles.toggleBtn, box(48),
             {
               backgroundColor: isKeep ? colors.primary : colors.surface,
               borderColor: colors.primary,
@@ -114,7 +116,7 @@ export function CandidateKeepRemoveCard({
           disabled={isRemoveDisabled}
           onPress={() => onToggleChoice(dish.roundDishId, 'REMOVE')}
           style={[
-            styles.toggleBtn,
+            styles.toggleBtn, box(48),
             {
               backgroundColor: !isKeep ? colors.danger : colors.surface,
               borderColor: isRemoveDisabled && isKeep ? colors.border : colors.danger,

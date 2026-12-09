@@ -21,6 +21,7 @@ export function SetupChoice({ label, selected, onPress, disabled, icon, stacked 
   /** Inside a ChoiceGrid row: share the row equally (flex 1); without it the tile flexes by `columns`. */
   fill?: boolean;
 }) {
+  const { iconSize } = useTextScale();
   const { colors } = useShellTheme(), { textStyle } = useAppFonts(), { scale, large, v, h } = useTextScale();
   const grid = useGridColumns();
   // Tiles that share a row centre their content: icon above the words. A single column is a list row: icon, then the
@@ -37,7 +38,7 @@ export function SetupChoice({ label, selected, onPress, disabled, icon, stacked 
   return <Pressable accessibilityRole="button" accessibilityLabel={label}
     accessibilityState={{ selected, disabled }} disabled={disabled} onPress={onPress}
     style={({ pressed }) => [styles.choice, tile && styles.stacked, row && styles.row, sizing, room, { borderColor: selected ? colors.green : colors.line, backgroundColor: selected ? colors.warm : colors.surface, opacity: disabled ? 0.5 : pressed ? 0.7 : 1 }]}>
-    {icon ? <View style={tile ? styles.iconSlot : undefined}><ChoiceIconView icon={icon} size={24} color={selected ? colors.primary : colors.text} /></View> : null}
+    {icon ? <View style={tile ? styles.iconSlot : undefined}><ChoiceIconView icon={icon} size={iconSize(24)} color={selected ? colors.primary : colors.text} /></View> : null}
     {tile
       ? large
         // Large text: as many lines as the words need, centred, at full size.
