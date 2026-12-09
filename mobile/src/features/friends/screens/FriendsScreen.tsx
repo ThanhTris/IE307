@@ -217,7 +217,7 @@ export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome,
     let link = '';
     try { link = Linking.createURL('/friends', { queryParams: { code: identity.friendCode } }); } catch { /* no link available */ }
     try {
-      await Share.share({ message: `Kết bạn với mình trên Gì Cũng Được! Mã bạn bè: ${formatFriendCode(identity.friendCode)}${link ? `\n${link}` : ''}` });
+      await Share.share({ message: `Kết bạn với mình trên Gì Cũng Được! Mã bạn bè: ${identity.friendCode}${link ? `\n${link}` : ''}` });
     } catch {
       setMessage('Chưa mở được chia sẻ. Bạn có thể sao chép mã ở thẻ bên dưới.'); setMessageTone('error');
     }
