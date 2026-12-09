@@ -345,7 +345,7 @@ export function InboxScreen({ repository, displayName, onNavigate, onHome, onAut
       {loading ? <LoadingState label="Đang tải thông báo" colors={colors} /> : null}
       {!loading && error ? <CollectionState state="error" title="Chưa tải được thông báo" message={errorMessage(error)} actionLabel="Thử lại" onAction={() => { void load(); }} colors={colors} /> : null}
       {!openEventId && !loading && !error && items.length === 0 ? <View style={styles.emptyWrap}>
-        <View style={[styles.emptyIcon, { backgroundColor: colors.warm }]}><AppIcon name="bell" size={32} color={colors.text} /></View>
+        <View style={[styles.emptyIcon, { backgroundColor: colors.warm }]}><AppIcon scaleWith="none" name="bell" size={32} color={colors.text} /></View>
         <Text accessibilityRole="header" style={[styles.emptyTitle, { color: colors.text }]}>Chưa có thông báo</Text>
       </View> : null}
       {!loading && !error && items.length > 0 ? <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="tablist" style={[styles.tabBar, { backgroundColor: colors.soft }]} contentContainerStyle={styles.tabs}>

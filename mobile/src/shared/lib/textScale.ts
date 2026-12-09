@@ -1,4 +1,4 @@
-import { useWindowDimensions } from 'react-native';
+import { PixelRatio, StyleSheet, useWindowDimensions } from 'react-native';
 import { appTextScales, useAppPreferences } from './AppPreferences';
 
 /** No text grows past this multiple of its designed size, whatever the system and in-app settings add up to. */
@@ -9,6 +9,10 @@ export const MAX_TEXT_SCALE = 2;
  */
 const HEADING_CEILING = 30;
 const HEADING_MIN_SCALE = 1.25;
+/** Icons up to this size sit beside text and grow with it; bigger ones are illustrations and keep their size. */
+export const INLINE_ICON_MAX = 32;
+/** The heading size a screen title is designed at; icons beside a title grow as much as it does. */
+const TITLE_SIZE = 20;
 /** Android reports its 1.3 and 1.6 settings as floats just under the number, so the levels start a hair below. */
 export const LARGE_TEXT = 1.29;
 export const HUGE_TEXT = 1.59;
@@ -32,17 +36,24 @@ export function spaceScale(scale: number): number {
 /**
  * Vertical room (padding top/bottom, gaps between rows, minimum heights) grows fully with `spaceScale`; side padding
  * grows by at most 4, because on a narrow phone every pixel of width costs wrapped words. `box` sizes anything that
- * holds a line of text you tap (button, pill, chip, tab, input) so bigger words never sit against its edges, and `iconSize`
- * lets icons next to text grow with it.
+ * holds a line of text you tap (button, pill, chip, tab, input) so bigger words never sit against its edges.
+ * `iconSize` grows an icon beside text exactly as much as the text (×2 at double size), so icon and words keep their
+ * designed proportion; `titleIconSize` does the same for icons beside a title, which grows less. `border` thickens outlines
+ * with the room around them, so a big word never sits in a hairline box. Nothing ever shrinks below its design.
  */
 export function spacing(scale: number) {
   const factor = spaceScale(scale);
+  const textFactor = Math.min(MAX_TEXT_SCALE, Math.max(1, scale));
+  const titleFactor = Math.min(textFactor, maxTextScale(TITLE_SIZE));
   const v = (base: number) => Math.round(base * factor);
   return {
     v,
     h: (base: number) => base + Math.min(4, Math.round((factor - 1) * 8)),
     box: (minHeight: number, paddingVertical = 6) => ({ minHeight: v(minHeight), paddingVertical: v(paddingVertical) }),
-    iconSize: (size: number) => v(size),
+    iconSize: (size: number) => size > INLINE_ICON_MAX ? size : Math.round(size * textFactor),
+    titleIconSize: (size: number) => size > INLINE_ICON_MAX ? size : Math.round(size * titleFactor),
+    // A hairline divider stays one pixel, also on a low-density screen where it measures 1.
+    border: (width: number) => width < 1 || width === StyleSheet.hairlineWidth || factor === 1 ? width : PixelRatio.roundToNearestPixel(width * factor),
   };
 }
 

@@ -90,7 +90,7 @@ export function AppHeader({
               { backgroundColor: pressed ? colors?.soft : 'transparent', opacity: onPressBack ? 1 : 0.45 },
             ]}
           >
-            <AppIcon name="back" size={28} color={colors?.text} />
+            <AppIcon name="back" size={28} color={colors?.text} scaleWith="title" />
           </Pressable>
           <View style={styles.headerVariantTitle}>
             <Text
@@ -109,7 +109,7 @@ export function AppHeader({
           {rightAction && variant === 'back' ? (
             <Pressable accessibilityRole="button" accessibilityLabel={rightAction.label} accessibilityState={{ disabled: rightAction.disabled }} disabled={rightAction.disabled} hitSlop={6} onPress={rightAction.onPress}
               style={({ pressed }) => [styles.rightAction, { backgroundColor: pressed ? colors?.soft : 'transparent', opacity: rightAction.disabled ? 0.4 : 1 }]}>
-              {rightAction.icon ? <AppIcon name={rightAction.icon} size={24} color={colors?.primary} /> : <Text numberOfLines={1} style={[styles.rightActionText, { color: colors?.primary }]}>{rightAction.label}</Text>}
+              {rightAction.icon ? <AppIcon name={rightAction.icon} size={24} color={colors?.primary} scaleWith="title" /> : <Text numberOfLines={1} style={[styles.rightActionText, { color: colors?.primary }]}>{rightAction.label}</Text>}
             </Pressable>
           ) : centeredTitle && variant === 'back' ? <View style={styles.headerAction} /> : null}
           {variant === 'room' ? (
@@ -189,7 +189,7 @@ function HeaderAction({
         { backgroundColor: pressed ? colors?.soft : 'transparent', opacity: onPress ? 1 : 0.65 },
       ]}
     >
-      <AppIcon name={icon} size={24} color={colors?.text} />
+      <AppIcon name={icon} size={24} color={colors?.text} scaleWith="title" />
       {badge !== undefined && badge > 0 ? (
         <View style={[styles.badge, { backgroundColor: colors?.danger }]}>
           <Text style={styles.badgeText}>{badge > 99 ? '99+' : badge}</Text>

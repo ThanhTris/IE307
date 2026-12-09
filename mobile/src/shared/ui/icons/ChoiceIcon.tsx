@@ -5,7 +5,8 @@ import { MaterialSymbol, type MaterialSymbolName } from './MaterialSymbol';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Image, StyleSheet, type ImageSourcePropType } from 'react-native';
 import { Text } from '../forms/ScaledText';
-import { AppIcon, type AppIconName } from './AppIcon';
+import { AppIcon, type AppIconName, type IconScale } from './AppIcon';
+import { useTextScale } from '../../lib/textScale';
 
 export type FoodIconName = keyof typeof MaterialCommunityIcons.glyphMap;
 export type FaIconName = keyof typeof FontAwesome6.glyphMap;
@@ -19,8 +20,14 @@ export type MaterialIconName = keyof typeof MaterialIcons.glyphMap;
  */
 export type ChoiceIcon = AppIconName | { food: FoodIconName } | { fa: FaIconName } | { ion: IonIconName } | { mi: MaterialIconName } | { symbol: MaterialSymbolName } | { flag: string } | ImageSourcePropType;
 
-export function ChoiceIconView({ icon, size = 24, color }: { icon: ChoiceIcon; size?: number; color?: string }) {
-  if (typeof icon === 'string') return <AppIcon name={icon} size={size} color={color} />;
+/**
+ * Grows with the text like `AppIcon` (pass the designed size); a flag is text and grows with the text by itself.
+ * `scaleWith="none"` keeps the size, for an icon drawn inside a frame that keeps its own size (a dish picture).
+ */
+export function ChoiceIconView({ icon, size: designed = 24, color, scaleWith = 'text' }: { icon: ChoiceIcon; size?: number; color?: string; scaleWith?: Exclude<IconScale, 'title'> }) {
+  const { iconSize } = useTextScale();
+  const size = scaleWith === 'none' ? designed : iconSize(designed);
+  if (typeof icon === 'string') return <AppIcon name={icon} size={size} color={color} scaleWith="none" />;
   if (icon && typeof icon === 'object' && 'food' in icon) {
     return <MaterialCommunityIcons name={icon.food} size={size + 2} color={color} accessible={false} importantForAccessibility="no-hide-descendants" />;
   }
@@ -37,7 +44,7 @@ export function ChoiceIconView({ icon, size = 24, color }: { icon: ChoiceIcon; s
     return <Ionicons name={icon.ion} size={size} color={color} accessible={false} importantForAccessibility="no-hide-descendants" />;
   }
   if (icon && typeof icon === 'object' && 'flag' in icon) {
-    return <Text accessible={false} importantForAccessibility="no" style={[styles.flag, { fontSize: size, lineHeight: size + 6 }]}>{icon.flag}</Text>;
+    return <Text accessible={false} importantForAccessibility="no" style={[styles.flag, { fontSize: designed, lineHeight: designed + 6 }]}>{icon.flag}</Text>;
   }
   return <Image source={icon as ImageSourcePropType} accessible={false} resizeMode="contain" style={[{ width: size, height: size }, color ? { tintColor: color } : null]} />;
 }

@@ -34,7 +34,7 @@ type PendingAction = { kind: 'unfriend'; friend: Friend } | null;
 export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome, onAuthExpired, onBack, initialSearch = '' }: Props) {
   const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme();
-  const { large: largeText, v, h, box, iconSize } = useTextScale();
+  const { large: largeText, huge, v, h, box } = useTextScale();
   const rowRoom = { minHeight: v(64), paddingVertical: v(10), gap: h(12), rowGap: v(10) };
   const [identity, setIdentity] = useState<SocialIdentity | null>(null);
   const [friends, setFriends] = useState<Friend[]>([]);
@@ -249,8 +249,8 @@ export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome,
       <View style={[styles.content, { gap: v(20) }]}>
         {!onBack ? <Text accessibilityRole="header" style={[styles.pageTitle, { color: colors.text }]}>Bạn bè</Text> : null}
         <View style={[styles.search, box(48), { backgroundColor: colors.surface, borderColor: colors.line }]}>
-          <AppIcon name="search" size={iconSize(20)} color={colors.muted} />
-          <View style={styles.searchField}><FormField hideLabel label="Tìm bạn hoặc nhập mã bạn bè" value={search} onChangeText={setSearch} autoCorrect={false} autoCapitalize="none" placeholder={largeText ? 'Tên hoặc mã bạn' : 'Tìm bạn hoặc nhập mã bạn bè'} colors={colors} inputStyle={styles.searchInput} /></View>
+          <AppIcon name="search" size={20} color={colors.muted} />
+          <View style={styles.searchField}><FormField hideLabel label="Tìm bạn hoặc nhập mã bạn bè" value={search} onChangeText={setSearch} autoCorrect={false} autoCapitalize="none" placeholder={huge ? 'Tên hoặc mã' : largeText ? 'Tên hoặc mã bạn' : 'Tìm bạn hoặc nhập mã bạn bè'} colors={colors} inputStyle={styles.searchInput} /></View>
           {search ? <Pressable accessibilityRole="button" accessibilityLabel="Xóa tìm kiếm" hitSlop={8} onPress={() => setSearch('')} style={[styles.clear, { backgroundColor: colors.soft }]}>
             <AppIcon name="close" size={14} color={colors.text} />
           </Pressable> : null}
@@ -265,7 +265,7 @@ export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome,
         </View> : null}
 
         {newFriendCode ? found === null ? <View style={styles.empty}>
-          <View style={[styles.emptyIcon, { backgroundColor: colors.warm }]}><AppIcon name="search" size={26} color={colors.primary} /></View>
+          <View style={[styles.emptyIcon, { backgroundColor: colors.warm }]}><AppIcon scaleWith="none" name="search" size={26} color={colors.primary} /></View>
           <Text style={[styles.emptyTitle, { color: colors.text }]}>Không tìm thấy mã này</Text>
           <Text style={[styles.emptyHint, { color: colors.muted }]}>Kiểm tra lại mã bạn bè rồi thử lại.</Text>
         </View> : <View style={[styles.row, box(64, 8), rowRoom, largeText && styles.rowLarge]}>
@@ -297,7 +297,7 @@ export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome,
         {!loading && !error ? <View style={[styles.section, { gap: v(4) }]}>
           <Text accessibilityRole="header" style={[styles.sectionTitle, { color: colors.muted }]}>{query ? `Kết quả · ${visibleFriends.length}` : `Bạn bè · ${friends.length}`}</Text>
           {visibleFriends.length === 0 ? (newFriendCode ? null : <View style={styles.empty}>
-            <View style={[styles.emptyIcon, { backgroundColor: colors.warm }]}><AppIcon name={friends.length === 0 && !query ? 'friends' : 'search'} size={26} color={colors.primary} /></View>
+            <View style={[styles.emptyIcon, { backgroundColor: colors.warm }]}><AppIcon scaleWith="none" name={friends.length === 0 && !query ? 'friends' : 'search'} size={26} color={colors.primary} /></View>
             <Text style={[styles.emptyTitle, { color: colors.text }]}>{emptyTitle}</Text>
             <Text style={[styles.emptyHint, { color: colors.muted }]}>{emptyHint}</Text>
           </View>) : visibleFriends.map(friend => (
@@ -330,10 +330,9 @@ const AVATAR_INK = '#043B22';
 
 function IconAction({ label, icon, tint, onPress, disabled, colors }: { label: string; icon: AppIconName; tint: string; onPress: () => void; disabled?: boolean; colors: ReturnType<typeof useShellTheme>['colors'] }) {
   const styles = useScaledStyles(baseStyles);
-  const { iconSize } = useTextScale();
   return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} hitSlop={4} onPress={onPress}
     style={({ pressed }) => [styles.iconAction, { backgroundColor: pressed ? colors.soft : 'transparent', opacity: disabled ? 0.5 : 1 }]}>
-    <AppIcon name={icon} size={iconSize(20)} color={tint} />
+    <AppIcon name={icon} size={20} color={tint} />
   </Pressable>;
 }
 

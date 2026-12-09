@@ -36,7 +36,7 @@ export function StatusNotice({
     if (!button) return <ToastNotice title={title} message={message} tone="error" />;
     return <View accessibilityRole="summary" accessibilityLiveRegion="polite" style={styles.emptyError}>
       <View style={[styles.badge, { backgroundColor: activeColors.warm }]}>
-        <AppIcon name="warning" size={26} color={activeColors.warning} />
+        <AppIcon testID="status-notice-icon" scaleWith="none" name="warning" size={26} color={activeColors.warning} />
       </View>
       <Text accessibilityRole="header" style={[typography.titleMedium, styles.title, { color: activeColors.text }]}>{title}</Text>
       {message ? <Text style={[typography.body, styles.message, { color: activeColors.muted }]}>{message}</Text> : null}

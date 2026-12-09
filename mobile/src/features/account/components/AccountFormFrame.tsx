@@ -54,7 +54,7 @@ export function AccountFormFrame({ title, layout = 'page', busy, onBack, error, 
       </ScrollView>
       {auth ? <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" onPress={onBack} disabled={busy}
         style={({ pressed }) => [styles.back, { backgroundColor: pressed ? colors.soft : colors.surface, borderColor: colors.line }]}>
-        <AppIcon color={colors.text} name="back" size={22} />
+        <AppIcon color={colors.text} name="back" size={22} scaleWith="title" />
       </Pressable> : null}
     </KeyboardAvoidingView>
   </SafeAreaView>;

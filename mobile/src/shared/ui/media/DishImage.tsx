@@ -82,7 +82,7 @@ export const DishImage = memo(function DishImage({
         accessibilityLabel={accessibilityLabel ? `${accessibilityLabel} · Chưa có ảnh` : undefined}
         style={[styles.fallback, { backgroundColor: colors?.warm ?? '#F4EFE4' }, style]}
       >
-        {fallback ?? <ChoiceIconView icon={{ food: 'silverware-fork-knife' }} size={iconSize} color={colors?.primary ?? '#2E9A3C'} />}
+        {fallback ?? <ChoiceIconView icon={{ food: 'silverware-fork-knife' }} size={iconSize} scaleWith="none" color={colors?.primary ?? '#2E9A3C'} />}
       </View>
     );
   }

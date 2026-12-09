@@ -14,7 +14,7 @@ export function RoomCodeField({ value, onChange, disabled, error }: { value: str
   const styles = useScaledStyles(baseStyles);
   const { colors, dark } = useShellTheme(), { textStyle } = useAppFonts();
   const { width } = useWindowDimensions();
-  const { large, box } = useTextScale();
+  const { large, box, border } = useTextScale();
   const inputs = useRef<(ComponentRef<typeof TextInput> | null)[]>([]);
   const [active, setActive] = useState<number | null>(null);
   const [focusRequest, setFocusRequest] = useState<number>();
@@ -48,7 +48,7 @@ export function RoomCodeField({ value, onChange, disabled, error }: { value: str
   };
   return <View style={styles.field}>
     <Text accessibilityRole="header" style={[styles.label, { color: colors.text }, textStyle(700)]}>Mã phòng</Text>
-    <View style={[styles.card, { backgroundColor: dark ? colors.surface : '#FFFFFF', borderColor: error ? colors.danger : colors.line, borderWidth: error ? 1.5 : 1 }]}>
+    <View style={[styles.card, { backgroundColor: dark ? colors.surface : '#FFFFFF', borderColor: error ? colors.danger : colors.line, borderWidth: border(error ? 1.5 : 1) }]}>
       <View style={styles.slots} onLayout={event => setMeasuredWidth(event.nativeEvent.layout.width)}>
         {Array.from({ length: 6 }, (_, index) => <TextInput
           key={index}

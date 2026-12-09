@@ -32,7 +32,7 @@ export function JoinEntryProblem({ code, error, busy, retryCount = 0, onRetry, o
   const showHelp = description.reportable && help && (retryCount >= 2 || error === 'MALFORMED_RESPONSE' || error === 'CONTRACT_MISMATCH');
   return <>
     <View accessibilityLiveRegion="polite" style={styles.message}>
-      <View style={[styles.symbol, { backgroundColor: colors.warm }]}><AppIcon name={copy.icon} size={32} color={colors.text} /></View>
+      <View style={[styles.symbol, { backgroundColor: colors.warm }]}><AppIcon scaleWith="none" name={copy.icon} size={32} color={colors.text} /></View>
       <Text accessibilityRole="header" numberOfLines={2} style={[styles.title, { color: colors.text }, textStyle(700)]}>{copy.title}</Text>
       <Text style={[styles.body, { color: colors.muted }, textStyle(400)]}>{copy.body}</Text>
       {code ? <View style={[styles.codePill, { backgroundColor: colors.soft }]}>

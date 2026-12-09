@@ -31,7 +31,7 @@ export function RoundTwoNotice({ remaining, onContinue, seconds = ROUND_TWO_NOTI
 
   return <SheetDialog visible title="Chưa chốt được món" presentation="dialog" showHandle={false} showClose={false} showTitle={false} onClose={onContinue} colors={colors}>
     <View style={styles.body}>
-      <View style={[styles.badge, { backgroundColor: colors.warm }]}><AppIcon name="hourglass" size={28} color={colors.primary} /></View>
+      <View style={[styles.badge, { backgroundColor: colors.warm }]}><AppIcon scaleWith="none" name="hourglass" size={28} color={colors.primary} /></View>
       <Text accessibilityRole="header" style={[styles.title, { color: colors.text }, textStyle(700)]}>Chưa chốt được món</Text>
       <Text style={[styles.text, { color: colors.muted }, textStyle(400)]}>{`Còn ${remaining} món vào vòng 2.`}</Text>
       <Text style={[styles.text, { color: colors.muted }, textStyle(400)]}>{`Mỗi người loại tối đa ${cap} món.`}</Text>

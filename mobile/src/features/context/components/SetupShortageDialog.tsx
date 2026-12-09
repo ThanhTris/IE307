@@ -18,7 +18,7 @@ export function SetupShortageDialog({ available, requested, onConfirmReduction, 
   const canReduce = available >= MIN_REDUCED_DISHES && available < requested;
   return <SheetDialog visible title="Không đủ món" presentation="dialog" showHandle={false} showClose={false} showTitle={false} onClose={onEdit} colors={colors}>
     <View style={styles.body}>
-      <View style={[styles.badge, { backgroundColor: colors.warm }]}><AppIcon name="warning" size={28} color={colors.warning} /></View>
+      <View style={[styles.badge, { backgroundColor: colors.warm }]}><AppIcon scaleWith="none" name="warning" size={28} color={colors.warning} /></View>
       <Text accessibilityRole="header" style={[styles.title, { color: colors.text }, textStyle(700)]}>Không đủ món</Text>
       <Text style={[styles.text, { color: colors.muted }, textStyle(400)]}>
         {canReduce

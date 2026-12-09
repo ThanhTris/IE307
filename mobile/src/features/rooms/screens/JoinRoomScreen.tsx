@@ -223,7 +223,7 @@ export function JoinRoomScreen(props: JoinRoomEntryProps) {
             onPress={flow.openCamera}
             style={[styles.scanCard, { padding: h(16), gap: h(14) }, { borderColor: colors.line, backgroundColor: dark ? colors.surface : '#FFFFFF' }]}
           >
-            <View style={[styles.qrIcon, { backgroundColor: colors.warm, alignItems: 'center', justifyContent: 'center' }]}><AppIcon name="qr" size={26} color={colors.text} /></View>
+            <View style={[styles.qrIcon, { backgroundColor: colors.warm, alignItems: 'center', justifyContent: 'center' }]}><AppIcon scaleWith="none" name="qr" size={26} color={colors.text} /></View>
             <View style={styles.scanCopy}>
               <Text {...(large ? null : { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.8 })} style={[styles.heading, { color: colors.text }, textStyle(700)]}>Quét mã QR</Text>
               <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.scanHint, { color: colors.muted }, textStyle(400)]}>Dùng camera để vào phòng</Text>

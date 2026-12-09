@@ -27,7 +27,7 @@ export const HistoryCard = memo(function HistoryCard({ title, meta, decided, ima
         {decided && imageUri
           ? <DishImage testID="history-dish-image" uri={imageUri} contentFit="cover" style={styles.icon} colors={colors}
               fallback={<AppIcon name="bowl" size={24} color={colors.text} />} />
-          : <View style={[styles.icon, { backgroundColor: colors.warm }]}><AppIcon name={decided ? 'bowl' : 'noodles'} size={24} color={colors.text} /></View>}
+          : <View style={[styles.icon, { backgroundColor: colors.warm }]}><AppIcon scaleWith="none" name={decided ? 'bowl' : 'noodles'} size={24} color={colors.text} /></View>}
         <View style={styles.copy}>
           <Text numberOfLines={2} style={[styles.title, { color: colors.text }]}>{title}</Text>
           <Text style={[styles.caption, { color: colors.muted }]}>{meta}</Text>

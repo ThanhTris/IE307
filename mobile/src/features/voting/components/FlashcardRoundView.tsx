@@ -28,7 +28,7 @@ export function FlashcardRoundView({ pool, votes, index, retry, locked, canUndo,
   const iconButton = (label: string, name: 'undo' | 'help', onPress: () => void, disabled = false) => (
     <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} hitSlop={6} onPress={onPress}
       style={({ pressed }) => [styles.iconButton, { backgroundColor: pressed ? colors.soft : 'transparent', opacity: disabled ? 0.35 : 1 }]}>
-      <AppIcon name={name} size={22} color={colors.text} />
+      <AppIcon name={name} size={22} color={colors.text} scaleWith="title" />
     </Pressable>
   );
   return <View testID="round-one-screen" style={styles.root}>
@@ -45,7 +45,7 @@ export function FlashcardRoundView({ pool, votes, index, retry, locked, canUndo,
     <View style={styles.deck}>
       {retry || !dish ? <View style={[styles.retry, { backgroundColor: colors.surface, borderColor: colors.line }]}>
         <View style={[styles.retryBadge, { backgroundColor: colors.warm }]}>
-          <AppIcon name="warning" size={26} color={colors.warning} />
+          <AppIcon scaleWith="none" name="warning" size={26} color={colors.warning} />
         </View>
         <Text style={[styles.retryTitle, { color: colors.text }]}>{failureDesc?.title ?? 'Chưa gửi được phiếu'}</Text>
         <Text style={[styles.retryBody, { color: colors.muted }]}>Phiếu của bạn đã được giữ lại, hãy thử gửi lại.</Text>

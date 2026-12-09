@@ -18,7 +18,9 @@ export function SetupFriendsSheet({ friends, initial, onConfirm, onClose, initia
   friends: SetupFriend[]; initial: string[]; onConfirm: (ids: string[]) => void; onClose: () => void; initialQuery?: string;
 }) {
   const styles = useScaledStyles(baseStyles);
-  const { box, v } = useTextScale();
+  const { box, v, border } = useTextScale();
+  // A chosen friend gets a thicker outline; the padding gives back the difference so the row never shifts when ticked.
+  const ring = (on: boolean) => border(on ? 2 : 1);
   const { colors, dark } = useShellTheme(), { textStyle } = useAppFonts(), { height } = useWindowDimensions();
   const [query, setQuery] = useState(initialQuery), [selected, setSelected] = useState(initial), [reviewing, setReviewing] = useState(false);
   const chosen = selected.map(id => friends.find(friend => friend.id === id)).filter((friend): friend is SetupFriend => !!friend);
@@ -47,14 +49,14 @@ export function SetupFriendsSheet({ friends, initial, onConfirm, onClose, initia
         renderItem={({ item: friend }) => {
           const on = selected.includes(friend.id), blocked = full && !on;
           return <Pressable accessibilityRole="checkbox" accessibilityLabel={friend.label} accessibilityState={{ checked: on, disabled: blocked }} disabled={blocked} onPress={() => toggle(friend.id)}
-            style={({ pressed }) => [styles.friend, { minHeight: v(56) }, { borderWidth: on ? 2 : 1, padding: on ? 9 : 10, borderColor: on ? colors.primary : colors.line, backgroundColor: on ? colors.warm : colors.surface, opacity: blocked ? 0.4 : pressed ? 0.75 : 1 }]}>
+            style={({ pressed }) => [styles.friend, { minHeight: v(56) }, { borderWidth: ring(on), padding: 9 + ring(true) - ring(on), borderColor: on ? colors.primary : colors.line, backgroundColor: on ? colors.warm : colors.surface, opacity: blocked ? 0.4 : pressed ? 0.75 : 1 }]}>
             <View accessible={false} style={[styles.avatar, { backgroundColor: on ? colors.primary : colors.soft }]}><Text style={[styles.initial, { color: on ? colors.onPrimary : colors.text }, textStyle(600)]}>{initialOf(friend.label)}</Text></View>
             <Text numberOfLines={1} style={[styles.name, { color: colors.text }, textStyle(600)]}>{friend.label}</Text>
             <View accessible={false} style={[styles.check, { borderColor: on ? colors.primary : colors.line, backgroundColor: on ? colors.primary : 'transparent' }]}>{on ? <AppIcon name="check" size={16} color={colors.onPrimary} strokeWidth={3} /> : null}</View>
           </Pressable>;
         }}
         ListEmptyComponent={<View style={styles.empty}>
-          <View accessible={false} style={[styles.emptyIcon, { backgroundColor: colors.surface }]}><AppIcon name={emptyIcon} size={28} color={colors.muted} /></View>
+          <View accessible={false} style={[styles.emptyIcon, { backgroundColor: colors.surface }]}><AppIcon scaleWith="none" name={emptyIcon} size={28} color={colors.muted} /></View>
           <Text style={[styles.emptyText, { color: colors.muted }, textStyle(500)]}>{emptyText}</Text>
         </View>} />
     </View>

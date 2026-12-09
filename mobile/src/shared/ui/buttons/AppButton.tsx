@@ -9,7 +9,7 @@ import { Text } from '../forms/ScaledText';
 import { radii, spacing, typography } from '../../theme/tokens';
 import { AppIcon, type AppIconName } from '../icons/AppIcon';
 import type { ComponentThemeProps } from '../types';
-import { useTextScale } from '../../lib/textScale';
+import { INLINE_ICON_MAX, MAX_TEXT_SCALE, maxTextScale, useTextScale } from '../../lib/textScale';
 import { useScaledStyles } from '../../lib/scaledStyles';
 
 export type AppButtonProps = ComponentThemeProps & {
@@ -57,7 +57,12 @@ export function AppButton({
   const styles = useScaledStyles(baseStyles);
   const asText = variant === 'text' || variant === 'dangerText';
   // Bigger words get a bigger button: height, room above and below the label, and the icon all grow with the text.
-  const { box, iconSize: iconFor, large } = useTextScale();
+  const { box, large, scale } = useTextScale();
+  // The icon grows exactly as much as its own label. A label bigger than body text stops growing near 30dp (Trang chủ's
+  // 18dp "Tạo phòng"), so its icon stops with it instead of ending up far bigger than the words.
+  const labelSize = StyleSheet.flatten([baseStyles.buttonText, textStyle])?.fontSize ?? typography.bodyBold.fontSize;
+  const iconGrowth = Math.max(1, Math.min(MAX_TEXT_SCALE, scale, labelMaxScale ?? maxTextScale(labelSize)));
+  const drawnIcon = iconSize > INLINE_ICON_MAX ? iconSize : Math.round(iconSize * iconGrowth);
   const background =
     variant === 'primary'
       ? colors?.primary
@@ -96,7 +101,7 @@ export function AppButton({
         style,
       ]}
     >
-      {icon && !loading ? <AppIcon testID="app-button-icon" name={icon} size={iconFor(iconSize)} color={iconTintColor ?? foreground} /> : null}
+      {icon && !loading ? <AppIcon testID="app-button-icon" name={icon} size={drawnIcon} scaleWith="none" color={iconTintColor ?? foreground} /> : null}
       <Text
         textBreakStrategy="balanced"
         maxFontSizeMultiplier={labelMaxScale}

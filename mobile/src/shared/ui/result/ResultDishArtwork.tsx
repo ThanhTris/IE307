@@ -18,7 +18,7 @@ export function ResultDishArtwork({ source, uri, label, size = 88, winner, image
   const artworkLabel = actual && failed !== identity ? label : `${label} · Chưa có ảnh`;
   return <View accessible accessibilityLabel={winner ? `${artworkLabel} · Món chiến thắng` : artworkLabel} style={[styles.frame, { width: size, height: size, borderRadius: size / 2, borderColor: winner ? colors?.primary : colors?.line, backgroundColor: colors?.warm }]}>
     {actual && failed !== identity ? <View style={[styles.clip, { borderRadius: size / 2 }]}><ExpoImage testID="result-dish-photo" source={actual as ExpoImageProps['source']} accessible={false} contentFit={source ? 'contain' : 'cover'} cachePolicy="memory-disk" transition={0} onError={() => setFailed(identity)} style={[styles.image, { transform: [{ scale: imageScale }] }]} /></View> : (
-      <ChoiceIconView icon={{ food: 'silverware-fork-knife' }} size={Math.round(size * 0.42)} color={colors?.primary ?? '#2E9A3C'} />
+      <ChoiceIconView icon={{ food: 'silverware-fork-knife' }} size={Math.round(size * 0.42)} scaleWith="none" color={colors?.primary ?? '#2E9A3C'} />
     )}
   </View>;
 }

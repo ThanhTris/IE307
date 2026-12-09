@@ -70,7 +70,7 @@ export function RequireActiveSession({ children, onHome, onSignIn, loading }: {
     <AppHeader title="Gì Cũng Được" onPressBrand={onHome} colors={colors} />
     <View style={styles.body}>
       <View style={[styles.badge, { backgroundColor: colors.warm }]}>
-        <AppIcon name={live.isInitializing ? 'hourglass' : 'warning'} size={28} color={live.isInitializing ? colors.primary : colors.warning} />
+        <AppIcon scaleWith="none" name={live.isInitializing ? 'hourglass' : 'warning'} size={28} color={live.isInitializing ? colors.primary : colors.warning} />
       </View>
       <Text accessibilityRole="header" style={[typography.titleMedium, styles.center, { color: colors.text }]}>{title}</Text>
       <Text style={[typography.body, styles.center, styles.message, { color: colors.muted }]}>{message}</Text>

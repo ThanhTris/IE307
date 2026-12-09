@@ -9,6 +9,8 @@ const sheet = StyleSheet.create({
   checkbox: { width: 20, height: 20, borderRadius: 4 },
   illustration: { width: 112, height: 112, borderRadius: 56 },
   photo: { width: '100%', height: 160 },
+  card: { borderWidth: 1, borderRadius: 12 },
+  divider: { borderTopWidth: StyleSheet.hairlineWidth },
 });
 
 test('the normal size returns the very same sheet', () => {
@@ -32,4 +34,11 @@ test('pills stay pills and small squares beside text grow with it; illustrations
   expect(grown.checkbox).toEqual({ width: 30, height: 30, borderRadius: 6 });
   expect(grown.illustration).toEqual(sheet.illustration);
   expect(grown.photo).toEqual(sheet.photo);
+});
+
+test('outlines thicken with the text; hairline dividers stay hairlines', () => {
+  const grown = scaleStyles(sheet, 2);
+  expect(grown.card.borderWidth).toBeGreaterThanOrEqual(1.5);
+  expect(grown.card.borderRadius).toBe(12);
+  expect(grown.divider.borderTopWidth).toBe(StyleSheet.hairlineWidth);
 });

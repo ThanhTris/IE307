@@ -41,35 +41,35 @@ export function SettingsRow({ icon, label, value, note, onPress, disabled, dange
   const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme();
   const { width } = useWindowDimensions();
-  const { large, huge, v, h, iconSize } = useTextScale();
+  const { large, huge, v, h } = useTextScale();
   const room = { minHeight: v(56), paddingVertical: v(14), paddingHorizontal: h(spacing.lg), gap: h(spacing.md) };
   const stackValue = width <= 360 || large;
   const color = danger ? colors.danger : colors.text;
   const below = note ?? (stackValue ? value : undefined);
-  const content = <>
-    <AppIcon name={icon} size={iconSize(20)} color={danger ? colors.danger : colors.muted} />
-    <View style={[styles.label, { gap: v(2) }]}>
-      <Text style={[typography.body, { color }]}>{keepLastWordsTogether(label)}</Text>
-      {below ? <Text style={[typography.caption, { color: colors.muted }]}>{below}</Text> : null}
-    </View>
-    {value && !stackValue ? <Text style={[typography.caption, { color: colors.muted }]}>{value}</Text> : null}
-    {control ?? (danger ? null : <AppIcon name={role === 'link' ? 'external' : 'next'} size={18} color={colors.muted} />)}
-  </>;
-  // Very large text: the switch goes under the words (as iOS does at its accessibility sizes) instead of squeezing them.
-  if (control && huge) return <View testID={testID} style={[room, { gap: v(10) }]}>
-    <View style={[styles.row, { minHeight: 0, paddingHorizontal: 0, paddingVertical: 0, gap: h(spacing.md) }]}>
-      <AppIcon name={icon} size={iconSize(20)} color={danger ? colors.danger : colors.muted} />
-      <View style={[styles.label, { gap: v(2) }]}>
-        <Text style={[typography.body, { color }]}>{keepLastWordsTogether(label)}</Text>
-        {below ? <Text style={[typography.caption, { color: colors.muted }]}>{below}</Text> : null}
-      </View>
-    </View>
-    <View style={{ paddingLeft: iconSize(20) + h(spacing.md), alignItems: 'flex-start' }}>{control}</View>
+  const icon_ = <AppIcon name={icon} size={20} color={danger ? colors.danger : colors.muted} />;
+  const trailing = control ?? (danger ? null : <AppIcon name={role === 'link' ? 'external' : 'next'} size={18} color={colors.muted} />);
+  const words = <View style={[styles.label, huge && styles.labelBelow, { gap: v(2) }]}>
+    <Text style={[typography.body, { color }]}>{keepLastWordsTogether(label)}</Text>
+    {below ? <Text style={[typography.caption, { color: colors.muted }]}>{keepLastWordsTogether(below)}</Text> : null}
   </View>;
-  if (control) return <View testID={testID} style={[styles.row, room]}>{content}</View>;
+  const content = huge
+    // Very large text, as iOS lays out its lists at the accessibility sizes: the icon and the switch or arrow share the top
+    // line, and the words get the whole width below them. Nothing hangs indented, nothing small is pinned beside big words.
+    ? <>
+      <View style={[styles.topLine, { gap: h(spacing.md) }]}>{icon_}{trailing}</View>
+      {words}
+    </>
+    : <>
+      {icon_}
+      {words}
+      {value && !stackValue ? <Text style={[typography.caption, { color: colors.muted }]}>{value}</Text> : null}
+      {trailing}
+    </>;
+  const shape = huge ? [room, { gap: v(8) }] : [styles.row, room];
+  if (control) return <View testID={testID} style={shape}>{content}</View>;
   return <Pressable testID={testID} accessibilityRole={role} accessibilityLabel={label} accessibilityHint={hint ?? value}
     accessibilityState={{ disabled: Boolean(disabled) }} disabled={disabled} onPress={onPress}
-    style={({ pressed }) => [styles.row, room, { opacity: pressed ? 0.7 : 1 }]}>
+    style={({ pressed }) => [...shape, { opacity: pressed ? 0.7 : 1 }]}>
     {content}
   </Pressable>;
 }
@@ -78,6 +78,8 @@ const baseStyles = StyleSheet.create({
   section: { gap: spacing.sm },
   card: { borderRadius: radii.lg, borderWidth: 1 },
   divided: { borderTopWidth: StyleSheet.hairlineWidth },
+  topLine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   row: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, paddingVertical: 14 },
   label: { flex: 1, gap: 2 },
+  labelBelow: { flex: 0, alignSelf: 'stretch' },
 });

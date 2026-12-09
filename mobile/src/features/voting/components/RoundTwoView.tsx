@@ -35,7 +35,7 @@ export function RoundTwoView({ candidates, choices, cap, removed, locked, submit
     <RoundHeader title="Vòng 2" colors={colors}>
       <Pressable accessibilityRole="button" accessibilityLabel="Hướng dẫn" hitSlop={6} onPress={() => setHelp(true)}
         style={({ pressed }) => [styles.iconButton, { backgroundColor: pressed ? colors.soft : 'transparent' }]}>
-        <AppIcon name="help" size={22} color={colors.text} />
+        <AppIcon name="help" size={22} color={colors.text} scaleWith="title" />
       </Pressable>
     </RoundHeader>
 

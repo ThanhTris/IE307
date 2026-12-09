@@ -15,11 +15,14 @@ import { ChoiceGrid } from '../../src/features/context/components/ChoiceGrid';
 import { SetupChoice } from '../../src/features/context/components/SetupChoice';
 import { DialogActions } from '../../src/shared/ui/dialogs/DialogActions';
 import { AppButton } from '../../src/shared/ui/buttons/AppButton';
+import { AppIcon } from '../../src/shared/ui/icons/AppIcon';
+import { SettingsRow } from '../../src/features/account/components/SettingsGroup';
 import { getThemeColors } from '../../src/shared/theme/tokens';
 import { Text } from '../../src/shared/ui/forms/ScaledText';
 import { AppPreferencesProvider } from '../../src/shared/lib/AppPreferences';
 import { ReturnToRoomCard } from '../../src/features/rooms/components/ReturnToRoomCard';
 import { ResultPodiumGraphic } from '../../src/shared/ui/result/ResultPodiumGraphic';
+import { StatusNotice } from '../../src/shared/ui/feedback/StatusNotice';
 
 const base = getThemeColors('light');
 const palette = { ...base, background: base.bg, border: base.line };
@@ -242,7 +245,68 @@ describe('large text layout rules', () => {
     // Buttons, pills and inputs grow with the text, and so do the icons beside it.
     expect(spacing(2).box(52)).toEqual({ minHeight: 78, paddingVertical: 9 });
     expect(spacing(1).box(52)).toEqual({ minHeight: 52, paddingVertical: 6 });
-    expect(spacing(2).iconSize(24)).toBe(36);
+    // Icons beside text grow exactly as much as the text, so they keep their designed proportion; beside a title, as
+    // much as the title. Illustrations (over 32) keep their size, and nothing shrinks at the small in-app size.
+    expect(spacing(2).iconSize(24)).toBe(48);
+    expect(spacing(1.5).iconSize(20)).toBe(30);
+    expect(spacing(2).titleIconSize(28)).toBe(42);
+    expect(spacing(2).iconSize(64)).toBe(64);
+    expect(spacing(0.9).iconSize(24)).toBe(24);
+    // Outlines thicken with the room; hairlines stay hairlines.
+    expect(spacing(2).border(1)).toBeGreaterThanOrEqual(1.5);
+    expect(spacing(1).border(1)).toBe(1);
+    expect(spacing(2).border(StyleSheet.hairlineWidth)).toBe(StyleSheet.hairlineWidth);
+  });
+
+  test('a settings row stacks at very large text: icon and arrow or switch on top, the words below at full width', async () => {
+    const rows = <>
+      <SettingsRow testID="nav-row" icon="lock" label="Đổi mật khẩu" onPress={() => undefined} />
+      <SettingsRow testID="switch-row" icon="bell" label="Thông báo" control={<Text>switch</Text>} />
+    </>;
+    await render(rows);
+    expect(style('nav-row').flexDirection).toBe('row');
+    expect(style('switch-row').flexDirection).toBe('row');
+    setFontScale(2);
+    await render(rows);
+    expect(style('nav-row').flexDirection).not.toBe('row');
+    expect(style('switch-row').flexDirection).not.toBe('row');
+    expect(screen.getByText('Đổi mật khẩu')).toBeOnTheScreen();
+  });
+
+  test('icons follow the text size by themselves: beside text, beside a title, or already final', async () => {
+    // Icons are hidden from TalkBack, so the query has to include hidden elements.
+    const size = (testID: string) => {
+      const icon = screen.getByTestId(testID, { includeHiddenElements: true });
+      return icon.props.width ?? icon.props.size;
+    };
+    const icons = <>
+      <AppIcon testID="inline" name="lock" size={20} />
+      <AppIcon testID="title" name="back" size={28} scaleWith="title" />
+      <AppIcon testID="final" name="home" size={24} scaleWith="none" />
+      <AppIcon testID="big" name="bowl" size={64} />
+    </>;
+    await render(icons);
+    expect([size('inline'), size('title'), size('final'), size('big')].map(Number)).toEqual([20, 28, 24, 64]);
+    setFontScale(2);
+    await render(icons);
+    expect([size('inline'), size('title'), size('final'), size('big')].map(Number)).toEqual([40, 42, 24, 64]);
+  });
+
+  test('an icon inside a fixed status circle keeps its size, so it never fills the circle', async () => {
+    setFontScale(2);
+    await render(<StatusNotice tone="error" title="Chưa tải được" actionLabel="Thử lại" onAction={jest.fn()} colors={base} />);
+    // The warning is drawn 26dp inside a 58dp circle that keeps its size; doubled it would be 52dp and touch the edge.
+    expect(Number(screen.getByTestId('status-notice-icon', { includeHiddenElements: true }).props.width)).toBe(26);
+  });
+
+  test('a button icon grows as much as its own label, which stops near 30dp when it is bigger than body text', async () => {
+    const iconOf = () => Number(screen.getByTestId('app-button-icon', { includeHiddenElements: true }).props.width);
+    setFontScale(2);
+    await render(<AppButton label="Tạo phòng" icon="plus" iconSize={24} />);
+    expect(iconOf()).toBe(48);
+    // An 18dp label stops at 30dp (×1.67), so its 24dp icon stops at 40dp instead of 48dp.
+    await render(<AppButton label="Tạo phòng" icon="plus" iconSize={24} textStyle={{ fontSize: 18, lineHeight: 25 }} />);
+    expect(iconOf()).toBe(40);
   });
 
   test('a short centred label never leaves its last word alone on a line', () => {

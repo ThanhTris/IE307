@@ -8,6 +8,8 @@ type Sheet = Record<string, Style>;
 const VERTICAL = ['minHeight', 'paddingVertical', 'paddingTop', 'paddingBottom', 'marginVertical', 'marginTop', 'marginBottom', 'rowGap'] as const;
 /** Room at the sides grows a little: on a narrow phone every pixel of width costs a wrapped word. */
 const SIDE = ['padding', 'paddingHorizontal', 'paddingLeft', 'paddingRight', 'paddingStart', 'paddingEnd', 'columnGap'] as const;
+/** Outlines thicken with the room around them; hairline dividers stay hairlines. */
+const BORDERS = ['borderWidth', 'borderTopWidth', 'borderBottomWidth', 'borderLeftWidth', 'borderRightWidth', 'borderStartWidth', 'borderEndWidth'] as const;
 
 /** Squares in this range sit beside text and grow with it; bigger ones are illustrations and keep their size. */
 const SMALL_SQUARE = { min: 16, max: 48 } as const;
@@ -17,7 +19,8 @@ const cache = new WeakMap<object, Map<number, unknown>>();
 /**
  * A screen's style sheet with its room scaled to the text size: minimum heights, padding, vertical margins and gaps.
  * Each key is scaled where it is, never split into a more specific one, so inline overrides in a style array keep
- * winning as before. Other widths and heights and font sizes stay as designed (fonts scale in `Text` itself). A pill whose
+ * winning as before. Outlines of 1dp or more thicken with the room (hairline dividers stay). Other widths and heights and
+ * font sizes stay as designed (fonts scale in `Text` itself). A pill whose
  * radius is half its minimum height stays a pill as it grows, and a small square beside text (16–48) grows and keeps its
  * shape. Negative margins (icon insets) are left alone. At the normal size the very same sheet comes back.
  */
@@ -28,7 +31,7 @@ export function scaleStyles<T extends object>(sheet: T, scale: number): T {
   if (!byScale) { byScale = new Map(); cache.set(sheet, byScale); }
   const hit = byScale.get(key);
   if (hit) return hit as T;
-  const { v, h } = spacing(scale);
+  const { v, h, border } = spacing(scale);
   const out: Sheet = {};
   for (const [name, style] of Object.entries(sheet as Sheet)) {
     if (!style || typeof style !== 'object') { out[name] = style; continue; }
@@ -40,6 +43,10 @@ export function scaleStyles<T extends object>(sheet: T, scale: number): T {
     for (const prop of SIDE) {
       const value = style[prop];
       if (typeof value === 'number' && value > 0) next[prop] = h(value);
+    }
+    for (const prop of BORDERS) {
+      const value = style[prop];
+      if (typeof value === 'number' && value > 0) next[prop] = border(value);
     }
     if (typeof style.gap === 'number' && style.gap > 0) next.gap = style.flexDirection === 'row' ? h(style.gap) : v(style.gap);
     const radius = style.borderRadius;

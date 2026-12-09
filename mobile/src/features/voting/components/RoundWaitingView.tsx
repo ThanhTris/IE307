@@ -21,7 +21,7 @@ export function RoundWaitingView({ pending, waiting, needsRoundTwo, finished = f
     {counting
       ? <CountdownRing seconds={countdown ?? null} colors={colors} />
       : <View style={[styles.badge, { backgroundColor: colors.warm }]}>
-        {pending ? <ActivityIndicator color={colors.primary} /> : <AppIcon name={finished ? 'check' : needsRoundTwo ? 'next' : 'hourglass'} size={30} color={colors.primary} />}
+        {pending ? <ActivityIndicator color={colors.primary} /> : <AppIcon scaleWith="none" name={finished ? 'check' : needsRoundTwo ? 'next' : 'hourglass'} size={30} color={colors.primary} />}
       </View>}
     <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>
       {pending ? 'Đang gửi phiếu…' : finished ? 'Đã có kết quả' : needsRoundTwo && !waiting ? 'Sang vòng 2' : 'Đã gửi phiếu'}

@@ -292,3 +292,27 @@ test('with very large text the invite buttons stack and Đồng ý comes first, 
     Dimensions.set({ window });
   }
 });
+
+test('with large text the history tabs become one row each, the chosen one ticked', async () => {
+  const repository = {
+    cached: () => undefined, cachedDurable: async () => undefined,
+    fetch: async () => ({ ok: true as const, data: { items: [], fetchedAt: '2026-11-08T00:00:00Z' } }),
+    readConsent: async () => ({ ok: true as const, data: { personal: true, group: false } }), updateConsent: jest.fn(), delete: jest.fn(), invalidate: jest.fn(),
+  };
+  const { Dimensions, StyleSheet } = jest.requireActual<typeof import('react-native')>('react-native');
+  const window = Dimensions.get('window');
+  const flat = (testID: string) => StyleSheet.flatten(screen.getByTestId(testID).props.style);
+  await render(<HistoryScreen repository={repository as any} onNavigate={jest.fn()} onHome={jest.fn()} />);
+  expect(flat('history-filters').flexDirection).toBe('row');
+  try {
+    // 130%: three columns would put "Chưa chốt" on two lines.
+    Dimensions.set({ window: { ...window, fontScale: 1.3 } });
+    await render(<HistoryScreen repository={repository as any} onNavigate={jest.fn()} onHome={jest.fn()} />);
+    expect(flat('history-filters').flexDirection).toBe('column');
+    const tabs = screen.getAllByRole('tab');
+    expect(tabs.map(tab => tab.props.accessibilityLabel).slice(0, 3)).toEqual(['Tất cả', 'Đã chốt', 'Chưa chốt']);
+    expect(tabs[0]?.props.accessibilityState).toMatchObject({ selected: true });
+  } finally {
+    Dimensions.set({ window });
+  }
+});

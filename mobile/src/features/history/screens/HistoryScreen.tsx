@@ -217,7 +217,7 @@ export function HistoryScreen({ repository, onNavigate, onHome, onAuthExpired }:
           onDelete={() => setAction({ kind: 'delete', item: selectedHistory })} busy={busy} /> : null}
 
         {/* One row; when the labels outgrow the screen they wrap onto a second one, so none is hidden off to the side. */}
-        {!selectedHistory ? <View accessibilityRole="tablist" style={[styles.filters, { backgroundColor: colors.warm }]}>
+        {!selectedHistory ? <View testID="history-filters" accessibilityRole="tablist" style={[styles.filters, largeText && styles.filtersStacked, { backgroundColor: colors.warm }]}>
           <FilterButton title="Tất cả" value="all" selected={filter} onSelect={setFilter} colors={colors} />
           <FilterButton title="Đã chốt" value="decided" selected={filter} onSelect={setFilter} colors={colors} />
           <FilterButton title="Chưa chốt" value="no-consensus" selected={filter} onSelect={setFilter} colors={colors} />
@@ -226,7 +226,7 @@ export function HistoryScreen({ repository, onNavigate, onHome, onAuthExpired }:
         {!selectedHistory && consent !== undefined ? <View style={[styles.consentCard, huge && styles.consentCardStacked, { backgroundColor: colors.surface, borderColor: colors.line }]}>
           <View style={[styles.consentCopy, huge && styles.consentCopyStacked]}>
             <Text style={[styles.consentTitle, { color: colors.text }]}>{keepLastWordsTogether('Lưu lịch sử bữa ăn')}</Text>
-            <Text style={[styles.caption, { color: colors.muted }]}>{consent ? 'Bữa đã chốt được lưu 30 ngày. Chỉ bạn xem được.' : 'Đang tắt: các bữa mới sẽ không hiện ở đây.'}</Text>
+            <Text style={[styles.caption, { color: colors.muted }]}>{keepLastWordsTogether(consent ? 'Bữa đã chốt được lưu 30 ngày. Chỉ bạn xem được.' : 'Đang tắt: các bữa mới sẽ không hiện ở đây.')}</Text>
           </View>
           <ScaledSwitch accessibilityLabel="Lưu lịch sử bữa ăn" value={consent} disabled={consentBusy} onValueChange={value => { void toggleConsent(value); }} trackColor={{ false: colors.line, true: colors.primary }} thumbColor={colors.onPrimary} />
         </View> : null}
@@ -247,7 +247,7 @@ export function HistoryScreen({ repository, onNavigate, onHome, onAuthExpired }:
           </View>
           {visibleItems.length === 0 ? <View style={styles.emptyState}>
             {/* Figma 263:2012 "Lịch sử · Chưa có bữa đã lưu" */}
-            <View style={[styles.emptyIcon, { backgroundColor: colors.warm }]}>{filter === 'all' ? <AppIcon name="bowl" size={36} color={colors.text} /> : <AppIcon name="minus" size={20} color={colors.text} />}</View>
+            <View style={[styles.emptyIcon, { backgroundColor: colors.warm }]}>{filter === 'all' ? <AppIcon scaleWith="none" name="bowl" size={36} color={colors.text} /> : <AppIcon name="minus" size={20} color={colors.text} />}</View>
             <Text accessibilityRole="header" style={[styles.emptyTitle, { color: colors.text }]}>{filter === 'all' ? 'Chưa có bữa ăn đã lưu' : 'Không có mục phù hợp'}</Text>
             <Text style={[styles.emptyBody, { color: colors.muted }]}>{filter === 'all' ? (consent === false ? 'Bật Lưu lịch sử ở trên để lưu các bữa sau.' : 'Bữa đã chốt sẽ hiện ở đây.') : 'Thử chọn bộ lọc khác.'}</Text>
             {filter === 'all'
@@ -289,9 +289,15 @@ function FilterButton({ title, value, selected, onSelect, colors }: {
 }) {
   const styles = useScaledStyles(baseStyles);
   const active = selected === value;
-  const { v, h, huge } = useTextScale();
-  // Three equal columns; with large text a label wraps inside its own column, centred, instead of a button dropping to a new row.
-  return <Pressable accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={() => onSelect(value)} style={[styles.filterButton, { minHeight: v(38), paddingHorizontal: huge ? 2 : h(8), paddingVertical: v(6) }, active && { backgroundColor: colors.surface }]}>
+  const { v, h, large } = useTextScale();
+  // Three equal columns. With large text (from 130%) three columns squeeze "Chưa chốt" onto two lines, so the tabs become
+  // one row each, the label from the left and a check on the chosen one (the white background alone is easy to miss).
+  if (large) return <Pressable accessibilityRole="tab" accessibilityLabel={title} accessibilityState={{ selected: active }} onPress={() => onSelect(value)}
+    style={[styles.filterRow, { minHeight: v(44), paddingHorizontal: h(14), paddingVertical: v(8), gap: h(12) }, active && { backgroundColor: colors.surface }]}>
+    <Text style={[styles.filterText, styles.filterRowText, { color: active ? colors.text : colors.muted }]}>{title}</Text>
+    {active ? <AppIcon name="check" size={18} color={colors.primary} /> : null}
+  </Pressable>;
+  return <Pressable accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={() => onSelect(value)} style={[styles.filterButton, { minHeight: v(38), paddingHorizontal: h(8), paddingVertical: v(6) }, active && { backgroundColor: colors.surface }]}>
     <Text style={[styles.filterText, { color: active ? colors.text : colors.muted }]}>{title}</Text>
   </Pressable>;
 }
@@ -446,6 +452,9 @@ const baseStyles = StyleSheet.create({
   participantName: { fontFamily: 'InterMedium', fontSize: 12, lineHeight: 18 },
   filters: { minHeight: 46, padding: 4, borderRadius: 14, flexDirection: 'row', alignItems: 'stretch' },
   filterButton: { flex: 1, flexBasis: 0, minWidth: 0, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  filtersStacked: { flexDirection: 'column', gap: 4 },
+  filterRow: { flexDirection: 'row', alignItems: 'center', borderRadius: 11 },
+  filterRowText: { flex: 1, minWidth: 0, textAlign: 'left' },
   // Full width: Android measures the custom font too narrow and would wrap "Đã chốt" onto a hidden second line.
   filterText: { textAlign: 'center', fontFamily: 'InterMedium', fontSize: 13, lineHeight: 20 },
   section: { gap: 12 },

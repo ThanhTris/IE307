@@ -59,7 +59,7 @@ export function ErrorRecovery({
     const visibleBody = note ?? message;
     return <View testID="error-recovery" accessibilityRole="summary" style={styles.emptyRoot}>
       <View style={[styles.emptyBadge, { backgroundColor: colors?.warm }]}>
-        <AppIcon name={icon} size={28} color={colors?.warning ?? '#D97706'} />
+        <AppIcon scaleWith="none" name={icon} size={28} color={colors?.warning ?? '#D97706'} />
       </View>
       {visibleTitle ? <Text accessibilityRole="header" style={[typography.titleMedium, styles.emptyTitle, { color: colors?.text }]}>{visibleTitle}</Text> : null}
       {visibleBody ? <Text style={[typography.body, styles.emptyBody, { color: colors?.muted }]}>{visibleBody}</Text> : null}

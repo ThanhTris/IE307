@@ -14,6 +14,7 @@ import { ProfileSettings } from '../components/ProfileSettings';
 import { ProfileLegalLinks } from '../components/ProfileLegalLinks';
 import { SettingsGroup, SettingsRow } from '../components/SettingsGroup';
 import { useScaledStyles } from '../../../shared/lib/scaledStyles';
+import { useTextScale } from '../../../shared/lib/textScale';
 
 type Props = {
   user: SessionUser;
@@ -28,6 +29,7 @@ type Props = {
 export function ProfileScreen({ user, account, historySettings, canDeleteAccount, onNavigate, onHome, onLogout }: Props) {
   const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme();
+  const { large, huge, v } = useTextScale();
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [profile, setProfile] = useState<ReadResult<AccountProfile>>();
   const [profileRequest, setProfileRequest] = useState(0);
@@ -43,19 +45,22 @@ export function ProfileScreen({ user, account, historySettings, canDeleteAccount
 
   const email = !guest && profile?.ok ? profile.data.email : undefined;
   const secondLine = guest ? 'Khách' : email ?? (account && !profile ? 'Đang tải email…' : undefined);
-  const avatar = <View style={[styles.avatar, { backgroundColor: colors.surface, borderColor: colors.line }]}
+  // The circle grows with the name beside it; at very large text the card stacks: picture and arrow on top, then the name
+  // and the whole email on full-width lines (as iOS does at its accessibility sizes), never "chu.phong@..".
+  const avatarSide = v(56);
+  const avatar = <View style={[styles.avatar, { width: avatarSide, height: avatarSide, borderRadius: avatarSide / 2, backgroundColor: colors.surface, borderColor: colors.line }]}
     accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
     <Text style={[typography.titleMedium, { color: colors.text }]}>{user.displayName.trim().slice(0, 1).toUpperCase()}</Text>
   </View>;
-  const identity = <View style={styles.identity}>
+  const identity = <View style={[styles.identity, huge && styles.identityBelow]}>
     <Text accessibilityRole={guest ? 'header' : undefined} style={[typography.titleMedium, { color: colors.text }]}>{user.displayName}</Text>
-    {secondLine ? <Text numberOfLines={1} style={[typography.caption, { color: colors.muted }]}>{secondLine}</Text> : null}
+    {secondLine ? <Text numberOfLines={large ? undefined : 1} style={[typography.caption, { color: colors.muted }]}>{secondLine}</Text> : null}
   </View>;
 
   // No brand bar or page title: the card with the person's name is the top of this screen.
   return <ApiFeatureFrame active="profile" title="Cá nhân" onNavigate={onNavigate} onHome={onHome}>
     {guest ? <View style={[styles.card, { backgroundColor: colors.warm }]}>
-      <View style={styles.who}>{avatar}{identity}</View>
+      <View style={huge ? { gap: v(spacing.md) } : styles.who}>{avatar}{identity}</View>
       <Text style={[typography.body, { color: colors.text }]}>Liên kết email để giữ dữ liệu</Text>
       <View style={styles.guestActions}>
         <AppButton label="Liên kết email" onPress={() => onNavigate('/account/link')} colors={colors} style={styles.guestAction} />
@@ -63,9 +68,14 @@ export function ProfileScreen({ user, account, historySettings, canDeleteAccount
       </View>
     </View> : <Pressable accessibilityRole="button" accessibilityLabel="Sửa hồ sơ"
       accessibilityHint={[user.displayName, email].filter(Boolean).join(', ')} onPress={() => onNavigate('/account/edit-profile')}
-      style={({ pressed }) => [styles.card, styles.who, { backgroundColor: colors.warm, opacity: pressed ? 0.8 : 1 }]}>
-      {avatar}{identity}
-      <AppIcon name="next" size={20} color={colors.muted} />
+      style={({ pressed }) => [styles.card, !huge && styles.who, { backgroundColor: colors.warm, opacity: pressed ? 0.8 : 1 }]}>
+      {huge ? <>
+        <View style={[styles.who, styles.topLine]}>{avatar}<AppIcon name="next" size={20} color={colors.muted} /></View>
+        {identity}
+      </> : <>
+        {avatar}{identity}
+        <AppIcon name="next" size={20} color={colors.muted} />
+      </>}
     </Pressable>}
     {!guest && profile?.ok === false ? <View>
       <Text style={[typography.caption, styles.center, { color: colors.muted }]}>{accountErrorMessage(profile.error)}</Text>
@@ -104,6 +114,8 @@ const baseStyles = StyleSheet.create({
   who: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   avatar: { width: 56, height: 56, borderRadius: 28, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   identity: { flex: 1, gap: 2 },
+  identityBelow: { flex: 0, alignSelf: 'stretch' },
+  topLine: { justifyContent: 'space-between' },
   center: { textAlign: 'center' },
   guestActions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   guestAction: { flexGrow: 1, flexBasis: 130 },

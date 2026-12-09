@@ -120,14 +120,14 @@ function HelpCenter({ context, recentFailure, onClose, send }: Props & { context
       <Text accessibilityRole="header" style={[typography.titleMedium, styles.fill, { color: colors.text }]}>{title}</Text>
       <Pressable accessibilityRole="button" accessibilityLabel="Đóng" onPress={onClose}
         style={({ pressed }) => [styles.closeBtn, { backgroundColor: colors.soft, opacity: pressed ? 0.7 : 1 }]}>
-        <AppIcon name="close" size={20} color={colors.text} />
+        <AppIcon name="close" size={20} color={colors.text} scaleWith="title" />
       </Pressable>
     </View>
     <KeyboardAvoidingView behavior="padding" style={styles.fill}>
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: spacing.xxl + insets.bottom }]} keyboardShouldPersistTaps="handled">
         {delivered ? <View style={styles.success}>
           <View style={[styles.successBadge, { backgroundColor: colors.warm }]}>
-            <AppIcon name={result?.status === 'sent' ? 'success' : 'hourglass'} size={32} color={result?.status === 'sent' ? colors.primary : colors.warning} />
+            <AppIcon scaleWith="none" name={result?.status === 'sent' ? 'success' : 'hourglass'} size={32} color={result?.status === 'sent' ? colors.primary : colors.warning} />
           </View>
           <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={[typography.titleMedium, styles.center, { color: colors.text }]}>
             {result?.status === 'sent' ? 'Đã gửi, cảm ơn bạn' : 'Đã lưu, sẽ gửi khi có mạng'}

@@ -42,7 +42,7 @@ export function FormField({
   ...inputProps
 }: FormFieldProps) {
   const styles = useScaledStyles(baseStyles);
-  const { v } = useTextScale();
+  const { v, border } = useTextScale();
   return (
     <View style={styles.field}>
       {!hideLabel ? <Text style={[styles.fieldLabel, { color: colors?.text }]}>{label}</Text> : null}
@@ -60,7 +60,7 @@ export function FormField({
           {
             backgroundColor: colors?.soft,
             borderColor: error ? colors?.danger : colors?.line,
-            borderWidth: error ? 1.5 : 1,
+            borderWidth: border(error ? 1.5 : 1),
             color: colors?.text,
           },
           inputProps.multiline ? styles.multiline : undefined,

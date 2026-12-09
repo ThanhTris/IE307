@@ -27,7 +27,7 @@ export function CandidateKeepRemoveCard({
   colors,
 }: CandidateKeepRemoveCardProps) {
   const styles = useScaledStyles(baseStyles);
-  const { box } = useTextScale();
+  const { box, border } = useTextScale();
   const isKeep = currentChoice === 'KEEP';
   const source = dish.artwork?.url ? { uri: dish.artwork.url } : undefined;
   const isRemoveDisabled = isLocked || (isKeep && !canRemove);
@@ -40,7 +40,7 @@ export function CandidateKeepRemoveCard({
         {
           backgroundColor: colors.surface,
           borderColor: isKeep ? colors.primary : colors.line,
-          borderWidth: isKeep ? 2 : 1,
+          borderWidth: border(isKeep ? 2 : 1),
         },
       ]}
     >
