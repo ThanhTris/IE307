@@ -32,6 +32,7 @@ import { RoundWaitingView } from '../components/RoundWaitingView';
 import { RoundTwoNotice } from '../components/RoundTwoNotice';
 import { CONTAINER_STYLE, CONTAINER_GUTTER } from '../../../shared/ui/layout/ScreenContainer';
 import { useImagePrefetch } from '../../../shared/lib/useImagePrefetch';
+import { useWaitingRetryOffer } from '../hooks/useWaitingRetryOffer';
 
 export type VoteScreenProps = {
   pool?: PoolDish[];
@@ -152,6 +153,7 @@ export function VoteScreen({
   const pool = effectivePool;
   // The whole deck's photos are fetched up front; the first cards wait for theirs (3 s at most).
   const photosReady = useImagePrefetch(pool.map(dish => dish.artwork?.url), { waitFor: 3 });
+  const offerWaitingRetry = useWaitingRetryOffer(waitingError, needsWaitingTransition);
   const votedCount = pool.filter(dish => Boolean(votes[dish.roundDishId])).length;
   // Flashcard deck: answering the last card sends the ballot straight away (no extra "done" screen).
   const [deckFinished, setDeckFinished] = useState(false);
@@ -260,7 +262,7 @@ export function VoteScreen({
               onRoundTwo={onGoToFinalRound ? () => onGoToFinalRound(roundTwoCandidates) : undefined}
               colors={colors}
             />
-            {waitingError || needsWaitingTransition ? (
+            {offerWaitingRetry ? (
               <AppButton label={isRetryingWaiting ? 'Đang thử lại…' : 'Thử lại vào phòng chờ'} disabled={isRetryingWaiting} variant="text" onPress={handleRetryWaiting} colors={colors} />
             ) : null}
           </>
@@ -327,7 +329,7 @@ export function VoteScreen({
         />
 
         {/* Waiting error banner with retry (F4) */}
-        {waitingError || needsWaitingTransition ? (
+        {offerWaitingRetry ? (
           <View>
             {waitingError ? <ToastNotice title={waitingError} tone="error" /> : null}
             <AppButton

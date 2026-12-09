@@ -32,6 +32,7 @@ import { CandidateKeepRemoveCard } from '../components/CandidateKeepRemoveCard';
 import { RoundTwoView } from '../components/RoundTwoView';
 import { RoundWaitingView } from '../components/RoundWaitingView';
 import { CONTAINER_STYLE, CONTAINER_GUTTER } from '../../../shared/ui/layout/ScreenContainer';
+import { useWaitingRetryOffer } from '../hooks/useWaitingRetryOffer';
 
 export type FinalRoundScreenProps = {
   candidates?: PoolDish[];
@@ -136,6 +137,7 @@ export function FinalRoundScreen({
     onGoToNoConsensus,
     onExit,
   });
+  const offerWaitingRetry = useWaitingRetryOffer(waitingError, needsWaitingTransition);
 
   const candidates = effectiveCandidates;
 
@@ -225,7 +227,7 @@ export function FinalRoundScreen({
               colors={colors}
             />
             {result && !isWaitingForMembers && onFinish ? <AppButton label="Xem kết quả" onPress={() => onFinish(result)} colors={colors} style={styles.sentButton} /> : null}
-            {waitingError || needsWaitingTransition ? (
+            {offerWaitingRetry ? (
               <AppButton label={isRetryingWaiting ? 'Đang thử lại…' : 'Thử lại vào phòng chờ'} disabled={isRetryingWaiting} variant="text" onPress={handleRetryWaiting} colors={colors} style={styles.sentButton} />
             ) : null}
           </>
@@ -284,7 +286,7 @@ export function FinalRoundScreen({
         />
 
         {/* Waiting error banner with retry (F4) */}
-        {waitingError || needsWaitingTransition ? (
+        {offerWaitingRetry ? (
           <View>
             {waitingError ? <ToastNotice title={waitingError} tone="error" /> : null}
             <AppButton
