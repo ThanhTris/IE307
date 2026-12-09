@@ -4,6 +4,7 @@ import { useAppFonts } from '../../../bootstrap/AppFontProvider';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { AppIcon } from '../../../shared/ui/icons/AppIcon';
 import { radii, spacing } from '../../../shared/theme/tokens';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 const members = [
   { name: 'Linh', note: 'Chủ phòng · Sẵn sàng', ready: true },
@@ -13,6 +14,7 @@ const members = [
 
 /** Example waiting room; nothing here talks to a server. */
 export function TutorialLobbyScene() {
+  const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme(), { textStyle } = useAppFonts();
   return <View style={styles.root}>
     {members.map(member => <View key={member.name} accessible style={[styles.row, { backgroundColor: colors.surface, borderColor: colors.line }]}>
@@ -25,7 +27,7 @@ export function TutorialLobbyScene() {
     </View>)}
   </View>;
 }
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   root: { gap: spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderWidth: 1, borderRadius: radii.xl, paddingHorizontal: spacing.lg, paddingVertical: 14 },
   avatar: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },

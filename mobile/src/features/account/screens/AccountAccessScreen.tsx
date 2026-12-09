@@ -17,6 +17,7 @@ import { accountErrorMessage, accountFieldReason, newPasswordError, type Account
 import { maskContact } from '../services/maskContact';
 import { clearHandedOverEmail, handedOverEmail, handOverEmail } from '../services/emailHandoff';
 import { useTextScale } from '../../../shared/lib/textScale';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 export type AccountAccessFlow = 'sign-in' | 'sign-up' | 'link' | 'recovery';
 type Stage = 'details' | 'code' | 'password' | 'done';
@@ -32,6 +33,7 @@ export function AccountAccessScreen({ flow, account, isGuest, recoveryForCurrent
   onNavigate: (flow: AccountAccessFlow) => void;
   onComplete: () => void;
 }) {
+  const styles = useScaledStyles(baseStyles);
   const { box } = useTextScale();
   const { colors, dark } = useShellTheme();
   const [stage, setStage] = useState<Stage>('details');
@@ -274,7 +276,7 @@ export function AccountAccessScreen({ flow, account, isGuest, recoveryForCurrent
   </AccountFormFrame>;
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   primary: { minHeight: 56 },
   center: { textAlign: 'center' },
 });

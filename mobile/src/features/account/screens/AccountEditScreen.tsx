@@ -13,6 +13,7 @@ import { AccountFormFrame } from '../components/AccountFormFrame';
 import { PasswordField } from '../components/PasswordField';
 import { useAccountAction } from '../hooks/useAccountAction';
 import { accountErrorMessage, newPasswordError } from '../services/accountMessages';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 type FieldErrors = Partial<Record<'name' | 'currentPassword' | 'password' | 'confirmation', string>>;
 
@@ -25,6 +26,7 @@ export function AccountEditScreen({ kind, user, account, onBack, onRecovery, onD
   /** Shown at the very bottom of "Sửa hồ sơ": rare and cannot be undone. */
   onDeleteAccount?: () => void;
 }) {
+  const styles = useScaledStyles(baseStyles);
   const { colors, dark } = useShellTheme();
   const [displayName, setDisplayName] = useState(user.displayName);
   const [currentPassword, setCurrentPassword] = useState('');
@@ -121,7 +123,7 @@ export function AccountEditScreen({ kind, user, account, onBack, onRecovery, onD
   </AccountFormFrame>;
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   avatar: { alignSelf: 'center', alignItems: 'center', justifyContent: 'center' },
   avatarInitial: { ...typography.titleLarge, position: 'absolute', color: '#043B22' },
   danger: { marginTop: 'auto' },

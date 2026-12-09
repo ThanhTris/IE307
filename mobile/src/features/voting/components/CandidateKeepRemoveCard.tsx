@@ -5,6 +5,7 @@ import type { Palette } from '../../../shared/ui';
 import type { FinalChoice } from '../hooks/useRoundTwoVoting';
 import { formatDishPrice } from '../services/priceLabel';
 import { useTextScale } from '../../../shared/lib/textScale';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 export interface CandidateKeepRemoveCardProps {
   dish: PoolDish;
@@ -25,6 +26,7 @@ export function CandidateKeepRemoveCard({
   onToggleChoice,
   colors,
 }: CandidateKeepRemoveCardProps) {
+  const styles = useScaledStyles(baseStyles);
   const { box } = useTextScale();
   const isKeep = currentChoice === 'KEEP';
   const source = dish.artwork?.url ? { uri: dish.artwork.url } : undefined;
@@ -138,7 +140,7 @@ export function CandidateKeepRemoveCard({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   candidateCard: { borderRadius: 16, padding: 14, gap: 12 },
   candidateHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   candidateIndex: { fontSize: 13, fontWeight: '700' },

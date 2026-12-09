@@ -17,12 +17,14 @@ import {
 import { ToastNotice } from '../../../shared/ui/feedback/Toast';
 import { CONTAINER_STYLE, CONTAINER_GUTTER } from '../../../shared/ui/layout/ScreenContainer';
 import { useTextScale } from '../../../shared/lib/textScale';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 export function PushSettingsScreen({ repository, onHome, onInbox }: {
   repository: RoomRepository;
   onHome: () => void;
   onInbox: () => void;
 }) {
+  const styles = useScaledStyles(baseStyles);
   const { v } = useTextScale();
   const { colors } = useShellTheme();
   const driver = getActivePushDriver();
@@ -239,7 +241,7 @@ export function PushSettingsScreen({ repository, onHome, onInbox }: {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   root: { flex: 1 },
   content: { flexGrow: 1, padding: CONTAINER_GUTTER, gap: 16, ...CONTAINER_STYLE },
   card: { borderWidth: 1, borderRadius: 16, padding: 16, gap: 12 },

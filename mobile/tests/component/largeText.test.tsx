@@ -279,7 +279,7 @@ describe('large text layout rules', () => {
     expect(StyleSheet.flatten(screen.getAllByTestId('setup-choice-label')[0]!.props.style).textAlign).toBe('left');
   });
 
-  test('dialog buttons share a row, and stack with the main action on top when the text is very large', async () => {
+  test('dialog buttons share a row, and stack with the main action on top once the text is large', async () => {
     const buttons = <DialogActions><AppButton label="Đóng" variant="secondary" onPress={jest.fn()} colors={base} /><AppButton label="Hủy phòng" variant="danger" onPress={jest.fn()} colors={base} /></DialogActions>;
     await render(buttons);
     const order = () => screen.getAllByRole('button').map(button => button.props.accessibilityLabel);
@@ -290,5 +290,9 @@ describe('large text layout rules', () => {
     // Stacked: the main action moves first in the tree, so it is on top and TalkBack reaches it first.
     expect(style('dialog-actions').flexDirection).toBe('column');
     expect(order()).toEqual(['Hủy phòng', 'Đóng']);
+    // 130% already: a half-width button would break "Hủy phòng" over two lines.
+    setFontScale(1.3);
+    await render(buttons);
+    expect(style('dialog-actions').flexDirection).toBe('column');
   });
 });

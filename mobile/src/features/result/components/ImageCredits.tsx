@@ -4,9 +4,11 @@ import { Text } from '../../../shared/ui/forms/ScaledText';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { spacing, typography } from '../../../shared/theme/tokens';
 import { AppButton, SheetDialog } from '../../../shared/ui';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 /** Photo licences require credit; it lives behind one small button instead of under every picture. */
 export function ImageCredits({ credits }: { credits: { name: string; attribution: string }[] }) {
+  const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme();
   const [open, setOpen] = useState(false);
   if (!credits.length) return null;
@@ -23,4 +25,4 @@ export function ImageCredits({ credits }: { credits: { name: string; attribution
   </>;
 }
 
-const styles = StyleSheet.create({ list: { gap: spacing.md } });
+const baseStyles = StyleSheet.create({ list: { gap: spacing.md } });

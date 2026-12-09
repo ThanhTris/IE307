@@ -6,9 +6,11 @@ import { radii, spacing, typography } from '../../theme/tokens';
 import type { ComponentThemeProps } from '../types';
 import { ToastNotice, useToast } from './Toast';
 import { useTextScale } from '../../lib/textScale';
+import { useScaledStyles } from '../../lib/scaledStyles';
 
 /** Subtle pill entry to "Trợ giúp & Báo lỗi", shown only on persistent failures (≥2 retries) or structural errors. */
 export function HelpLink({ onPress, colors }: ComponentThemeProps & { onPress: () => void }) {
+  const styles = useScaledStyles(baseStyles);
   const { box } = useTextScale();
   return <Pressable accessibilityRole="button" accessibilityLabel="Báo lỗi hoặc cần trợ giúp" onPress={onPress}
     style={({ pressed }) => [styles.help, box(38), { backgroundColor: colors?.soft, borderColor: colors?.line, opacity: pressed ? 0.75 : 1 }]}>
@@ -50,6 +52,7 @@ export function ErrorRecovery({
   busy?: boolean;
   onHelp?: () => void;
 }) {
+  const styles = useScaledStyles(baseStyles);
   const toast = useToast();
   if (variant === 'empty') {
     const visibleTitle = heading ?? title;
@@ -79,7 +82,7 @@ export function ErrorRecovery({
   </View>;
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   root: { gap: spacing.sm },
   note: { textAlign: 'center' },
   help: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 38, paddingHorizontal: spacing.lg, borderRadius: radii.pill, borderWidth: StyleSheet.hairlineWidth, alignSelf: 'center' },

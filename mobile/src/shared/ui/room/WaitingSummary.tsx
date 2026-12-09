@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '../forms/ScaledText';
 import { radii, spacing, typography } from '../../theme/tokens';
 import type { ComponentThemeProps } from '../types';
+import { useScaledStyles } from '../../lib/scaledStyles';
 
 export function WaitingSummary({
   acknowledged,
@@ -16,6 +17,7 @@ export function WaitingSummary({
   deadlineLabel?: string;
   statusLabel?: string;
 }) {
+  const styles = useScaledStyles(baseStyles);
   const safeTotal = Math.max(total, 0);
   const safeAcknowledged = Math.min(safeTotal, Math.max(0, acknowledged));
   const progress = safeTotal ? Math.round((safeAcknowledged / safeTotal) * 100) : 0;
@@ -43,7 +45,7 @@ export function WaitingSummary({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   waitingSummary: { borderWidth: 1, borderRadius: radii.xl, padding: spacing.lg, gap: spacing.md },
   contextTitle: { ...typography.titleMedium },
   body: { ...typography.body },

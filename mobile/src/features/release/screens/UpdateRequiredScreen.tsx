@@ -8,6 +8,7 @@ import { AppButton } from '../../../shared/ui';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import { FOCUSED_STYLE } from '../../../shared/ui/layout/ScreenContainer';
 import { DEFAULT_PLAY_STORE_URL, isAllowedUpdateUrl } from '../services/minimumVersion';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 export interface UpdateRequiredScreenProps {
   currentVersion: string;
@@ -25,6 +26,7 @@ export function UpdateRequiredScreen({
   message,
   onOpenUrl,
 }: UpdateRequiredScreenProps) {
+  const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme();
   const { textStyle } = useAppFonts();
   const [busy, setBusy] = useState(false);
@@ -90,7 +92,7 @@ export function UpdateRequiredScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   root: { flex: 1 },
   content: { flexGrow: 1, padding: 24, justifyContent: 'center', ...FOCUSED_STYLE },
   card: { borderWidth: 1, borderRadius: 20, padding: 24, gap: 16, alignItems: 'stretch' },

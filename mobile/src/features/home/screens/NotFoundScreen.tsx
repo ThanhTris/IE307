@@ -4,8 +4,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { FOCUSED_STYLE } from '../../../shared/ui/layout/ScreenContainer';
 import { useTextScale } from '../../../shared/lib/textScale';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 export function NotFoundScreen({ onHome }: { onHome: () => void }) {
+  const styles = useScaledStyles(baseStyles);
   const { box } = useTextScale();
   const { colors } = useShellTheme();
   return (
@@ -21,7 +23,7 @@ export function NotFoundScreen({ onHome }: { onHome: () => void }) {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   root: { flex: 1 },
   content: { flexGrow: 1, padding: 24, gap: 24, ...FOCUSED_STYLE },
   title: { fontSize: 32, lineHeight: 40, fontWeight: '700' },

@@ -4,6 +4,7 @@ import type { RoomResult, SubmissionReceipt } from '../../../data/api';
 import { AppButton, StatusNotice, WaitingSummary, type Palette } from '../../../shared/ui';
 import type { FinalScreenScenario } from '../fixtures';
 import { formatDishPrice } from '../services/priceLabel';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 export interface FinalRoundHeaderAndOutcomeProps {
   showScenarioPicker: boolean;
@@ -56,6 +57,7 @@ export function FinalRoundHeaderAndOutcome({
   onRetryConsensus,
   colors,
 }: FinalRoundHeaderAndOutcomeProps) {
+  const styles = useScaledStyles(baseStyles);
   const winnerPriceLabel = result?.winnerDish ? formatDishPrice(result.winnerDish) : undefined;
   return (
     <>
@@ -290,7 +292,7 @@ export function FinalRoundHeaderAndOutcome({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   banner: { padding: 16, borderRadius: 16, borderWidth: 1, gap: 8 },
   bannerTitle: { fontSize: 18, fontWeight: '800', letterSpacing: 0.5 },
   bannerSubtitle: { fontSize: 14, fontWeight: '600' },

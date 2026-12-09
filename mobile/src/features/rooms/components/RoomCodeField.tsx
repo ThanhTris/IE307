@@ -7,9 +7,11 @@ import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { AppIcon } from '../../../shared/ui/icons/AppIcon';
 import { normalizeRoomCode } from '../services/roomEntry';
 import { useTextScale } from '../../../shared/lib/textScale';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 /** Native glyphs and carets: no transparent IME input over simulated text. */
 export function RoomCodeField({ value, onChange, disabled, error }: { value: string; onChange: (value: string) => void; disabled?: boolean; error?: string }) {
+  const styles = useScaledStyles(baseStyles);
   const { colors, dark } = useShellTheme(), { textStyle } = useAppFonts();
   const { width } = useWindowDimensions();
   const { large, box } = useTextScale();
@@ -90,7 +92,7 @@ export function RoomCodeField({ value, onChange, disabled, error }: { value: str
     </View> : null}
   </View>;
 }
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   field: { gap: 14 }, label: { fontSize: 24, lineHeight: 32 },
   card: { borderWidth: 1, borderRadius: 20, padding: 16, gap: 12 },
   slots: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

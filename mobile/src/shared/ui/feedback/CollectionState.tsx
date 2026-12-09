@@ -5,6 +5,7 @@ import { AppButton } from '../buttons/AppButton';
 import type { ComponentThemeProps } from '../types';
 import { LoadingState } from './LoadingState';
 import { StatusNotice } from './StatusNotice';
+import { useScaledStyles } from '../../lib/scaledStyles';
 
 export type CollectionStateKind = 'loading' | 'empty' | 'error' | 'unavailable';
 
@@ -27,6 +28,7 @@ export function CollectionState({
   actionLabel?: string;
   onAction?: () => void;
 }) {
+  const styles = useScaledStyles(baseStyles);
   if (state === 'loading') return <LoadingState label={title} colors={colors} />;
   if (state !== 'empty') {
     return <StatusNotice title={title} message={message} tone={state === 'error' ? 'error' : 'warning'} actionLabel={actionLabel} onAction={onAction} colors={colors} />;
@@ -43,7 +45,7 @@ export function CollectionState({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   collectionState: {
     borderWidth: 1,
     borderRadius: radii.xl,

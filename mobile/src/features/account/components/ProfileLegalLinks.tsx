@@ -6,6 +6,7 @@ import { spacing, typography } from '../../../shared/theme/tokens';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import type { AppIconName } from '../../../shared/ui';
 import { SettingsGroup, SettingsRow } from './SettingsGroup';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 const legalLinks: { label: string; icon: AppIconName; url: string }[] = [
   { label: 'Chính sách quyền riêng tư', icon: 'shield', url: 'https://thanhtris.github.io/IE307/privacy/' },
@@ -14,6 +15,7 @@ const legalLinks: { label: string; icon: AppIconName; url: string }[] = [
 ];
 
 export function ProfileLegalLinks() {
+  const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme();
   const [failed, setFailed] = useState(false);
   const version = Constants.expoConfig?.version;
@@ -35,7 +37,7 @@ export function ProfileLegalLinks() {
   </View>;
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   section: { gap: spacing.sm },
   version: { textAlign: 'center' },
 });

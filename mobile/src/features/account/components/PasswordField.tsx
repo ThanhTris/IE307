@@ -5,6 +5,7 @@ import { FormField } from '../../../shared/ui';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import ShowPassword from '../../../../assets/brand/account/show-password.svg';
 import { useTextScale } from '../../../shared/lib/textScale';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 export function PasswordField({ label, value, onChange, disabled, error, helper, isNew = false }: {
   label: string;
@@ -15,6 +16,7 @@ export function PasswordField({ label, value, onChange, disabled, error, helper,
   helper?: string;
   isNew?: boolean;
 }) {
+  const styles = useScaledStyles(baseStyles);
   const { v } = useTextScale();
   const { colors, dark } = useShellTheme();
   const [visible, setVisible] = useState(false);
@@ -31,7 +33,7 @@ export function PasswordField({ label, value, onChange, disabled, error, helper,
     </Pressable>} />;
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   input: { minHeight: 54 },
   // Let Android lay out the native password mask without the body text's line-height span.
   androidInput: { fontFamily: 'sans-serif', lineHeight: undefined, textAlignVertical: 'center' },

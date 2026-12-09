@@ -5,9 +5,11 @@ import { useAppFonts } from '../../../bootstrap/AppFontProvider';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { AppHeader } from '../../../shared/ui';
 import { CONTAINER_STYLE, CONTAINER_GUTTER } from '../../../shared/ui/layout/ScreenContainer';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 /** Frame of the screens opened from home (create, join, continue): back button and a centred title like the other sub-screens. */
 export function HomeFlowFrame({ title, onHome, busy = false, children, centeredTitle = true, compact = false }: { title: string; onHome: () => void; busy?: boolean; children: ReactNode; centeredTitle?: boolean; compact?: boolean }) {
+  const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme();
   const { textStyle } = useAppFonts();
   useEffect(() => {
@@ -24,7 +26,7 @@ export function HomeFlowFrame({ title, onHome, busy = false, children, centeredT
   </SafeAreaView>;
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   root: { flex: 1 },
   content: { flexGrow: 1, paddingHorizontal: CONTAINER_GUTTER, paddingTop: 46, paddingBottom: 24, ...CONTAINER_STYLE },
 });

@@ -4,10 +4,12 @@ import { useAppFonts } from '../../../bootstrap/AppFontProvider';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { AppButton, SheetDialog } from '../../../shared/ui';
 import { useConfirmationMotion } from '../hooks/useConfirmationMotion';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 export function SetupConfirmDialog({ title, message, confirmLabel, continueLabel, onConfirm, onContinue }: {
   title: string; message: string; confirmLabel: string; continueLabel: string; onConfirm: () => void; onContinue: () => void;
 }) {
+  const styles = useScaledStyles(baseStyles);
   const { colors, dark } = useShellTheme(), { textStyle } = useAppFonts(), { height } = useWindowDimensions();
   const motion = useConfirmationMotion(height);
   return <SheetDialog visible title={title} onClose={() => motion.dismiss(onContinue)} colors={colors} presentation="dialog" showClose={false} showHandle={false} backdropColor={dark ? undefined : 'rgba(70,195,79,0.22)'} nativeAnimation="none" backdropAnimation={{ opacity: motion.opacity }} panelAnimation={{ transform: [{ translateY: motion.translation }] }}>
@@ -18,4 +20,4 @@ export function SetupConfirmDialog({ title, message, confirmLabel, continueLabel
     </ScrollView>
   </SheetDialog>;
 }
-const styles = StyleSheet.create({ content: { gap: 16 }, body: { fontSize: 14, lineHeight: 21 } });
+const baseStyles = StyleSheet.create({ content: { gap: 16 }, body: { fontSize: 14, lineHeight: 21 } });

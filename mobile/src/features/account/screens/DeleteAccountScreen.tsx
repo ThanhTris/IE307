@@ -11,6 +11,7 @@ import { Text } from '../../../shared/ui/forms/ScaledText';
 import { AccountFormFrame } from '../components/AccountFormFrame';
 import { PasswordField } from '../components/PasswordField';
 import type { AccountDeletion } from '../services/accountDeletion';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 const confirmationPhrase = 'XÓA';
 /** Marks are ignored, so XÓA, XOÁ (other tone placement) and XOA from a keyboard without Vietnamese all confirm. */
@@ -63,6 +64,7 @@ type Props = {
 };
 
 export function DeleteAccountScreen({ user, deletion, onBack, onSignInAgain, onRecovery }: Props) {
+  const styles = useScaledStyles(baseStyles);
   const { colors, dark } = useShellTheme();
   const [error, setError] = useState<ApiError>();
   const [leaving, setLeaving] = useState(false);
@@ -163,7 +165,7 @@ export function DeleteAccountScreen({ user, deletion, onBack, onSignInAgain, onR
   </AccountFormFrame>;
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   warning: { padding: spacing.lg, gap: spacing.md, borderWidth: StyleSheet.hairlineWidth, borderRadius: radii.lg },
   actions: { gap: spacing.md, marginTop: 'auto' },
 });

@@ -16,6 +16,7 @@ import { ToastNotice, useToast } from '../../../shared/ui/feedback/Toast';
 import { FriendRequestRow } from '../components/FriendRequestRow';
 import { useTextScale } from '../../../shared/lib/textScale';
 import { formatFriendCode, parseFriendCode } from '../../../shared/lib/friendCode';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 type Props = {
   repository: SocialRepository;
@@ -31,6 +32,7 @@ type Props = {
 type PendingAction = { kind: 'unfriend'; friend: Friend } | null;
 
 export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome, onAuthExpired, onBack, initialSearch = '' }: Props) {
+  const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme();
   const { large: largeText, v, h, box, iconSize } = useTextScale();
   const rowRoom = { minHeight: v(64), paddingVertical: v(10), gap: h(12), rowGap: v(10) };
@@ -301,7 +303,7 @@ export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome,
           </View>) : visibleFriends.map(friend => (
             <SwipeToDeleteRow key={friend.id} accessibilityLabel={`Xóa ${friend.displayName}`} disabled={busy} onDelete={() => askUnfriend(friend)} colors={colors}>
               <View style={[styles.row, box(64, 8), rowRoom, largeText && styles.rowLarge]}>
-                <View style={[styles.avatar, { backgroundColor: avatarTint(friend.displayName) }]}><Text allowFontScaling={false} style={[styles.avatarText, { color: AVATAR_INK }]}>{initialFrom(friend.displayName)}</Text></View>
+                <View style={[styles.avatar, { backgroundColor: avatarTint(friend.displayName) }]}><Text style={[styles.avatarText, { color: AVATAR_INK }]}>{initialFrom(friend.displayName)}</Text></View>
                 <View style={styles.rowCopy}><Text numberOfLines={largeText ? undefined : 1} style={[styles.name, { color: colors.text }]}>{friend.displayName}</Text></View>
                 <RowAction below={largeText}><PillButton label="Rủ ăn" below={largeText} onPress={() => onNavigate(`/room/setup?invite=${encodeURIComponent(friend.friendUserId)}`)} disabled={busy} colors={colors} /></RowAction>
               </View>
@@ -327,6 +329,7 @@ const avatarColors = ['#FDE7C8', '#D9F2DD', '#DCEBFF', '#F7DCEB', '#E9E1FB', '#F
 const AVATAR_INK = '#043B22';
 
 function IconAction({ label, icon, tint, onPress, disabled, colors }: { label: string; icon: AppIconName; tint: string; onPress: () => void; disabled?: boolean; colors: ReturnType<typeof useShellTheme>['colors'] }) {
+  const styles = useScaledStyles(baseStyles);
   const { iconSize } = useTextScale();
   return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} hitSlop={4} onPress={onPress}
     style={({ pressed }) => [styles.iconAction, { backgroundColor: pressed ? colors.soft : 'transparent', opacity: disabled ? 0.5 : 1 }]}>
@@ -335,6 +338,7 @@ function IconAction({ label, icon, tint, onPress, disabled, colors }: { label: s
 }
 
 function PillButton({ label, accessibilityLabel, onPress, disabled, variant = 'primary', half, below, colors }: { label: string; accessibilityLabel?: string; onPress: () => void; disabled?: boolean; variant?: 'primary' | 'secondary'; /** Half of a full-width pair (large text). */ half?: boolean; /** On its own line, aligned with the name (large text). */ below?: boolean; colors: ReturnType<typeof useShellTheme>['colors'] }) {
+  const styles = useScaledStyles(baseStyles);
   const { box } = useTextScale();
   const primary = variant === 'primary';
   return <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
@@ -345,6 +349,7 @@ function PillButton({ label, accessibilityLabel, onPress, disabled, variant = 'p
 
 /** With large text a row's button drops to its own line under the name. */
 function RowAction({ below, children }: { below: boolean; children: ReactNode }) {
+  const styles = useScaledStyles(baseStyles);
   return below ? <View style={styles.belowName}>{children}</View> : <>{children}</>;
 }
 
@@ -368,7 +373,7 @@ export function errorMessage(key: string): string {
   return describeError({ messageKey: key as ErrorCode }).message;
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   content: { gap: 20 },
   pageTitle: { fontFamily: 'InterBold', fontSize: 30, lineHeight: 40 },
   search: { minHeight: 48, borderWidth: 1, borderRadius: 24, flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 16, paddingRight: 8 },

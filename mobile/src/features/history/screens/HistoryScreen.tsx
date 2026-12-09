@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BackHandler, Pressable, StyleSheet, Switch, View } from 'react-native';
+import { BackHandler, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import { recordLastFailure } from '../../../shared/errors/incident';
 import { httpStatusOf } from '../../../shared/errors/errorReport';
@@ -12,7 +12,9 @@ import { ToastNotice, useToast } from '../../../shared/ui/feedback/Toast';
 import { ResultDishArtwork } from '../../../shared/ui/result/ResultDishArtwork';
 import { HistoryCard } from '../components/HistoryCard';
 import { podiumOrder } from '../../result/services/resultPresentation';
-import { useTextScale } from '../../../shared/lib/textScale';
+import { keepLastWordsTogether, useTextScale } from '../../../shared/lib/textScale';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
+import { ScaledSwitch } from '../../../shared/ui/forms/ScaledSwitch';
 
 const HISTORY_LOAD_TIMEOUT_MS = 15_000;
 
@@ -29,6 +31,8 @@ type HistoryFilter = 'all' | 'decided' | 'no-consensus';
 type PendingAction = { kind: 'delete'; item: HistoryRow } | null;
 
 export function HistoryScreen({ repository, onNavigate, onHome, onAuthExpired }: Props) {
+  const { huge } = useTextScale();
+  const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme();
   const largeText = useTextScale().large;
   const [items, setItems] = useState<HistoryRow[]>([]);
@@ -219,12 +223,12 @@ export function HistoryScreen({ repository, onNavigate, onHome, onAuthExpired }:
           <FilterButton title="Chưa chốt" value="no-consensus" selected={filter} onSelect={setFilter} colors={colors} />
         </View> : null}
 
-        {!selectedHistory && consent !== undefined ? <View style={[styles.consentCard, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-          <View style={styles.consentCopy}>
-            <Text style={[styles.consentTitle, { color: colors.text }]}>Lưu lịch sử bữa ăn</Text>
+        {!selectedHistory && consent !== undefined ? <View style={[styles.consentCard, huge && styles.consentCardStacked, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+          <View style={[styles.consentCopy, huge && styles.consentCopyStacked]}>
+            <Text style={[styles.consentTitle, { color: colors.text }]}>{keepLastWordsTogether('Lưu lịch sử bữa ăn')}</Text>
             <Text style={[styles.caption, { color: colors.muted }]}>{consent ? 'Bữa đã chốt được lưu 30 ngày. Chỉ bạn xem được.' : 'Đang tắt: các bữa mới sẽ không hiện ở đây.'}</Text>
           </View>
-          <Switch accessibilityLabel="Lưu lịch sử bữa ăn" value={consent} disabled={consentBusy} onValueChange={value => { void toggleConsent(value); }} trackColor={{ false: colors.line, true: colors.primary }} thumbColor={colors.onPrimary} />
+          <ScaledSwitch accessibilityLabel="Lưu lịch sử bữa ăn" value={consent} disabled={consentBusy} onValueChange={value => { void toggleConsent(value); }} trackColor={{ false: colors.line, true: colors.primary }} thumbColor={colors.onPrimary} />
         </View> : null}
 
         {stale && fetchedAt ? <ToastNotice
@@ -283,10 +287,11 @@ function FilterButton({ title, value, selected, onSelect, colors }: {
   title: string; value: HistoryFilter; selected: HistoryFilter;
   onSelect: (value: HistoryFilter) => void; colors: ReturnType<typeof useShellTheme>['colors'];
 }) {
+  const styles = useScaledStyles(baseStyles);
   const active = selected === value;
-  const { v, h } = useTextScale();
+  const { v, h, huge } = useTextScale();
   // Three equal columns; with large text a label wraps inside its own column, centred, instead of a button dropping to a new row.
-  return <Pressable accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={() => onSelect(value)} style={[styles.filterButton, { minHeight: v(38), paddingHorizontal: h(8), paddingVertical: v(6) }, active && { backgroundColor: colors.surface }]}>
+  return <Pressable accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={() => onSelect(value)} style={[styles.filterButton, { minHeight: v(38), paddingHorizontal: huge ? 2 : h(8), paddingVertical: v(6) }, active && { backgroundColor: colors.surface }]}>
     <Text style={[styles.filterText, { color: active ? colors.text : colors.muted }]}>{title}</Text>
   </Pressable>;
 }
@@ -299,6 +304,7 @@ function SavedHistoryDetail({ item, largeText, colors, onCreateNew, onDelete, bu
   onDelete: () => void;
   busy: boolean;
 }) {
+  const styles = useScaledStyles(baseStyles);
   const { box } = useTextScale();
   const result = item.result;
   const decided = result.status === 'DECIDED';
@@ -347,6 +353,7 @@ function SavedHistoryDetail({ item, largeText, colors, onCreateNew, onDelete, bu
 }
 
 function InfoRow({ icon, label, value, colors, last }: { icon: Parameters<typeof AppIcon>[0]['name']; label: string; value: string; colors: ReturnType<typeof useShellTheme>['colors']; last?: boolean }) {
+  const styles = useScaledStyles(baseStyles);
   const { box } = useTextScale();
   return <View style={[styles.infoRow, box(44), !last && { borderBottomColor: colors.line, borderBottomWidth: StyleSheet.hairlineWidth }]}>
     <View style={[styles.infoIcon, { backgroundColor: colors.warm }]}><AppIcon name={icon} size={16} color={colors.primary} /></View>
@@ -406,9 +413,12 @@ function historyCardMetadata(item: HistoryRow, date: string): string {
   return people ? `${when} · ${people}` : when;
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   consentCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderWidth: 1, borderRadius: 12 },
   consentCopy: { flex: 1, minWidth: 0, gap: 2 },
+  // Very large text: the switch goes under the words instead of squeezing them.
+  consentCardStacked: { flexDirection: 'column', alignItems: 'flex-start' },
+  consentCopyStacked: { flex: 0, alignSelf: 'stretch' },
   consentTitle: { fontSize: 15, lineHeight: 22, fontWeight: '600' },
   content: { gap: 18 },
   pageTitle: { fontFamily: 'InterBold', fontSize: 30, lineHeight: 40 },

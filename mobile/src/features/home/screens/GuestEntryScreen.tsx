@@ -17,6 +17,7 @@ import type { HomeLiveSession } from './HomeScreen';
 import { WelcomeArtwork, WelcomeScreen } from './WelcomeScreen';
 import { FOCUSED_STYLE } from '../../../shared/ui/layout/ScreenContainer';
 import { useTextScale } from '../../../shared/lib/textScale';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 type Props = {
   /** `true` when the guest is ready; `false` or the API error when it is not. */
@@ -29,6 +30,7 @@ type Props = {
 
 /** UI-only guest flow. The caller supplies mock entry or the existing GM-25 session seam. */
 export function GuestEntryScreen({ onContinue, onComplete, session, onSignIn, onSignUp }: Props) {
+  const styles = useScaledStyles(baseStyles);
   const { box, v } = useTextScale();
   const { colors, dark } = useShellTheme();
   const { textStyle } = useAppFonts();
@@ -194,7 +196,7 @@ export function GuestEntryScreen({ onContinue, onComplete, session, onSignIn, on
   </SafeAreaView>;
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   root: { flex: 1 },
   content: { flex: 1, ...FOCUSED_STYLE, paddingHorizontal: 30 },
   back: { minHeight: 48, minWidth: 48, justifyContent: 'center', alignSelf: 'flex-start' },

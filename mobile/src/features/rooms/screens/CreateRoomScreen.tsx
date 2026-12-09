@@ -6,12 +6,14 @@ import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { AppButton, StatusNotice } from '../../../shared/ui';
 import { HomeFlowFrame } from '../../home/components/HomeFlowFrame';
 import { ToastNotice } from '../../../shared/ui/feedback/Toast';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 /** Presentation received from the setup owner; no duplicate settings form here. */
 export type CreateEntrySummary = { meal: string; dishCount: number; time?: string; budget?: string };
 export function CreateRoomScreen({ displayName, summary, onOpenSetup, onBack }: {
   displayName?: string; summary?: CreateEntrySummary; onOpenSetup?: () => Promise<boolean>; onBack: () => void;
 }) {
+  const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme();
   const { textStyle } = useAppFonts();
   const [busy, setBusy] = useState(false), [error, setError] = useState(false);
@@ -39,7 +41,7 @@ export function CreateRoomScreen({ displayName, summary, onOpenSetup, onBack }: 
     <AppButton label={error ? 'Thử mở lại thiết lập' : 'Tiếp tục thiết lập'} loading={busy} disabled={!onOpenSetup} onPress={() => { void open(); }} colors={colors} textStyle={textStyle(600)} />
   </HomeFlowFrame>;
 }
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   title: { fontSize: 27, lineHeight: 34, marginBottom: 16 },
   heading: { fontSize: 20, lineHeight: 28 }, body: { fontSize: 16, lineHeight: 24, marginBottom: 20 },
   card: { padding: 20, borderWidth: 1, borderRadius: 20, gap: 12, marginBottom: 20 },

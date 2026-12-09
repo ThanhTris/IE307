@@ -2,6 +2,7 @@ import { Image, StyleSheet, View, type ImageSourcePropType, type TextStyle } fro
 import { Text } from '../forms/ScaledText';
 import { radii, spacing } from '../../theme/tokens';
 import type { ComponentThemeProps } from '../types';
+import { useScaledStyles } from '../../lib/scaledStyles';
 
 export function BrandBanner({
   title = 'Hợp gu cả nhóm,\nvui trọn bữa ăn.',
@@ -12,6 +13,7 @@ export function BrandBanner({
   smallIllustration = false,
   colors,
 }: ComponentThemeProps & { title?: string; titleTextStyle?: TextStyle; illustrationSource?: ImageSourcePropType; dark?: boolean; /** Off at the largest text sizes, so the words get the whole width. */ showIllustration?: boolean; /** Large text: a narrower picture, so the slogan keeps its two lines. */ smallIllustration?: boolean }) {
+  const styles = useScaledStyles(baseStyles);
   const fullIllustration = require('../../../../assets/brand/friends-dining.png');
   return (
     <View style={[styles.brandBanner, { backgroundColor: colors?.warm }, !showIllustration && styles.textOnly]}>
@@ -29,7 +31,7 @@ export function BrandBanner({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   brandBanner: {
     minHeight: 116,
     borderRadius: radii.xl,

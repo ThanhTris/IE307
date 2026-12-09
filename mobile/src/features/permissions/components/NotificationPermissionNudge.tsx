@@ -5,6 +5,7 @@ import { useAppFonts } from '../../../bootstrap/AppFontProvider';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { AppButton } from '../../../shared/ui';
 import type { PermissionService } from '../services/appPermissions';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 /**
  * A reminder on the inbox when the phone does not allow notifications: asks again, and after a second refusal
@@ -12,6 +13,7 @@ import type { PermissionService } from '../services/appPermissions';
  * cannot be given on this build.
  */
 export function NotificationPermissionNudge({ service }: { service: PermissionService }) {
+  const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme(), { textStyle } = useAppFonts();
   const [state, setState] = useState<'hidden' | 'ask' | 'settings'>('hidden');
   const [busy, setBusy] = useState(false);
@@ -41,7 +43,7 @@ export function NotificationPermissionNudge({ service }: { service: PermissionSe
   </View>;
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   card: { gap: 8, padding: 12, borderWidth: 1, borderRadius: 12 },
   title: { fontSize: 15, lineHeight: 22 },
   body: { fontSize: 13, lineHeight: 19 },

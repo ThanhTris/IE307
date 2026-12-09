@@ -6,6 +6,7 @@ import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { AppButton, AppIcon, HelpLink, type AppIconName } from '../../../shared/ui';
 import { describeError } from '../../../shared/errors/describeError';
 import { useHelp } from '../../../shared/help/HelpContext';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 /** Only these can change on their own, so only these get a retry button. */
 const RETRYABLE: ErrorCode[] = ['NETWORK_ERROR', 'TIMEOUT', 'RATE_LIMITED', 'UNKNOWN_ERROR', 'MALFORMED_RESPONSE', 'ROOM_FULL', 'INVALID_ROOM_STATE'];
@@ -22,6 +23,7 @@ function copyFor(error: ErrorCode): { title: string; body: string; icon: AppIcon
 export function JoinEntryProblem({ code, error, busy, retryCount = 0, onRetry, onEdit, onHome }: {
   code: string; error: ErrorCode; busy: boolean; retryCount?: number; onRetry: () => void; onEdit: () => void; onHome: () => void;
 }) {
+  const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme(), { textStyle } = useAppFonts();
   const help = useHelp();
   const copy = copyFor(error);
@@ -50,7 +52,7 @@ export function JoinEntryProblem({ code, error, busy, retryCount = 0, onRetry, o
   </>;
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   message: { alignItems: 'center', paddingTop: 64, gap: 12 },
   symbol: { width: 72, height: 72, borderRadius: 36, justifyContent: 'center', alignItems: 'center', marginBottom: 8 },
   title: { fontSize: 22, lineHeight: 30, textAlign: 'center' },

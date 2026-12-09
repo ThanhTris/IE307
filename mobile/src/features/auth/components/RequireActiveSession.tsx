@@ -6,6 +6,7 @@ import { useRoomRepository } from '../../../bootstrap/RoomRepositoryProvider';
 import { AppButton, AppHeader, AppIcon } from '../../../shared/ui';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { spacing, typography } from '../../../shared/theme/tokens';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 /**
  * `loading`: what to show while the session is being restored. A screen with its own skeleton passes it, so the person never
@@ -14,6 +15,7 @@ import { spacing, typography } from '../../../shared/theme/tokens';
 export function RequireActiveSession({ children, onHome, onSignIn, loading }: {
   children: ReactNode; onHome: () => void; onSignIn?: () => void; loading?: ReactNode;
 }) {
+  const styles = useScaledStyles(baseStyles);
   const live = useRoomRepository();
   const { colors } = useShellTheme();
   const [busy, setBusy] = useState(false);
@@ -80,7 +82,7 @@ export function RequireActiveSession({ children, onHome, onSignIn, loading }: {
   </SafeAreaView>;
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   body: { flex: 1, padding: spacing.xl, gap: spacing.md, justifyContent: 'center', alignItems: 'center' },
   badge: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.xs },
   center: { textAlign: 'center' },

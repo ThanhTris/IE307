@@ -9,9 +9,11 @@ import { DishResultFrame } from '../components/DishResultFrame';
 import { ImageCredits } from '../components/ImageCredits';
 import { ResultCompanions } from '../components/ResultCompanions';
 import { podiumOrder, tieNote, type ResultCompanion, type ScoredResult } from '../services/resultPresentation';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 export type DishResultScreenProps = { result: ScoredResult; onHome: () => void; onNewSession: () => void; members?: readonly ResultCompanion[]; artworkSources?: Readonly<Record<string, ImageSourcePropType>>; children?: ReactNode };
 export function DishResultScreen({ result, members = [], artworkSources, children, ...frame }: DishResultScreenProps) {
+  const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme(), { textStyle } = useAppFonts();
   // The server orders equal scores by WANT votes, then decision speed; the position on the podium follows that order.
   const ordered = podiumOrder(result.topDishes);
@@ -28,7 +30,7 @@ export function DishResultScreen({ result, members = [], artworkSources, childre
     {children}
   </DishResultFrame>;
 }
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   note: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, borderWidth: 1, borderRadius: radii.lg, paddingHorizontal: spacing.lg, paddingVertical: 14 },
   noteText: { flex: 1, fontSize: 13, lineHeight: 19 },
 });

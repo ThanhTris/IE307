@@ -1,6 +1,7 @@
 import { Children, createContext, useContext, useState, type ReactNode } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { HUGE_TEXT, LARGE_TEXT, useTextScale } from '../../../shared/lib/textScale';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 /** How many tiles share a row in the grid around a tile; null outside a grid. */
 const GridColumns = createContext<number | null>(null);
@@ -25,6 +26,7 @@ export function gridColumns(count: number, width: number, textScale: number): nu
  * a row centre their content and a single column becomes a list.
  */
 export function ChoiceGrid({ children }: { children: ReactNode }) {
+  const styles = useScaledStyles(baseStyles);
   const { width: windowWidth } = useWindowDimensions();
   const { scale, v, h } = useTextScale();
   // The width the grid really has (a sheet or a split-view window is narrower than the screen); the window width until measured.
@@ -43,7 +45,7 @@ export function ChoiceGrid({ children }: { children: ReactNode }) {
   </GridColumns.Provider>;
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   grid: { alignSelf: 'stretch' },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignSelf: 'stretch' },
   pad: { flex: 1, flexBasis: 0 },

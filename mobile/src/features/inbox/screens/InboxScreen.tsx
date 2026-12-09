@@ -15,6 +15,7 @@ import type { InboxRepository } from '../services/inboxRepository';
 import { findInboxEventById, acceptedRoomPath, roomDestinationPath } from '../services/notificationInboxResolver';
 import { ToastNotice } from '../../../shared/ui/feedback/Toast';
 import { InboxRow } from '../components/InboxRow';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 type Props = {
   repository: InboxRepository;
@@ -33,6 +34,7 @@ type AnswerKind = 'accept' | 'reject';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function InboxScreen({ repository, displayName, onNavigate, onHome, onAuthExpired, onPushSettings, isSessionCurrent, openEventId, notificationStatus, topNotice }: Props) {
+  const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme();
   const { large, huge, v, box } = useTextScale();
   const { setUnread, syncFriends, revision } = useInboxBadge();
@@ -437,7 +439,7 @@ function readRoomResultReference(item: InboxItem): { roomId: string; resultId: s
   return { roomId, resultId, ...(typeof item.metadata?.contractVersion === 'string' ? { contractVersion: item.metadata.contractVersion } : {}) };
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   emptyWrap: { flexGrow: 1, minHeight: 580, alignItems: 'center', justifyContent: 'center', gap: 16 },
   emptyIcon: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center' },
   emptyGlyph: { width: 28, height: 28 },

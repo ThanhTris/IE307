@@ -4,6 +4,7 @@ import { Text } from '../../../shared/ui/forms/ScaledText';
 import { useActionsBeside } from '../../../shared/lib/useActionsBeside';
 import type { ThemeColors } from '../../../shared/theme/tokens';
 import { useTextScale } from '../../../shared/lib/textScale';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 /**
  * One incoming friend request, laid out like an inbox invitation: buttons under the name unless the name keeps enough
@@ -16,6 +17,7 @@ export function FriendRequestRow({ avatar, name, caption, actions, colors }: {
   actions: ReactNode;
   colors: ThemeColors;
 }) {
+  const styles = useScaledStyles(baseStyles);
   const fit = useActionsBeside(TEXT_WIDTH, GAP);
   const { large, v, h } = useTextScale();
   const beside = !large && fit.beside;
@@ -37,7 +39,7 @@ export function FriendRequestRow({ avatar, name, caption, actions, colors }: {
 const TEXT_WIDTH = 220;
 const GAP = 10;
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingVertical: 10 },
   body: { flex: 1, minWidth: 0, gap: GAP },
   bodyBeside: { flexDirection: 'row', alignItems: 'center' },

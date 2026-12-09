@@ -9,6 +9,7 @@ import { radii, spacing, typography } from '../../theme/tokens';
 import { AppButton } from '../buttons/AppButton';
 import type { ComponentThemeProps } from '../types';
 import { useTextScale } from '../../lib/textScale';
+import { useScaledStyles } from '../../lib/scaledStyles';
 
 export function SheetDialog({
   visible,
@@ -43,6 +44,7 @@ export function SheetDialog({
   /** Tap outside the panel to close; on by default for sheets. */
   dismissOnBackdrop?: boolean;
 }) {
+  const styles = useScaledStyles(baseStyles);
   const { v, h } = useTextScale();
   return (
     <Modal testID="sheet-dialog" visible={visible} transparent animationType={nativeAnimation} onRequestClose={onClose}>
@@ -68,7 +70,7 @@ export function SheetDialog({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   root: { flex: 1 },
   modalBackdrop: { flex: 1, justifyContent: 'flex-end' },
   centered: { justifyContent: 'center', paddingHorizontal: spacing.xl },

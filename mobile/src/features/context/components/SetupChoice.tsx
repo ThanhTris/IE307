@@ -6,6 +6,7 @@ import { ChoiceIconView, type ChoiceIcon } from '../../../shared/ui/icons/Choice
 import { SetupCheckboxRow } from './SetupCheckboxRow';
 import { useTextScale } from '../../../shared/lib/textScale';
 import { useGridColumns } from './ChoiceGrid';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 /** Minimum height of a stacked tile; a one-word tile is as tall as a two-line one, and tiles in a row share a height. */
 export const STACKED_TILE_HEIGHT = 100;
@@ -21,6 +22,7 @@ export function SetupChoice({ label, selected, onPress, disabled, icon, stacked 
   /** Inside a ChoiceGrid row: share the row equally (flex 1); without it the tile flexes by `columns`. */
   fill?: boolean;
 }) {
+  const styles = useScaledStyles(baseStyles);
   const { iconSize } = useTextScale();
   const { colors } = useShellTheme(), { textStyle } = useAppFonts(), { scale, large, v, h } = useTextScale();
   const grid = useGridColumns();
@@ -70,12 +72,12 @@ export function breakLabel(label: string): string {
   if (slash < 0 && amp < 0) return glue(label);
   return slash > amp ? `${glue(label.slice(0, slash))}\n${glue(label.slice(slash + 3))}` : `${glue(label.slice(0, amp))}${NBSP}&\n${glue(label.slice(amp + 3))}`;
 }
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   choice: { flexGrow: 1, flexShrink: 1, flexBasis: '44%', borderWidth: 1, borderRadius: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   stacked: { flexDirection: 'column', justifyContent: 'center' },
   row: { justifyContent: 'flex-start' },
   rowLabel: { flex: 1, textAlign: 'left' },
-  iconSlot: { height: 30, alignItems: 'center', justifyContent: 'center' },
+  iconSlot: { minHeight: 30, alignItems: 'center', justifyContent: 'center' },
   labelSlot: { alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },
   label: { fontSize: 14, lineHeight: 21, flexShrink: 1, textAlign: 'center' },
   stackedLabel: { fontSize: 15, lineHeight: 20, textAlign: 'center' },

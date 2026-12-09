@@ -5,12 +5,14 @@ import { useAppFonts } from '../../../bootstrap/AppFontProvider';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { AppIcon, type AppIconName } from '../../../shared/ui/icons/AppIcon';
 import { useTextScale } from '../../../shared/lib/textScale';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 const choices: { label: string; icon: AppIconName }[] = [{ label: 'Ăn ngay', icon: 'lightning' }, { label: 'Hẹn giờ', icon: 'history' }];
 const SLIDE_MS = 220, OPEN_DELAY_MS = 260, SETTLE_MS = 700;
 
 /** "Hẹn giờ" first slides the highlight across, then opens the schedule sheet. */
 export function SetupTimeMode({ scheduled, scheduleOpen = false, disabled, onNow, onSchedule }: { scheduled: boolean; /** The schedule sheet is open: the highlight stays on "Hẹn giờ" until it closes without a choice. */ scheduleOpen?: boolean; disabled?: boolean; onNow: () => void; onSchedule?: () => void }) {
+  const styles = useScaledStyles(baseStyles);
   const { iconSize } = useTextScale();
   const { colors } = useShellTheme(), { textStyle } = useAppFonts(), { huge, v, h } = useTextScale();
   const [pending, setPending] = useState<number | null>(null), [width, setWidth] = useState(0);
@@ -39,7 +41,7 @@ export function SetupTimeMode({ scheduled, scheduleOpen = false, disabled, onNow
     })}
   </View>;
 }
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   segment: { flexDirection: 'row', borderWidth: 1, borderRadius: 12, overflow: 'hidden' },
   indicator: { position: 'absolute', top: 0, bottom: 0, left: 0, borderRadius: 10 },
   option: { flex: 1, minWidth: 0, borderRadius: 10, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6 },

@@ -6,6 +6,7 @@ import { AppButton } from '../buttons/AppButton';
 import { AppIcon } from '../icons/AppIcon';
 import type { ComponentThemeProps } from '../types';
 import { ToastNotice, toastPalette } from './Toast';
+import { useScaledStyles } from '../../lib/scaledStyles';
 
 /**
  * A state of the page.
@@ -27,6 +28,7 @@ export function StatusNotice({
   actionLabel?: string;
   onAction?: () => void;
 }) {
+  const styles = useScaledStyles(baseStyles);
   const { colors: themeColors } = useShellTheme();
   const activeColors = colors ?? themeColors;
   const button = actionLabel ? <AppButton label={actionLabel} variant="secondary" onPress={onAction} colors={activeColors} /> : null;
@@ -51,7 +53,7 @@ export function StatusNotice({
   </View>;
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   root: { alignItems: 'center', gap: 6, paddingVertical: 8 },
   emptyError: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xl, paddingHorizontal: spacing.md },
   badge: { width: 58, height: 58, borderRadius: 29, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },

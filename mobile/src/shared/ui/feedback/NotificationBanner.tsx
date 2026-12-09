@@ -7,6 +7,7 @@ import { useAppPreferences } from '../../lib/AppPreferences';
 import { radii, spacing, typography } from '../../theme/tokens';
 import { AppIcon, type AppIconName } from '../icons/AppIcon';
 import { CONTAINER_STYLE } from '../layout/ScreenContainer';
+import { useScaledStyles } from '../../lib/scaledStyles';
 
 /**
  * In-app notification banner (ADR-026): something that happened to the user because of someone else (a friend request,
@@ -80,6 +81,7 @@ function NotificationLayer({ hostId }: { hostId: number }) {
 }
 
 function NotificationCard({ item, waiting, onDone }: { item: NotificationItem; waiting: number; onDone: (id: number) => void }) {
+  const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme(), insets = useSafeAreaInsets();
   const [progress] = useState(() => new Animated.Value(0));
   const [drag] = useState(() => new Animated.Value(0));
@@ -116,13 +118,13 @@ function NotificationCard({ item, waiting, onDone }: { item: NotificationItem; w
   </Animated.View>;
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   host: { position: 'absolute', left: 0, right: 0, paddingHorizontal: spacing.lg, zIndex: 1100, elevation: 1100, alignItems: 'center' },
   card: { ...CONTAINER_STYLE, flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md, paddingHorizontal: spacing.lg, borderRadius: radii.lg, borderWidth: StyleSheet.hairlineWidth, shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 8 },
   icon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   texts: { flex: 1, minWidth: 0, gap: 2 },
   title: { ...typography.bodyBold },
   message: { ...typography.body },
-  count: { minWidth: 28, height: 22, borderRadius: 11, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center' },
+  count: { minWidth: 28, minHeight: 22, borderRadius: 11, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center' },
   countText: { fontSize: 12, lineHeight: 16, fontWeight: '700' },
 });

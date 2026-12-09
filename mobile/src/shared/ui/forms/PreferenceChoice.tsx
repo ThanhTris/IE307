@@ -3,6 +3,7 @@ import { Text } from './ScaledText';
 import { radii, spacing, typography } from '../../theme/tokens';
 import type { ComponentThemeProps } from '../types';
 import { useTextScale } from '../../lib/textScale';
+import { useScaledStyles } from '../../lib/scaledStyles';
 
 export type PreferenceChoiceOption = { id: string; label: string; unknown?: boolean };
 
@@ -20,6 +21,7 @@ export function PreferenceChoice({
   disabled?: boolean;
   layout?: 'wrap' | 'stack';
 }) {
+  const styles = useScaledStyles(baseStyles);
   const { box } = useTextScale();
   return (
     <View accessibilityRole="radiogroup" style={layout === 'stack' ? styles.stack : styles.preferenceChoice}>
@@ -65,7 +67,7 @@ export function PreferenceChoice({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   preferenceChoice: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   stack: { gap: spacing.md },
   stackedOption: { justifyContent: 'space-between', borderRadius: radii.md, minHeight: 56 },

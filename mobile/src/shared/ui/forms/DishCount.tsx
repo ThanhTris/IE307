@@ -5,6 +5,7 @@ import { radii, spacing, typography } from '../../theme/tokens';
 import { AppIcon } from '../icons/AppIcon';
 import { useTextScale } from '../../lib/textScale';
 import type { ComponentThemeProps } from '../types';
+import { useScaledStyles } from '../../lib/scaledStyles';
 
 export type DishCountProps = ComponentThemeProps & {
   value: number;
@@ -19,6 +20,7 @@ const THUMB = 28;
 
 /** Drag-to-set slider over [min, max]: moves freely while the finger is down; the value is sent on release. */
 function CountSlider({ value, min, max, disabled, onDrag, onCommit, colors }: { value: number; min: number; max: number; disabled: boolean; onDrag: (next: number) => void; onCommit: (next: number) => void; colors: DishCountProps['colors'] }) {
+  const styles = useScaledStyles(baseStyles);
   const [width, setWidth] = useState(0);
   const live = useRef({ width: 0, min, max, disabled, onDrag, onCommit, last: value });
   useEffect(() => { live.current = { ...live.current, width, min, max, disabled, onDrag, onCommit }; });
@@ -48,6 +50,7 @@ function CountSlider({ value, min, max, disabled, onDrag, onCommit, colors }: { 
 }
 
 export function DishCount({ value, onChange, min = 10, max = 20, disabled = false, colors, layout = 'card' }: DishCountProps) {
+  const styles = useScaledStyles(baseStyles);
   const [dragging, setDragging] = useState<number | null>(null);
   const count = Math.min(max, Math.max(min, dragging ?? value));
   const inline = layout === 'inline';
@@ -125,7 +128,7 @@ export function DishCount({ value, onChange, min = 10, max = 20, disabled = fals
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   dishCount: { borderWidth: 1, borderRadius: radii.lg, padding: spacing.lg, gap: spacing.sm, alignItems: 'center' },
   dishCountLabel: { ...typography.caption },
   dishCountControls: { flexDirection: 'row', alignItems: 'center', gap: spacing.xl },

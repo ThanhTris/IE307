@@ -34,6 +34,7 @@ import { RoundTwoNotice } from '../components/RoundTwoNotice';
 import { CONTAINER_STYLE, CONTAINER_GUTTER } from '../../../shared/ui/layout/ScreenContainer';
 import { useImagePrefetch } from '../../../shared/lib/useImagePrefetch';
 import { useWaitingRetryOffer } from '../hooks/useWaitingRetryOffer';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 export type VoteScreenProps = {
   pool?: PoolDish[];
@@ -74,6 +75,7 @@ export function VoteScreen({
   onBack,
   onExit,
 }: VoteScreenProps) {
+  const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme();
   const help = useHelp();
   const [confirmExit, setConfirmExit] = useState(false);
@@ -397,7 +399,7 @@ export function VoteScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   root: { flex: 1 },
   content: { padding: CONTAINER_GUTTER, gap: 16, ...CONTAINER_STYLE },
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, gap: 16 },

@@ -3,6 +3,7 @@ import { Text } from '../../../shared/ui/forms/ScaledText';
 import { AppButton, AppIcon, WaitingSummary, type Palette } from '../../../shared/ui';
 import { CountdownRing } from './CountdownRing';
 import { CONTAINER_GUTTER, CONTAINER_STYLE } from '../../../shared/ui/layout/ScreenContainer';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 /**
  * Shown after the ballot is sent: who has voted, the 60 s window, and the host's early finish. `finished` covers the
@@ -14,6 +15,7 @@ export function RoundWaitingView({ pending, waiting, needsRoundTwo, finished = f
   acknowledged: number; total: number; isHost: boolean; canFinish: boolean;
   onFinish?: () => void; onRoundTwo?: () => void; colors: Palette;
 }) {
+  const styles = useScaledStyles(baseStyles);
   const counting = waiting && !pending && !finished;
   return <View testID="round-waiting-screen" style={styles.root}>
     {counting
@@ -44,7 +46,7 @@ export function RoundWaitingView({ pending, waiting, needsRoundTwo, finished = f
   </View>;
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   root: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: CONTAINER_GUTTER, gap: 12, ...CONTAINER_STYLE },
   badge: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
   title: { fontFamily: 'InterBold', fontSize: 22, lineHeight: 30, textAlign: 'center' },

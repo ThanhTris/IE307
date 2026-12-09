@@ -10,6 +10,7 @@ import type { ComponentThemeProps } from '../types';
 import { AppIcon, type AppIconName } from '../icons/AppIcon';
 import { BrandLogo } from './BrandLogo';
 import { CONTAINER_GUTTER, CONTAINER_STYLE, ICON_BUTTON_INSET } from './ScreenContainer';
+import { useScaledStyles } from '../../lib/scaledStyles';
 
 export type AppHeaderProps = ComponentThemeProps & {
   variant?: 'home' | 'back' | 'room';
@@ -59,6 +60,7 @@ export function AppHeader({
   rightAction,
   colors,
 }: AppHeaderProps) {
+  const styles = useScaledStyles(baseStyles);
   const showBrand = variant === 'home';
   return (
     <View style={[styles.band, { backgroundColor: colors?.surface, borderBottomColor: colors?.line }, hideDivider && { borderBottomWidth: 0 }]}>
@@ -174,6 +176,7 @@ function HeaderAction({
   onPress?: () => void;
   colors?: ThemeColors;
 }) {
+  const styles = useScaledStyles(baseStyles);
   return (
     <Pressable
       accessibilityRole="button"
@@ -196,7 +199,7 @@ function HeaderAction({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   band: { width: '100%', borderBottomWidth: StyleSheet.hairlineWidth },
   // The logo starts on the gutter; icon buttons are pulled out by their inner space so their icons sit on the gutter too.
   headerHome: { paddingLeft: CONTAINER_GUTTER, paddingRight: CONTAINER_GUTTER - ICON_BUTTON_INSET },

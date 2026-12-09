@@ -7,6 +7,7 @@ import { useShellTheme } from '../../lib/useShellTheme';
 import { darkColors, radii, spacing, typography } from '../../theme/tokens';
 import { AppIcon } from '../icons/AppIcon';
 import { useTextScale } from '../../lib/textScale';
+import { useScaledStyles } from '../../lib/scaledStyles';
 
 /**
  * Feedback kinds (see docs/design/FEEDBACK_TOAST_NOTIFICATION.md):
@@ -134,6 +135,7 @@ export function ToastHost() {
 }
 
 function ToastLayer({ hostId }: { hostId: number }) {
+  const styles = useScaledStyles(baseStyles);
   const visible = useContext(ToastItemsContext), insets = useSafeAreaInsets();
   const { scale } = useTextScale();
   if (!visible || visible.top !== hostId) return null;
@@ -144,6 +146,7 @@ function ToastLayer({ hostId }: { hostId: number }) {
 }
 
 function ToastCard({ item, onDone }: { item: ToastItem; onDone: (id: number) => void }) {
+  const styles = useScaledStyles(baseStyles);
   const { dark } = useShellTheme();
   const [progress] = useState(() => new Animated.Value(0));
   const [drag] = useState(() => new Animated.Value(0));
@@ -206,6 +209,7 @@ function ToastCard({ item, onDone }: { item: ToastItem; onDone: (id: number) => 
  * Without a ToastProvider (isolated component tests) it falls back to rendering inline so test queries remain functional.
  */
 export function ToastNotice({ title, message, tone, duration, actionLabel, actionAccessibilityLabel, onAction, triggerKey }: ToastInput) {
+  const styles = useScaledStyles(baseStyles);
   const { box } = useTextScale();
   const { dark } = useShellTheme();
   const toast = useToast();
@@ -251,7 +255,7 @@ export function ToastNotice({ title, message, tone, duration, actionLabel, actio
   </View>;
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   host: { position: 'absolute', left: 0, right: 0, paddingHorizontal: spacing.lg, alignItems: 'center', gap: spacing.sm, zIndex: 1000, elevation: 1000 },
   card: { ...CONTAINER_STYLE, borderRadius: radii.xl, borderWidth: 1, shadowColor: '#000', shadowOpacity: 0.16, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 8 },
   inline: { paddingVertical: spacing.md, paddingHorizontal: spacing.md, elevation: 0, shadowOpacity: 0 },

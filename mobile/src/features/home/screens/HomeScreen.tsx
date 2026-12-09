@@ -20,6 +20,7 @@ import { GuestSessionExpiredScreen } from './GuestSessionExpiredScreen';
 import { CONTAINER_STYLE, CONTAINER_GUTTER } from '../../../shared/ui/layout/ScreenContainer';
 import { useTextScale } from '../../../shared/lib/textScale';
 import { QuickFriendsList } from '../components/QuickFriendsList';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 export type HomeLiveSession = {
   status: SessionStatus;
@@ -56,6 +57,7 @@ export type HomeScreenProps = {
 
 
 export function HomeScreen({ repository, liveSession, activeRoom, onReturnToRoom, roomRevision, onCreate, onJoin, onResume, onFriends, onQuickInvite, onHistory, onInbox, onProfile, onSignIn, onGuestSignIn, onTutorial }: HomeScreenProps) {
+  const homeStyles = useScaledStyles(baseHomeStyles);
   const { colors, dark } = useShellTheme();
   const { unread: unreadInbox } = useInboxBadge();
   const { textStyle } = useAppFonts();
@@ -254,7 +256,7 @@ export function HomeScreen({ repository, liveSession, activeRoom, onReturnToRoom
 }
 
 
-const homeStyles = StyleSheet.create({
+const baseHomeStyles = StyleSheet.create({
   root: { flex: 1 },
   content: { flexGrow: 1, padding: CONTAINER_GUTTER, paddingTop: spacing.xs, paddingBottom: spacing.xxl, gap: spacing.xxl, ...CONTAINER_STYLE },
   modeLabel: { alignSelf: 'flex-start', overflow: 'hidden', paddingHorizontal: spacing.md, paddingVertical: spacing.xs, borderRadius: radii.pill, fontSize: 12, lineHeight: 18 },

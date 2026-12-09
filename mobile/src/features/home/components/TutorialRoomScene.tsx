@@ -4,9 +4,11 @@ import { useAppFonts } from '../../../bootstrap/AppFontProvider';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { AppIcon } from '../../../shared/ui/icons/AppIcon';
 import { radii, spacing } from '../../../shared/theme/tokens';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 /** Picture of the two ways into a room; the heading and line above carry the meaning for TalkBack. */
 export function TutorialRoomScene() {
+  const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme(), { textStyle } = useAppFonts();
   return <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.root}>
     <View style={styles.tiles}>
@@ -26,7 +28,7 @@ export function TutorialRoomScene() {
     </View>
   </View>;
 }
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   root: { gap: spacing.lg },
   tiles: { flexDirection: 'row', gap: spacing.md },
   tile: { flex: 1, minHeight: 140, borderRadius: radii.xl, padding: spacing.md, alignItems: 'center', justifyContent: 'center', gap: spacing.md },

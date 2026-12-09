@@ -7,6 +7,7 @@ import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { AppIcon } from '../../../shared/ui/icons/AppIcon';
 import { PreferenceFlavorLevels } from './PreferenceFlavorLevels';
 import { useTextScale } from '../../../shared/lib/textScale';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 const options = [
   { id: 'unknown', label: 'Không ưu tiên', description: 'Không ưu tiên nhiệt độ' },
@@ -14,6 +15,7 @@ const options = [
   { id: 'cold', label: 'Lạnh', description: 'Lạnh' }, { id: 'ambient', label: 'Nhiệt độ phòng', description: 'Nhiệt độ phòng' },
 ] as const;
 export function PreferenceAdvancedPanel({ value = 'unknown', flavor, disabled, onChange, onFlavorChange }: { value?: UserPreferences['temperature']; flavor?: FlavorProfile; disabled?: boolean; onChange: (value: NonNullable<UserPreferences['temperature']>) => void; onFlavorChange?: (value: FlavorProfile) => void }) {
+  const styles = useScaledStyles(baseStyles);
   const { box } = useTextScale();
   const { colors } = useShellTheme(), { textStyle } = useAppFonts(), [open, setOpen] = useState(false);
   return <View style={[styles.card, { borderColor: colors.line, backgroundColor: colors.surface }]}>
@@ -32,4 +34,4 @@ export function PreferenceAdvancedPanel({ value = 'unknown', flavor, disabled, o
     </View> : null}
   </View>;
 }
-const styles = StyleSheet.create({ card: { borderWidth: 1, borderRadius: 16, paddingHorizontal: 12 }, header: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 }, copy: { flex: 1, minWidth: 0, gap: 4 }, title: { fontSize: 14, lineHeight: 21 }, summary: { fontSize: 12, lineHeight: 18 }, chevron: { width: 20, height: 20 }, details: { gap: 10, paddingBottom: 12 }, options: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, option: { minHeight: 48, borderRadius: 24, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 8, maxWidth: '100%' }, label: { fontSize: 13, lineHeight: 20, flexShrink: 1 }, radio: { width: 16, height: 16, borderRadius: 8, borderWidth: 1, justifyContent: 'center', alignItems: 'center' }, dot: { width: 8, height: 8, borderRadius: 4 } });
+const baseStyles = StyleSheet.create({ card: { borderWidth: 1, borderRadius: 16, paddingHorizontal: 12 }, header: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 }, copy: { flex: 1, minWidth: 0, gap: 4 }, title: { fontSize: 14, lineHeight: 21 }, summary: { fontSize: 12, lineHeight: 18 }, chevron: { width: 20, height: 20 }, details: { gap: 10, paddingBottom: 12 }, options: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, option: { minHeight: 48, borderRadius: 24, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 8, maxWidth: '100%' }, label: { fontSize: 13, lineHeight: 20, flexShrink: 1 }, radio: { width: 16, height: 16, borderRadius: 8, borderWidth: 1, justifyContent: 'center', alignItems: 'center' }, dot: { width: 8, height: 8, borderRadius: 4 } });

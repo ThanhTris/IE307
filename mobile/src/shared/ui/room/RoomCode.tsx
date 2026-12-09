@@ -3,8 +3,10 @@ import { Text } from '../forms/ScaledText';
 import { radii, spacing, typography } from '../../theme/tokens';
 import { AppButton } from '../buttons/AppButton';
 import type { ComponentThemeProps } from '../types';
+import { useScaledStyles } from '../../lib/scaledStyles';
 
 export function RoomCode({ code, onCopy, colors }: ComponentThemeProps & { code: string; onCopy?: () => void }) {
+  const styles = useScaledStyles(baseStyles);
   return (
     <View style={[styles.roomCodeCard, { backgroundColor: colors?.warm, borderColor: colors?.line }]}>
       <Text style={[styles.caption, { color: colors?.muted }]}>MÃ PHÒNG</Text>
@@ -16,7 +18,7 @@ export function RoomCode({ code, onCopy, colors }: ComponentThemeProps & { code:
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   roomCodeCard: {
     padding: spacing.xl,
     borderRadius: radii.xl,

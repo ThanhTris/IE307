@@ -24,6 +24,7 @@ import type { FailureExit } from '../../../shared/errors/failure';
 import { CONTAINER_STYLE, CONTAINER_GUTTER, ICON_BUTTON_INSET } from '../../../shared/ui/layout/ScreenContainer';
 import { keepLastWordsTogether, useTextScale } from '../../../shared/lib/textScale';
 import { formatFriendCode } from '../../../shared/lib/friendCode';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 type Colors = ReturnType<typeof useShellTheme>['colors'];
 
@@ -60,6 +61,7 @@ export function LobbyScreen({
   autoInvite,
   canInviteFriends = true,
 }: LobbyScreenProps) {
+  const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme();
   const { textStyle } = useAppFonts();
   const insets = useSafeAreaInsets();
@@ -160,7 +162,7 @@ export function LobbyScreen({
             const host = member.userId === room.hostUserId;
             const row = <View key={member.userId} style={[styles.memberRow, { minHeight: v(64), paddingHorizontal: h(16), paddingVertical: v(12), gap: h(12) }, { borderColor: colors.line, backgroundColor: colors.surface }]}>
               <View style={[styles.avatar, avatarFrame, { backgroundColor: host ? colors.warm : colors.soft, borderColor: colors.line }]}>
-                <Text maxFontSizeMultiplier={1.35} style={[styles.avatarText, { color: colors.text }, textStyle(600)]}>{(member.displayName.trim() || '?').slice(0, 1).toUpperCase()}</Text>
+                <Text style={[styles.avatarText, { color: colors.text }, textStyle(600)]}>{(member.displayName.trim() || '?').slice(0, 1).toUpperCase()}</Text>
               </View>
               <View style={styles.memberCopy}>
                 <Text style={[styles.memberName, { color: colors.text }, textStyle(600)]}>{you ? `${member.displayName} (Bạn)` : member.displayName}</Text>
@@ -229,6 +231,7 @@ function LoadFailure({ code, failureCount, onRetry, colors }: { code: ErrorCode;
 }
 
 function ReadyBadge({ ready, below, colors }: { ready: boolean; /** Under the name instead of beside it (large text). */ below?: boolean; colors: Colors }) {
+  const styles = useScaledStyles(baseStyles);
   const tint = ready ? colors.green : colors.warning;
   return <View accessibilityLabel={ready ? 'Sẵn sàng' : 'Đang chọn khẩu vị'} style={[styles.readyBadge, below && styles.readyBadgeBelow, { borderColor: tint, backgroundColor: ready ? colors.warm : 'transparent' }]}>
     <View style={[styles.readyDot, { backgroundColor: tint }]} />
@@ -237,12 +240,14 @@ function ReadyBadge({ ready, below, colors }: { ready: boolean; /** Under the na
 }
 
 function IconButton({ label, onPress, disabled, colors, children }: { label: string; onPress: () => void; disabled?: boolean; colors: Colors; children: ReactNode }) {
+  const styles = useScaledStyles(baseStyles);
   return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} hitSlop={8} style={({ pressed }) => [styles.iconButton, pressed && { backgroundColor: colors.soft }]}>
     {children}
   </Pressable>;
 }
 
 function CardAction({ label, icon, onPress, disabled, stacked, colors }: { label: string; icon: ReactNode; onPress: () => void; disabled?: boolean; stacked?: boolean; colors: Colors }) {
+  const styles = useScaledStyles(baseStyles);
   const { textStyle } = useAppFonts(), { v, h } = useTextScale();
   return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} style={({ pressed }) => [styles.cardAction, stacked && styles.cardActionStacked, { minHeight: v(48), paddingHorizontal: h(12), paddingVertical: v(stacked ? 10 : 0), gap: h(8) }, { borderColor: colors.line, backgroundColor: pressed ? colors.soft : colors.surface }]}>
     {icon}<Text style={[styles.cardActionText, { color: colors.text }, textStyle(600)]}>{label}</Text>
@@ -250,6 +255,7 @@ function CardAction({ label, icon, onPress, disabled, stacked, colors }: { label
 }
 
 function MealCard({ room, canEdit, disabled, onEdit, colors }: { room: RoomSnapshot; canEdit: boolean; disabled: boolean; onEdit: (field: MealField) => void; colors: Colors }) {
+  const styles = useScaledStyles(baseStyles);
   const { textStyle } = useAppFonts();
   const { large, huge, v, h, iconSize } = useTextScale();
   const summary = lobbyMealSummary(room);
@@ -272,7 +278,7 @@ function MealCard({ room, canEdit, disabled, onEdit, colors }: { room: RoomSnaps
           <AppIcon name={tile.icon} size={iconSize(22)} color={colors.muted} />
           <View style={styles.mealCopy}>
             <Text style={[styles.mealCaption, { color: colors.muted }, textStyle(500)]}>{tile.label}</Text>
-            <Text style={[styles.mealLabel, { color: colors.text }, textStyle(700)]}>{tile.value}</Text>
+            <Text style={[styles.mealLabel, { color: colors.text }, textStyle(700)]}>{keepLastWordsTogether(tile.value)}</Text>
           </View>
           {canEdit ? <AppIcon name="next" size={18} color={colors.muted} /> : null}
         </Pressable>)}
@@ -296,6 +302,7 @@ function MealCard({ room, canEdit, disabled, onEdit, colors }: { room: RoomSnaps
 }
 
 function PreferencesCard({ room, disabled, onEdit, colors }: { room: RoomSnapshot; disabled: boolean; onEdit: () => void; colors: Colors }) {
+  const styles = useScaledStyles(baseStyles);
   const { textStyle } = useAppFonts();
   const { large, v, h, iconSize } = useTextScale();
   const rows = lobbyPreferenceRows(room.ownPreferences);
@@ -328,6 +335,7 @@ function RoomInviteSheet({ visible, onClose, repository, snapshot, busy, colors,
   onInvite: (partnerId: string) => void;
   onFindFriends?: () => void;
 }) {
+  const styles = useScaledStyles(baseStyles);
   const { textStyle } = useAppFonts();
   const { large, v, h, box } = useTextScale();
   // null = not loaded for this opening yet; reset from event handlers so the effect only sets state asynchronously.
@@ -380,7 +388,7 @@ function RoomInviteSheet({ visible, onClose, repository, snapshot, busy, colors,
   </SheetDialog>;
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   root: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: CONTAINER_GUTTER - ICON_BUTTON_INSET, minHeight: 72, ...CONTAINER_STYLE },
   headerTitle: { flex: 1, textAlign: 'center', fontSize: 18, lineHeight: 24 },

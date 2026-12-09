@@ -15,11 +15,13 @@ import { categoriesForMeal } from '../../context/services/dishSetupCatalogue';
 import { preferenceAssets } from '../components/preferenceAssets';
 // import { PreferenceAdvancedPanel } from '../components/PreferenceAdvancedPanel';
 import { ToastNotice } from '../../../shared/ui/feedback/Toast';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 export function DishPreferencesScreen({ preferences, catalogue, mealSlot, onChange, onBack, onSave, busy, submitDisabled, notice, noticeTone = 'error', noticeTriggerKey, onReportError, editing, extra }: {
   preferences: UserPreferences; catalogue: SetupCatalogue; /** "snack" shows the snack dish groups. */ mealSlot?: string; onChange: (value: UserPreferences) => void;
   onBack: () => void; onSave: (skip: boolean) => void; busy?: boolean; submitDisabled?: boolean; notice?: string; /** Red (server problem) or amber (offline, stale, blocked form). */ noticeTone?: 'error' | 'warning'; noticeTriggerKey?: number; onReportError?: () => void; editing?: boolean; extra?: ReactNode;
 }) {
+  const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme(), { textStyle } = useAppFonts();
   return <DishSetupFrame title="Khẩu vị" onBack={onBack} busy={busy}
     action={<Pressable testID="preferences-skip-btn" accessibilityRole="button" accessibilityLabel="Bỏ qua" disabled={busy || submitDisabled} hitSlop={12} onPress={() => onSave(true)}><Text style={[styles.skip, { color: colors.primary, opacity: busy || submitDisabled ? 0.5 : 1 }, textStyle(700)]}>Bỏ qua</Text></Pressable>}
@@ -44,4 +46,4 @@ export function DishPreferencesScreen({ preferences, catalogue, mealSlot, onChan
     {extra}
   </DishSetupFrame>;
 }
-const styles = StyleSheet.create({ skip: { fontSize: 15, lineHeight: 21 } });
+const baseStyles = StyleSheet.create({ skip: { fontSize: 15, lineHeight: 21 } });

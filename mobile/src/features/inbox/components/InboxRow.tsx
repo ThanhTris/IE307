@@ -7,6 +7,7 @@ import type { ThemeColors } from '../../../shared/theme/tokens';
 import type { InboxItem } from '../../../data/api/contracts';
 import { inboxRowContent, inboxTime } from '../services/inboxRow';
 import { useTextScale } from '../../../shared/lib/textScale';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 /**
  * One notification: avatar with a type badge, one sentence, the time on its own line. Actions sit to the right only when
@@ -14,6 +15,7 @@ import { useTextScale } from '../../../shared/lib/textScale';
  * large text they take a full line of their own, each button half of it.
  */
 export function InboxRow({ item, colors, actions, problem }: { item: InboxItem; colors: ThemeColors; actions?: ReactNode; problem?: string }) {
+  const styles = useScaledStyles(baseStyles);
   const content = inboxRowContent(item);
   const avatarColor = item.read ? colors.soft : colors.surface;
   const fit = useActionsBeside(SENTENCE_WIDTH, GAP);
@@ -24,7 +26,7 @@ export function InboxRow({ item, colors, actions, problem }: { item: InboxItem; 
     <View style={styles.avatarWrap}>
       <View style={[styles.avatar, { backgroundColor: avatarColor, borderColor: colors.line }]}>
         {content.initial
-          ? <Text allowFontScaling={false} style={[styles.initial, { color: colors.text }]}>{content.initial}</Text>
+          ? <Text style={[styles.initial, { color: colors.text }]}>{content.initial}</Text>
           : <AppIcon name="meal" size={22} color={colors.text} />}
       </View>
       <View style={[styles.badge, { backgroundColor: content.muted ? colors.muted : colors.primary, borderColor: colors.bg }]}>
@@ -54,7 +56,7 @@ export function InboxRow({ item, colors, actions, problem }: { item: InboxItem; 
 const SENTENCE_WIDTH = 220;
 const GAP = 10;
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingHorizontal: 12, paddingVertical: 14, borderRadius: 16 },
   avatarWrap: { width: 46, height: 46 },
   avatar: { width: 44, height: 44, borderRadius: 22, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },

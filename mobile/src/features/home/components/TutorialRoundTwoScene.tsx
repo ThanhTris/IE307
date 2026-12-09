@@ -6,11 +6,13 @@ import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { AppIcon } from '../../../shared/ui/icons/AppIcon';
 import { radii, spacing } from '../../../shared/theme/tokens';
 import { useTextScale } from '../../../shared/lib/textScale';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 const dishes = ['Phở bò', 'Cơm tấm sườn', 'Bún bò Huế'];
 
 /** Practice list for round 2: one example dish can be ticked at a time. */
 export function TutorialRoundTwoScene() {
+  const styles = useScaledStyles(baseStyles);
   const { box } = useTextScale();
   const { colors } = useShellTheme(), { textStyle } = useAppFonts();
   const [removed, setRemoved] = useState<string>();
@@ -28,7 +30,7 @@ export function TutorialRoundTwoScene() {
     })}
   </View>;
 }
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   root: { gap: spacing.sm },
   row: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 14, borderWidth: 1.5, borderRadius: radii.xl, paddingHorizontal: spacing.lg, paddingVertical: 14 },
   box: { width: 26, height: 26, borderRadius: 8, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },

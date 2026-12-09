@@ -4,6 +4,9 @@ Trí thấy giao diện cỡ chữ lớn vẫn bí: chữ sát viền, các dòn
 Trí yêu cầu học theo các app hiện đại để sửa. Trang này ghi luật mới, từng màn đã đổi và kết quả kiểm. Chưa ai
 duyệt nghiệm thu; Trí review.
 
+Lần 3 cùng ngày (`../large-text-3/README.md`) thêm luật nút cao theo chữ, tiêu đề dừng ở khoảng 30dp, giãn mọi
+khoảng cách qua một hook chung và hộp thoại xếp nút dọc từ 130%; phần nào trái nhau thì theo lần 3.
+
 Luật ở đây thay một phần luật cũ trong `../large-text/README.md` (ở đó ghi "ô cao thành hàng ngắn"). Ảnh cũ giữ
 nguyên ở thư mục đó để so sánh.
 

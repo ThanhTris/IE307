@@ -5,6 +5,7 @@ import { AppIcon, SwipeToDeleteRow } from '../../../shared/ui';
 import { DishImage } from '../../../shared/ui/media';
 import type { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { useTextScale } from '../../../shared/lib/textScale';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 type Colors = ReturnType<typeof useShellTheme>['colors'];
 
@@ -16,6 +17,7 @@ export const HistoryCard = memo(function HistoryCard({ title, meta, decided, ima
   title: string; meta: string; decided: boolean; imageUri?: string | null; ranks?: string[]; footer: string; winnerLabel?: string; largeText?: boolean; disabled?: boolean;
   onOpen?: () => void; onDelete: () => void | Promise<boolean | void>; colors: Colors;
 }) {
+  const styles = useScaledStyles(baseStyles);
   const { box } = useTextScale();
   return <SwipeToDeleteRow accessibilityLabel={`Xóa ${title}`} disabled={disabled} onDelete={onDelete} colors={colors}>
     <Pressable accessibilityRole={onOpen ? 'button' : undefined} accessibilityLabel={`${title}. ${meta}`} accessibilityHint={onOpen ? 'Mở chi tiết. Vuốt sang trái để xóa.' : 'Vuốt sang trái để xóa.'}
@@ -42,7 +44,7 @@ export const HistoryCard = memo(function HistoryCard({ title, meta, decided, ima
   </SwipeToDeleteRow>;
 });
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   card: { borderWidth: 1, borderRadius: 16, padding: 16, gap: 10 },
   main: { minHeight: 68, flexDirection: 'row', alignItems: 'center', gap: 16 },
   icon: { width: 68, height: 68, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },

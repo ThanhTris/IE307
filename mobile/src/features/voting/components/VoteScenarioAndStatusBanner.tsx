@@ -3,6 +3,7 @@ import { Text } from '../../../shared/ui/forms/ScaledText';
 import type { PoolDish, SubmissionReceipt } from '../../../data/api';
 import { AppButton, StatusNotice, WaitingSummary, type Palette } from '../../../shared/ui';
 import type { VoteScreenScenario } from '../fixtures';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 export interface VoteScenarioAndStatusBannerProps {
   showScenarioPicker: boolean;
@@ -53,6 +54,7 @@ export function VoteScenarioAndStatusBanner({
   onRetryRoundTwo,
   colors,
 }: VoteScenarioAndStatusBannerProps) {
+  const styles = useScaledStyles(baseStyles);
   return (
     <>
 
@@ -237,7 +239,7 @@ export function VoteScenarioAndStatusBanner({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   scenarioCard: { padding: 12, borderRadius: 12, borderWidth: 1, gap: 8 },
   scenarioTitle: { fontSize: 13, fontWeight: '700' },
   scenarioRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

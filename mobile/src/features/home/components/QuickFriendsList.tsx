@@ -4,6 +4,7 @@ import { useActionsBeside } from '../../../shared/lib/useActionsBeside';
 import { useTextScale } from '../../../shared/lib/textScale';
 import { radii, spacing, type ThemeColors } from '../../../shared/theme/tokens';
 import type { useAppFonts } from '../../../bootstrap/AppFontProvider';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 export type QuickFriend = { id: string; label: string };
 type TextStyleFor = ReturnType<typeof useAppFonts>['textStyle'];
@@ -22,6 +23,7 @@ export function QuickFriendsList({ friends, total, onSelect, onAll, onAdd, textS
   textStyle: TextStyleFor;
   colors: ThemeColors;
 }) {
+  const styles = useScaledStyles(baseStyles);
   const { v, box } = useTextScale();
   return <View style={[styles.list, { gap: v(spacing.md) }]}>
     {friends.slice(0, SHOWN).map(friend => <Row key={friend.id} friend={friend} onSelect={onSelect} textStyle={textStyle} colors={colors} />)}
@@ -42,12 +44,13 @@ function Row({ friend, onSelect, textStyle, colors }: {
   textStyle: TextStyleFor;
   colors: ThemeColors;
 }) {
+  const styles = useScaledStyles(baseStyles);
   const { scale, v, box } = useTextScale();
   const size = Math.round(40 * Math.min(scale, 1.35));
   const { beside, onBodyLayout, onActionsLayout } = useActionsBeside(NAME_WIDTH, spacing.sm);
   return <View style={[styles.row, { paddingVertical: v(4) }]}>
     <View style={[styles.avatar, { width: size, height: size, borderRadius: size / 2, borderColor: colors.line }]}>
-      <Text allowFontScaling={false} style={[styles.initial, { color: colors.text }, textStyle(700)]}>{friend.label.slice(0, 1).toUpperCase()}</Text>
+      <Text style={[styles.initial, { color: colors.text }, textStyle(700)]}>{friend.label.slice(0, 1).toUpperCase()}</Text>
     </View>
     <View style={[styles.body, beside && styles.bodyBeside]} onLayout={onSelect ? onBodyLayout : undefined}>
       <Text style={[styles.name, beside && styles.nameBeside, { color: colors.text }, textStyle(600)]}>{friend.label}</Text>
@@ -61,7 +64,7 @@ function Row({ friend, onSelect, textStyle, colors }: {
   </View>;
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   list: { gap: spacing.md },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
   avatar: { borderWidth: 1, alignItems: 'center', justifyContent: 'center' },

@@ -9,6 +9,7 @@ import { useHomeRoom } from '../../home/hooks/useHomeRoom';
 import { activeRoomBackendCopy, useActiveRoom } from '../hooks/useActiveRoom';
 import { useTextScale } from '../../../shared/lib/textScale';
 import type { RoomEntryRepository } from '../services/roomEntry';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 /**
  * "Quay lại phòng": a highlighted card for this account's last room while it can still be entered (lobby or round 1).
@@ -17,6 +18,7 @@ import type { RoomEntryRepository } from '../services/roomEntry';
 export function ReturnToRoomCard({ repository, userId, enabled = true, revision = 0, onReturn }: {
   repository: RoomEntryRepository; userId?: string; enabled?: boolean; revision?: number; onReturn: (room: RoomSnapshot) => void;
 }) {
+  const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme(), { large, v, h } = useTextScale();
   const lookup = useActiveRoom(repository, userId, enabled, revision);
   const room = useHomeRoom(repository, lookup.data, userId, enabled, revision);
@@ -53,7 +55,7 @@ export function ReturnToRoomCard({ repository, userId, enabled = true, revision 
   </Pressable>;
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   card: { borderWidth: 1, borderRadius: 18, paddingHorizontal: 16, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
   live: { borderWidth: 1.5 },
   badge: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },

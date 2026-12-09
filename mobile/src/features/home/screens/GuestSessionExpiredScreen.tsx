@@ -6,8 +6,10 @@ import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { AppButton, AppIcon } from '../../../shared/ui';
 import { HomeFlowFrame } from '../components/HomeFlowFrame';
 import { ToastNotice } from '../../../shared/ui/feedback/Toast';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 export function GuestSessionExpiredScreen({ onReset, onHome }: { onReset: () => Promise<boolean>; onHome: () => void }) {
+  const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme();
   const { textStyle } = useAppFonts();
   const [busy, setBusy] = useState(false);
@@ -37,7 +39,7 @@ export function GuestSessionExpiredScreen({ onReset, onHome }: { onReset: () => 
   </HomeFlowFrame>;
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   message: { alignItems: 'center', paddingTop: 77 },
   symbol: { width: 92, height: 92, borderRadius: 46, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   exclamation: { fontSize: 55, lineHeight: 67 },

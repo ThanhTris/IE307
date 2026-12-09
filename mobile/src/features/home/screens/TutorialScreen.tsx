@@ -12,6 +12,7 @@ import { TutorialLobbyScene } from '../components/TutorialLobbyScene';
 import { TutorialSampleCard } from '../components/TutorialSampleCard';
 import { TutorialRoundTwoScene } from '../components/TutorialRoundTwoScene';
 import { TutorialResultScene } from '../components/TutorialResultScene';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 const steps = [
   { title: 'Tạo hoặc vào phòng', line: 'Một người tạo phòng, cả nhóm vào bằng mã hoặc QR.' },
@@ -23,6 +24,7 @@ const steps = [
 
 /** Every action is local practice: no repository, session or live room dependency. */
 export function TutorialScreen({ onExit, onComplete }: { onExit: () => void; onComplete?: () => void }) {
+  const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme(), { textStyle } = useAppFonts();
   const [step, setStep] = useState(0);
   const finished = useRef(false);
@@ -74,7 +76,7 @@ export function TutorialScreen({ onExit, onComplete }: { onExit: () => void; onC
   </SafeAreaView>;
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   root: { flex: 1 },
   top: { ...FOCUSED_STYLE, paddingHorizontal: spacing.lg, paddingTop: spacing.xs, gap: spacing.xs },
   bar: { flexDirection: 'row', alignItems: 'center' },

@@ -10,6 +10,7 @@ import { ChoiceIconView, type ChoiceIcon } from '../../../shared/ui/icons/Choice
 import { SetupCheckboxRow } from '../../context/components/SetupCheckboxRow';
 import { permissionCopy, type PermissionKind, type PermissionService, type RawPermission } from '../services/appPermissions';
 import { FOCUSED_STYLE } from '../../../shared/ui/layout/ScreenContainer';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 const KINDS: PermissionKind[] = ['notifications', 'camera'];
 const ICONS: Record<PermissionKind, ChoiceIcon> = {
@@ -28,6 +29,7 @@ export interface HistoryConsentWriter {
  * Skipping is fine: each feature asks again when it is used.
  */
 export function PermissionsWelcomeScreen({ service, history, onDone }: { service: PermissionService; history?: HistoryConsentWriter; onDone: () => void }) {
+  const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme(), { textStyle } = useAppFonts();
   const toast = useToast();
   const [states, setStates] = useState<Partial<Record<PermissionKind, RawPermission>>>({});
@@ -88,7 +90,7 @@ export function PermissionsWelcomeScreen({ service, history, onDone }: { service
   </SafeAreaView>;
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   root: { flex: 1 },
   content: { flexGrow: 1, padding: 24, gap: 16, ...FOCUSED_STYLE, justifyContent: 'center' },
   title: { fontSize: 24, lineHeight: 32, textAlign: 'center' },

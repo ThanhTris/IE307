@@ -4,12 +4,14 @@ import { StyleSheet, View } from 'react-native';
 import { LoadingState } from '../../../shared/ui';
 import { isSuspiciousSearchParams } from '../services/joinLinks';
 import { normalizeRoomCode } from '../services/roomEntry';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 /**
  * Invite links (`/join?code=…` and `/join/CODE`) land here, get validated, then hand off to `/room/join`.
  * Suspicious payloads are dropped and the join screen shows a manual-entry warning instead.
  */
 export function JoinLinkRedirect({ testID }: { testID: string }) {
+  const styles = useScaledStyles(baseStyles);
   const router = useRouter();
   const rawParams = useLocalSearchParams<Record<string, string | string[] | undefined>>();
 
@@ -30,6 +32,6 @@ export function JoinLinkRedirect({ testID }: { testID: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, justifyContent: 'center', padding: 20 },
 });

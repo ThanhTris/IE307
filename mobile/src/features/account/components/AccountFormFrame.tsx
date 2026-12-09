@@ -11,6 +11,7 @@ import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { spacing, typography } from '../../../shared/theme/tokens';
 import type { ApiError } from '../../../data/api/contracts';
 import { accountToast } from '../services/accountMessages';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 /** From this width (tablets, unfolded phones) the sign-in form is drawn as a centred card. */
 const CARD_MIN_WIDTH = 600;
@@ -28,6 +29,7 @@ export function AccountFormFrame({ title, layout = 'page', busy, onBack, error, 
   error?: ApiError;
   children: ReactNode;
 }) {
+  const styles = useScaledStyles(baseStyles);
   const { colors, dark } = useShellTheme();
   const { width } = useWindowDimensions();
   const auth = layout === 'auth';
@@ -58,7 +60,7 @@ export function AccountFormFrame({ title, layout = 'page', busy, onBack, error, 
   </SafeAreaView>;
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   root: { flex: 1 },
   scroll: { flexGrow: 1 },
   authScroll: { justifyContent: 'center', paddingVertical: spacing.md },

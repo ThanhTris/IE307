@@ -10,10 +10,12 @@ import { parseSchedule, scheduleParts } from '../services/dishSetup';
 import { ScheduleCalendar } from './ScheduleCalendar';
 import { ScheduleWheel } from './ScheduleWheel';
 import { useTextScale } from '../../../shared/lib/textScale';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 export function ScheduleSheet({ initial, now, onConfirm, onClose, initialCalendar = false }: {
   initial: string; now: () => number; onConfirm: (iso: string) => void; onClose: () => void; initialCalendar?: boolean;
 }) {
+  const styles = useScaledStyles(baseStyles);
   const { colors, dark } = useShellTheme(), { textStyle } = useAppFonts(), { height } = useWindowDimensions(), { scale, large } = useTextScale(), insets = useSafeAreaInsets();
   const initialParts = scheduleParts(initial);
   const [date, setDate] = useState(initialParts.date), [hour, setHour] = useState(Number(initialParts.hour)), [minute, setMinute] = useState(Number(initialParts.minute));
@@ -43,4 +45,4 @@ export function ScheduleSheet({ initial, now, onConfirm, onClose, initialCalenda
     </ScrollView>}
   </SheetDialog>;
 }
-const styles = StyleSheet.create({ content: { gap: 12 }, label: { fontSize: 14, lineHeight: 21 }, row: { flexDirection: 'row', gap: 16 } });
+const baseStyles = StyleSheet.create({ content: { gap: 12 }, label: { fontSize: 14, lineHeight: 21 }, row: { flexDirection: 'row', gap: 16 } });

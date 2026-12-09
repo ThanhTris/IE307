@@ -34,6 +34,7 @@ import { RoundTwoView } from '../components/RoundTwoView';
 import { RoundWaitingView } from '../components/RoundWaitingView';
 import { CONTAINER_STYLE, CONTAINER_GUTTER } from '../../../shared/ui/layout/ScreenContainer';
 import { useWaitingRetryOffer } from '../hooks/useWaitingRetryOffer';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 export type FinalRoundScreenProps = {
   candidates?: PoolDish[];
@@ -76,6 +77,7 @@ export function FinalRoundScreen({
   onBack,
   onExit,
 }: FinalRoundScreenProps) {
+  const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme();
   const help = useHelp();
   const [confirmExit, setConfirmExit] = useState(false);
@@ -431,7 +433,7 @@ export function FinalRoundScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   root: { flex: 1 },
   sentButton: { marginHorizontal: 24, marginBottom: 24 },
   helpFooter: { paddingBottom: 16, alignItems: 'center' },

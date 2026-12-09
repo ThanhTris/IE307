@@ -12,6 +12,7 @@ import { Text } from '../forms/ScaledText';
 import { radii, spacing, typography } from '../../theme/tokens';
 import { AppIcon } from '../icons/AppIcon';
 import type { ComponentThemeProps } from '../types';
+import { useScaledStyles } from '../../lib/scaledStyles';
 
 export type AvatarItem = {
   id: string;
@@ -36,6 +37,7 @@ export function AvatarRow({
   showStatus?: boolean;
   labelTextStyle?: TextStyle;
 }) {
+  const styles = useScaledStyles(baseStyles);
   return (
     <ScrollView
       horizontal
@@ -82,7 +84,7 @@ export function AvatarRow({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   avatarRow: { gap: spacing.md, paddingVertical: spacing.xs },
   avatarItem: { width: 64, alignItems: 'center', gap: spacing.xs },
   avatar: { width: 48, height: 48, borderRadius: 24, borderWidth: 1, justifyContent: 'center', alignItems: 'center' },

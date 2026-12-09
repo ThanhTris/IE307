@@ -6,10 +6,12 @@ import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { AppHeader } from '../../../shared/ui';
 import { CONTAINER_STYLE, CONTAINER_GUTTER } from '../../../shared/ui/layout/ScreenContainer';
 import { useTextScale } from '../../../shared/lib/textScale';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 export function DishSetupFrame({ title, onBack, busy, children, footer, action }: {
   title: string; onBack: () => void; busy?: boolean; children: ReactNode; footer: ReactNode; action?: ReactNode;
 }) {
+  const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme(), { textStyle } = useAppFonts(), { large, v } = useTextScale();
   useEffect(() => { const listener = BackHandler.addEventListener('hardwareBackPress', () => { if (!busy) onBack(); return true; }); return () => listener.remove(); }, [busy, onBack]);
   return <SafeAreaView style={[styles.root, { backgroundColor: colors.background }]}>
@@ -23,4 +25,4 @@ export function DishSetupFrame({ title, onBack, busy, children, footer, action }
     </KeyboardAvoidingView>
   </SafeAreaView>;
 }
-const styles = StyleSheet.create({ root: { flex: 1 }, header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }, actionLayer: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }, actionInner: { ...CONTAINER_STYLE, flex: 1 }, action: { position: 'absolute', right: 20, top: 0, bottom: 0, justifyContent: 'center' }, title: { flex: 1 }, actionRow: { ...CONTAINER_STYLE, minHeight: 48, paddingHorizontal: CONTAINER_GUTTER, alignItems: 'flex-end', justifyContent: 'center' }, content: { flexGrow: 1, padding: CONTAINER_GUTTER, paddingTop: 8, gap: 16, ...CONTAINER_STYLE }, footer: { marginTop: 'auto', paddingTop: 24, gap: 12 } });
+const baseStyles = StyleSheet.create({ root: { flex: 1 }, header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }, actionLayer: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }, actionInner: { ...CONTAINER_STYLE, flex: 1 }, action: { position: 'absolute', right: 20, top: 0, bottom: 0, justifyContent: 'center' }, title: { flex: 1 }, actionRow: { ...CONTAINER_STYLE, minHeight: 48, paddingHorizontal: CONTAINER_GUTTER, alignItems: 'flex-end', justifyContent: 'center' }, content: { flexGrow: 1, padding: CONTAINER_GUTTER, paddingTop: 8, gap: 16, ...CONTAINER_STYLE }, footer: { marginTop: 'auto', paddingTop: 24, gap: 12 } });

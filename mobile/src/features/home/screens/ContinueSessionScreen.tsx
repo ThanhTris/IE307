@@ -11,6 +11,7 @@ import type { RoomEntryReceipt, RoomEntryRepository } from '../../rooms/services
 import { activeRoomBackendCopy } from '../../rooms/hooks/useActiveRoom';
 import { HomeFlowFrame } from '../components/HomeFlowFrame';
 import { useHomeRoom } from '../hooks/useHomeRoom';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 const roomStage = (room: RoomSnapshot) => room.state === 'LOBBY' ? 'Đang ở phòng chờ' : room.state === 'ROUND_2' ? 'Vòng 2 · Đang chọn món' : 'Vòng 1 · Đang chọn món';
 
@@ -19,6 +20,7 @@ export function ContinueSessionScreen({ repository, receipt, lookup, userId, ena
   enabled?: boolean; isInitializing?: boolean; onContinue: (room: RoomSnapshot) => void; onHome: () => void;
   lookup?: { loading: boolean; error?: ErrorCode; retry(): void };
 }) {
+  const styles = useScaledStyles(baseStyles);
   const { colors, dark } = useShellTheme();
   const { textStyle } = useAppFonts();
   const room = useHomeRoom(repository, receipt, userId, enabled);
@@ -56,7 +58,7 @@ export function ContinueSessionScreen({ repository, receipt, lookup, userId, ena
   </HomeFlowFrame>;
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   title: { fontSize: 27, lineHeight: 33, marginBottom: 34 },
   card: { minHeight: 216, borderWidth: 1, borderRadius: 20, padding: 20 },
   roomTitle: { fontSize: 21, lineHeight: 27 },

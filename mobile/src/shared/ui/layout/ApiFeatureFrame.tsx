@@ -7,6 +7,7 @@ import type { AppIconName } from '../icons/AppIcon';
 import { useShellTheme } from '../../lib/useShellTheme';
 import { CONTAINER_STYLE, CONTAINER_GUTTER } from './ScreenContainer';
 import { useTextScale } from '../../lib/textScale';
+import { useScaledStyles } from '../../lib/scaledStyles';
 
 export type ApiFeature = 'friends' | 'inbox' | 'history' | 'profile';
 
@@ -24,6 +25,7 @@ export function ApiFeatureFrame({ active, title, onNavigate, onHome, onBack, hea
   scrollable?: boolean;
   children: ReactNode;
 }) {
+  const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme();
   const insets = useSafeAreaInsets();
   const largeText = useTextScale().large;
@@ -54,7 +56,7 @@ export function ApiFeatureFrame({ active, title, onNavigate, onHome, onBack, hea
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   root: { flex: 1 },
   content: { flexGrow: 1, paddingHorizontal: CONTAINER_GUTTER, paddingTop: 24, paddingBottom: 32, gap: 16, ...CONTAINER_STYLE },
   nonScrollable: { flex: 1, width: '100%', ...CONTAINER_STYLE },

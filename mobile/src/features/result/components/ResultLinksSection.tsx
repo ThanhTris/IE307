@@ -7,9 +7,11 @@ import { ToastNotice } from '../../../shared/ui/feedback/Toast';
 import { useResultAction } from '../hooks/useResultAction';
 import type { ResultExternalAction, ResultPresentationActions, ScoredResult } from '../services/resultPresentation';
 import { useTextScale } from '../../../shared/lib/textScale';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 /** Links out for the winning dish. No places API, map key or device location (ADR-033). */
 export function ResultLinksSection({ result, actions }: { result: ScoredResult; actions: ResultPresentationActions }) {
+  const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme(), { textStyle } = useAppFonts(), action = useResultAction(result.resultId);
   // Two short labels stay side by side, centred, until the text is very large.
   const { huge: stackSocial, v, iconSize } = useTextScale();
@@ -27,13 +29,14 @@ export function ResultLinksSection({ result, actions }: { result: ScoredResult; 
     {action.message ? <ToastNotice title={action.message} tone="error" /> : null}
   </View>;
 }
-const styles = StyleSheet.create({ group: { gap: 12 }, heading: { fontSize: 18, lineHeight: 26 }, subheading: { fontSize: 15, lineHeight: 22, marginTop: 4 }, social: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 }, socialStacked: { flexDirection: 'column' }, button: { flexGrow: 1, flexBasis: 130 }, buttonStacked: { flexBasis: undefined, width: '100%' } });
+const baseStyles = StyleSheet.create({ group: { gap: 12 }, heading: { fontSize: 18, lineHeight: 26 }, subheading: { fontSize: 15, lineHeight: 22, marginTop: 4 }, social: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 }, socialStacked: { flexDirection: 'column' }, button: { flexGrow: 1, flexBasis: 130 }, buttonStacked: { flexBasis: undefined, width: '100%' } });
 
 function LinkButton({ label, icon, primary, disabled, onPress, colors, style }: { label: string; icon: React.ReactNode; primary?: boolean; disabled?: boolean; onPress: () => void; colors: ReturnType<typeof useShellTheme>['colors']; style?: object }) {
+  const linkStyles = useScaledStyles(baseLinkStyles);
   const { textStyle } = useAppFonts(), { v, h } = useTextScale();
   return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
     style={({ pressed }) => [linkStyles.button, { minHeight: v(48), paddingHorizontal: h(16), paddingVertical: v(10) }, { backgroundColor: primary ? colors.primary : colors.surface, borderColor: primary ? colors.primary : colors.line, opacity: disabled ? 0.5 : pressed ? 0.85 : 1 }, style]}>
     {icon}<Text numberOfLines={1} style={[linkStyles.label, { color: primary ? colors.onPrimary : colors.text }, textStyle(600)]}>{label}</Text>
   </Pressable>;
 }
-const linkStyles = StyleSheet.create({ button: { minHeight: 48, borderRadius: 12, borderWidth: 1, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }, label: { fontSize: 15, lineHeight: 22 } });
+const baseLinkStyles = StyleSheet.create({ button: { minHeight: 48, borderRadius: 12, borderWidth: 1, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }, label: { fontSize: 15, lineHeight: 22 } });

@@ -3,6 +3,7 @@ import { Text } from '../forms/ScaledText';
 import { radii, spacing, typography } from '../../theme/tokens';
 import type { ComponentThemeProps } from '../types';
 import { ResultPodiumGraphic } from './ResultPodiumGraphic';
+import { useScaledStyles } from '../../lib/scaledStyles';
 
 export type PodiumDish = {
   id: string;
@@ -16,6 +17,7 @@ export type PodiumDish = {
 };
 
 export function ResultPodium({ dishes, colors, presentation = 'cards' }: ComponentThemeProps & { dishes: PodiumDish[]; presentation?: 'cards' | 'podium' }) {
+  const styles = useScaledStyles(baseStyles);
   const podium = dishes.filter(dish => dish.rank >= 1 && dish.rank <= 3);
   if (presentation === 'podium') return <ResultPodiumGraphic dishes={podium} colors={colors} />;
   return (
@@ -50,7 +52,7 @@ export function ResultPodium({ dishes, colors, presentation = 'cards' }: Compone
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   podium: {
     flexDirection: 'row',
     alignItems: 'flex-end',

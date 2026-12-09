@@ -12,6 +12,7 @@ export * from './buttons/Chip';
 export * from './forms/FormField';
 export * from './forms/DishCount';
 export * from './forms/PreferenceChoice';
+export * from './forms/ScaledSwitch';
 export * from './cards/DishCard';
 export * from './room/AvatarRow';
 export * from './room/AvatarRowSkeleton';

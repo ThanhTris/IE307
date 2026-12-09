@@ -4,10 +4,12 @@ import { Text } from '../../../shared/ui/forms/ScaledText';
 import { AppIcon, type AppIconName } from '../../../shared/ui';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { radii, spacing, typography } from '../../../shared/theme/tokens';
-import { useTextScale } from '../../../shared/lib/textScale';
+import { keepLastWordsTogether, useTextScale } from '../../../shared/lib/textScale';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 /** A titled card of settings rows with a thin line between them. */
 export function SettingsGroup({ title, children }: { title?: string; children: ReactNode }) {
+  const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme(), { v } = useTextScale();
   const rows = Children.toArray(children);
   if (!rows.length) return null;
@@ -36,9 +38,10 @@ type RowProps = {
 };
 
 export function SettingsRow({ icon, label, value, note, onPress, disabled, danger, control, role = 'button', hint, testID }: RowProps) {
+  const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme();
   const { width } = useWindowDimensions();
-  const { large, v, h, iconSize } = useTextScale();
+  const { large, huge, v, h, iconSize } = useTextScale();
   const room = { minHeight: v(56), paddingVertical: v(14), paddingHorizontal: h(spacing.lg), gap: h(spacing.md) };
   const stackValue = width <= 360 || large;
   const color = danger ? colors.danger : colors.text;
@@ -46,12 +49,23 @@ export function SettingsRow({ icon, label, value, note, onPress, disabled, dange
   const content = <>
     <AppIcon name={icon} size={iconSize(20)} color={danger ? colors.danger : colors.muted} />
     <View style={[styles.label, { gap: v(2) }]}>
-      <Text style={[typography.body, { color }]}>{label}</Text>
+      <Text style={[typography.body, { color }]}>{keepLastWordsTogether(label)}</Text>
       {below ? <Text style={[typography.caption, { color: colors.muted }]}>{below}</Text> : null}
     </View>
     {value && !stackValue ? <Text style={[typography.caption, { color: colors.muted }]}>{value}</Text> : null}
     {control ?? (danger ? null : <AppIcon name={role === 'link' ? 'external' : 'next'} size={18} color={colors.muted} />)}
   </>;
+  // Very large text: the switch goes under the words (as iOS does at its accessibility sizes) instead of squeezing them.
+  if (control && huge) return <View testID={testID} style={[room, { gap: v(10) }]}>
+    <View style={[styles.row, { minHeight: 0, paddingHorizontal: 0, paddingVertical: 0, gap: h(spacing.md) }]}>
+      <AppIcon name={icon} size={iconSize(20)} color={danger ? colors.danger : colors.muted} />
+      <View style={[styles.label, { gap: v(2) }]}>
+        <Text style={[typography.body, { color }]}>{keepLastWordsTogether(label)}</Text>
+        {below ? <Text style={[typography.caption, { color: colors.muted }]}>{below}</Text> : null}
+      </View>
+    </View>
+    <View style={{ paddingLeft: iconSize(20) + h(spacing.md), alignItems: 'flex-start' }}>{control}</View>
+  </View>;
   if (control) return <View testID={testID} style={[styles.row, room]}>{content}</View>;
   return <Pressable testID={testID} accessibilityRole={role} accessibilityLabel={label} accessibilityHint={hint ?? value}
     accessibilityState={{ disabled: Boolean(disabled) }} disabled={disabled} onPress={onPress}
@@ -60,7 +74,7 @@ export function SettingsRow({ icon, label, value, note, onPress, disabled, dange
   </Pressable>;
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   section: { gap: spacing.sm },
   card: { borderRadius: radii.lg, borderWidth: 1 },
   divided: { borderTopWidth: StyleSheet.hairlineWidth },

@@ -13,6 +13,7 @@ import type { PersonalHistorySettings } from '../services/profileHistorySettings
 import { ProfileSettings } from '../components/ProfileSettings';
 import { ProfileLegalLinks } from '../components/ProfileLegalLinks';
 import { SettingsGroup, SettingsRow } from '../components/SettingsGroup';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 type Props = {
   user: SessionUser;
@@ -25,6 +26,7 @@ type Props = {
 };
 
 export function ProfileScreen({ user, account, historySettings, canDeleteAccount, onNavigate, onHome, onLogout }: Props) {
+  const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme();
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [profile, setProfile] = useState<ReadResult<AccountProfile>>();
@@ -97,7 +99,7 @@ export function ProfileScreen({ user, account, historySettings, canDeleteAccount
   </ApiFeatureFrame>;
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   card: { borderRadius: radii.xl, padding: spacing.lg, gap: spacing.md },
   who: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   avatar: { width: 56, height: 56, borderRadius: 28, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },

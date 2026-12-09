@@ -10,6 +10,7 @@ import { radii, spacing, typography } from '../../theme/tokens';
 import { AppIcon, type AppIconName } from '../icons/AppIcon';
 import type { ComponentThemeProps } from '../types';
 import { useTextScale } from '../../lib/textScale';
+import { useScaledStyles } from '../../lib/scaledStyles';
 
 export type AppButtonProps = ComponentThemeProps & {
   label: string;
@@ -29,7 +30,7 @@ export type AppButtonProps = ComponentThemeProps & {
   textStyle?: TextStyle;
   /** Cap on how far the label follows the system text size, for labels that must stay on one line. */
   labelMaxScale?: number;
-  /** Keep the label on one line (shrinks slightly) so the button height never changes with the text. */
+  /** Keep the label on one line (shrinks slightly) at the normal sizes; with large text it wraps instead of shrinking. */
   singleLine?: boolean;
   testID?: string;
 };
@@ -53,9 +54,10 @@ export function AppButton({
   align = 'center',
   testID,
 }: AppButtonProps) {
+  const styles = useScaledStyles(baseStyles);
   const asText = variant === 'text' || variant === 'dangerText';
   // Bigger words get a bigger button: height, room above and below the label, and the icon all grow with the text.
-  const { box, iconSize: iconFor } = useTextScale();
+  const { box, iconSize: iconFor, large } = useTextScale();
   const background =
     variant === 'primary'
       ? colors?.primary
@@ -98,7 +100,7 @@ export function AppButton({
       <Text
         textBreakStrategy="balanced"
         maxFontSizeMultiplier={labelMaxScale}
-        {...(singleLine ? { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.8 } : null)}
+        {...(singleLine && !large ? { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.8 } : null)}
         style={[
           styles.buttonText,
           asText && styles.textLabel,
@@ -115,7 +117,7 @@ export function AppButton({
 
 const TEXT_ALIGN = { start: 'flex-start', center: 'center', end: 'flex-end' } as const;
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   // Still a 48dp target, only without the box.
   textButton: { minHeight: 48, borderWidth: 0, borderRadius: radii.sm },
   textLabel: { paddingHorizontal: spacing.sm },

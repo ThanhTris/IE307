@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { KeyboardAvoidingView, Linking, Modal, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { KeyboardAvoidingView, Linking, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';
 import { Text } from '../../../shared/ui/forms/ScaledText';
@@ -18,6 +18,8 @@ import {
   SUPPORT_EMAIL, buildErrorReport, reportSummary, sendErrorReport, supportMailUrl,
   type ErrorReport, type ReportContext, type SendResult,
 } from '../../../shared/errors/errorReport';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
+import { ScaledSwitch } from '../../../shared/ui/forms/ScaledSwitch';
 
 /** `bug`: something broke. `user`: someone is being abusive (Google Play requires a way to report people). */
 type Kind = 'bug' | 'user';
@@ -44,6 +46,7 @@ export function ReportErrorSheet({ context, recentFailure, onClose, send = sendE
 }
 
 function HelpCenter({ context, recentFailure, onClose, send }: Props & { context: ReportContext; send: typeof sendErrorReport }) {
+  const styles = useScaledStyles(baseStyles);
   const { box } = useTextScale();
   const { colors } = useShellTheme();
   const insets = useSafeAreaInsets();
@@ -149,7 +152,7 @@ function HelpCenter({ context, recentFailure, onClose, send }: Props & { context
               <Text style={[typography.body, { color: colors.text }]}>Gửi kèm thông tin lỗi gần nhất</Text>
               <Text style={[typography.caption, { color: colors.muted }]}>{failureTitle ? `${failureTitle} · ` : ''}{failure.errorCode}</Text>
             </View>
-            <Switch accessibilityLabel="Gửi kèm thông tin lỗi gần nhất" value={attach} disabled={busy}
+            <ScaledSwitch accessibilityLabel="Gửi kèm thông tin lỗi gần nhất" value={attach} disabled={busy}
               onValueChange={next => change(() => setAttach(next))} trackColor={{ false: colors.line, true: colors.primary }} thumbColor={colors.onPrimary} />
           </View> : null}
           <AppButton label="Gửi" loading={busy} disabled={missingNote}
@@ -163,7 +166,7 @@ function HelpCenter({ context, recentFailure, onClose, send }: Props & { context
   </SafeAreaView>;
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   root: { flex: 1 },
   fill: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, borderBottomWidth: StyleSheet.hairlineWidth, ...FOCUSED_STYLE },

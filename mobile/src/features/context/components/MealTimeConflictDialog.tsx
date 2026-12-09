@@ -4,11 +4,13 @@ import { useAppFonts } from '../../../bootstrap/AppFontProvider';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { AppButton, SheetDialog } from '../../../shared/ui';
 import type { MealTimeConflict } from '../services/dishSetup';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 /** Asks which side to fix when the scheduled hour does not belong to the chosen meal. */
 export function MealTimeConflictDialog({ conflict, onKeepTime, onKeepMeal, onClose }: {
   conflict: MealTimeConflict | null; onKeepTime: () => void; onKeepMeal: () => void; onClose: () => void;
 }) {
+  const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme(), { textStyle } = useAppFonts();
   return <SheetDialog visible={!!conflict} title="Giờ và buổi ăn chưa khớp" presentation="dialog" showClose={false} showHandle={false} onClose={onClose} colors={colors}>
     {conflict ? <View style={styles.body}>
@@ -19,4 +21,4 @@ export function MealTimeConflictDialog({ conflict, onKeepTime, onKeepMeal, onClo
   </SheetDialog>;
 }
 
-const styles = StyleSheet.create({ body: { gap: 12 }, text: { fontSize: 15, lineHeight: 22 } });
+const baseStyles = StyleSheet.create({ body: { gap: 12 }, text: { fontSize: 15, lineHeight: 22 } });

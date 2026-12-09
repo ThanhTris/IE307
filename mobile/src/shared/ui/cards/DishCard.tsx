@@ -12,6 +12,7 @@ import { Text } from '../forms/ScaledText';
 import { radii, spacing, typography, type ThemeColors } from '../../theme/tokens';
 import { Chip } from '../buttons/Chip';
 import type { ComponentThemeProps } from '../types';
+import { useScaledStyles } from '../../lib/scaledStyles';
 
 export type DishCardData = {
   id: string;
@@ -44,6 +45,7 @@ export function DishCard({
   disabled,
   delayPressIn,
 }: DishCardProps) {
+  const styles = useScaledStyles(baseStyles);
   const imageKey = dish.imageSource ?? dish.imageUrl;
   const [failedImageKey, setFailedImageKey] = useState<typeof imageKey>(undefined);
   const imageFailed = failedImageKey === imageKey;
@@ -113,6 +115,7 @@ function VoteButton({
   colors?: ThemeColors;
   disabled?: boolean;
 }) {
+  const styles = useScaledStyles(baseStyles);
   const selected = selectedVote === vote;
   const color = vote === 'WANT' ? colors?.primary : vote === 'OK' ? colors?.green : colors?.danger;
   return (
@@ -136,7 +139,7 @@ function VoteButton({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   dishCard: { borderRadius: radii.xl, borderWidth: 1, overflow: 'hidden' },
   dishImage: { width: '100%', height: 160, backgroundColor: '#E2E8F0' },
   dishFallback: { width: '100%', height: 160, justifyContent: 'center', alignItems: 'center' },

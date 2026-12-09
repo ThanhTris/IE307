@@ -6,6 +6,7 @@ import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { useAppFonts } from '../../../bootstrap/AppFontProvider';
 import type { SetupFriend } from '../services/dishSetup';
 import { useTextScale } from '../../../shared/lib/textScale';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 /** A room holds 20 people, the host included. */
 export const MAX_INVITEES = 19;
@@ -16,6 +17,7 @@ const initialOf = (label: string) => label.trim().slice(0, 1).toLocaleUpperCase(
 export function SetupFriendsSheet({ friends, initial, onConfirm, onClose, initialQuery = '' }: {
   friends: SetupFriend[]; initial: string[]; onConfirm: (ids: string[]) => void; onClose: () => void; initialQuery?: string;
 }) {
+  const styles = useScaledStyles(baseStyles);
   const { box, v } = useTextScale();
   const { colors, dark } = useShellTheme(), { textStyle } = useAppFonts(), { height } = useWindowDimensions();
   const [query, setQuery] = useState(initialQuery), [selected, setSelected] = useState(initial), [reviewing, setReviewing] = useState(false);
@@ -71,7 +73,7 @@ export function SetupFriendsSheet({ friends, initial, onConfirm, onClose, initia
     </View>
   </SheetDialog>;
 }
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   description: { fontSize: 13, lineHeight: 20 },
   search: { minHeight: 48, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },
   searchInput: { flex: 1, minHeight: 46, fontSize: 14, padding: 0 },

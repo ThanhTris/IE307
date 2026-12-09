@@ -3,6 +3,7 @@ import { Text } from '../forms/ScaledText';
 import { radii, spacing, typography } from '../../theme/tokens';
 import { AppButton } from '../buttons/AppButton';
 import type { ComponentThemeProps } from '../types';
+import { useScaledStyles } from '../../lib/scaledStyles';
 
 export function InsufficientDishes({
   mode,
@@ -23,6 +24,7 @@ export function InsufficientDishes({
   onBack?: () => void;
   disabled?: boolean;
 }) {
+  const styles = useScaledStyles(baseStyles);
   const belowMinimum = mode === 'below-minimum';
   return (
     <View
@@ -51,7 +53,7 @@ export function InsufficientDishes({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   shortage: { borderWidth: 1, borderRadius: radii.xl, padding: spacing.lg, gap: spacing.md },
   contextTitle: { ...typography.titleMedium },
   body: { ...typography.body },

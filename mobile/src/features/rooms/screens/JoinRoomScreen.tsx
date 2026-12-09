@@ -16,6 +16,7 @@ import type { JoinRoomPreviewPort } from '../services/joinPreview';
 import type { QrScannerAdapter } from '../services/joinLinks';
 import { ToastNotice } from '../../../shared/ui/feedback/Toast';
 import { useTextScale } from '../../../shared/lib/textScale';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 export type JoinRoomEntryProps = {
   repository: Pick<RoomEntryRepository, 'joinRoom'>;
@@ -37,8 +38,9 @@ export type JoinRoomEntryProps = {
 };
 
 export function JoinRoomScreen(props: JoinRoomEntryProps) {
+  const styles = useScaledStyles(baseStyles);
   const { colors, dark } = useShellTheme();
-  const { v, h, box } = useTextScale();
+  const { v, h, box, large } = useTextScale();
   const { textStyle } = useAppFonts();
   const [simulatedInput, setSimulatedInput] = useState('');
   const [retryCount, setRetryCount] = useState(0);
@@ -223,7 +225,7 @@ export function JoinRoomScreen(props: JoinRoomEntryProps) {
           >
             <View style={[styles.qrIcon, { backgroundColor: colors.warm, alignItems: 'center', justifyContent: 'center' }]}><AppIcon name="qr" size={26} color={colors.text} /></View>
             <View style={styles.scanCopy}>
-              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.heading, { color: colors.text }, textStyle(700)]}>Quét mã QR</Text>
+              <Text {...(large ? null : { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.8 })} style={[styles.heading, { color: colors.text }, textStyle(700)]}>Quét mã QR</Text>
               <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.scanHint, { color: colors.muted }, textStyle(400)]}>Dùng camera để vào phòng</Text>
             </View>
             <Text accessible={false} style={[styles.chevron, { color: colors.primary }]}>›</Text>
@@ -237,7 +239,7 @@ export function JoinRoomScreen(props: JoinRoomEntryProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   title: { fontSize: 28, lineHeight: 36, marginBottom: 24 },
   heading: { fontSize: 20, lineHeight: 28 },
   body: { fontSize: 15, lineHeight: 22, textAlign: 'center' },

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { StyleSheet, Switch, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import { useAppPreferences, type AppearanceChoice, type TextSizeChoice } from '../../../shared/lib/AppPreferences';
 import { useHelp } from '../../../shared/help/HelpContext';
@@ -12,6 +12,8 @@ import type { PersonalHistorySettings } from '../services/profileHistorySettings
 import { useAccountAction } from '../hooks/useAccountAction';
 import { accountToast } from '../services/accountMessages';
 import { SettingsGroup, SettingsRow } from './SettingsGroup';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
+import { ScaledSwitch } from '../../../shared/ui/forms/ScaledSwitch';
 
 const appearances: Record<AppearanceChoice, string> = { system: 'Theo hệ thống', light: 'Sáng', dark: 'Tối' };
 const textSizes: Record<TextSizeChoice, string> = { small: 'Nhỏ', medium: 'Vừa', large: 'Lớn' };
@@ -30,6 +32,7 @@ type Props = {
 
 /** The "Tài khoản", "Cài đặt" and "Hỗ trợ" groups of the profile screen. */
 export function ProfileSettings({ history, guest = false, onChangePassword, onDeleteGuest, onTutorial }: Props) {
+  const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme();
   const help = useHelp();
   const preferences = useAppPreferences();
@@ -71,7 +74,7 @@ export function ProfileSettings({ history, guest = false, onChangePassword, onDe
   }
 
   function toggle(label: string, value: boolean, disabled: boolean, onValueChange: (next: boolean) => void) {
-    return <Switch accessibilityLabel={label} value={value} disabled={disabled} onValueChange={onValueChange}
+    return <ScaledSwitch accessibilityLabel={label} value={value} disabled={disabled} onValueChange={onValueChange}
       trackColor={{ false: colors.line, true: colors.primary }} thumbColor={colors.onPrimary} />;
   }
 
@@ -126,7 +129,7 @@ export function ProfileSettings({ history, guest = false, onChangePassword, onDe
   </>;
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   action: { flex: 1, minWidth: 96 },
 });

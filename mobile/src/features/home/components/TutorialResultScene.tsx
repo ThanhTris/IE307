@@ -4,11 +4,13 @@ import { useAppFonts } from '../../../bootstrap/AppFontProvider';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { AppIcon } from '../../../shared/ui/icons/AppIcon';
 import { radii, spacing } from '../../../shared/theme/tokens';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 const links = ['Google Maps', 'TikTok', 'YouTube'];
 
 /** Picture of the result screen; the real links appear only after the group has a winning dish. */
 export function TutorialResultScene() {
+  const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme(), { textStyle } = useAppFonts();
   return <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.card, { backgroundColor: colors.warm }]}>
     <View style={[styles.circle, { backgroundColor: colors.surface }]}><AppIcon name="bowl" size={64} color={colors.text} strokeWidth={1.5} /></View>
@@ -21,7 +23,7 @@ export function TutorialResultScene() {
     </View>
   </View>;
 }
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   card: { borderRadius: radii.xl, padding: spacing.xl, alignItems: 'center', gap: spacing.md },
   circle: { width: 112, height: 112, borderRadius: 56, alignItems: 'center', justifyContent: 'center' },
   name: { fontSize: 22, lineHeight: 30 },
