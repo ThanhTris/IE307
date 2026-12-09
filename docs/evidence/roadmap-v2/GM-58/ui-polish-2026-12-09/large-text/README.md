@@ -54,14 +54,17 @@ density 320. Sau khi chụp, AVD đã trả về mặc định.
 | Test mới `tests/component/largeText.test.tsx` | 26 test: luật cỡ chữ, giới hạn tính cả "Cỡ chữ" trong app, trang chủ, bục kết quả, thẻ vòng 1, thẻ quay lại phòng, nút thử lại phòng chờ, mã bạn bè |
 | `python scripts/migration_baseline_check.py` | `identical` |
 | `0020` trên `gcd-test` local + `supabase/tests/database/GM-22_social.test.sql` | 13/13 tài khoản mã 8 ký tự, không trùng; SQL 35/35 đạt |
-| `0020` trên staging (`db push --linked`, đã chạy thử trước) | Sổ tới `0020`; 5/5 tài khoản mã 8 ký tự, không trùng; ràng buộc và hàm tìm mã là `{8}`; có dòng `schema_versions` `0.39.0` |
+| `0020` trên staging (`db push --linked`, đã chạy thử trước) | Sổ tới `0020`; 5/5 tài khoản mã 8 ký tự, không trùng; ràng buộc và hàm tìm mã là `{8}`; có dòng `schema_versions` `0.39.0`; mã `md5` thân 3 hàm `friend_code`, `find_partner_by_code`, `invite_partner` trùng với `gcd-test` |
 | `validate_repository.py`, `test_cases.py --check` / `--check-docs`, `task_readiness.py --check-docs` | Đạt |
 | `python -m unittest` | 763 test, 1 lỗi có sẵn trên Windows (`test_foreign_checkout_and_symlink_rejected`, quyền symlink) |
 
 ## Còn mở
 
 - **Production chưa áp `0020` (và `0019`)**; chỉ chạy khi Trí đồng ý ngay trước lúc chạy.
-- APK preview `d9f4ea97` chỉ nhận mã 10 ký tự; sau khi `0020` lên staging, bản APK đó tìm mã bạn sẽ báo sai. Cần build APK mới.
+- **APK mới và `0020` trên production phải đi cùng nhau.** App mới kiểm mã server trả về phải đủ 8 ký tự; nếu trỏ vào
+  production còn mã 10 ký tự thì danh sách bạn bè và mã của mình bị coi là dữ liệu sai, màn Bạn bè hỏng. Ngược lại, khi
+  `0020` lên production thì APK cũ `d9f4ea97` và link chia sẻ cũ hỏng. Không build hoặc bàn giao APK production trước
+  khi `0020` lên production.
 - Vuốt trên AVD bằng `adb input swipe`: ở 200% có khung cuộn nhận 8–10/12 lần, bỏ khung cuộn 10/12, ở 100% 9/10.
   Chênh lệch nằm trong mức dao động của máy ảo nên chưa kết luận khung cuộn làm hụt vuốt; cần Trí thử vuốt ở chữ
   rất lớn trên điện thoại thật.
