@@ -4,7 +4,7 @@ import { useAppFonts } from '../../../bootstrap/AppFontProvider';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { ChoiceIconView, type ChoiceIcon } from '../../../shared/ui/icons/ChoiceIcon';
 import { SetupCheckboxRow } from './SetupCheckboxRow';
-import { useTextScale } from '../../../shared/lib/textScale';
+import { keepLastWordsTogether, useTextScale } from '../../../shared/lib/textScale';
 import { useGridColumns } from './ChoiceGrid';
 import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
@@ -69,7 +69,9 @@ const glue = (text: string) => text.replace(/ /g, NBSP);
 export function breakLabel(label: string): string {
   if (label.length <= 9) return glue(label);
   const slash = label.lastIndexOf(' / '), amp = label.lastIndexOf(' & ');
-  if (slash < 0 && amp < 0) return glue(label);
+  // No separator: glue only the last two words. Gluing the whole label made it one unbreakable run, which Android then
+  // cut mid-word at 200% ("Các loại bánh m" + "ặn").
+  if (slash < 0 && amp < 0) return keepLastWordsTogether(label);
   return slash > amp ? `${glue(label.slice(0, slash))}\n${glue(label.slice(slash + 3))}` : `${glue(label.slice(0, amp))}${NBSP}&\n${glue(label.slice(amp + 3))}`;
 }
 const baseStyles = StyleSheet.create({
