@@ -356,7 +356,7 @@ function RoomInviteSheet({ visible, onClose, repository, snapshot, busy, colors,
   const existing = new Set(snapshot.members.map(member => member.userId));
   const eligible = friends.filter(friend => !existing.has(friend.friendUserId));
   const full = snapshot.members.length >= 20;
-  return <SheetDialog visible={visible} title="Mời thêm bạn" onClose={() => { if (!busy) close(); }} showClose={false} colors={colors}>
+  return <SheetDialog scrollable={false} visible={visible} title="Mời thêm bạn" onClose={() => { if (!busy) close(); }} showClose={false} colors={colors}>
     {loading ? <LoadingState label="Đang tải bạn bè" colors={colors} /> : null}
     {error ? <StatusNotice title="Không tải được bạn bè" message={describeError({ messageKey: error as ErrorCode }).message} tone="error" actionLabel="Tải lại" onAction={reload} colors={colors} /> : null}
     {!loading && !error && eligible.length === 0 ? <View style={styles.inviteEmpty}>

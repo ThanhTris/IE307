@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Animated, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Animated, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Text } from '../forms/ScaledText';
 import { DIALOG_MAX_WIDTH } from '../layout/ScreenContainer';
 import { NotificationHost } from '../feedback/NotificationBanner';
@@ -27,6 +27,7 @@ export function SheetDialog({
   panelAnimation,
   showTitle = true,
   dismissOnBackdrop = presentation === 'sheet',
+  scrollable,
 }: ComponentThemeProps & {
   visible: boolean;
   title: string;
@@ -43,9 +44,16 @@ export function SheetDialog({
   showTitle?: boolean;
   /** Tap outside the panel to close; on by default for sheets. */
   dismissOnBackdrop?: boolean;
+  /**
+   * Everything under the title scrolls, so the buttons at the bottom can always be reached when large text makes the sheet
+   * taller than the screen. On by default from large text (130%); pass `false` for a sheet that scrolls by itself (a wheel,
+   * a list), since a scroll inside a scroll fights for the finger.
+   */
+  scrollable?: boolean;
 }) {
   const styles = useScaledStyles(baseStyles);
-  const { v, h } = useTextScale();
+  const { v, h, large } = useTextScale();
+  const scrolls = scrollable ?? large;
   return (
     <Modal testID="sheet-dialog" visible={visible} transparent animationType={nativeAnimation} onRequestClose={onClose}>
       <View style={styles.root}>
@@ -58,8 +66,13 @@ export function SheetDialog({
           {showTitle ? <Text accessibilityRole="header" style={[styles.contextTitle, { color: colors?.text }]}>
             {title}
           </Text> : null}
-          {children}
-          {showClose ? <AppButton label={closeLabel} variant="text" onPress={onClose} colors={colors} /> : null}
+          {scrolls ? <ScrollView testID="sheet-dialog-scroll" style={styles.scroll} contentContainerStyle={{ gap: v(spacing.lg) }} keyboardShouldPersistTaps="handled">
+            {children}
+            {showClose ? <AppButton label={closeLabel} variant="text" onPress={onClose} colors={colors} /> : null}
+          </ScrollView> : <>
+            {children}
+            {showClose ? <AppButton label={closeLabel} variant="text" onPress={onClose} colors={colors} /> : null}
+          </>}
         </Animated.View>
         </KeyboardAvoidingView>
       </SafeAreaView>
@@ -86,6 +99,7 @@ const baseStyles = StyleSheet.create({
     alignSelf: 'center',
   },
   dialog: { borderRadius: radii.xl },
+  scroll: { flexShrink: 1 },
   sheetHandle: { width: 40, height: 4, borderRadius: 2, backgroundColor: '#94A3B8', alignSelf: 'center' },
   contextTitle: { ...typography.titleMedium },
 });

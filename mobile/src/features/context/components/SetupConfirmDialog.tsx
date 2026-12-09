@@ -12,7 +12,7 @@ export function SetupConfirmDialog({ title, message, confirmLabel, continueLabel
   const styles = useScaledStyles(baseStyles);
   const { colors, dark } = useShellTheme(), { textStyle } = useAppFonts(), { height } = useWindowDimensions();
   const motion = useConfirmationMotion(height);
-  return <SheetDialog visible title={title} onClose={() => motion.dismiss(onContinue)} colors={colors} presentation="dialog" showClose={false} showHandle={false} backdropColor={dark ? undefined : 'rgba(70,195,79,0.22)'} nativeAnimation="none" backdropAnimation={{ opacity: motion.opacity }} panelAnimation={{ transform: [{ translateY: motion.translation }] }}>
+  return <SheetDialog scrollable={false} visible title={title} onClose={() => motion.dismiss(onContinue)} colors={colors} presentation="dialog" showClose={false} showHandle={false} backdropColor={dark ? undefined : 'rgba(70,195,79,0.22)'} nativeAnimation="none" backdropAnimation={{ opacity: motion.opacity }} panelAnimation={{ transform: [{ translateY: motion.translation }] }}>
     <ScrollView style={{ maxHeight: height * 0.65 }} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <Text style={[styles.body, { color: colors.text }, textStyle(400)]}>{message}</Text>
       <AppButton label={confirmLabel} disabled={motion.closing} onPress={() => motion.dismiss(onConfirm)} colors={colors} />

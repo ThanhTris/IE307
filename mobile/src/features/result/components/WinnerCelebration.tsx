@@ -14,7 +14,7 @@ export function WinnerCelebration({ winner, imageSource, imageScale, onDismiss }
   // On a short screen the photo and spacing shrink, so "Chạm để bỏ qua" stays inside the dialog.
   const short = height < 760;
   const photo = Math.round(Math.max(112, Math.min(180, height * 0.2)));
-  return <SheetDialog visible title="Món chiến thắng" showTitle={false} presentation="dialog" colors={colors} showClose={false} showHandle={false} onClose={close} nativeAnimation="none" backdropColor="rgba(8,20,10,0.72)" backdropAnimation={{ opacity: motion.opacity }} panelAnimation={{ transform: [{ translateY: motion.translation }] }}>
+  return <SheetDialog scrollable={false} visible title="Món chiến thắng" showTitle={false} presentation="dialog" colors={colors} showClose={false} showHandle={false} onClose={close} nativeAnimation="none" backdropColor="rgba(8,20,10,0.72)" backdropAnimation={{ opacity: motion.opacity }} panelAnimation={{ transform: [{ translateY: motion.translation }] }}>
     <ScrollView style={{ maxHeight: height * 0.84 }} contentContainerStyle={{ alignItems: 'center' }}><Pressable accessible={false} disabled={motion.closing} onPress={close} style={[styles.content, short && styles.contentShort]}>
       <View accessible={false} style={styles.medal}>
         <Image source={require('../../../../assets/brand/result/laurel.png')} resizeMode="contain" style={styles.leaf} />

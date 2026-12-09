@@ -23,6 +23,8 @@ import { AppPreferencesProvider } from '../../src/shared/lib/AppPreferences';
 import { ReturnToRoomCard } from '../../src/features/rooms/components/ReturnToRoomCard';
 import { ResultPodiumGraphic } from '../../src/shared/ui/result/ResultPodiumGraphic';
 import { StatusNotice } from '../../src/shared/ui/feedback/StatusNotice';
+import { SetupFriendsSheet } from '../../src/features/context/components/SetupFriendsSheet';
+import { SheetDialog } from '../../src/shared/ui/dialogs/SheetDialog';
 
 const base = getThemeColors('light');
 const palette = { ...base, background: base.bg, border: base.line };
@@ -297,6 +299,25 @@ describe('large text layout rules', () => {
     await render(<StatusNotice tone="error" title="Chưa tải được" actionLabel="Thử lại" onAction={jest.fn()} colors={base} />);
     // The warning is drawn 26dp inside a 58dp circle that keeps its size; doubled it would be 52dp and touch the edge.
     expect(Number(screen.getByTestId('status-notice-icon', { includeHiddenElements: true }).props.width)).toBe(26);
+  });
+
+  test('a sheet scrolls at large text so its buttons can always be reached; the friend list then lays its rows out plainly', async () => {
+    const friends = [{ id: 'lan', label: 'Lan Bạn Thân' }, { id: 'nam', label: 'Nam' }];
+    const sheet = <SetupFriendsSheet friends={friends} initial={['lan']} onConfirm={jest.fn()} onClose={jest.fn()} />;
+    await render(sheet);
+    expect(screen.queryByTestId('sheet-dialog-scroll')).toBeNull();
+    setFontScale(1.3);
+    await render(sheet);
+    expect(screen.getByTestId('sheet-dialog-scroll')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Chọn 1 người bạn' })).toBeOnTheScreen();
+    // A whole name at large text, not "Lan Bạn T..".
+    expect(screen.getByText('Lan Bạn Thân').props.numberOfLines).toBeUndefined();
+  });
+
+  test('a sheet with its own scrolling content can stay unscrolled at large text', async () => {
+    setFontScale(2);
+    await render(<SheetDialog visible scrollable={false} title="Hẹn giờ ăn" onClose={jest.fn()}><Text>Bánh xe giờ</Text></SheetDialog>);
+    expect(screen.queryByTestId('sheet-dialog-scroll')).toBeNull();
   });
 
   test('a button icon grows as much as its own label, which stops near 30dp when it is bigger than body text', async () => {
