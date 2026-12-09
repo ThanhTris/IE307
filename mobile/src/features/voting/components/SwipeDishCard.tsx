@@ -7,10 +7,12 @@ import { ChoiceIconView } from '../../../shared/ui/icons/ChoiceIcon';
 import { DishImage } from '../../../shared/ui/media';
 import { formatDishPrice } from '../services/priceLabel';
 import { dishCardFacts } from '../services/dishCardFacts';
+import { SWIPE_THRESHOLD, swipeVote } from '../services/swipeVote';
 import { useTextScale } from '../../../shared/lib/textScale';
 
-const SWIPE_THRESHOLD = 110;
 const DOUBLE_TAP_MS = 320;
+/** When the last drag started or ended: a tap right after it is the end of that drag, not a tap. */
+const markDrag = (ref: { current: number }) => { ref.current = Date.now(); };
 
 const LABEL: Record<VoteValue, string> = { OK: 'ĂN ĐƯỢC', NO: 'KHÔNG ĂN', WANT: 'MUỐN ĂN' };
 
@@ -69,7 +71,7 @@ export function SwipeDishCard({ dish, currentVote, disabled, onVote, enterFlip, 
   useEffect(() => { if (enterFlip) Animated.timing(flip, { toValue: 0, duration: 170, useNativeDriver: true }).start(); }, [enterFlip, flip]);
   const [burst] = useState(() => new Animated.Value(0));
   const [flashVote, setFlashVote] = useState<VoteValue | null>(null);
-  const lastTap = useRef(0), leaving = useRef(false);
+  const lastTap = useRef(0), lastPan = useRef(0), leaving = useRef(false);
   const live = useRef({ disabled, onVote });
   useEffect(() => { live.current = { disabled, onVote }; });
 
@@ -99,18 +101,21 @@ export function SwipeDishCard({ dish, currentVote, disabled, onVote, enterFlip, 
     // iOS may hand the touch to the back-swipe gesture; never give it up mid-swipe.
     onPanResponderTerminationRequest: () => false,
     onMoveShouldSetPanResponderCapture: (_e, g) => !live.current.disabled && !leaving.current && Math.abs(g.dx) > 8 && Math.abs(g.dx) > Math.abs(g.dy),
+    onPanResponderGrant: () => markDrag(lastPan),
     onPanResponderMove: (_e, g) => pan.setValue({ x: g.dx, y: g.dy * 0.15 }),
-    onPanResponderRelease: (_e, g) => {
-      if (g.dx > SWIPE_THRESHOLD) fly('OK', 1);
-      else if (g.dx < -SWIPE_THRESHOLD) fly('NO', -1);
+    onPanResponderRelease: (e, g) => {
+      markDrag(lastPan);
+      const vote = swipeVote({ gestureDx: g.dx, releaseDx: e.nativeEvent.pageX - g.x0, vx: g.vx });
+      if (vote) fly(vote, vote === 'OK' ? 1 : -1);
       else Animated.spring(pan, { toValue: { x: 0, y: 0 }, friction: 6, useNativeDriver: true }).start();
     },
-    onPanResponderTerminate: () => Animated.spring(pan, { toValue: { x: 0, y: 0 }, useNativeDriver: true }).start(),
+    onPanResponderTerminate: () => { markDrag(lastPan); Animated.spring(pan, { toValue: { x: 0, y: 0 }, useNativeDriver: true }).start(); },
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }), [pan, width]);
 
   const onPress = () => {
-    if (disabled || leaving.current) return;
+    // A drag that did not go far enough must not count as a tap (two of them would make a double tap = Muốn ăn).
+    if (disabled || leaving.current || Date.now() - lastPan.current < 400) return;
     const now = Date.now();
     if (now - lastTap.current < DOUBLE_TAP_MS) { lastTap.current = 0; showWant(); } else lastTap.current = now;
   };
