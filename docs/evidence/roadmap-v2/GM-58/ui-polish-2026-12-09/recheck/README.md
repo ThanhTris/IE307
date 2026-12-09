@@ -49,6 +49,15 @@ kiểm lại tốc độ trên điện thoại thật qua Metro staging.
 - Sau 2 sửa cuối (bỏ thông báo bắt đầu, tiêu đề căn giữa) chạy lại 18 file test liên quan: 251/251 đạt.
 - `python scripts/validate_repository.py`, `python scripts/migration_baseline_check.py` (`identical`),
   `python scripts/task_readiness.py --check-docs`: đạt.
+- `python scripts/test_cases.py --check`: đạt (190 test case).
+- `python -m unittest discover -s tests -p "test_*.py"`: 763 test, 3 bỏ qua, 2 lỗi do máy Windows, không liên quan phần sửa:
+  tạo symlink cần quyền quản trị (`WinError 1314`, `test_gm40_manifest`), và console cp1252 không in được chữ Việt
+  (`test_release_catalogue_check`, chạy lại với `PYTHONUTF8=1` thì đạt).
+
+## Sau khi kiểm
+
+- Expo Go trên máy ảo chiếm 920 MB RAM sau nhiều giờ nạp lại code nên giật; khởi động lại Expo Go thì còn 152 MB.
+- Máy ảo trả về giao diện "Theo hệ thống", cỡ chữ "Vừa".
 
 ## Chưa làm
 
