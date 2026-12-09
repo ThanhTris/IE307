@@ -17,9 +17,9 @@ export function InboxRow({ item, colors, actions, problem }: { item: InboxItem; 
   const content = inboxRowContent(item);
   const avatarColor = item.read ? colors.soft : colors.surface;
   const fit = useActionsBeside(SENTENCE_WIDTH, GAP);
-  const { large, v, h } = useTextScale();
+  const { large, huge, v, h } = useTextScale();
   const beside = !large && !!actions && fit.beside;
-  const buttons = actions ? <View testID="inbox-row-actions" style={[styles.actions, { gap: h(8) }, beside && styles.actionsBeside, large && styles.actionsFull, large && { marginTop: v(4) }]} onLayout={fit.onActionsLayout}>{actions}</View> : null;
+  const buttons = actions ? <View testID="inbox-row-actions" style={[styles.actions, { gap: h(8) }, beside && styles.actionsBeside, large && styles.actionsFull, huge && styles.actionsStacked, large && { marginTop: v(4) }]} onLayout={fit.onActionsLayout}>{actions}</View> : null;
   return <View style={[styles.row, { gap: h(12), paddingHorizontal: h(12), paddingVertical: v(14) }, large && styles.rowLarge, large && { rowGap: v(10) }, !item.read && { backgroundColor: colors.warm }]}>
     <View style={styles.avatarWrap}>
       <View style={[styles.avatar, { backgroundColor: avatarColor, borderColor: colors.line }]}>
@@ -73,4 +73,5 @@ const styles = StyleSheet.create({
   actionsBeside: { alignSelf: 'center' },
   rowLarge: { flexWrap: 'wrap' },
   actionsFull: { width: '100%', flexWrap: 'nowrap' },
+  actionsStacked: { flexDirection: 'column-reverse' },
 });

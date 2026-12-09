@@ -34,7 +34,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function InboxScreen({ repository, displayName, onNavigate, onHome, onAuthExpired, onPushSettings, isSessionCurrent, openEventId, notificationStatus, topNotice }: Props) {
   const { colors } = useShellTheme();
-  const { large, v } = useTextScale();
+  const { large, huge, v } = useTextScale();
   const { setUnread, syncFriends, revision } = useInboxBadge();
   const seenRevision = useRef(revision);
   const [items, setItems] = useState<InboxItem[]>([]);
@@ -366,7 +366,8 @@ export function InboxScreen({ repository, displayName, onNavigate, onHome, onAut
   );
 
   function renderInboxItem(item: InboxItem) {
-    const pill = [styles.pill, large && styles.pillHalf];
+    // Very large text: the two buttons stack at full width (main action on top) instead of breaking "Vào phòng" in half a line.
+    const pill = [styles.pill, large && styles.pillHalf, huge && styles.pillFull];
     const invitation = item.type === 'friend_invite' || item.type === 'room_invite';
     const invitationId = invitation ? readInvitationId(item) : undefined;
     const resultReference = item.type === 'room_result' ? readRoomResultReference(item) : undefined;
@@ -446,5 +447,6 @@ const styles = StyleSheet.create({
   sectionTitle: { fontFamily: 'InterSemiBold', fontSize: 13, lineHeight: 20, marginTop: 8, marginBottom: 4 },
   pill: { minHeight: 40, minWidth: 84, paddingHorizontal: 16, borderRadius: 20, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   pillHalf: { flex: 1, minWidth: 0, minHeight: 48, borderRadius: 24, paddingHorizontal: 8, paddingVertical: 8 },
+  pillFull: { flex: 0, alignSelf: 'stretch', paddingHorizontal: 16 },
   pillText: { fontFamily: 'InterSemiBold', fontSize: 13, lineHeight: 18, textAlign: 'center' },
 });
