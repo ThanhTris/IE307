@@ -366,7 +366,7 @@ export function InboxScreen({ repository, displayName, onNavigate, onHome, onAut
   );
 
   function renderInboxItem(item: InboxItem) {
-    // Very large text: the two buttons stack at full width (main action on top) instead of breaking "Vào phòng" in half a line.
+    // Very large text: the two buttons stack at full width instead of breaking "Vào phòng" in half a line.
     const pill = [styles.pill, large && styles.pillHalf, huge && styles.pillFull];
     const invitation = item.type === 'friend_invite' || item.type === 'room_invite';
     const invitationId = invitation ? readInvitationId(item) : undefined;
@@ -376,16 +376,20 @@ export function InboxScreen({ repository, displayName, onNavigate, onHome, onAut
     // Room invites say "Vào phòng", friend invites say "Đồng ý" (Figma 286:2245).
     const acceptLabel = item.type === 'room_invite' ? 'Vào phòng' : 'Đồng ý';
     const off = busy || !invitationId;
-    const actions = invitation ? <>
-      <Pressable accessibilityRole="button" accessibilityLabel="Từ chối" accessibilityState={{ disabled: off }} disabled={off} onPress={() => { void answer(item, 'reject'); }}
+    const reject = (
+      <Pressable key="reject" accessibilityRole="button" accessibilityLabel="Từ chối" accessibilityState={{ disabled: off }} disabled={off} onPress={() => { void answer(item, 'reject'); }}
         style={({ pressed }) => [pill, { backgroundColor: pressed ? colors.soft : colors.surface, borderColor: colors.line, opacity: busy ? 0.5 : 1 }]}>
         <Text numberOfLines={large ? undefined : 1} style={[styles.pillText, { color: colors.text }]}>Từ chối</Text>
       </Pressable>
-      <Pressable accessibilityRole="button" accessibilityLabel={acceptLabel} accessibilityState={{ disabled: off }} disabled={off} onPress={() => { void answer(item, 'accept'); }}
+    );
+    const accept = (
+      <Pressable key="accept" accessibilityRole="button" accessibilityLabel={acceptLabel} accessibilityState={{ disabled: off }} disabled={off} onPress={() => { void answer(item, 'accept'); }}
         style={({ pressed }) => [pill, { backgroundColor: colors.primary, borderColor: colors.primary, opacity: busy ? 0.5 : pressed ? 0.85 : 1 }]}>
         <Text numberOfLines={large ? undefined : 1} style={[styles.pillText, { color: colors.onPrimary }]}>{acceptLabel}</Text>
       </Pressable>
-    </> : undefined;
+    );
+    // Stacked (very large text): the main action comes first in the tree, so it is on top and TalkBack reads it first.
+    const actions = invitation ? (huge ? [accept, reject] : [reject, accept]) : undefined;
     const content = <InboxRow item={item} colors={colors} actions={actions} problem={problem} />;
     if (item.type === 'friend_accepted') {
       return <Pressable key={item.eventId} accessibilityRole="button" accessibilityLabel={`${item.title}. ${item.body}. Mở bạn bè`} onPress={() => { markOneRead(item); onNavigate('/friends'); }}>{content}</Pressable>;

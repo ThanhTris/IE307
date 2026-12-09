@@ -34,7 +34,7 @@ test('a wide row puts the buttons beside the sentence', async () => {
   expect(direction()).toBe('row');
 });
 
-test('very large text stacks the buttons at full width with the main action on top', async () => {
+test('very large text stacks the buttons at full width without reversing them (the screen puts the main action first)', async () => {
   const { Dimensions } = jest.requireActual<typeof import('react-native')>('react-native');
   const window = Dimensions.get('window');
   const actions = () => StyleSheet.flatten(screen.getByTestId('inbox-row-actions').props.style).flexDirection ?? 'column';
@@ -44,7 +44,7 @@ test('very large text stacks the buttons at full width with the main action on t
     expect(actions()).toBe('row');
     Dimensions.set({ window: { ...window, fontScale: 2 } });
     await renderRow();
-    expect(actions()).toBe('column-reverse');
+    expect(actions()).toBe('column');
   } finally {
     Dimensions.set({ window });
   }

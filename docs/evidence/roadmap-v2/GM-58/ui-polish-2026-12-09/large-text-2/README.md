@@ -19,9 +19,11 @@ nguyên ở thư mục đó để so sánh.
 4. **Không ô có viền trong thẻ có viền khi chữ lớn.** Ô bên trong bỏ viền, dùng nền nhạt (2 cột) hoặc vạch kẻ
    (1 cột), trả lại bề rộng cho chữ.
 5. **Tiêu đề gần nội dung của nó, xa khối phía trên** (khối `SetupSection`).
-6. **Nhãn ngắn căn giữa không để một chữ lẻ ở dòng cuối** (`keepLastWordsTogether`: "Không / giới hạn", không
-   "Không giới / hạn").
+6. **Nhãn ngắn không để một chữ lẻ ở dòng cuối** (`keepLastWordsTogether`: "Không / giới hạn", không
+   "Không giới / hạn"). Dùng cho ô căn giữa, giá trị ở Phòng chờ và dòng tích chọn ("Ăn gì / cũng được").
 7. **Nút hộp thoại** nằm cạnh nhau; chữ rất lớn thì xếp dọc toàn bề rộng, nút chính ở trên (`DialogActions`).
+   Nút chính được đưa lên đầu trong cây giao diện (không đảo bằng `column-reverse`), nên TalkBack cũng đọc nó trước.
+   Lời mời trong Hộp thư theo cùng cách.
 8. **Nhãn thanh điều hướng dưới luôn 1 dòng**, như app hệ thống.
 
 Số cột của lưới ô chọn (`gridColumns`):
@@ -51,7 +53,7 @@ Số cột của lưới ô chọn (`gridColumns`):
 ## Kiểm
 
 - `npx tsc --noEmit`, `npx eslint src tests --max-warnings=0`, `npm run check:architecture`: đạt.
-- Jest: 127 bộ, 1664 test đạt (1 test bỏ qua sẵn). Test mới trong `mobile/tests/component/largeText.test.tsx`
+- Jest: 127 bộ, 1665 test đạt (1 test bỏ qua sẵn; 3 bộ quá giờ 5 giây khi máy tải nặng, chạy lại riêng đều đạt). Test mới trong `mobile/tests/component/largeText.test.tsx`
   (khoảng cách theo chữ, ô nhiều cột căn giữa, chữ lớn không thu nhỏ nhãn, 1 cột căn trái, nút hộp thoại xếp dọc),
   `inboxRowLayout.test.tsx` (nút Hộp thư xếp dọc ở chữ rất lớn) và `roundThreeUi.test.tsx` (số cột mới).
 - `python scripts/validate_repository.py`, `python scripts/task_readiness.py --check-docs`: đạt.
@@ -61,7 +63,9 @@ Số cột của lưới ô chọn (`gridColumns`):
 
 Máy ảo `Medium_Phone_API_37.0` (1080×2400) nối backend QA local `gcd-test`, đăng nhập tài khoản thử local. 100%,
 130% và 150% chụp ở bề rộng 411dp; 200% chụp ở 360dp (`wm density 480`) để thử máy hẹp nhất. Chụp sau commit
-`bba15de9` cộng hai sửa ở Hộp thư và dòng tích chọn.
+`bba15de9`. Ảnh 01–03 và 07 chụp trước hai sửa nhỏ sau đó (Hộp thư xếp dọc, dòng tích chọn giữ hai chữ cuối);
+hai sửa này không đổi gì thấy được ở 100–150%. Ảnh 200% của Khẩu vị, hộp thoại và Hộp thư chụp lại sau khi sửa; với
+hộp thoại và Hộp thư đã đọc cây giao diện (`uiautomator`) thấy nút chính đứng trước.
 
 | Ảnh | Nội dung |
 | --- | --- |
@@ -77,5 +81,8 @@ Máy ảo `Medium_Phone_API_37.0` (1080×2400) nối backend QA local `gcd-test`
 
 - Chưa thử trên điện thoại thật.
 - Lần này chưa chụp máy tính bảng; cỡ chữ thường chỉ chụp Phòng chờ.
+- Chưa bật TalkBack thật để nghe thứ tự đọc; mới kiểm thứ tự trong cây giao diện và bằng test.
+- Ở 200%, lời mời kết bạn trong màn Bạn bè vẫn để "Từ chối | Đồng ý" cạnh nhau vì mỗi nút vừa một dòng; trong Hộp
+  thư mọi lời mời xếp dọc vì "Vào phòng" không vừa nửa dòng. Trí thấy nên thống nhất thì báo.
 - Chưa đối chiếu lại Figma. Ô 2×2 ở Phòng chờ cỡ chữ thường đổi từ căn trái sang căn giữa theo luật của Trí, nên
   khác frame Figma cũ.

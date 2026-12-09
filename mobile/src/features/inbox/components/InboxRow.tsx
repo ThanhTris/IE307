@@ -73,5 +73,5 @@ const styles = StyleSheet.create({
   actionsBeside: { alignSelf: 'center' },
   rowLarge: { flexWrap: 'wrap' },
   actionsFull: { width: '100%', flexWrap: 'nowrap' },
-  actionsStacked: { flexDirection: 'column-reverse' },
+  actionsStacked: { flexDirection: 'column' },
 });

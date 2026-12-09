@@ -4,21 +4,23 @@ import { useTextScale } from '../../lib/textScale';
 
 /**
  * The buttons of a confirm dialog. Side by side they share the width; with very large text they stack at full width,
- * the main action (the last button) on top, as Android does when two buttons no longer fit on one line. Each button
- * keeps its label on as few lines as the width allows instead of breaking it inside a half-width button.
+ * the main action (the last button) on top, as Android does when two buttons no longer fit on one line. The stack moves
+ * that button first in the tree rather than reversing the layout, so TalkBack also reaches it first. Each button keeps
+ * its label on as few lines as the width allows instead of breaking it inside a half-width button.
  */
 export function DialogActions({ children }: { children: ReactNode }) {
   const { huge, v, h } = useTextScale();
+  const buttons = Children.toArray(children).map(child => isValidElement<{ style?: StyleProp<ViewStyle> }>(child)
+    ? cloneElement(child as ReactElement<{ style?: StyleProp<ViewStyle> }>, { style: huge ? styles.full : styles.half })
+    : child);
   return <View testID="dialog-actions" style={[styles.row, huge && styles.stacked, { gap: huge ? v(10) : h(10) }]}>
-    {Children.map(children, child => isValidElement<{ style?: StyleProp<ViewStyle> }>(child)
-      ? cloneElement(child as ReactElement<{ style?: StyleProp<ViewStyle> }>, { style: huge ? styles.full : styles.half })
-      : child)}
+    {huge ? buttons.reverse() : buttons}
   </View>;
 }
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row' },
-  stacked: { flexDirection: 'column-reverse' },
+  stacked: { flexDirection: 'column' },
   half: { flex: 1 },
   full: { alignSelf: 'stretch' },
 });

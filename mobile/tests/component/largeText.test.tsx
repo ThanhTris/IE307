@@ -276,9 +276,13 @@ describe('large text layout rules', () => {
   test('dialog buttons share a row, and stack with the main action on top when the text is very large', async () => {
     const buttons = <DialogActions><AppButton label="Đóng" variant="secondary" onPress={jest.fn()} colors={base} /><AppButton label="Hủy phòng" variant="danger" onPress={jest.fn()} colors={base} /></DialogActions>;
     await render(buttons);
+    const order = () => screen.getAllByRole('button').map(button => button.props.accessibilityLabel);
     expect(style('dialog-actions').flexDirection).toBe('row');
+    expect(order()).toEqual(['Đóng', 'Hủy phòng']);
     setFontScale(2);
     await render(buttons);
-    expect(style('dialog-actions').flexDirection).toBe('column-reverse');
+    // Stacked: the main action moves first in the tree, so it is on top and TalkBack reaches it first.
+    expect(style('dialog-actions').flexDirection).toBe('column');
+    expect(order()).toEqual(['Hủy phòng', 'Đóng']);
   });
 });

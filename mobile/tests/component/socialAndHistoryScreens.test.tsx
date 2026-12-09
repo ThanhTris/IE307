@@ -269,3 +269,26 @@ test('tapping a notification marks that one read; an invite shows the sender, wi
   await user.press(screen.getByRole('summary'));
   expect(repository.markRead).toHaveBeenCalledWith(item.eventId);
 });
+
+test('with very large text the invite buttons stack and Đồng ý comes first, on screen and for TalkBack', async () => {
+  const { Dimensions } = jest.requireActual<typeof import('react-native')>('react-native');
+  const window = Dimensions.get('window');
+  const item: InboxItem = {
+    id: '11111111-1111-4111-8111-111111111111', eventId: '22222222-2222-4222-8222-222222222222',
+    type: 'friend_invite', title: 'Linh', body: 'muốn kết bạn với bạn', read: false,
+    metadata: { invitationId: '33333333-3333-4333-8333-333333333333' }, createdAt: '2026-11-08T00:00:00Z',
+  };
+  const repository = {
+    list: jest.fn(async () => ({ ok: true as const, data: { items: [item], fetchedAt: '2026-11-08T00:00:00Z' } })),
+    markRead: jest.fn().mockResolvedValue({ ok: true, data: undefined }),
+  };
+  try {
+    Dimensions.set({ window: { ...window, fontScale: 2 } });
+    await render(<InboxScreen repository={repository as any} displayName="Trí" onNavigate={nav} onHome={home} />);
+    expect(await screen.findByText(/uốn kết bạn với bạn/)).toBeOnTheScreen();
+    const labels = screen.getAllByRole('button').map(button => button.props.accessibilityLabel).filter(label => label === 'Từ chối' || label === 'Đồng ý');
+    expect(labels).toEqual(['Đồng ý', 'Từ chối']);
+  } finally {
+    Dimensions.set({ window });
+  }
+});
