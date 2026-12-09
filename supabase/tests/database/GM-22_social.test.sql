@@ -56,7 +56,7 @@ do $fixture$ declare a uuid:=gen_random_uuid(); b uuid:=gen_random_uuid(); begin
 end $fixture$;
 select extensions.ok((select count(*)=2 from gm22_identity),'synthetic identities receive stable codes'::text);
 select set_config('request.jwt.claims',jsonb_build_object('sub',(select user_id::text from gm22_identity limit 1),'role','authenticated')::text,true);
-select extensions.ok((public.get_my_social_identity()->>'friendCode') ~ '^[A-HJ-NP-Z2-9]{10}$','self identity exposes unambiguous ten character code'::text);
+select extensions.ok((public.get_my_social_identity()->>'friendCode') ~ '^[A-HJ-NP-Z2-9]{8}$','self identity exposes unambiguous eight character code'::text);
 select extensions.is((public.invite_partner('gm22-sql-1',null,(select user_id::text from gm22_identity offset 1 limit 1))->'data'->>'status'),'pending'::text,'friend invite is pending'::text);
 select extensions.is((public.invite_partner('gm22-sql-2',null,(select user_id::text from gm22_identity offset 1 limit 1))->'data'->>'status'),'pending'::text,'duplicate pending invite replays the existing invitation'::text);
 select set_config('request.jwt.claims','{}',true);
