@@ -48,6 +48,11 @@ describe('shared text size rule', () => {
     stored.mockRestore();
   });
 
+  test('a cap of 0 still means no limit', async () => {
+    await render(<Text maxFontSizeMultiplier={0} style={{ fontSize: 12 }}>Không giới hạn</Text>);
+    expect(screen.getByText('Không giới hạn').props.maxFontSizeMultiplier).toBe(0);
+  });
+
   test.each([
     [1, false, false],
     [1.15, false, false],
@@ -78,12 +83,23 @@ async function renderHome(onQuickInvite = jest.fn()) {
 }
 
 describe('home screen', () => {
+  // The home screen loads several things at once; the waits below allow up to 8 s, so the test must allow more.
+  jest.setTimeout(20000);
   test('normal size keeps the avatar row and the illustration', async () => {
     await renderHome();
     expect(await screen.findByText('KÈO NHANH VỚI BẠN THÂN', {}, { timeout: 8000 })).toBeOnTheScreen();
     expect(screen.getByLabelText('Danh sách bạn ăn cùng')).toBeOnTheScreen();
     expect(screen.getByTestId('brand-banner-illustration')).toBeOnTheScreen();
     expect(screen.queryByText('Rủ ăn')).toBeNull();
+  });
+
+  test('while friends load, large text gets the list placeholder instead of the avatar row', async () => {
+    setFontScale(2);
+    const repository = createMockApiClient({ currentUser: user, delayMs: 0 });
+    jest.spyOn(repository, 'listFriends').mockReturnValue(new Promise(() => {}));
+    await render(<HomeScreen repository={repository} liveSession={session} onCreate={jest.fn()} onJoin={jest.fn()} onResume={jest.fn()} />);
+    expect(await screen.findByLabelText('Đang tải bạn bè')).toBeOnTheScreen();
+    expect(screen.queryByTestId('avatar-row-skeleton')).toBeNull();
   });
 
   test('very large text lists three friends by full name and drops the illustration', async () => {

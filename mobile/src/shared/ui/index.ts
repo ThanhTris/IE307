@@ -14,6 +14,7 @@ export * from './forms/DishCount';
 export * from './forms/PreferenceChoice';
 export * from './cards/DishCard';
 export * from './room/AvatarRow';
+export * from './room/AvatarRowSkeleton';
 export * from './room/RoomCode';
 export * from './room/ContextSummary';
 export * from './room/WaitingSummary';

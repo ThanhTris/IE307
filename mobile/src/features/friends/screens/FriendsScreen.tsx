@@ -267,7 +267,7 @@ export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome,
           <Text style={[styles.emptyHint, { color: colors.muted }]}>Kiểm tra lại mã bạn bè rồi thử lại.</Text>
         </View> : <View style={[styles.row, largeText && styles.rowLarge]}>
           <View style={[styles.avatar, { backgroundColor: found ? avatarTint(found.displayName) : colors.warm }]}>
-            {found ? <Text style={[styles.avatarText, { color: colors.text }]}>{initialFrom(found.displayName)}</Text> : <AppIcon name="inviteUser" size={20} color={colors.primary} />}
+            {found ? <Text style={[styles.avatarText, { color: AVATAR_INK }]}>{initialFrom(found.displayName)}</Text> : <AppIcon name="inviteUser" size={20} color={colors.primary} />}
           </View>
           <View style={styles.rowCopy}>
             {lookingUp ? <SkeletonBlock width="55%" height={16} colors={colors} /> : <Text numberOfLines={largeText ? undefined : 1} style={[styles.name, { color: colors.text }]}>{found?.displayName ?? formatFriendCode(newFriendCode)}</Text>}
@@ -284,7 +284,7 @@ export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome,
           <Text accessibilityRole="header" style={[styles.sectionTitle, { color: colors.muted }]}>{`Lời mời kết bạn · ${incoming.length}`}</Text>
           {incoming.map(item => <FriendRequestRow key={item.eventId} colors={colors} name={item.title}
             caption={`${item.body.charAt(0).toLocaleUpperCase('vi')}${item.body.slice(1)} · ${shortAgo(item.createdAt)}`}
-            avatar={<View style={[styles.avatar, { backgroundColor: avatarTint(item.title) }]}><Text style={[styles.avatarText, { color: colors.text }]}>{initialFrom(item.title)}</Text></View>}
+            avatar={<View style={[styles.avatar, { backgroundColor: avatarTint(item.title) }]}><Text style={[styles.avatarText, { color: AVATAR_INK }]}>{initialFrom(item.title)}</Text></View>}
             actions={<>
               <PillButton label="Từ chối" variant="secondary" half={largeText} onPress={() => { void answerIncoming(item, 'reject'); }} disabled={busy} colors={colors} />
               <PillButton label="Đồng ý" half={largeText} onPress={() => { void answerIncoming(item, 'accept'); }} disabled={busy} colors={colors} />
@@ -300,7 +300,7 @@ export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome,
           </View>) : visibleFriends.map(friend => (
             <SwipeToDeleteRow key={friend.id} accessibilityLabel={`Xóa ${friend.displayName}`} disabled={busy} onDelete={() => askUnfriend(friend)} colors={colors}>
               <View style={[styles.row, largeText && styles.rowLarge]}>
-                <View style={[styles.avatar, { backgroundColor: avatarTint(friend.displayName) }]}><Text allowFontScaling={false} style={[styles.avatarText, { color: colors.text }]}>{initialFrom(friend.displayName)}</Text></View>
+                <View style={[styles.avatar, { backgroundColor: avatarTint(friend.displayName) }]}><Text allowFontScaling={false} style={[styles.avatarText, { color: AVATAR_INK }]}>{initialFrom(friend.displayName)}</Text></View>
                 <View style={styles.rowCopy}><Text numberOfLines={largeText ? undefined : 1} style={[styles.name, { color: colors.text }]}>{friend.displayName}</Text></View>
                 <RowAction below={largeText}><PillButton label="Rủ ăn" below={largeText} onPress={() => onNavigate(`/room/setup?invite=${encodeURIComponent(friend.friendUserId)}`)} disabled={busy} colors={colors} /></RowAction>
               </View>
@@ -322,6 +322,8 @@ export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome,
 }
 
 const avatarColors = ['#FDE7C8', '#D9F2DD', '#DCEBFF', '#F7DCEB', '#E9E1FB', '#FFF1B8'];
+/** The avatar tints stay pastel in dark mode too, so their letter keeps the light theme's dark ink. */
+const AVATAR_INK = '#043B22';
 
 function IconAction({ label, icon, tint, onPress, disabled, colors }: { label: string; icon: AppIconName; tint: string; onPress: () => void; disabled?: boolean; colors: ReturnType<typeof useShellTheme>['colors'] }) {
   return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} hitSlop={4} onPress={onPress}

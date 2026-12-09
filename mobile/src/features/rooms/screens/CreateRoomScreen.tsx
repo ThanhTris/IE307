@@ -25,7 +25,7 @@ export function CreateRoomScreen({ displayName, summary, onOpenSetup, onBack }: 
     lock.current = false;
     if (mounted.current) { setBusy(false); setError(!ready); }
   };
-  return <HomeFlowFrame title="Tạo phòng" centeredTitle compact onHome={() => { if (!lock.current) onBack(); }} busy={busy}>
+  return <HomeFlowFrame title="Tạo phòng" compact onHome={() => { if (!lock.current) onBack(); }} busy={busy}>
     <Text accessibilityRole="header" style={[styles.title, { color: colors.text }, textStyle(700)]}>Cùng chọn món cho cả nhóm</Text>
     <Text style={[styles.body, { color: colors.muted }, textStyle(400)]}>Chọn 10–20 món để bắt đầu. Mỗi người tự chọn khẩu vị; không cần chia sẻ vị trí.</Text>
     {displayName ? <Text style={[styles.body, { color: colors.text }, textStyle(500)]}>{`Chủ phòng: ${displayName}`}</Text> : null}

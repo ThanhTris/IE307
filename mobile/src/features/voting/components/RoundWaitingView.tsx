@@ -4,9 +4,12 @@ import { AppButton, AppIcon, WaitingSummary, type Palette } from '../../../share
 import { CountdownRing } from './CountdownRing';
 import { CONTAINER_GUTTER, CONTAINER_STYLE } from '../../../shared/ui/layout/ScreenContainer';
 
-/** Shown after the ballot is sent: who has voted, the 60 s window, and the host's early finish. */
-export function RoundWaitingView({ pending, waiting, needsRoundTwo, countdown, acknowledged, total, isHost, canFinish, onFinish, onRoundTwo, colors }: {
-  pending: boolean; waiting: boolean; needsRoundTwo: boolean; countdown?: number | null;
+/**
+ * Shown after the ballot is sent: who has voted, the 60 s window, and the host's early finish. `decided` covers the
+ * moment between the room deciding and the result opening, so it no longer says the others are still choosing.
+ */
+export function RoundWaitingView({ pending, waiting, needsRoundTwo, decided = false, countdown, acknowledged, total, isHost, canFinish, onFinish, onRoundTwo, colors }: {
+  pending: boolean; waiting: boolean; needsRoundTwo: boolean; decided?: boolean; countdown?: number | null;
   acknowledged: number; total: number; isHost: boolean; canFinish: boolean;
   onFinish?: () => void; onRoundTwo?: () => void; colors: Palette;
 }) {
@@ -14,15 +17,17 @@ export function RoundWaitingView({ pending, waiting, needsRoundTwo, countdown, a
     {waiting && !pending
       ? <CountdownRing seconds={countdown ?? null} colors={colors} />
       : <View style={[styles.badge, { backgroundColor: colors.warm }]}>
-        {pending ? <ActivityIndicator color={colors.primary} /> : <AppIcon name={needsRoundTwo ? 'next' : 'hourglass'} size={30} color={colors.primary} />}
+        {pending ? <ActivityIndicator color={colors.primary} /> : <AppIcon name={decided ? 'check' : needsRoundTwo ? 'next' : 'hourglass'} size={30} color={colors.primary} />}
       </View>}
     <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>
-      {pending ? 'Đang gửi phiếu…' : needsRoundTwo && !waiting ? 'Sang vòng 2' : 'Đã gửi phiếu'}
+      {pending ? 'Đang gửi phiếu…' : decided ? 'Nhóm đã chốt món' : needsRoundTwo && !waiting ? 'Sang vòng 2' : 'Đã gửi phiếu'}
     </Text>
     <Text style={[styles.body, { color: colors.muted }]}>
       {pending
         ? 'Giữ ứng dụng mở trong giây lát.'
-        : needsRoundTwo && !waiting
+        : decided
+          ? 'Đang mở kết quả…'
+          : needsRoundTwo && !waiting
           ? 'Nhóm chưa chốt được món ở vòng 1. Cùng chọn lọc ở vòng 2 nhé.'
           : 'Đang chờ các thành viên khác chọn xong.'}
     </Text>

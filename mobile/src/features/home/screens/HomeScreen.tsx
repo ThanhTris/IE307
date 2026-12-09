@@ -10,7 +10,7 @@ import { FailureNotice } from '../../../shared/ui/feedback/FailureNotice';
 import { describeError } from '../../../shared/errors/describeError';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { ToastNotice } from '../../../shared/ui/feedback/Toast';
-import { AppBottomNavigation, AppButton, AppHeader, AppIcon, AvatarRow, BrandBanner, FormField, LoadingState, SheetDialog, StatusNotice } from '../../../shared/ui';
+import { AppBottomNavigation, AppButton, AppHeader, AppIcon, AvatarRow, AvatarRowSkeleton, BrandBanner, FormField, LoadingState, SheetDialog, StatusNotice } from '../../../shared/ui';
 import { radii, spacing, typography } from '../../../shared/theme/tokens';
 import { useRead } from '../../rooms/hooks/useRoomEntry';
 import { validDisplayName, type RoomEntryReceipt, type RoomEntryRepository } from '../../rooms/services/roomEntry';
@@ -225,7 +225,7 @@ export function HomeScreen({ repository, liveSession, activeRoom, onReturnToRoom
           <Text style={[homeStyles.emptyFriends, { color: colors.muted }, textStyle(400)]}>Đăng nhập để mở kèo nhanh với bạn bè.</Text>
           {onGuestSignIn ? <AppButton testID="home-guest-sign-in-btn" label="Đăng nhập" variant="secondary" onPress={onGuestSignIn} colors={colors} /> : null}
         </> : <>
-        {friends.loading ? <LoadingState label="Đang tải bạn bè" colors={colors} /> : null}
+        {friends.loading ? large ? <LoadingState label="Đang tải bạn bè" colors={colors} /> : <AvatarRowSkeleton label="Đang tải bạn bè" colors={colors} /> : null}
         {friends.error ? <>
           <ToastNotice title="Chưa tải được bạn bè" message={describeError({ messageKey: friends.error }).message} tone="error" />
           <AppButton label="Tải lại bạn bè" variant="text" onPress={friends.retry} colors={colors} />

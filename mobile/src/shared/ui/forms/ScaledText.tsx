@@ -22,6 +22,7 @@ function scaledStyle(style: TextProps['style'], scale: number, nested = false) {
  * follows its parent.
  */
 function systemCap(style: TextProps['style'], appScale: number, nested: boolean, own?: number | null) {
+  if (own === 0) return 0; // React Native's "no limit"
   const fontSize = StyleSheet.flatten(style)?.fontSize ?? (nested ? undefined : defaultFontSize);
   const total = own ?? (fontSize === undefined ? undefined : maxTextScale(fontSize));
   return total === undefined ? undefined : Math.max(1, total / appScale);

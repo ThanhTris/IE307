@@ -218,6 +218,7 @@ export function FinalRoundScreen({
               pending={submissionState === 'pending'}
               waiting={isWaitingForMembers}
               needsRoundTwo={false}
+              decided={Boolean(result && !isWaitingForMembers)}
               countdown={waitingCountdown}
               acknowledged={rosterAcknowledgedCount}
               total={totalRosterCount}

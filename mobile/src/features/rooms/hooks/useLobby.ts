@@ -323,8 +323,8 @@ export function useLobby({
         await refreshSnapshot(snapshot.roomId);
         setNotice('Thiết lập phòng đã được cập nhật.'); setNoticeTone('success');
       } else if (action === 'start') {
+        // No toast: round 1 opens right away, and a toast would float over its loading screen (ADR-026).
         await refreshSnapshot(snapshot.roomId);
-        setNotice('Phòng chuyển sang vòng 1.'); setNoticeTone('success');
       } else if (action === 'cancel') {
         await refreshSnapshot(snapshot.roomId);
         setNotice('Phòng đã hủy.'); setNoticeTone('success');

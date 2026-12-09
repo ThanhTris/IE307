@@ -6,7 +6,8 @@ import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { AppHeader } from '../../../shared/ui';
 import { CONTAINER_STYLE, CONTAINER_GUTTER } from '../../../shared/ui/layout/ScreenContainer';
 
-export function HomeFlowFrame({ title, onHome, busy = false, children, centeredTitle = false, compact = false }: { title: string; onHome: () => void; busy?: boolean; children: ReactNode; centeredTitle?: boolean; compact?: boolean }) {
+/** Frame of the screens opened from home (create, join, continue): back button and a centred title like the other sub-screens. */
+export function HomeFlowFrame({ title, onHome, busy = false, children, centeredTitle = true, compact = false }: { title: string; onHome: () => void; busy?: boolean; children: ReactNode; centeredTitle?: boolean; compact?: boolean }) {
   const { colors } = useShellTheme();
   const { textStyle } = useAppFonts();
   useEffect(() => {

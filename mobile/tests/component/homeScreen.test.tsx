@@ -45,6 +45,8 @@ test.each(['loading', 'error', 'empty'] as const)('friends %s does not block cre
   expect(screen.getByRole('button', { name: 'Tham gia phòng' })).toBeEnabled();
   expect(screen.queryByLabelText('Đang hoạt động')).toBeNull();
   expect(screen.queryByText('Linh')).toBeNull();
+  // The loading placeholder has the shape of the avatar row it stands for, so the card does not jump.
+  if (state === 'loading') expect(screen.getByTestId('avatar-row-skeleton')).toBeOnTheScreen();
   await press('Tạo phòng'); await press('Tham gia phòng');
   expect(onCreate).toHaveBeenCalledTimes(1); expect(onJoin).toHaveBeenCalledTimes(1);
 });
