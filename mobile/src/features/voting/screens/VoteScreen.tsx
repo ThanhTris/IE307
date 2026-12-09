@@ -132,6 +132,7 @@ export function VoteScreen({
     handleUndoCard,
     handleClearVote,
     handleSubmit,
+    roomFinished,
   } = useRoundOneVoting({
     pool: poolProp ?? (repository ? undefined : MOCK_DISHES),
     roomId,
@@ -253,6 +254,7 @@ export function VoteScreen({
               pending={submissionState === 'pending'}
               waiting={isWaitingForMembers}
               needsRoundTwo={needsRoundTwo}
+              finished={roomFinished}
               countdown={waitingCountdown}
               acknowledged={rosterAcknowledgedCount}
               total={totalRosterCount}

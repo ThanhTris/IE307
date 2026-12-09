@@ -91,6 +91,7 @@ export function FinalRoundScreen({
     capNotice,
     receipt,
     result,
+    roomFinished,
     isWaitingForMembers,
     waitingError,
     isRetryingWaiting,
@@ -218,7 +219,7 @@ export function FinalRoundScreen({
               pending={submissionState === 'pending'}
               waiting={isWaitingForMembers}
               needsRoundTwo={false}
-              decided={Boolean(result && !isWaitingForMembers)}
+              finished={roomFinished || Boolean(result && !isWaitingForMembers)}
               countdown={waitingCountdown}
               acknowledged={rosterAcknowledgedCount}
               total={totalRosterCount}

@@ -13,15 +13,18 @@ test('while others vote it says so and shows the count', async () => {
   expect(screen.getByText('1/2 thành viên đã gửi phiếu')).toBeOnTheScreen();
 });
 
-test('once the room is decided it stops saying the others are still choosing', async () => {
-  await render(<RoundWaitingView {...props} waiting={false} decided />);
-  expect(screen.getByText('Nhóm đã chốt món')).toBeOnTheScreen();
+test('once the room has ended it stops saying the others are still choosing', async () => {
+  // The room may have ended with no dish (no consensus), so the words must not claim a winner.
+  await render(<RoundWaitingView {...props} waiting countdown={41} finished />);
+  expect(screen.getByText('Đã có kết quả')).toBeOnTheScreen();
   expect(screen.getByText('Đang mở kết quả…')).toBeOnTheScreen();
+  expect(screen.queryByText(/chốt món/)).toBeNull();
   expect(screen.queryByText('Đang chờ các thành viên khác chọn xong.')).toBeNull();
-  expect(screen.queryByText('Chốt ngay')).toBeNull();
+  expect(screen.queryByText('2/2 thành viên đã gửi phiếu')).toBeNull();
+  expect(screen.queryByTestId('round-waiting-finish-btn')).toBeNull();
 });
 
-test('sending wins over decided', async () => {
-  await render(<RoundWaitingView {...props} pending waiting={false} decided />);
+test('sending wins over finished', async () => {
+  await render(<RoundWaitingView {...props} pending waiting={false} finished />);
   expect(screen.getByText('Đang gửi phiếu…')).toBeOnTheScreen();
 });
