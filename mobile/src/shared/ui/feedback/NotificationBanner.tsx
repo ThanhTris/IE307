@@ -8,6 +8,7 @@ import { radii, spacing, typography } from '../../theme/tokens';
 import { AppIcon, type AppIconName } from '../icons/AppIcon';
 import { CONTAINER_STYLE } from '../layout/ScreenContainer';
 import { useScaledStyles } from '../../lib/scaledStyles';
+import { useTextScale } from '../../lib/textScale';
 
 /**
  * In-app notification banner (ADR-026): something that happened to the user because of someone else (a friend request,
@@ -82,6 +83,7 @@ function NotificationLayer({ hostId }: { hostId: number }) {
 
 function NotificationCard({ item, waiting, onDone }: { item: NotificationItem; waiting: number; onDone: (id: number) => void }) {
   const styles = useScaledStyles(baseStyles);
+  const { large, box } = useTextScale();
   const { colors } = useShellTheme(), insets = useSafeAreaInsets();
   const [progress] = useState(() => new Animated.Value(0));
   const [drag] = useState(() => new Animated.Value(0));
@@ -108,12 +110,12 @@ function NotificationCard({ item, waiting, onDone }: { item: NotificationItem; w
       accessibilityLabel={item.message ? `${item.title}. ${item.message}` : item.title}
       onPress={() => { item.onPress?.(); hide(); }}
       style={({ pressed }) => [styles.card, { backgroundColor: colors.surface, borderColor: colors.line, opacity: pressed ? 0.9 : 1 }]}>
-      <View style={[styles.icon, { backgroundColor: colors.warm }]}><AppIcon name={item.icon ?? 'bell'} size={20} color={colors.primary} /></View>
+      <View style={[styles.icon, { backgroundColor: colors.warm }]}><AppIcon name={item.icon ?? 'bell'} size={20} scaleWith="box" color={colors.primary} /></View>
       <View style={styles.texts}>
-        <Text numberOfLines={1} style={[styles.title, { color: colors.text }]}>{item.title}</Text>
-        {item.message ? <Text numberOfLines={2} style={[styles.message, { color: colors.muted }]}>{item.message}</Text> : null}
+        <Text numberOfLines={large ? 2 : 1} style={[styles.title, { color: colors.text }]}>{item.title}</Text>
+        {item.message ? <Text numberOfLines={large ? 3 : 2} style={[styles.message, { color: colors.muted }]}>{item.message}</Text> : null}
       </View>
-      {waiting > 0 ? <View style={[styles.count, { backgroundColor: colors.primary }]}><Text style={[styles.countText, { color: colors.onPrimary }]}>+{waiting}</Text></View> : null}
+      {waiting > 0 ? <View style={[styles.count, box(22, 2), { backgroundColor: colors.primary }]}><Text style={[styles.countText, { color: colors.onPrimary }]}>+{waiting}</Text></View> : null}
     </Pressable>
   </Animated.View>;
 }

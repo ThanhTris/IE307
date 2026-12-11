@@ -40,12 +40,13 @@ function CountSlider({ value, min, max, disabled, onDrag, onCommit, colors }: { 
     onPanResponderRelease: () => release(), onPanResponderTerminate: () => release(),
   }));
   const ratio = (value - min) / (max - min), left = ratio * Math.max(0, width - THUMB);
+  const sliderAccent = colors?.link ?? colors?.primary;
   return <View accessible accessibilityRole="adjustable" accessibilityLabel="Kéo để chọn số món" accessibilityValue={{ min, max, now: value }}
     accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]} onAccessibilityAction={event => onCommit(Math.min(max, Math.max(min, value + (event.nativeEvent.actionName === 'increment' ? 1 : -1))))}
     onLayout={event => setWidth(event.nativeEvent.layout.width)} style={[styles.slider, { opacity: disabled ? 0.45 : 1 }]} {...responder.panHandlers}>
     <View pointerEvents="none" style={[styles.track, { backgroundColor: colors?.line }]} />
-    <View pointerEvents="none" style={[styles.trackFill, { width: left + THUMB / 2, backgroundColor: colors?.primary }]} />
-    <View pointerEvents="none" style={[styles.thumb, { left, backgroundColor: colors?.primary, borderColor: colors?.surface }]} />
+    <View pointerEvents="none" style={[styles.trackFill, { width: left + THUMB / 2, backgroundColor: sliderAccent }]} />
+    <View pointerEvents="none" style={[styles.thumb, { left, backgroundColor: sliderAccent, borderColor: colors?.surface }]} />
   </View>;
 }
 
@@ -79,7 +80,7 @@ export function DishCount({ value, onChange, min = 10, max = 20, disabled = fals
             inline && styles.inlineButton,
             {
               borderColor: colors?.line,
-              backgroundColor: pressed ? colors?.soft : inline ? colors?.warm : colors?.surface,
+              backgroundColor: pressed ? colors?.warm : inline ? colors?.soft : colors?.surface,
               opacity: disabled || count <= min ? 0.45 : 1,
             },
           ]}
@@ -112,7 +113,7 @@ export function DishCount({ value, onChange, min = 10, max = 20, disabled = fals
             inline && styles.inlineButton,
             {
               borderColor: colors?.line,
-              backgroundColor: pressed ? colors?.soft : inline ? colors?.warm : colors?.surface,
+              backgroundColor: pressed ? colors?.warm : inline ? colors?.soft : colors?.surface,
               opacity: disabled || count >= max ? 0.45 : 1,
             },
           ]}
@@ -138,7 +139,7 @@ const baseStyles = StyleSheet.create({
   helper: { ...typography.caption },
   inline: { padding: spacing.sm, borderRadius: radii.md },
   inlineControls: { width: '100%', justifyContent: 'space-between', gap: spacing.sm },
-  inlineButton: { borderRadius: radii.sm, borderWidth: 0 },
+  inlineButton: { borderRadius: radii.sm },
   unit: { ...typography.caption },
   valueBox: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', minWidth: 56 },
   valueInput: { padding: 0, minWidth: 40 },

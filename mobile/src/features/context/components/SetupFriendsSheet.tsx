@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, SectionList, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Text, TextInput } from '../../../shared/ui/forms/ScaledText';
-import { AppButton, AppIcon, SheetDialog } from '../../../shared/ui';
+import { AppButton, AppIcon, IconBadge, SheetDialog } from '../../../shared/ui';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { useAppFonts } from '../../../bootstrap/AppFontProvider';
 import type { SetupFriend } from '../services/dishSetup';
@@ -50,7 +50,7 @@ export function SetupFriendsSheet({ friends, initial, onConfirm, onClose, initia
     </Pressable>;
   };
   const emptyState = <View style={styles.empty}>
-    <View accessible={false} style={[styles.emptyIcon, { backgroundColor: colors.surface }]}><AppIcon scaleWith="none" name={emptyIcon} size={28} color={colors.muted} /></View>
+    <IconBadge size={56} iconSize={28} name={emptyIcon} color={colors.muted} backgroundColor={colors.surface} />
     <Text style={[styles.emptyText, { color: colors.muted }, textStyle(500)]}>{emptyText}</Text>
   </View>;
   return <SheetDialog visible title="Rủ bạn ăn cùng" onClose={onClose} colors={colors} showHandle={false} showClose={false} scrollable={large} backdropColor={dark ? undefined : 'rgba(70,195,79,0.22)'}>
@@ -96,7 +96,6 @@ const baseStyles = StyleSheet.create({
   items: { gap: 8 },
   emptyContent: { flexGrow: 1, alignItems: 'center', justifyContent: 'center' },
   empty: { alignItems: 'center', gap: 12 },
-  emptyIcon: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
   emptyText: { fontSize: 15, lineHeight: 22, textAlign: 'center' },
   letter: { fontSize: 12, lineHeight: 18, paddingHorizontal: 4, paddingTop: 4 },
   friend: { minHeight: 56, borderRadius: 12, flexDirection: 'row', alignItems: 'center', gap: 12 },

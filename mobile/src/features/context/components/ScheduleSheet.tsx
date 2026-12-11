@@ -28,7 +28,7 @@ export function ScheduleSheet({ initial, now, onConfirm, onClose, initialCalenda
   };
   const weekday = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'][new Date(`${date}T00:00:00Z`).getUTCDay()];
   const dateLabel = `${weekday} · ${date.slice(8, 10)}/${date.slice(5, 7)}/${date.slice(0, 4)}`;
-  return <SheetDialog scrollable={false} visible title={calendar ? 'Chọn ngày hẹn' : 'Hẹn giờ ăn'} onClose={calendar ? () => setCalendar(false) : onClose} colors={colors} showHandle={false} showClose={false} backdropColor={dark ? undefined : 'rgba(70,195,79,0.22)'}>
+  return <SheetDialog scrollable={large && calendar} visible title={calendar ? 'Chọn ngày hẹn' : 'Hẹn giờ ăn'} onClose={calendar ? () => setCalendar(false) : onClose} colors={colors} showHandle={false} showClose={false} backdropColor={dark ? undefined : 'rgba(70,195,79,0.22)'}>
     {calendar ? <View style={styles.content}><ScheduleCalendar initial={date} today={scheduleParts(new Date(now()).toISOString()).date} onConfirm={value => { setDate(value); setCalendar(false); setError(undefined); }} onBack={() => setCalendar(false)} /></View>
     : <ScrollView showsVerticalScrollIndicator={false} style={{ maxHeight: (height - insets.top - insets.bottom) * 0.72 }} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <>

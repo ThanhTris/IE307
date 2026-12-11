@@ -14,6 +14,7 @@ import { PasswordField } from '../components/PasswordField';
 import { useAccountAction } from '../hooks/useAccountAction';
 import { accountErrorMessage, newPasswordError } from '../services/accountMessages';
 import { useScaledStyles } from '../../../shared/lib/scaledStyles';
+import { useTextScale } from '../../../shared/lib/textScale';
 
 type FieldErrors = Partial<Record<'name' | 'currentPassword' | 'password' | 'confirmation', string>>;
 
@@ -27,6 +28,7 @@ export function AccountEditScreen({ kind, user, account, onBack, onRecovery, onD
   onDeleteAccount?: () => void;
 }) {
   const styles = useScaledStyles(baseStyles);
+  const { v } = useTextScale();
   const { colors, dark } = useShellTheme();
   const [displayName, setDisplayName] = useState(user.displayName);
   const [currentPassword, setCurrentPassword] = useState('');
@@ -105,7 +107,7 @@ export function AccountEditScreen({ kind, user, account, onBack, onRecovery, onD
       <FormField label="Tên hiển thị" value={displayName} error={fieldErrors.name} editable={!busy}
         onChangeText={value => { setDisplayName(value); clearFieldError('name'); }}
         autoCapitalize="words" helperText="Bạn bè sẽ thấy tên này."
-        colors={colors} inputStyle={{ minHeight: 54, backgroundColor: dark ? colors.soft : '#FFFFFF' }} />
+        colors={colors} inputStyle={{ minHeight: v(54), backgroundColor: dark ? colors.soft : '#FFFFFF' }} />
     </> : <>
       <PasswordField label="Mật khẩu hiện tại" value={currentPassword} error={fieldErrors.currentPassword}
         onChange={value => { setCurrentPassword(value); clearFieldError('currentPassword'); }} disabled={busy} />

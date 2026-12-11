@@ -17,7 +17,8 @@ export function PasswordField({ label, value, onChange, disabled, error, helper,
   isNew?: boolean;
 }) {
   const styles = useScaledStyles(baseStyles);
-  const { v } = useTextScale();
+  const { v, scale, titleIconSize } = useTextScale();
+  const eyeSize = titleIconSize(22);
   const { colors, dark } = useShellTheme();
   const [visible, setVisible] = useState(false);
   if (!value && visible) setVisible(false);
@@ -28,8 +29,8 @@ export function PasswordField({ label, value, onChange, disabled, error, helper,
     inputStyle={[styles.input, { minHeight: v(54) }, { backgroundColor: dark ? colors.soft : '#FFFFFF' }, Platform.OS === 'android' && styles.androidInput]}
     trailingAction={<Pressable accessibilityRole="button" accessibilityLabel={`${shown ? 'Ẩn' : 'Hiện'} ${label.toLowerCase()}`}
       disabled={disabled || !value} onPress={() => setVisible(!shown)} style={styles.toggle}>
-      {shown ? <EyeOff size={22} color={colors.muted} />
-        : dark ? <Eye size={22} color={colors.muted} /> : <ShowPassword />}
+      {shown ? <EyeOff size={eyeSize} color={colors.muted} />
+        : dark || scale > 1 ? <Eye size={eyeSize} color={colors.muted} /> : <ShowPassword />}
     </Pressable>} />;
 }
 

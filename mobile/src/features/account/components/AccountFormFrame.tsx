@@ -12,6 +12,7 @@ import { spacing, typography } from '../../../shared/theme/tokens';
 import type { ApiError } from '../../../data/api/contracts';
 import { accountToast } from '../services/accountMessages';
 import { useScaledStyles } from '../../../shared/lib/scaledStyles';
+import { useTextScale } from '../../../shared/lib/textScale';
 
 /** From this width (tablets, unfolded phones) the sign-in form is drawn as a centred card. */
 const CARD_MIN_WIDTH = 600;
@@ -30,6 +31,7 @@ export function AccountFormFrame({ title, layout = 'page', busy, onBack, error, 
   children: ReactNode;
 }) {
   const styles = useScaledStyles(baseStyles);
+  const { v } = useTextScale();
   const { colors, dark } = useShellTheme();
   const { width } = useWindowDimensions();
   const auth = layout === 'auth';
@@ -44,7 +46,7 @@ export function AccountFormFrame({ title, layout = 'page', busy, onBack, error, 
         <View testID={auth ? 'account-auth-form' : 'account-page-form'}
           style={[auth ? styles.authColumn : styles.column, card && [styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]]}>
           {auth ? <View style={styles.brand}>
-            <View style={styles.logoFrame}><BrandLogo size={48} /></View>
+            <View style={styles.logoFrame}><BrandLogo size={v(48)} /></View>
             <Text accessibilityRole="header" style={[typography.titleLarge, styles.center, { color: colors.text }]}>{title}</Text>
           </View> : null}
           <FailureNotice destination="signIn" colors={colors} />

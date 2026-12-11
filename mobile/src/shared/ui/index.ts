@@ -1,5 +1,6 @@
 export * from './types';
 export * from './icons/AppIcon';
+export * from './icons/IconBadge';
 export * from './layout/AppHeader';
 export * from './layout/ScreenContainer';
 export * from './layout/BrandLogo';

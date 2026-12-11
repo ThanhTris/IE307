@@ -60,7 +60,7 @@ export function ResultPodiumGraphic({ dishes, colors = lightColors }: ComponentT
                   </View>}
                 </View>
               </View> : null}
-              <RankPedestal rank={rank} scoreLabel={item?.scoreLabel} showScore={!large} heightScale={heightScale} />
+              <RankPedestal rank={rank} scoreLabel={item?.scoreLabel} showScore={!large} heightScale={heightScale} colors={colors} />
             </View>
           </View>
         );
@@ -74,14 +74,28 @@ export function ResultPodiumGraphic({ dishes, colors = lightColors }: ComponentT
     </View> : null}
   </View>;
 }
-function RankPedestal({ rank, scoreLabel, showScore, heightScale }: {
+function RankPedestal({ rank, scoreLabel, showScore, heightScale, colors = lightColors }: {
   rank: PodiumDish['rank'];
   scoreLabel?: string;
   showScore: boolean;
   heightScale: number;
+  colors?: ComponentThemeProps['colors'];
 }) {
   const { Base, Laurel, height } = rankArt[rank];
   const artHeight = height * heightScale;
+  const isDark = colors.bg !== lightColors.bg;
+  const baseColor = isDark
+    ? (rank === 1 ? colors.primary : colors.soft)
+    : (rank === 1 ? '#46C34F' : '#B9CB9B');
+  const laurelColor = isDark
+    ? (rank === 1 ? '#86EFAC' : colors.green)
+    : (rank === 1 ? '#B9CB9B' : '#46C34F');
+  const rankTextColor = isDark
+    ? (rank === 1 ? colors.onPrimary : colors.text)
+    : (rank === 1 ? lightColors.onPrimary : lightColors.text);
+  const scoreTextColor = isDark
+    ? (rank === 1 ? colors.onPrimary : colors.muted)
+    : lightColors.text;
   return (
     <View
       accessible
@@ -89,18 +103,19 @@ function RankPedestal({ rank, scoreLabel, showScore, heightScale }: {
       testID={`podium-bar-${rank}`}
       style={[styles.bar, { minHeight: artHeight + (scoreLabel && showScore ? spacing.lg : 0) }]}
     >
-      <Base width="100%" height="100%" style={styles.vector} accessible={false} pointerEvents="none" />
+      <Base width="100%" height="100%" color={baseColor} style={styles.vector} accessible={false} pointerEvents="none" />
       <View style={styles.rankArea}>
         <Laurel
           width="100%"
           height={artHeight}
+          color={laurelColor}
           style={[styles.vector, { top: '50%', transform: [{ translateY: -artHeight / 2 }] }]}
           accessible={false}
           pointerEvents="none"
         />
-        <Text style={[styles.rank, { color: rank === 1 ? lightColors.onPrimary : lightColors.text }]}>{rank}</Text>
+        <Text style={[styles.rank, { color: rankTextColor }]}>{rank}</Text>
       </View>
-      {scoreLabel && showScore ? <Text style={styles.score}>{scoreLabel}</Text> : null}
+      {scoreLabel && showScore ? <Text style={[styles.score, { color: scoreTextColor }]}>{scoreLabel}</Text> : null}
     </View>
   );
 }
@@ -117,7 +132,7 @@ const styles = StyleSheet.create({
   bar: { width: '100%', justifyContent: 'center', gap: spacing.xs },
   rankArea: { alignItems: 'center', marginTop: spacing.xs },
   rank: { fontFamily: 'InterBold', fontSize: 52, lineHeight: 64 },
-  score: { ...typography.bodyBold, color: lightColors.text, textAlign: 'center', paddingHorizontal: spacing.xs, marginBottom: spacing.xs },
+  score: { ...typography.bodyBold, textAlign: 'center', paddingHorizontal: spacing.xs, marginBottom: spacing.xs },
   vector: { position: 'absolute', top: 0, left: 0 },
   list: { marginTop: spacing.md },
   listRow: { paddingVertical: spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth },

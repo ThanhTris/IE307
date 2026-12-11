@@ -23,6 +23,7 @@ export function PreferenceChoice({
 }) {
   const styles = useScaledStyles(baseStyles);
   const { box } = useTextScale();
+  const selectedAccent = colors?.link ?? colors?.primary;
   return (
     <View accessibilityRole="radiogroup" style={layout === 'stack' ? styles.stack : styles.preferenceChoice}>
       {options.map(option => {
@@ -41,7 +42,7 @@ export function PreferenceChoice({
               layout === 'stack' && styles.stackedOption, box(56),
               {
                 backgroundColor: selected ? colors?.warm : colors?.surface,
-                borderColor: selected ? colors?.primary : colors?.line,
+                borderColor: selected ? selectedAccent : colors?.line,
                 opacity: unavailable && !option.unknown ? 0.5 : pressed ? 0.72 : 1,
               },
             ]}
@@ -49,13 +50,13 @@ export function PreferenceChoice({
             <Text
               style={[
                 styles.preferenceOptionText,
-                { color: option.unknown ? colors?.muted : selected ? colors?.primary : colors?.text },
+                { color: option.unknown ? colors?.muted : selected ? selectedAccent : colors?.text },
               ]}
             >
               {option.label}
             </Text>
             {selected ? (
-              <Text accessibilityLabel="Đã chọn" style={[styles.preferenceCheck, { color: colors?.primary }]}>
+              <Text accessibilityLabel="Đã chọn" style={[styles.preferenceCheck, { color: selectedAccent }]}>
                 ✓
               </Text>
             ) : null}

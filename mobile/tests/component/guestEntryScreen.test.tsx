@@ -105,7 +105,8 @@ test('a server error stays clean on first failure, then offers report help after
   expect(screen.getByRole('header', { name: 'Báo lỗi' })).toBeOnTheScreen();
   // One field, one switch for the failure details, one send button; email is the fallback.
   expect(screen.getByRole('switch', { name: 'Gửi kèm thông tin lỗi gần nhất' })).toHaveProp('value', true);
-  expect(screen.getByText(/NETWORK_ERROR/)).toBeOnTheScreen();
+  expect(screen.getByText(/Không kết nối được máy chủ —/)).toBeOnTheScreen();
+  expect(screen.queryByText(/NETWORK_ERROR/)).toBeNull();
   expect(screen.getByRole('button', { name: 'Gửi' })).toBeEnabled();
   expect(screen.getByRole('button', { name: 'Gửi qua email' })).toBeOnTheScreen();
   // Without the failure attached there is nothing to send until the person writes something.

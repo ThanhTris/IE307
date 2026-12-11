@@ -1,18 +1,16 @@
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import { useAppPreferences, type AppearanceChoice, type TextSizeChoice } from '../../../shared/lib/AppPreferences';
 import { useHelp } from '../../../shared/help/HelpContext';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
-import { spacing, typography } from '../../../shared/theme/tokens';
-import { AppButton, SheetDialog } from '../../../shared/ui';
+import { typography } from '../../../shared/theme/tokens';
+import { AppButton, DialogActions, SheetDialog } from '../../../shared/ui';
 import { PreferenceChoice } from '../../../shared/ui/forms/PreferenceChoice';
 import { ToastNotice } from '../../../shared/ui/feedback/Toast';
 import type { PersonalHistorySettings } from '../services/profileHistorySettings';
 import { useAccountAction } from '../hooks/useAccountAction';
 import { accountToast } from '../services/accountMessages';
 import { SettingsGroup, SettingsRow } from './SettingsGroup';
-import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 import { ScaledSwitch } from '../../../shared/ui/forms/ScaledSwitch';
 
 const appearances: Record<AppearanceChoice, string> = { system: 'Theo hệ thống', light: 'Sáng', dark: 'Tối' };
@@ -32,7 +30,6 @@ type Props = {
 
 /** The "Tài khoản", "Cài đặt" and "Hỗ trợ" groups of the profile screen. */
 export function ProfileSettings({ history, guest = false, onChangePassword, onDeleteGuest, onTutorial }: Props) {
-  const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme();
   const help = useHelp();
   const preferences = useAppPreferences();
@@ -99,6 +96,8 @@ export function ProfileSettings({ history, guest = false, onChangePassword, onDe
         disabled={busy || !preferences.ready} onPress={() => openPanel('appearance')} />
       <SettingsRow icon="textSize" label="Cỡ chữ" value={textSizes[preferences.textSize]}
         disabled={busy || !preferences.ready} onPress={() => openPanel('textSize')} />
+      <SettingsRow icon="hand" label="Chọn món bằng nút bấm" note="Đổi thao tác vuốt ở Vòng 1 sang 3 nút bấm"
+        control={toggle('Chọn món bằng nút bấm', preferences.buttonVoting, !preferences.ready, next => { void updatePreferences({ buttonVoting: next }); })} />
     </SettingsGroup>
     <SettingsGroup title="Hỗ trợ">
       {onTutorial ? <SettingsRow icon="book" label="Hướng dẫn sử dụng" onPress={onTutorial} /> : null}
@@ -117,19 +116,14 @@ export function ProfileSettings({ history, guest = false, onChangePassword, onDe
     {history ? <SheetDialog visible={panel === 'delete'} title="Xóa lịch sử?" presentation="dialog" showClose={false} onClose={closePanel} colors={colors}>
       <Text style={[typography.body, { color: colors.muted }]}>Bạn có chắc muốn xóa các bữa đã lưu trong lịch sử cá nhân?</Text>
       {errorToast ? <ToastNotice title={errorToast.title} message={errorToast.message} tone="error" /> : null}
-      <View style={styles.actions}>
-        <AppButton label="Hủy" variant="secondary" onPress={closePanel} disabled={busy} colors={colors} style={styles.action} />
-        <AppButton label={pending ?? 'Xóa'} variant="danger" loading={busy} colors={colors} style={styles.action}
+      <DialogActions>
+        <AppButton label="Hủy" variant="secondary" onPress={closePanel} disabled={busy} colors={colors} />
+        <AppButton label={pending ?? 'Xóa'} variant="danger" loading={busy} colors={colors}
           onPress={() => { void run('Đang xóa…', () => history.deletePersonal(), () => {
             setPanel(undefined);
             setHistoryDeleted(true);
           }); }} />
-      </View>
+      </DialogActions>
     </SheetDialog> : null}
   </>;
 }
-
-const baseStyles = StyleSheet.create({
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
-  action: { flex: 1, minWidth: 96 },
-});

@@ -65,7 +65,7 @@ export function FormField({
           },
           inputProps.multiline ? styles.multiline : undefined,
           inputStyle,
-          trailingAction ? styles.actionInset : undefined,
+          trailingAction ? [styles.actionInset, { paddingRight: v(52) }] : undefined,
         ]}
       />
       {trailingAction ? <View style={styles.action}>{trailingAction}</View> : null}

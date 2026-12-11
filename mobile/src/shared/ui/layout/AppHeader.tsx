@@ -11,6 +11,7 @@ import { AppIcon, type AppIconName } from '../icons/AppIcon';
 import { BrandLogo } from './BrandLogo';
 import { CONTAINER_GUTTER, CONTAINER_STYLE, ICON_BUTTON_INSET } from './ScreenContainer';
 import { useScaledStyles } from '../../lib/scaledStyles';
+import { useTextScale } from '../../lib/textScale';
 
 export type AppHeaderProps = ComponentThemeProps & {
   variant?: 'home' | 'back' | 'room';
@@ -177,6 +178,7 @@ function HeaderAction({
   colors?: ThemeColors;
 }) {
   const styles = useScaledStyles(baseStyles);
+  const { v, h } = useTextScale();
   return (
     <Pressable
       accessibilityRole="button"
@@ -191,7 +193,7 @@ function HeaderAction({
     >
       <AppIcon name={icon} size={24} color={colors?.text} scaleWith="title" />
       {badge !== undefined && badge > 0 ? (
-        <View style={[styles.badge, { backgroundColor: colors?.danger }]}>
+        <View style={[styles.badge, { minWidth: v(18), minHeight: v(18), borderRadius: v(9), paddingHorizontal: h(3), backgroundColor: colors?.danger }]}>
           <Text style={styles.badgeText}>{badge > 99 ? '99+' : badge}</Text>
         </View>
       ) : null}
@@ -227,7 +229,7 @@ const baseStyles = StyleSheet.create({
     right: 1,
     top: 3,
     minWidth: 18,
-    height: 18,
+    minHeight: 18,
     paddingHorizontal: 3,
     borderRadius: 9,
     justifyContent: 'center',

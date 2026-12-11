@@ -1,6 +1,6 @@
 import { act } from 'react';
-import { fireEvent, render, renderHook, screen } from '@testing-library/react-native';
-import { Dimensions, StyleSheet } from 'react-native';
+import { fireEvent, render, renderHook, screen, within } from '@testing-library/react-native';
+import { Dimensions, StyleSheet, View } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import type { SessionUser } from '../../src/data/api/contracts';
 import type { PoolDish } from '../../src/data/api';
@@ -23,12 +23,17 @@ import { AppPreferencesProvider } from '../../src/shared/lib/AppPreferences';
 import { ReturnToRoomCard } from '../../src/features/rooms/components/ReturnToRoomCard';
 import { ResultPodiumGraphic } from '../../src/shared/ui/result/ResultPodiumGraphic';
 import { StatusNotice } from '../../src/shared/ui/feedback/StatusNotice';
+import { IconBadge } from '../../src/shared/ui/icons/IconBadge';
 import { SetupFriendsSheet } from '../../src/features/context/components/SetupFriendsSheet';
 import { SheetDialog } from '../../src/shared/ui/dialogs/SheetDialog';
+import { AccountAccessScreen } from '../../src/features/account/screens/AccountAccessScreen';
+import { ProfileSettings } from '../../src/features/account/components/ProfileSettings';
+import { JoinRoomScreen } from '../../src/features/rooms/screens/JoinRoomScreen';
+import type { AccountService } from '../../src/data/auth';
 
 const base = getThemeColors('light');
 const palette = { ...base, background: base.bg, border: base.line };
-const setFontScale = (fontScale: number) => Dimensions.set({ window: { ...Dimensions.get('window'), fontScale } });
+const setFontScale = (fontScale: number) => act(() => { Dimensions.set({ window: { ...Dimensions.get('window'), fontScale } }); });
 const style = (testID: string) => StyleSheet.flatten(screen.getByTestId(testID).props.style);
 
 describe('shared text size rule', () => {
@@ -294,11 +299,27 @@ describe('large text layout rules', () => {
     expect([size('inline'), size('title'), size('final'), size('big')].map(Number)).toEqual([40, 42, 24, 64]);
   });
 
-  test('an icon inside a fixed status circle keeps its size, so it never fills the circle', async () => {
+  test('a status circle and its icon grow together by 1.5 at double size, so the icon never fills the circle', async () => {
     setFontScale(2);
     await render(<StatusNotice tone="error" title="Chưa tải được" actionLabel="Thử lại" onAction={jest.fn()} colors={base} />);
-    // The warning is drawn 26dp inside a 58dp circle that keeps its size; doubled it would be 52dp and touch the edge.
-    expect(Number(screen.getByTestId('status-notice-icon', { includeHiddenElements: true }).props.width)).toBe(26);
+    // 58dp circle → 87dp, 26dp warning → 39dp: the same proportion as at the normal size. Doubled it would touch the edge.
+    expect(Number(screen.getByTestId('status-notice-icon', { includeHiddenElements: true }).props.width)).toBe(39);
+  });
+
+  test('a status circle stops growing at 96dp, and one designed bigger keeps its size', async () => {
+    setFontScale(2);
+    await render(<View>
+      <IconBadge size={56} iconSize={26} name="search" iconTestID="small" />
+      <IconBadge size={72} iconSize={32} name="bell" iconTestID="mid" />
+      <IconBadge size={112} iconSize={36} name="bowl" iconTestID="big" />
+    </View>);
+    const width = (id: string) => Number(screen.getByTestId(id, { includeHiddenElements: true }).props.width);
+    expect(width('small')).toBe(39);
+    expect(width('mid')).toBe(43); // circle 72 → 96, icon in the same proportion
+    expect(width('big')).toBe(36);
+    setFontScale(1);
+    await render(<IconBadge size={56} iconSize={26} name="search" iconTestID="normal" />);
+    expect(width('normal')).toBe(26);
   });
 
   test('a sheet scrolls at large text so its buttons can always be reached; the friend list then lays its rows out plainly', async () => {
@@ -379,5 +400,38 @@ describe('large text layout rules', () => {
     setFontScale(1.3);
     await render(buttons);
     expect(style('dialog-actions').flexDirection).toBe('column');
+  });
+
+  test('box-scaled icons grow by 1.5 at double size so checkmarks never overflow small checkboxes', async () => {
+    setFontScale(2);
+    await render(<AppIcon testID="box-check" name="check" size={16} scaleWith="box" />);
+    expect(Number(screen.getByTestId('box-check', { includeHiddenElements: true }).props.width)).toBe(24);
+  });
+
+  test('account text inputs grow to 81dp at double size, matching PasswordField', async () => {
+    setFontScale(2);
+    const account = {} as AccountService;
+    await render(<SafeAreaProvider><AccountAccessScreen flow="sign-in" account={account} isGuest={false} onBack={jest.fn()} onNavigate={jest.fn()} onComplete={jest.fn()} /></SafeAreaProvider>);
+    expect(StyleSheet.flatten(screen.getByLabelText('Email').props.style).minHeight).toBe(81);
+    expect(StyleSheet.flatten(screen.getByLabelText('Mật khẩu').props.style).minHeight).toBe(81);
+  });
+
+  test('JoinRoomScreen lets the QR hint wrap at large text instead of shrinking on one line', async () => {
+    setFontScale(2);
+    await render(<SafeAreaProvider><JoinRoomScreen repository={{ joinRoom: jest.fn() }} onEntered={jest.fn()} onBack={jest.fn()} /></SafeAreaProvider>);
+    const hint = screen.getByText('Dùng camera để vào phòng');
+    expect(hint.props.numberOfLines).toBeUndefined();
+    expect(hint.props.adjustsFontSizeToFit).toBeFalsy();
+  });
+
+  test('delete-history confirm dialog stacks buttons via DialogActions with Xóa first from 130%', async () => {
+    setFontScale(1.3);
+    const history = { readConsent: jest.fn().mockResolvedValue({ ok: true, data: { personal: true } }), updateConsent: jest.fn(), deletePersonal: jest.fn() };
+    await render(<SafeAreaProvider><ProfileSettings history={history} /></SafeAreaProvider>);
+    await fireEvent.press(screen.getByRole('button', { name: 'Xóa lịch sử' }));
+    expect(style('dialog-actions').flexDirection).toBe('column');
+    const dialog = screen.getByTestId('dialog-actions');
+    const labels = within(dialog).getAllByRole('button').map(button => button.props.accessibilityLabel);
+    expect(labels).toEqual(['Xóa', 'Hủy']);
   });
 });

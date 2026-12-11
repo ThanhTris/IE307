@@ -1,9 +1,10 @@
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { Text } from '../../../shared/ui/forms/ScaledText';
-import { AppButton, AppIcon, WaitingSummary, type Palette } from '../../../shared/ui';
+import { AppButton, IconBadge, WaitingSummary, type Palette } from '../../../shared/ui';
 import { CountdownRing } from './CountdownRing';
 import { CONTAINER_GUTTER, CONTAINER_STYLE } from '../../../shared/ui/layout/ScreenContainer';
 import { useScaledStyles } from '../../../shared/lib/scaledStyles';
+import { useTextScale } from '../../../shared/lib/textScale';
 
 /**
  * Shown after the ballot is sent: who has voted, the 60 s window, and the host's early finish. `finished` covers the
@@ -16,17 +17,18 @@ export function RoundWaitingView({ pending, waiting, needsRoundTwo, finished = f
   onFinish?: () => void; onRoundTwo?: () => void; colors: Palette;
 }) {
   const styles = useScaledStyles(baseStyles);
+  const { large } = useTextScale();
   const counting = waiting && !pending && !finished;
   return <View testID="round-waiting-screen" style={styles.root}>
     {counting
       ? <CountdownRing seconds={countdown ?? null} colors={colors} />
-      : <View style={[styles.badge, { backgroundColor: colors.warm }]}>
-        {pending ? <ActivityIndicator color={colors.primary} /> : <AppIcon scaleWith="none" name={finished ? 'check' : needsRoundTwo ? 'next' : 'hourglass'} size={30} color={colors.primary} />}
-      </View>}
+      : <IconBadge size={72} iconSize={30} name={pending ? undefined : finished ? 'check' : needsRoundTwo ? 'next' : 'hourglass'} color={colors.primary} backgroundColor={colors.warm} style={styles.badge}>
+        {pending ? <ActivityIndicator color={colors.primary} /> : null}
+      </IconBadge>}
     <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>
       {pending ? 'Đang gửi phiếu…' : finished ? 'Đã có kết quả' : needsRoundTwo && !waiting ? 'Sang vòng 2' : 'Đã gửi phiếu'}
     </Text>
-    <Text style={[styles.body, { color: colors.muted }]}>
+    <Text style={[styles.body, !large && styles.bodyNarrow, { color: colors.muted }]}>
       {pending
         ? 'Giữ ứng dụng mở trong giây lát.'
         : finished
@@ -48,9 +50,10 @@ export function RoundWaitingView({ pending, waiting, needsRoundTwo, finished = f
 
 const baseStyles = StyleSheet.create({
   root: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: CONTAINER_GUTTER, gap: 12, ...CONTAINER_STYLE },
-  badge: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
+  badge: { marginBottom: 4 },
   title: { fontFamily: 'InterBold', fontSize: 22, lineHeight: 30, textAlign: 'center' },
-  body: { fontFamily: 'InterRegular', fontSize: 15, lineHeight: 22, textAlign: 'center', maxWidth: 320 },
+  body: { fontFamily: 'InterRegular', fontSize: 15, lineHeight: 22, textAlign: 'center' },
+  bodyNarrow: { maxWidth: 320 },
   summary: { alignSelf: 'stretch', marginTop: 8 },
   hint: { fontFamily: 'InterRegular', fontSize: 13, lineHeight: 19, textAlign: 'center' },
   button: { alignSelf: 'stretch', marginTop: 4 },

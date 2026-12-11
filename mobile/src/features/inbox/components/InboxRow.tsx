@@ -30,7 +30,7 @@ export function InboxRow({ item, colors, actions, problem }: { item: InboxItem; 
           : <AppIcon name="meal" size={22} color={colors.text} />}
       </View>
       <View style={[styles.badge, { backgroundColor: content.muted ? colors.muted : colors.primary, borderColor: colors.bg }]}>
-        <AppIcon name={content.badge} size={11} color={colors.onPrimary} strokeWidth={3} />
+        <AppIcon name={content.badge} size={11} scaleWith="box" color={colors.onPrimary} strokeWidth={3} />
       </View>
     </View>
     <View testID="inbox-row-body" style={[styles.body, beside && styles.bodyBeside]} onLayout={actions ? fit.onBodyLayout : undefined}>

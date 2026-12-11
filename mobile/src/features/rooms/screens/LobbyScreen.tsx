@@ -6,7 +6,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import Svg, { Path } from 'react-native-svg';
 import { useAppFonts } from '../../../bootstrap/AppFontProvider';
 import type { ErrorCode, Friend, RoomSnapshot } from '../../../data/api';
-import { AppButton, AppIcon, DialogActions, LoadingState, SheetDialog, StatusNotice, SwipeToDeleteRow, type AppIconName } from '../../../shared/ui';
+import { AppButton, AppIcon, DialogActions, IconBadge, LoadingState, SheetDialog, StatusNotice, SwipeToDeleteRow, type AppIconName } from '../../../shared/ui';
 import { ChoiceIconView } from '../../../shared/ui/icons/ChoiceIcon';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { createJoinRoomShareMessage } from '../services/joinLinks';
@@ -144,7 +144,7 @@ export function LobbyScreen({
               </IconButton>
             </View>
             <View style={[styles.codeActions, large && styles.codeActionsLarge, { gap: v(10) }]}>
-              <CardAction label="Chia sẻ lời mời" stacked={large} onPress={share} disabled={busy} colors={colors} icon={<AppIcon name="share" size={18} color={colors.text} />} />
+              <CardAction label="Chia sẻ" stacked={large} onPress={share} disabled={busy} colors={colors} icon={<AppIcon name="share" size={18} color={colors.text} />} />
               <CardAction label="Hiện QR" stacked={large} onPress={() => setShowQr(true)} disabled={busy} colors={colors} icon={<AppIcon name="qr" size={18} color={colors.text} />} />
             </View>
           </View>
@@ -356,11 +356,11 @@ function RoomInviteSheet({ visible, onClose, repository, snapshot, busy, colors,
   const existing = new Set(snapshot.members.map(member => member.userId));
   const eligible = friends.filter(friend => !existing.has(friend.friendUserId));
   const full = snapshot.members.length >= 20;
-  return <SheetDialog scrollable={false} visible={visible} title="Mời thêm bạn" onClose={() => { if (!busy) close(); }} showClose={false} colors={colors}>
+  return <SheetDialog scrollable={large && (loading || Boolean(error) || eligible.length === 0)} visible={visible} title="Mời thêm bạn" onClose={() => { if (!busy) close(); }} showClose={false} colors={colors}>
     {loading ? <LoadingState label="Đang tải bạn bè" colors={colors} /> : null}
     {error ? <StatusNotice title="Không tải được bạn bè" message={describeError({ messageKey: error as ErrorCode }).message} tone="error" actionLabel="Tải lại" onAction={reload} colors={colors} /> : null}
     {!loading && !error && eligible.length === 0 ? <View style={styles.inviteEmpty}>
-      <View style={[styles.inviteEmptyIcon, { backgroundColor: colors.warm }]}><AppIcon scaleWith="none" name={full ? 'friends' : 'inviteUser'} size={28} color={colors.primary} /></View>
+      <IconBadge size={64} iconSize={28} name={full ? 'friends' : 'inviteUser'} color={colors.primary} backgroundColor={colors.warm} style={styles.inviteEmptyIcon} />
       <Text accessibilityRole="header" style={[styles.cardTitle, styles.centerText, { color: colors.text }, textStyle(700)]}>
         {full ? 'Phòng đã đủ 20 người' : friends.length === 0 ? 'Bạn chưa có bạn bè' : 'Bạn bè đều đã ở trong phòng'}
       </Text>
@@ -424,7 +424,7 @@ const baseStyles = StyleSheet.create({
   inviteButton: { minHeight: 36, minWidth: 64, borderRadius: 18, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center' },
   inviteButtonText: { fontSize: 14, lineHeight: 20 },
   inviteEmpty: { alignItems: 'stretch', gap: 12, paddingVertical: 8 },
-  inviteEmptyIcon: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', alignSelf: 'center' },
+  inviteEmptyIcon: { alignSelf: 'center' },
   centerText: { textAlign: 'center' },
   mealLabel: { fontSize: 14, lineHeight: 20 },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 },

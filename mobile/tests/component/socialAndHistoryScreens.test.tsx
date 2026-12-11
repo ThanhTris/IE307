@@ -312,6 +312,8 @@ test('with large text the history tabs become one row each, the chosen one ticke
     const tabs = screen.getAllByRole('tab');
     expect(tabs.map(tab => tab.props.accessibilityLabel).slice(0, 3)).toEqual(['Tất cả', 'Đã chốt', 'Chưa chốt']);
     expect(tabs[0]?.props.accessibilityState).toMatchObject({ selected: true });
+    expect(screen.getByLabelText('Lưu lịch sử bữa ăn')).toHaveProp('value', true);
+    expect(screen.queryByText(/Bữa đã chốt được lưu 30 ngày/)).toBeNull();
   } finally {
     Dimensions.set({ window });
   }

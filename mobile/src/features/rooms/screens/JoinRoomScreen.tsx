@@ -3,7 +3,7 @@ import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import { useAppFonts } from '../../../bootstrap/AppFontProvider';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
-import { AppButton, AppIcon, FormField, StatusNotice } from '../../../shared/ui';
+import { AppButton, AppIcon, FormField, IconBadge, StatusNotice } from '../../../shared/ui';
 import { describeError } from '../../../shared/errors/describeError';
 import { destinationFor, type FailureExit } from '../../../shared/errors/failure';
 import { recordLastFailure } from '../../../shared/errors/incident';
@@ -99,9 +99,7 @@ export function JoinRoomScreen(props: JoinRoomEntryProps) {
         flow.cameraStatus === 'denied' || (flow.cameraStatus === 'unavailable' && !props.qrScannerAdapter?.isSimulated) ? (
           <>
             <View testID="join-room-camera-denied" style={[styles.deniedContainer, { backgroundColor: colors.warm, borderColor: colors.line }]}>
-              <View style={[styles.deniedBadge, { backgroundColor: dark ? colors.surface : '#FFFFFF', borderColor: colors.line }]}>
-                <AppIcon name="cameraOff" size={36} color={colors.text} />
-              </View>
+              <IconBadge size={80} iconSize={36} name="cameraOff" color={colors.text} backgroundColor={dark ? colors.surface : '#FFFFFF'} borderColor={colors.line} borderWidth={1} style={styles.deniedBadge} />
               <Text accessibilityRole="header" style={[styles.heading, { color: colors.text }, textStyle(700)]}>
                 {flow.cameraStatus === 'unavailable' ? 'Camera không khả dụng' : 'Camera bị từ chối'}
               </Text>
@@ -223,10 +221,10 @@ export function JoinRoomScreen(props: JoinRoomEntryProps) {
             onPress={flow.openCamera}
             style={[styles.scanCard, { padding: h(16), gap: h(14) }, { borderColor: colors.line, backgroundColor: dark ? colors.surface : '#FFFFFF' }]}
           >
-            <View style={[styles.qrIcon, { backgroundColor: colors.warm, alignItems: 'center', justifyContent: 'center' }]}><AppIcon scaleWith="none" name="qr" size={26} color={colors.text} /></View>
+            <IconBadge size={56} iconSize={26} radius={16} name="qr" color={colors.text} backgroundColor={colors.warm} />
             <View style={styles.scanCopy}>
               <Text {...(large ? null : { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.8 })} style={[styles.heading, { color: colors.text }, textStyle(700)]}>Quét mã QR</Text>
-              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.scanHint, { color: colors.muted }, textStyle(400)]}>Dùng camera để vào phòng</Text>
+              <Text {...(large ? null : { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.8 })} style={[styles.scanHint, { color: colors.muted }, textStyle(400)]}>Dùng camera để vào phòng</Text>
             </View>
             <Text accessible={false} style={[styles.chevron, { color: colors.primary }]}>›</Text>
           </Pressable>
@@ -246,7 +244,6 @@ const baseStyles = StyleSheet.create({
   hint: { fontSize: 14, lineHeight: 21, marginTop: 24 },
   value: { fontSize: 17, lineHeight: 24 },
   scanCard: { flexDirection: 'row', alignItems: 'center', gap: 14, borderWidth: 1, borderRadius: 20, padding: 16, marginTop: 40, marginBottom: 20 },
-  qrIcon: { width: 56, height: 56, borderRadius: 16 },
   scanCopy: { flex: 1, minWidth: 0, gap: 4 },
   scanHint: { fontSize: 15, lineHeight: 22 },
   chevron: { fontSize: 32 },
@@ -255,7 +252,7 @@ const baseStyles = StyleSheet.create({
   camera: { minHeight: 380, padding: 24, borderRadius: 20, borderWidth: 1, alignItems: 'center', justifyContent: 'center', gap: 20 },
   viewfinder: { width: 140, height: 140, borderWidth: 2, borderRadius: 24, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center' },
   deniedContainer: { minHeight: 380, padding: 24, borderRadius: 20, borderWidth: 1, alignItems: 'center', justifyContent: 'center', gap: 16 },
-  deniedBadge: { width: 80, height: 80, borderRadius: 40, borderWidth: 1, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
+  deniedBadge: { marginBottom: 8 },
   deniedIcon: { fontSize: 36 },
   deniedBody: { fontSize: 14, lineHeight: 22, textAlign: 'center', paddingHorizontal: 16 },
   simulatedBadge: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12, borderWidth: 1, marginBottom: 8 },

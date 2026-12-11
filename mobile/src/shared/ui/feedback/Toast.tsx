@@ -151,11 +151,12 @@ function ToastCard({ item, onDone }: { item: ToastItem; onDone: (id: number) => 
   const [progress] = useState(() => new Animated.Value(0));
   const [drag] = useState(() => new Animated.Value(0));
   const palette = (dark ? darkToastPalette : toastPalette)[item.tone];
-  const { scale, box } = useTextScale();
+  const { scale, v, box } = useTextScale();
   // Keeps the icon, the first title line and "×" on one axis at any text size.
+  const badgeSize = v(BADGE_SIZE);
   const titleLine = typography.bodyBold.lineHeight * scale;
-  const sideOffset = Math.max(0, (titleLine - BADGE_SIZE) / 2);
-  const titleOffset = Math.max(0, (BADGE_SIZE - titleLine) / 2);
+  const sideOffset = Math.max(0, (titleLine - badgeSize) / 2);
+  const titleOffset = Math.max(0, (badgeSize - titleLine) / 2);
   const hide = useCallback(() => {
     Animated.timing(progress, { toValue: 0, duration: 200, useNativeDriver: true }).start(() => onDone(item.id));
   }, [progress, onDone, item.id]);
@@ -180,7 +181,7 @@ function ToastCard({ item, onDone }: { item: ToastItem; onDone: (id: number) => 
     <Pressable testID={`toast-${item.tone}`} accessibilityRole="alert" accessibilityLiveRegion="polite"
       onPress={() => { item.onPress?.(); hide(); }} style={styles.row}>
       <View style={[styles.badge, { backgroundColor: palette.iconBg, marginTop: sideOffset }]}>
-        <AppIcon name={item.tone} size={18} color={palette.accent} />
+        <AppIcon name={item.tone} size={18} scaleWith="box" color={palette.accent} />
       </View>
       <View style={styles.texts}>
         <View style={styles.header}>
@@ -188,7 +189,7 @@ function ToastCard({ item, onDone }: { item: ToastItem; onDone: (id: number) => 
           <Pressable accessibilityRole="button" accessibilityLabel="Đóng thông báo" hitSlop={8}
             onPress={event => { event.stopPropagation?.(); hide(); }}
             style={({ pressed }) => [styles.closeBtn, { marginTop: sideOffset, opacity: pressed ? 0.6 : 0.8 }]}>
-            <AppIcon name="close" size={16} color={palette.text} />
+            <AppIcon name="close" size={16} scaleWith="box" color={palette.text} />
           </Pressable>
         </View>
         {item.message ? <Text style={[styles.body, { color: dark ? '#CBD5E1' : '#4B5563' }]}>{item.message}</Text> : null}
@@ -238,7 +239,7 @@ export function ToastNotice({ title, message, tone, duration, actionLabel, actio
   return <View accessibilityRole="alert" style={[styles.card, styles.inline, { backgroundColor: palette.background, borderColor: palette.border }]}>
     <View style={styles.inlineRow}>
       <View style={[styles.badge, { backgroundColor: palette.iconBg }]}>
-        <AppIcon name={resolvedTone} size={18} color={palette.accent} />
+        <AppIcon name={resolvedTone} size={18} scaleWith="box" color={palette.accent} />
       </View>
       <View style={styles.texts}>
         <Text style={[styles.title, !message && styles.titleOnly, { color: palette.text }]}>{title}</Text>

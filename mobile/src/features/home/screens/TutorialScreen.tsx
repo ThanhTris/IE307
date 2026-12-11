@@ -51,7 +51,7 @@ export function TutorialScreen({ onExit, onComplete }: { onExit: () => void; onC
   return <SafeAreaView style={[styles.root, { backgroundColor: colors.background }]}>
     <View style={styles.top}>
       <View style={styles.bar}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" onPress={back} style={styles.back}><AppIcon name="back" size={28} color={colors.text} /></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" onPress={back} style={styles.back}><AppIcon name="back" size={28} color={colors.text} scaleWith="title" /></Pressable>
         <Text accessibilityLabel={`Bước ${step + 1} trên ${steps.length}`} style={[styles.count, { color: colors.muted }, textStyle(600)]}>{`Bước ${step + 1}/${steps.length}`}</Text>
         <Pressable testID="tutorial-skip-btn" accessibilityRole="button" accessibilityLabel="Bỏ qua hướng dẫn" onPress={onExit} style={styles.skip}><Text style={[styles.skipText, { color: colors.muted }, textStyle(600)]}>Bỏ qua</Text></Pressable>
       </View>

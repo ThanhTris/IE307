@@ -35,3 +35,14 @@ test('a sent report thanks the person and shows the code to copy', async () => {
   expect(screen.getByRole('button', { name: 'Sao chép mã báo lỗi GCD-0123456789' })).toBeOnTheScreen();
   expect(screen.getByRole('button', { name: 'Xong' })).toBeOnTheScreen();
 });
+
+test('attached error context uses friendly Vietnamese copy without raw enum codes and queued reports offer urgent email', async () => {
+  const send = jest.fn().mockResolvedValue({ status: 'queued' });
+  await render(<ReportErrorSheet context={failure} onClose={jest.fn()} send={send} />);
+  expect(screen.getByText('Gửi kèm thông tin lỗi vừa gặp')).toBeOnTheScreen();
+  expect(screen.queryByText(/NETWORK_ERROR/)).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Gửi' }));
+  expect(await screen.findByText('Đã lưu, sẽ gửi khi có mạng')).toBeOnTheScreen();
+  expect(screen.getByText('Báo lỗi sẽ tự động gửi ngay khi có kết nối mạng.')).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Gửi qua email nếu cần gấp' })).toBeOnTheScreen();
+});

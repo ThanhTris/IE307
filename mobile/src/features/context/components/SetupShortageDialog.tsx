@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import { useAppFonts } from '../../../bootstrap/AppFontProvider';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
-import { AppButton, AppIcon, SheetDialog } from '../../../shared/ui';
+import { AppButton, IconBadge, SheetDialog } from '../../../shared/ui';
 import { MIN_REDUCED_DISHES } from '../hooks/useDishSetupFlow';
 import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
@@ -18,7 +18,7 @@ export function SetupShortageDialog({ available, requested, onConfirmReduction, 
   const canReduce = available >= MIN_REDUCED_DISHES && available < requested;
   return <SheetDialog visible title="Không đủ món" presentation="dialog" showHandle={false} showClose={false} showTitle={false} onClose={onEdit} colors={colors}>
     <View style={styles.body}>
-      <View style={[styles.badge, { backgroundColor: colors.warm }]}><AppIcon scaleWith="none" name="warning" size={28} color={colors.warning} /></View>
+      <IconBadge size={56} iconSize={28} name="warning" color={colors.warning} backgroundColor={colors.warm} />
       <Text accessibilityRole="header" style={[styles.title, { color: colors.text }, textStyle(700)]}>Không đủ món</Text>
       <Text style={[styles.text, { color: colors.muted }, textStyle(400)]}>
         {canReduce
@@ -33,7 +33,6 @@ export function SetupShortageDialog({ available, requested, onConfirmReduction, 
 
 const baseStyles = StyleSheet.create({
   body: { alignItems: 'center', gap: 12 },
-  badge: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
   title: { fontSize: 20, lineHeight: 28, textAlign: 'center' },
   text: { fontSize: 15, lineHeight: 22, textAlign: 'center' },
   button: { alignSelf: 'stretch' },

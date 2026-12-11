@@ -19,6 +19,7 @@ export function CollectionState({
   iconSource,
   actionLabel,
   onAction,
+  onHelp,
   colors,
 }: ComponentThemeProps & {
   state: CollectionStateKind;
@@ -27,11 +28,12 @@ export function CollectionState({
   iconSource?: ImageSourcePropType;
   actionLabel?: string;
   onAction?: () => void;
+  onHelp?: () => void;
 }) {
   const styles = useScaledStyles(baseStyles);
   if (state === 'loading') return <LoadingState label={title} colors={colors} />;
   if (state !== 'empty') {
-    return <StatusNotice title={title} message={message} tone={state === 'error' ? 'error' : 'warning'} actionLabel={actionLabel} onAction={onAction} colors={colors} />;
+    return <StatusNotice title={title} message={message} tone={state === 'error' ? 'error' : 'warning'} actionLabel={actionLabel} onAction={onAction} onHelp={onHelp} colors={colors} />;
   }
   return (
     <View accessibilityRole="summary" style={[styles.collectionState, { backgroundColor: colors?.surface, borderColor: colors?.line }]}>

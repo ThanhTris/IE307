@@ -23,7 +23,7 @@ export function TutorialRoundTwoScene() {
         onPress={() => setRemoved(ticked ? undefined : dish)}
         style={[styles.row, box(60, 14), { backgroundColor: colors.surface, borderColor: ticked ? colors.danger : colors.line }]}>
         <View style={[styles.box, { borderColor: ticked ? colors.danger : colors.muted, backgroundColor: ticked ? colors.danger : 'transparent' }]}>
-          {ticked ? <AppIcon name="check" size={18} color={colors.onPrimary} /> : null}
+          {ticked ? <AppIcon name="check" size={18} scaleWith="box" color={colors.onPrimary} /> : null}
         </View>
         <Text style={[styles.name, { color: ticked ? colors.danger : colors.text }, ticked && styles.struck, textStyle(600)]}>{dish}</Text>
       </Pressable>;

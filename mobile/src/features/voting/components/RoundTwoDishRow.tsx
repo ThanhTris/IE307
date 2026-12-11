@@ -29,7 +29,7 @@ export const RoundTwoDishRow = memo(function RoundTwoDishRow({ dish, choice, loc
     style={[styles.row, { minHeight: v(60), paddingHorizontal: h(16), paddingVertical: v(14), gap: h(14) }, { backgroundColor: colors.surface, borderColor: ticked ? colors.danger : colors.line, opacity: disabled && !ticked ? 0.45 : 1 }]}
   >
     <View style={[styles.box, { borderColor: ticked ? colors.danger : colors.muted, backgroundColor: ticked ? colors.danger : 'transparent' }]}>
-      {ticked ? <AppIcon name="check" size={18} color={colors.onPrimary} /> : null}
+      {ticked ? <AppIcon name="check" size={18} scaleWith="box" color={colors.onPrimary} /> : null}
     </View>
     <Text textBreakStrategy="balanced" style={[styles.name, { color: colors.text }, ticked && [styles.struck, { color: colors.danger, textDecorationColor: colors.danger }]]}>{dish.name}</Text>
   </Pressable>;

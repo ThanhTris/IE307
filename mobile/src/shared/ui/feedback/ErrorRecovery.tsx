@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../forms/ScaledText';
 import { AppButton } from '../buttons/AppButton';
 import { AppIcon, type AppIconName } from '../icons/AppIcon';
+import { IconBadge } from '../icons/IconBadge';
 import { radii, spacing, typography } from '../../theme/tokens';
 import type { ComponentThemeProps } from '../types';
 import { ToastNotice, useToast } from './Toast';
@@ -53,16 +54,15 @@ export function ErrorRecovery({
   onHelp?: () => void;
 }) {
   const styles = useScaledStyles(baseStyles);
+  const { large } = useTextScale();
   const toast = useToast();
   if (variant === 'empty') {
     const visibleTitle = heading ?? title;
     const visibleBody = note ?? message;
     return <View testID="error-recovery" accessibilityRole="summary" style={styles.emptyRoot}>
-      <View style={[styles.emptyBadge, { backgroundColor: colors?.warm }]}>
-        <AppIcon scaleWith="none" name={icon} size={28} color={colors?.warning ?? '#D97706'} />
-      </View>
+      <IconBadge size={64} iconSize={28} name={icon} color={colors?.warning ?? '#D97706'} backgroundColor={colors?.warm} style={styles.emptyBadge} />
       {visibleTitle ? <Text accessibilityRole="header" style={[typography.titleMedium, styles.emptyTitle, { color: colors?.text }]}>{visibleTitle}</Text> : null}
-      {visibleBody ? <Text style={[typography.body, styles.emptyBody, { color: colors?.muted }]}>{visibleBody}</Text> : null}
+      {visibleBody ? <Text style={[typography.body, styles.emptyBody, !large && styles.emptyBodyNarrow, { color: colors?.muted }]}>{visibleBody}</Text> : null}
       {actionLabel ? <AppButton label={actionLabel} loading={busy} onPress={onAction} colors={colors} style={styles.emptyAction} /> : null}
       {onHelp ? <HelpLink onPress={onHelp} colors={colors} /> : null}
     </View>;
@@ -88,8 +88,9 @@ const baseStyles = StyleSheet.create({
   help: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 38, paddingHorizontal: spacing.lg, borderRadius: radii.pill, borderWidth: StyleSheet.hairlineWidth, alignSelf: 'center' },
   helpText: { fontFamily: 'InterSemiBold' },
   emptyRoot: { alignItems: 'center', justifyContent: 'center', paddingVertical: spacing.xxl, paddingHorizontal: spacing.lg, gap: spacing.md },
-  emptyBadge: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.xs },
+  emptyBadge: { marginBottom: spacing.xs },
   emptyTitle: { textAlign: 'center' },
-  emptyBody: { textAlign: 'center', maxWidth: 320 },
+  emptyBody: { textAlign: 'center' },
+  emptyBodyNarrow: { maxWidth: 320 },
   emptyAction: { alignSelf: 'stretch', marginTop: spacing.xs },
 });

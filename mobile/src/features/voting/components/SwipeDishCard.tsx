@@ -37,7 +37,7 @@ export function DishCardFace({ dish, colors }: { dish: PoolDish; colors: Palette
         colors={colors}
       />
       {price ? <View testID="dish-price-badge" style={[styles.priceBadge, { backgroundColor: colors.surface }]}>
-        <AppIcon name="coins" size={16} color={colors.primary} />
+        <AppIcon name="coins" size={16} color={colors.link} />
         <Text numberOfLines={1} style={[styles.price, { color: colors.text }]}>{price}</Text>
       </View> : null}
     </View>
@@ -46,8 +46,8 @@ export function DishCardFace({ dish, colors }: { dish: PoolDish; colors: Palette
       {dish.description ? <Text numberOfLines={large ? 3 : 2} textBreakStrategy="balanced" style={[styles.meta, { color: colors.muted }]}>{dish.description}</Text> : null}
       {facts.length ? <View testID="dish-card-facts" style={[styles.facts, large && styles.factsLarge]}>
         {facts.map(fact => <View key={fact.key} style={[styles.fact, { backgroundColor: colors.warm }]}>
-          {fact.icon ? <ChoiceIconView icon={fact.icon} size={14} color={colors.primary} /> : null}
-          <Text numberOfLines={1} style={[styles.factText, { color: colors.text }]}>{fact.label}</Text>
+          {fact.icon ? <ChoiceIconView icon={fact.icon} size={14} color={colors.link} /> : null}
+          <Text numberOfLines={large ? undefined : 1} style={[styles.factText, { color: colors.text }]}>{fact.label}</Text>
         </View>)}
       </View> : null}
     </View>
@@ -170,8 +170,8 @@ const styles = StyleSheet.create({
   meta: { fontFamily: 'InterRegular', fontSize: 13, lineHeight: 18 },
   facts: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6, maxHeight: 84, overflow: 'hidden' },
   factsLarge: { maxHeight: undefined },
-  fact: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-  factText: { fontFamily: 'InterMedium', fontSize: 12, lineHeight: 16 },
+  fact: { flexDirection: 'row', alignItems: 'center', gap: 4, maxWidth: '100%', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+  factText: { flexShrink: 1, fontFamily: 'InterMedium', fontSize: 12, lineHeight: 16 },
   // Bottom-right of the photo: the same spot on every card, taking no room from the text.
   priceBadge: { position: 'absolute', right: 12, bottom: 12, maxWidth: '80%', flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7, elevation: 4, shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } },
   price: { flexShrink: 1, fontFamily: 'InterBold', fontSize: 16, lineHeight: 22 },

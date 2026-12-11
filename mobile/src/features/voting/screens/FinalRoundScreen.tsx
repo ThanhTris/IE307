@@ -161,7 +161,7 @@ export function FinalRoundScreen({
       <Text style={[styles.leaveBody, { color: colors.muted }]}>Bạn đang ở Vòng 2 và không thể quay lại Vòng 1. Bạn có muốn về Trang chủ không?</Text>
       <DialogActions>
         <AppButton label="Ở lại" variant="secondary" onPress={() => setConfirmExit(false)} colors={colors} />
-        <AppButton label="Về trang chủ" variant="danger" onPress={() => { setConfirmExit(false); onBack(); }} colors={colors} />
+        <AppButton label="Về trang chủ" onPress={() => { setConfirmExit(false); onBack(); }} colors={colors} />
       </DialogActions>
     </SheetDialog>
   ) : null;

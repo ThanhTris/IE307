@@ -13,6 +13,7 @@ import { radii, spacing, typography } from '../../theme/tokens';
 import { AppIcon } from '../icons/AppIcon';
 import type { ComponentThemeProps } from '../types';
 import { useScaledStyles } from '../../lib/scaledStyles';
+import { useTextScale } from '../../lib/textScale';
 
 export type AvatarItem = {
   id: string;
@@ -38,6 +39,8 @@ export function AvatarRow({
   labelTextStyle?: TextStyle;
 }) {
   const styles = useScaledStyles(baseStyles);
+  const { v, large } = useTextScale();
+  const itemWidth = { width: v(64) };
   return (
     <ScrollView
       horizontal
@@ -46,7 +49,7 @@ export function AvatarRow({
       accessibilityLabel="Danh sách bạn ăn cùng"
     >
       {items.map(item => (
-        <Pressable key={item.id} disabled={!onSelect} accessibilityRole={onSelect ? 'button' : undefined} accessibilityLabel={onSelect ? `Rủ ${item.label} ăn` : undefined} onPress={() => onSelect?.(item.id)} style={styles.avatarItem}>
+        <Pressable key={item.id} disabled={!onSelect} accessibilityRole={onSelect ? 'button' : undefined} accessibilityLabel={onSelect ? `Rủ ${item.label} ăn` : undefined} onPress={() => onSelect?.(item.id)} style={[styles.avatarItem, itemWidth]}>
           <View style={[styles.avatar, { backgroundColor: colors?.surface, borderColor: colors?.line }]}>
             {item.imageSource ? (
               <Image source={item.imageSource} style={styles.avatarImage as ImageStyle} />
@@ -62,7 +65,7 @@ export function AvatarRow({
               />
             ) : null}
           </View>
-          <Text numberOfLines={1} style={[styles.avatarLabel, { color: colors?.text }, labelTextStyle]}>
+          <Text numberOfLines={large ? 2 : 1} style={[styles.avatarLabel, { color: colors?.text }, labelTextStyle]}>
             {item.label}
           </Text>
         </Pressable>
@@ -72,7 +75,7 @@ export function AvatarRow({
           accessibilityRole="button"
           accessibilityLabel="Thêm bạn"
           onPress={onAdd}
-          style={({ pressed }) => [styles.avatarItem, { opacity: pressed ? 0.6 : 1 }]}
+          style={({ pressed }) => [styles.avatarItem, itemWidth, { opacity: pressed ? 0.6 : 1 }]}
         >
           <View style={[styles.addAvatar, { borderColor: colors?.line }]}>
             <AppIcon name="plus" size={22} color={colors?.text} />

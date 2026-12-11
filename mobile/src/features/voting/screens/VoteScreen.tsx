@@ -220,19 +220,22 @@ export function VoteScreen({
     );
   }
 
-  const sentSubmitToast = submissionState === 'error' && errorMessage ? (() => {
-    const showSubmitHelp = Boolean(help && submitFailureCode && describeError({ messageKey: submitFailureCode }).reportable
-      && (submitRetryCount >= 2 || submitFailureCode === 'MALFORMED_RESPONSE' || submitFailureCode === 'CONTRACT_MISMATCH'));
-    return <ToastNotice
+  const showSubmitHelp = Boolean(help && submitFailureCode && describeError({ messageKey: submitFailureCode }).reportable
+    && (submitRetryCount >= 2 || submitFailureCode === 'MALFORMED_RESPONSE' || submitFailureCode === 'CONTRACT_MISMATCH'));
+  const openSubmitHelp = showSubmitHelp
+    ? () => help!.open({ errorCode: submitFailureCode!, screen: 'room/vote', action: 'submit_ballot' })
+    : undefined;
+  const sentSubmitToast = submissionState === 'error' && errorMessage ? (
+    <ToastNotice
       title="Chưa gửi được phiếu"
       message={errorMessage}
       tone="error"
       triggerKey={submitRetryCount}
       actionLabel={showSubmitHelp ? 'Báo lỗi' : undefined}
       actionAccessibilityLabel={showSubmitHelp ? 'Báo lỗi hoặc cần trợ giúp' : undefined}
-      onAction={showSubmitHelp ? () => help!.open({ errorCode: submitFailureCode!, screen: 'room/vote', action: 'submit_ballot' }) : undefined}
-    />;
-  })() : null;
+      onAction={openSubmitHelp}
+    />
+  ) : null;
 
   // Round 1 found no winner: the dialog covers the whole screen and the app moves on to round 2, so nothing of round 1
   // is drawn behind it, only the plain background.
@@ -247,9 +250,10 @@ export function VoteScreen({
   if (viewMode === 'flashcard' && !shouldShowScenarioPicker) {
     const sent = submissionState === 'pending' || submissionState === 'ack';
     const isDeckComplete = deckFinished || allVoted;
+    const showingRetryCard = !sent && isDeckComplete && submissionState === 'error';
     return (
       <SafeAreaView style={[styles.root, { backgroundColor: colors.background }]}>
-        {sentSubmitToast}
+        {showingRetryCard ? null : sentSubmitToast}
         {waitingError ? <ToastNotice title={waitingError} tone="error" /> : null}
         {sent ? (
           <>
@@ -293,6 +297,7 @@ export function VoteScreen({
               handleUndoCard();
             }}
             onRetry={submit}
+            onHelp={openSubmitHelp}
             colors={colors}
           />
         )}

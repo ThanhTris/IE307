@@ -23,7 +23,7 @@ export function DishResultScreen({ result, members = [], artworkSources, childre
     <ResultPodium presentation="podium" colors={colors} dishes={ordered.map((entry, index) => ({ id: entry.dish.roundDishId, name: entry.dish.name, rank: (index + 1) as 1 | 2 | 3, winner: entry.isWinner, scoreLabel: `${entry.score} điểm`, imageSource: artworkSources?.[entry.dish.dishId], imageScale: 1, imageUri: entry.dish.artwork?.uri }))} />
     <ImageCredits credits={credits} />
     {note ? <View style={[styles.note, { backgroundColor: colors.soft, borderColor: colors.line }]}>
-      <AppIcon name="info" size={18} color={colors.primary} />
+      <AppIcon name="info" size={18} color={colors.link} />
       <Text style={[styles.noteText, { color: colors.text }, textStyle(400)]}>{note}</Text>
     </View> : null}
     <ResultCompanions members={members} />

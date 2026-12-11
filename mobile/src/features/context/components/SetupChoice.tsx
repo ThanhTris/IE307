@@ -39,7 +39,7 @@ export function SetupChoice({ label, selected, onPress, disabled, icon, stacked 
   return <Pressable accessibilityRole="button" accessibilityLabel={label}
     accessibilityState={{ selected, disabled }} disabled={disabled} onPress={onPress}
     style={({ pressed }) => [styles.choice, tile && styles.stacked, row && styles.row, sizing, room, { borderColor: selected ? colors.green : colors.line, backgroundColor: selected ? colors.warm : colors.surface, opacity: disabled ? 0.5 : pressed ? 0.7 : 1 }]}>
-    {icon ? <View style={tile ? styles.iconSlot : undefined}><ChoiceIconView icon={icon} size={24} color={selected ? colors.primary : colors.text} /></View> : null}
+    {icon ? <View style={tile ? styles.iconSlot : undefined}><ChoiceIconView icon={icon} size={24} color={selected ? colors.link : colors.text} /></View> : null}
     {tile
       ? large
         // Large text: as many lines as the words need, centred, at full size.

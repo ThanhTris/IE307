@@ -77,11 +77,14 @@ export type AppIconName = keyof typeof icons;
  * title, which grows less. `none`: the size is already final (bottom tabs, a caller that scaled it), or the icon sits
  * inside a frame that keeps its own size (a 56–112dp status circle, a dish picture), where a grown icon would fill it.
  */
-export type IconScale = 'text' | 'title' | 'none';
+export type IconScale = 'text' | 'title' | 'box' | 'none';
 
 export function AppIcon({ name, size = 24, color, strokeWidth = 2, testID, scaleWith = 'text' }: { name: AppIconName; size?: number; color?: string; strokeWidth?: number; testID?: string; scaleWith?: IconScale }) {
   const Icon = icons[name];
-  const { iconSize, titleIconSize } = useTextScale();
-  const drawn = scaleWith === 'none' ? size : scaleWith === 'title' ? titleIconSize(size) : iconSize(size);
+  const { iconSize, titleIconSize, boxIconSize } = useTextScale();
+  const drawn = scaleWith === 'none' ? size
+    : scaleWith === 'title' ? titleIconSize(size)
+      : scaleWith === 'box' ? boxIconSize(size)
+        : iconSize(size);
   return <Icon testID={testID} size={drawn} color={color} strokeWidth={strokeWidth} accessible={false} importantForAccessibility="no-hide-descendants" />;
 }

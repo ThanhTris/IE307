@@ -52,6 +52,7 @@ export function spacing(scale: number) {
     box: (minHeight: number, paddingVertical = 6) => ({ minHeight: v(minHeight), paddingVertical: v(paddingVertical) }),
     iconSize: (size: number) => size > INLINE_ICON_MAX ? size : Math.round(size * textFactor),
     titleIconSize: (size: number) => size > INLINE_ICON_MAX ? size : Math.round(size * titleFactor),
+    boxIconSize: (size: number) => size > INLINE_ICON_MAX ? size : Math.round(size * factor),
     // A hairline divider stays one pixel, also on a low-density screen where it measures 1.
     border: (width: number) => width < 1 || width === StyleSheet.hairlineWidth || factor === 1 ? width : PixelRatio.roundToNearestPixel(width * factor),
   };

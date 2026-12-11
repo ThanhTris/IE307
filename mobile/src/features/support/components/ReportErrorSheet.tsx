@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react';
-import { KeyboardAvoidingView, Linking, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';
 import { Text } from '../../../shared/ui/forms/ScaledText';
-import { AppButton, AppIcon, FormField } from '../../../shared/ui';
+import { AppButton, AppIcon, FormField, IconBadge } from '../../../shared/ui';
 import { PreferenceChoice } from '../../../shared/ui/forms/PreferenceChoice';
 import { ToastHost, useToast } from '../../../shared/ui/feedback/Toast';
 import { FOCUSED_STYLE } from '../../../shared/ui/layout/ScreenContainer';
@@ -47,7 +47,7 @@ export function ReportErrorSheet({ context, recentFailure, onClose, send = sendE
 
 function HelpCenter({ context, recentFailure, onClose, send }: Props & { context: ReportContext; send: typeof sendErrorReport }) {
   const styles = useScaledStyles(baseStyles);
-  const { box } = useTextScale();
+  const { box, large, huge } = useTextScale();
   const { colors } = useShellTheme();
   const insets = useSafeAreaInsets();
   const toast = useToast();
@@ -64,8 +64,8 @@ function HelpCenter({ context, recentFailure, onClose, send }: Props & { context
   const attached = kind === 'bug' && attach ? failure : undefined;
   const activeContext: ReportContext = attached
     ?? { errorCode: kind === 'user' ? 'USER_REPORT' : 'USER_FEEDBACK', screen: context.screen, occurredAt: context.occurredAt };
-  const failureTitle = failure && failure.errorCode !== 'USER_FEEDBACK' && failure.errorCode !== 'USER_REPORT'
-    ? describeError({ messageKey: failure.errorCode }).title : undefined;
+  const failureDesc = failure && failure.errorCode !== 'USER_FEEDBACK' && failure.errorCode !== 'USER_REPORT'
+    ? describeError({ messageKey: failure.errorCode }) : undefined;
   const missingNote = !attached && !note.trim();
   const reportCode = result?.status === 'sent' ? result.reportCode : undefined;
   const delivered = result?.status === 'sent' || result?.status === 'queued';
@@ -123,38 +123,56 @@ function HelpCenter({ context, recentFailure, onClose, send }: Props & { context
         <AppIcon name="close" size={20} color={colors.text} scaleWith="title" />
       </Pressable>
     </View>
-    <KeyboardAvoidingView behavior="padding" style={styles.fill}>
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.fill}>
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: spacing.xxl + insets.bottom }]} keyboardShouldPersistTaps="handled">
         {delivered ? <View style={styles.success}>
-          <View style={[styles.successBadge, { backgroundColor: colors.warm }]}>
-            <AppIcon scaleWith="none" name={result?.status === 'sent' ? 'success' : 'hourglass'} size={32} color={result?.status === 'sent' ? colors.primary : colors.warning} />
-          </View>
+          <IconBadge size={72} iconSize={32} name={result?.status === 'sent' ? 'success' : 'hourglass'} color={result?.status === 'sent' ? colors.primary : colors.warning} backgroundColor={colors.warm} />
           <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={[typography.titleMedium, styles.center, { color: colors.text }]}>
             {result?.status === 'sent' ? 'Đã gửi, cảm ơn bạn' : 'Đã lưu, sẽ gửi khi có mạng'}
           </Text>
+          {result?.status === 'queued' ? <Text style={[typography.body, styles.center, { color: colors.muted }]}>
+            Báo lỗi sẽ tự động gửi ngay khi có kết nối mạng.
+          </Text> : null}
           {reportCode ? <Pressable accessibilityRole="button" accessibilityLabel={`Sao chép mã báo lỗi ${reportCode}`}
             onPress={() => { void copyCode(); }} style={[styles.pill, box(44), { backgroundColor: colors.soft, borderColor: colors.line }]}>
             <Text style={[typography.bodyBold, { color: colors.text }]}>{reportCode}</Text>
             <AppIcon name="copy" size={16} color={colors.primary} />
           </Pressable> : null}
           <AppButton label="Xong" onPress={onClose} colors={colors} style={styles.fullWidth} />
+          {result?.status === 'queued' ? <AppButton label="Gửi qua email nếu cần gấp" variant="text" onPress={() => { void openEmail(); }} colors={colors} /> : null}
         </View> : !writing ? <>
           <View style={card}><HelpTopics colors={colors} /></View>
           <AppButton label="Báo lỗi" onPress={() => setWriting(true)} colors={colors} />
         </> : <>
-          <PreferenceChoice options={KINDS} selectedId={kind} disabled={busy}
+          <PreferenceChoice options={KINDS} selectedId={kind} disabled={busy} layout={large ? 'stack' : 'wrap'}
             onSelect={id => change(() => setKind(id as Kind))} colors={colors} />
+          {kind === 'bug' && failure ? <View style={[styles.attachRow, huge && styles.attachRowHuge, { backgroundColor: colors.warm, borderColor: colors.line }]}>
+            {huge ? <>
+              <View style={styles.attachTop}>
+                <AppIcon name="warning" size={20} color={colors.warning} />
+                <ScaledSwitch accessibilityLabel="Gửi kèm thông tin lỗi gần nhất" value={attach} disabled={busy}
+                  onValueChange={next => change(() => setAttach(next))} trackColor={{ false: colors.line, true: colors.primary }} thumbColor={colors.onPrimary} />
+              </View>
+              <View style={styles.attachCopy}>
+                <Text style={[typography.bodyBold, { color: colors.text }]}>Gửi kèm thông tin lỗi vừa gặp</Text>
+                <Text style={[typography.caption, { color: colors.muted }]}>
+                  {failureDesc ? `${failureDesc.title} — ${failureDesc.message}` : 'Đính kèm ngữ cảnh kỹ thuật của màn hình hiện tại.'}
+                </Text>
+              </View>
+            </> : <>
+              <View style={styles.fill}>
+                <Text style={[typography.bodyBold, { color: colors.text }]}>Gửi kèm thông tin lỗi vừa gặp</Text>
+                <Text style={[typography.caption, { color: colors.muted }]}>
+                  {failureDesc ? `${failureDesc.title} — ${failureDesc.message}` : 'Đính kèm ngữ cảnh kỹ thuật của màn hình hiện tại.'}
+                </Text>
+              </View>
+              <ScaledSwitch accessibilityLabel="Gửi kèm thông tin lỗi gần nhất" value={attach} disabled={busy}
+                onValueChange={next => change(() => setAttach(next))} trackColor={{ false: colors.line, true: colors.primary }} thumbColor={colors.onPrimary} />
+            </>}
+          </View> : null}
           <FormField label="Mô tả vấn đề" value={note} onChangeText={setNote} maxLength={500} editable={!busy} multiline
             placeholder={kind === 'user' ? 'Tên người đó và việc đã xảy ra' : attached ? 'Bạn đang làm gì? (không bắt buộc)' : 'Chuyện gì đã xảy ra?'}
             colors={colors} />
-          {kind === 'bug' && failure ? <View style={[styles.attachRow, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-            <View style={styles.fill}>
-              <Text style={[typography.body, { color: colors.text }]}>Gửi kèm thông tin lỗi gần nhất</Text>
-              <Text style={[typography.caption, { color: colors.muted }]}>{failureTitle ? `${failureTitle} · ` : ''}{failure.errorCode}</Text>
-            </View>
-            <ScaledSwitch accessibilityLabel="Gửi kèm thông tin lỗi gần nhất" value={attach} disabled={busy}
-              onValueChange={next => change(() => setAttach(next))} trackColor={{ false: colors.line, true: colors.primary }} thumbColor={colors.onPrimary} />
-          </View> : null}
           <AppButton label="Gửi" loading={busy} disabled={missingNote}
             accessibilityHint={missingNote ? 'Hãy mô tả vấn đề trước' : undefined}
             onPress={() => { void sendInApp(); }} colors={colors} />
@@ -176,7 +194,9 @@ const baseStyles = StyleSheet.create({
   center: { textAlign: 'center' },
   fullWidth: { alignSelf: 'stretch' },
   success: { alignItems: 'center', gap: spacing.lg, paddingVertical: spacing.xxxl },
-  successBadge: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center' },
   pill: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderWidth: 1, borderRadius: radii.pill, paddingHorizontal: spacing.lg },
   attachRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderWidth: 1, borderRadius: radii.lg, paddingHorizontal: spacing.lg, paddingVertical: 14 },
+  attachRowHuge: { flexDirection: 'column', alignItems: 'stretch', gap: spacing.sm },
+  attachTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md },
+  attachCopy: { gap: spacing.xs },
 });

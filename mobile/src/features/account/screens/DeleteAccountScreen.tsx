@@ -12,6 +12,7 @@ import { AccountFormFrame } from '../components/AccountFormFrame';
 import { PasswordField } from '../components/PasswordField';
 import type { AccountDeletion } from '../services/accountDeletion';
 import { useScaledStyles } from '../../../shared/lib/scaledStyles';
+import { useTextScale } from '../../../shared/lib/textScale';
 
 const confirmationPhrase = 'XÓA';
 /** Marks are ignored, so XÓA, XOÁ (other tone placement) and XOA from a keyboard without Vietnamese all confirm. */
@@ -65,6 +66,7 @@ type Props = {
 
 export function DeleteAccountScreen({ user, deletion, onBack, onSignInAgain, onRecovery }: Props) {
   const styles = useScaledStyles(baseStyles);
+  const { v } = useTextScale();
   const { colors, dark } = useShellTheme();
   const [error, setError] = useState<ApiError>();
   const [leaving, setLeaving] = useState(false);
@@ -135,7 +137,7 @@ export function DeleteAccountScreen({ user, deletion, onBack, onSignInAgain, onR
       <FormField testID="delete-account-confirm-input" colors={colors} label="Nhập XÓA để xác nhận" placeholder={confirmationPhrase} value={field.value}
         onChangeText={field.onChange} autoCapitalize="characters" autoCorrect={false} maxLength={24}
         editable={!busy && !loginRequired} error={fieldState.error?.message}
-        inputStyle={{ minHeight: 54, backgroundColor: dark ? colors.soft : '#FFFFFF' }} />
+        inputStyle={{ minHeight: v(54), backgroundColor: dark ? colors.soft : '#FFFFFF' }} />
     )} />
     {needsPassword ? <>
       <Controller control={form.control} name="password" render={({ field, fieldState }) => (

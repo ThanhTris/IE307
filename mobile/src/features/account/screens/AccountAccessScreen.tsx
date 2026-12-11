@@ -34,7 +34,7 @@ export function AccountAccessScreen({ flow, account, isGuest, recoveryForCurrent
   onComplete: () => void;
 }) {
   const styles = useScaledStyles(baseStyles);
-  const { box } = useTextScale();
+  const { box, v } = useTextScale();
   const { colors, dark } = useShellTheme();
   const [stage, setStage] = useState<Stage>('details');
   const [name, setName] = useState('');
@@ -57,7 +57,7 @@ export function AccountAccessScreen({ flow, account, isGuest, recoveryForCurrent
   const signingIn = flow === 'sign-in';
   const signingUp = flow === 'sign-up';
   const hasAccountConflict = error?.details?.reason === 'email_exists' || error?.details?.reason === 'user_already_exists';
-  const inputStyle = { minHeight: 54, backgroundColor: dark ? colors.soft : '#FFFFFF' };
+  const inputStyle = { minHeight: v(54), backgroundColor: dark ? colors.soft : '#FFFFFF' };
 
   useEffect(() => () => clearTimeout(noticeTimer.current), []);
 

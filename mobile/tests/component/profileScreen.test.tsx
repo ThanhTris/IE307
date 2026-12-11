@@ -136,6 +136,12 @@ test('profile settings save real preferences, update personal consent and confir
   expect(SecureStore.setItemAsync).toHaveBeenLastCalledWith(expect.any(String),
     expect.stringContaining('"notifications":false'));
 
+  expect(screen.getByLabelText('Chọn món bằng nút bấm')).toHaveProp('value', false);
+  await fireEvent(screen.getByLabelText('Chọn món bằng nút bấm'), 'valueChange', true);
+  expect(screen.getByLabelText('Chọn món bằng nút bấm')).toHaveProp('value', true);
+  expect(SecureStore.setItemAsync).toHaveBeenLastCalledWith(expect.any(String),
+    expect.stringContaining('"buttonVoting":true'));
+
   await fireEvent(screen.getByLabelText('Lưu lịch sử bữa ăn'), 'valueChange', true);
   expect(history.updateConsent).toHaveBeenCalledWith({ scope: 'personal', consent: true });
   expect(screen.getByLabelText('Lưu lịch sử bữa ăn')).toHaveProp('value', true);

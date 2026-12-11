@@ -5,6 +5,7 @@ import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { AppButton, AppIcon, type VoteValue } from '../../../shared/ui';
 import { radii, spacing } from '../../../shared/theme/tokens';
 import { useTutorialCardMotion } from '../hooks/useTutorialCardMotion';
+import { useTextScale } from '../../../shared/lib/textScale';
 
 const name = 'Phở bò';
 const choices: readonly { value: VoteValue; label: string; gesture: string }[] = [
@@ -15,7 +16,7 @@ const choices: readonly { value: VoteValue; label: string; gesture: string }[] =
 
 /** Practice card for round 1: the gestures and the buttons below never reach a room or a ballot. */
 export function TutorialSampleCard({ vote, tried, onVote }: { vote?: VoteValue; tried: readonly VoteValue[]; onVote: (value: VoteValue) => void }) {
-  const { colors } = useShellTheme(), { textStyle } = useAppFonts(), { height } = useWindowDimensions();
+  const { colors } = useShellTheme(), { textStyle } = useAppFonts(), { height } = useWindowDimensions(), { large, v } = useTextScale();
   const motion = useTutorialCardMotion({ enabled: true, vote, onVote });
   const cardHeight = Math.round(Math.max(200, Math.min(340, height * 0.34)));
   const chosen = choices.find(choice => choice.value === vote);
@@ -33,8 +34,8 @@ export function TutorialSampleCard({ vote, tried, onVote }: { vote?: VoteValue; 
         {chosen ? <Text accessibilityLiveRegion="polite" style={[styles.selected, { color: colors.muted }, textStyle(600)]}>{`Đã chọn: ${chosen.label}`}</Text> : null}
       </Pressable>
     </Animated.View>
-    <View style={styles.choices}>
-      {choices.map(choice => <View key={choice.value} style={styles.choice}>
+    <View style={[styles.choices, large && [styles.choicesLarge, { gap: v(10) }]]}>
+      {choices.map(choice => <View key={choice.value} style={[styles.choice, large && styles.choiceLarge]}>
         <View style={styles.hint}>
           {tried.includes(choice.value) ? <AppIcon testID={`tutorial-tried-${choice.value}`} name="check" size={16} color={colors.primary} /> : null}
           <Text style={[styles.gesture, { color: colors.muted }, textStyle(500)]}>{choice.gesture}</Text>
@@ -55,7 +56,9 @@ const styles = StyleSheet.create({
   name: { fontSize: 22, lineHeight: 30 },
   selected: { fontSize: 14, lineHeight: 21 },
   choices: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm },
+  choicesLarge: { flexDirection: 'column', alignItems: 'stretch' },
   choice: { flex: 1, minWidth: 0, gap: spacing.xs },
+  choiceLarge: { flex: 0 },
   hint: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },
   gesture: { fontSize: 12, lineHeight: 18, textAlign: 'center' },
   button: { alignSelf: 'stretch', minWidth: 0 },

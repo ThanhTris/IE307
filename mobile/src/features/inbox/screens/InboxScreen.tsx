@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '../../../shared/ui/forms/ScaledText';
-import type { InboxItem } from '../../../data/api/contracts';
-import { describeError } from '../../../shared/errors/describeError';
+import type { ErrorCode, InboxItem } from '../../../data/api/contracts';
+import { describeError, shouldOfferHelp } from '../../../shared/errors/describeError';
 import { recordLastFailure } from '../../../shared/errors/incident';
 import { httpStatusOf } from '../../../shared/errors/errorReport';
+import { useHelp } from '../../../shared/help/HelpContext';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
-import { AppButton, AppIcon, CollectionState, LoadingState, ApiFeatureFrame } from '../../../shared/ui';
+import { AppButton, IconBadge, CollectionState, LoadingState, ApiFeatureFrame } from '../../../shared/ui';
 import { useTextScale } from '../../../shared/lib/textScale';
 import { useInboxBadge } from '../../../shared/lib/inboxBadge';
 import { errorMessage } from '../../friends/screens/FriendsScreen';
@@ -36,6 +37,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function InboxScreen({ repository, displayName, onNavigate, onHome, onAuthExpired, onPushSettings, isSessionCurrent, openEventId, notificationStatus, topNotice }: Props) {
   const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme();
+  const help = useHelp();
   const { large, huge, v, box } = useTextScale();
   const { setUnread, syncFriends, revision } = useInboxBadge();
   const seenRevision = useRef(revision);
@@ -44,9 +46,11 @@ export function InboxScreen({ repository, displayName, onNavigate, onHome, onAut
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState('');
+  const [loadFailures, setLoadFailures] = useState(0);
   const [busy, setBusy] = useState(false);
   const [tab, setTab] = useState<'all' | 'unread'>('all');
   const [message, setMessage] = useState('');
+  const [messageDetail, setMessageDetail] = useState<string>();
   const [notificationRetry, setNotificationRetry] = useState(false);
   const [notificationLoading, setNotificationLoading] = useState(false);
   const [notificationRetryRevision, setNotificationRetryRevision] = useState(0);
@@ -76,10 +80,11 @@ export function InboxScreen({ repository, displayName, onNavigate, onHome, onAut
       if (!result.ok) {
         if (result.error.messageKey === 'AUTH_REQUIRED' && onAuthExpired) { onAuthExpired(); return; }
         if (!silent) {
-          setItems([]); setCursor(undefined); setError(result.error.messageKey);
+          setItems([]); setCursor(undefined); setError(result.error.messageKey); setLoadFailures(count => count + 1);
           recordLastFailure({ errorCode: result.error.messageKey, httpStatus: httpStatusOf(result.error), screen: 'inbox', action: 'list', occurredAt: new Date().toISOString() });
         }
       } else {
+        setLoadFailures(0);
         setItems(current => {
           if (more) return [...current, ...result.data.items];
           const targeted = targetedItemRef.current;
@@ -96,7 +101,7 @@ export function InboxScreen({ repository, displayName, onNavigate, onHome, onAut
       }
     } catch {
       if (!silent) {
-        setItems([]); setCursor(undefined); setError('NETWORK_ERROR');
+        setItems([]); setCursor(undefined); setError('NETWORK_ERROR'); setLoadFailures(count => count + 1);
         recordLastFailure({ errorCode: 'NETWORK_ERROR', screen: 'inbox', action: 'list', occurredAt: new Date().toISOString() });
       }
     } finally {
@@ -112,10 +117,12 @@ export function InboxScreen({ repository, displayName, onNavigate, onHome, onAut
     lock.current = true;
     setBusy(true);
     setMessage('');
+    setMessageDetail(undefined);
     try {
       const result = await repository.markAllRead(requestId);
       if (!result.ok) {
-        setMessage(`Chưa đánh dấu được. ${errorMessage(result.error.messageKey)}`);
+        setMessage('Chưa đánh dấu được');
+        setMessageDetail(errorMessage(result.error.messageKey));
         await load();
         return;
       }
@@ -124,7 +131,8 @@ export function InboxScreen({ repository, displayName, onNavigate, onHome, onAut
       await load();
     } catch {
       // Keep the request ID: a retry must replay the server ACK if it committed.
-      setMessage('Chưa rõ đã đánh dấu được chưa. Hãy thử lại.');
+      setMessage('Chưa rõ đã đánh dấu được chưa');
+      setMessageDetail('Hãy thử lại.');
       await load();
     } finally {
       lock.current = false;
@@ -318,17 +326,20 @@ export function InboxScreen({ repository, displayName, onNavigate, onHome, onAut
     lock.current = true;
     setBusy(true);
     setMessage('');
+    setMessageDetail(undefined);
     try {
       const result = await repository.resolveRoomResult(reference.roomId, reference.resultId, reference.contractVersion);
       if (!result.ok) {
         if (result.error.messageKey === 'AUTH_REQUIRED' && onAuthExpired) { onAuthExpired(); return; }
-        setMessage(`Chưa mở được kết quả. ${describeError({ messageKey: result.error.messageKey }).message}`);
+        setMessage('Chưa mở được kết quả');
+        setMessageDetail(describeError({ messageKey: result.error.messageKey }).message);
         recordLastFailure({ errorCode: result.error.messageKey, httpStatus: httpStatusOf(result.error), screen: 'inbox', action: 'open_room_result', occurredAt: new Date().toISOString() });
         return;
       }
       onNavigate(roomDestinationPath(result.data));
     } catch {
-      setMessage('Mất kết nối. Hãy thử lại khi có mạng.');
+      setMessage('Mất kết nối');
+      setMessageDetail('Hãy thử lại khi có mạng.');
       recordLastFailure({ errorCode: 'NETWORK_ERROR', screen: 'inbox', action: 'open_room_result', occurredAt: new Date().toISOString() });
     } finally {
       lock.current = false;
@@ -343,9 +354,11 @@ export function InboxScreen({ repository, displayName, onNavigate, onHome, onAut
       headerAction={items.length > 0 && !loading && !error ? { label: 'Đánh dấu tất cả đã đọc', icon: 'readAll', onPress: () => { void markAllRead(); }, disabled: busy || loadingMore || newItems.length === 0 } : undefined}>
       {topNotice}
       {loading ? <LoadingState label="Đang tải thông báo" colors={colors} /> : null}
-      {!loading && error ? <CollectionState state="error" title="Chưa tải được thông báo" message={errorMessage(error)} actionLabel="Thử lại" onAction={() => { void load(); }} colors={colors} /> : null}
+      {!loading && error ? <CollectionState state="error" title="Chưa tải được thông báo" message={errorMessage(error)} actionLabel="Thử lại" onAction={() => { void load(); }}
+        onHelp={help && shouldOfferHelp(error as ErrorCode, loadFailures) ? () => help.open({ errorCode: error as ErrorCode, screen: 'inbox', action: 'list', occurredAt: new Date().toISOString() }) : undefined}
+        colors={colors} /> : null}
       {!openEventId && !loading && !error && items.length === 0 ? <View style={styles.emptyWrap}>
-        <View style={[styles.emptyIcon, { backgroundColor: colors.warm }]}><AppIcon scaleWith="none" name="bell" size={32} color={colors.text} /></View>
+        <IconBadge size={72} iconSize={32} name="bell" color={colors.text} backgroundColor={colors.warm} />
         <Text accessibilityRole="header" style={[styles.emptyTitle, { color: colors.text }]}>Chưa có thông báo</Text>
       </View> : null}
       {!loading && !error && items.length > 0 ? <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="tablist" style={[styles.tabBar, { backgroundColor: colors.soft }]} contentContainerStyle={styles.tabs}>
@@ -362,7 +375,7 @@ export function InboxScreen({ repository, displayName, onNavigate, onHome, onAut
         {group.items.map(item => renderInboxItem(item))}
       </View>) : null}
       {!loading && !error && cursor ? <AppButton label="Tải thông báo cũ hơn" variant="text" onPress={() => { void load(true); }} disabled={loadingMore || busy} loading={loadingMore} colors={colors} /> : null}
-      {displayedMessage ? <ToastNotice title={displayedMessage} tone="error" /> : null}
+      {displayedMessage ? <ToastNotice title={displayedMessage} message={notificationMessage ? undefined : messageDetail} tone="error" /> : null}
       {openEventId && notificationRetry ? <AppButton label="Thử lại tải thông báo" variant="text" onPress={() => setNotificationRetryRevision(value => value + 1)} disabled={notificationLoading || busy} loading={notificationLoading} colors={colors} /> : null}
     </ApiFeatureFrame>
   );
@@ -441,8 +454,6 @@ function readRoomResultReference(item: InboxItem): { roomId: string; resultId: s
 
 const baseStyles = StyleSheet.create({
   emptyWrap: { flexGrow: 1, minHeight: 580, alignItems: 'center', justifyContent: 'center', gap: 16 },
-  emptyIcon: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center' },
-  emptyGlyph: { width: 28, height: 28 },
   emptyTitle: { fontFamily: 'InterBold', fontSize: 20, lineHeight: 28 },
   tabBar: { flexGrow: 0, borderRadius: 999 },
   tabs: { flexGrow: 1, flexDirection: 'row', padding: 4 },

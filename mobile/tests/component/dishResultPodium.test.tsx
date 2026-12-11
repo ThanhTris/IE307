@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react-native
 import { StyleSheet } from 'react-native';
 import { scoredResultFixture } from '../fixtures/result/dishResultFixtures';
 import { DishResultScreen } from '../../src/features/result/screens/DishResultScreen';
+import { ResultPodium } from '../../src/shared/ui';
 import { getThemeColors } from '../../src/shared/theme/tokens';
 
 test.each(['one', 'two', 'top3', 'tie-two', 'tie-first', 'tie-last', 'tie-all'] as const)('podium %s shows one dish on each pedestal, in server order', async id => {
@@ -50,4 +51,26 @@ test.each(['tie-first', 'tie-last', 'tie-all'] as const)('podium %s reserves equ
     expect(StyleSheet.flatten(screen.getByTestId(`podium-name-${entry.dish.roundDishId}`).props.style).minHeight).toBe(42);
     expect(screen.getByText(entry.dish.name).props.numberOfLines).toBeUndefined();
   }
+});
+
+test('podium renders cleanly in Dark Mode with cohesive rank colors', async () => {
+  const dark = getThemeColors('dark');
+  const dishes = scoredResultFixture('top3').topDishes.map((entry, index) => ({
+    id: entry.dish.roundDishId,
+    name: entry.dish.name,
+    rank: (index + 1) as 1 | 2 | 3,
+    winner: entry.isWinner,
+    scoreLabel: `${entry.score} điểm`,
+    imageUri: entry.dish.artwork?.uri,
+  }));
+  await render(<ResultPodium presentation="podium" dishes={dishes} colors={dark} />);
+  const bar1 = screen.getByTestId('podium-bar-1');
+  const bar2 = screen.getByTestId('podium-bar-2');
+  const bar3 = screen.getByTestId('podium-bar-3');
+  expect(within(bar1).getByText('1')).toHaveStyle({ color: dark.onPrimary });
+  expect(within(bar1).getByText(dishes[0]!.scoreLabel!)).toHaveStyle({ color: dark.onPrimary });
+  expect(within(bar2).getByText('2')).toHaveStyle({ color: dark.text });
+  expect(within(bar2).getByText(dishes[1]!.scoreLabel!)).toHaveStyle({ color: dark.muted });
+  expect(within(bar3).getByText('3')).toHaveStyle({ color: dark.text });
+  expect(within(bar3).getByText(dishes[2]!.scoreLabel!)).toHaveStyle({ color: dark.muted });
 });
