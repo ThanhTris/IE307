@@ -26,3 +26,6 @@ supabase/archive/**/*.sql text eol=lf
 
 # Dish images are byte-pinned by SHA-256 (GM-47/GM-51).
 *.webp binary
+
+# Shell scripts run on Linux runners
+*.sh text eol=lf
