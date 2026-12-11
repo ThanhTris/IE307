@@ -1,24 +1,36 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, type ImageSourcePropType } from 'react-native';
+import { StyleSheet, View, type ImageSourcePropType } from 'react-native';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import { useAppFonts } from '../../../bootstrap/AppFontProvider';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
-import { ResultPodium } from '../../../shared/ui';
+import { radii, spacing } from '../../../shared/theme/tokens';
+import { AppIcon, ResultPodium } from '../../../shared/ui';
 import { DishResultFrame } from '../components/DishResultFrame';
+import { ImageCredits } from '../components/ImageCredits';
 import { ResultCompanions } from '../components/ResultCompanions';
-import { podiumOrder, type ResultCompanion, type ScoredResult } from '../services/resultPresentation';
+import { podiumOrder, tieNote, type ResultCompanion, type ScoredResult } from '../services/resultPresentation';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 export type DishResultScreenProps = { result: ScoredResult; onHome: () => void; onNewSession: () => void; members?: readonly ResultCompanion[]; artworkSources?: Readonly<Record<string, ImageSourcePropType>>; children?: ReactNode };
 export function DishResultScreen({ result, members = [], artworkSources, children, ...frame }: DishResultScreenProps) {
+  const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme(), { textStyle } = useAppFonts();
   // The server orders equal scores by WANT votes, then decision speed; the position on the podium follows that order.
   const ordered = podiumOrder(result.topDishes);
-  const tied = ordered.some((entry, index) => index > 0 && entry.score === ordered[index - 1]!.score);
+  const note = tieNote(ordered);
+  const credits = ordered.flatMap(entry => entry.dish.artwork?.attribution ? [{ name: entry.dish.name, attribution: entry.dish.artwork.attribution }] : []);
   return <DishResultFrame {...frame}>
-    <ResultPodium presentation="podium" colors={colors} dishes={ordered.map((entry, index) => ({ id: entry.dish.roundDishId, name: entry.dish.name, rank: (index + 1) as 1 | 2 | 3, winner: entry.isWinner, scoreLabel: `${entry.score} điểm`, imageSource: artworkSources?.[entry.dish.dishId], imageScale: 1, imageUri: entry.dish.artwork?.uri, imageAttribution: entry.dish.artwork?.attribution }))} />
-    {tied ? <Text style={[styles.note, { color: colors.muted }, textStyle(400)]}>Đồng điểm: xếp theo số lượt Muốn ăn, rồi tốc độ chọn.</Text> : null}
+    <ResultPodium presentation="podium" colors={colors} dishes={ordered.map((entry, index) => ({ id: entry.dish.roundDishId, name: entry.dish.name, rank: (index + 1) as 1 | 2 | 3, winner: entry.isWinner, scoreLabel: `${entry.score} điểm`, imageSource: artworkSources?.[entry.dish.dishId], imageScale: 1, imageUri: entry.dish.artwork?.uri }))} />
+    <ImageCredits credits={credits} />
+    {note ? <View style={[styles.note, { backgroundColor: colors.soft, borderColor: colors.line }]}>
+      <AppIcon name="info" size={18} color={colors.link} />
+      <Text style={[styles.noteText, { color: colors.text }, textStyle(400)]}>{note}</Text>
+    </View> : null}
     <ResultCompanions members={members} />
     {children}
   </DishResultFrame>;
 }
-const styles = StyleSheet.create({ note: { fontSize: 12, lineHeight: 18, textAlign: 'center' } });
+const baseStyles = StyleSheet.create({
+  note: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, borderWidth: 1, borderRadius: radii.lg, paddingHorizontal: spacing.lg, paddingVertical: 14 },
+  noteText: { flex: 1, fontSize: 13, lineHeight: 19 },
+});

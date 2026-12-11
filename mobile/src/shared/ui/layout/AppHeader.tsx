@@ -10,6 +10,8 @@ import type { ComponentThemeProps } from '../types';
 import { AppIcon, type AppIconName } from '../icons/AppIcon';
 import { BrandLogo } from './BrandLogo';
 import { CONTAINER_GUTTER, CONTAINER_STYLE, ICON_BUTTON_INSET } from './ScreenContainer';
+import { useScaledStyles } from '../../lib/scaledStyles';
+import { useTextScale } from '../../lib/textScale';
 
 export type AppHeaderProps = ComponentThemeProps & {
   variant?: 'home' | 'back' | 'room';
@@ -30,6 +32,8 @@ export type AppHeaderProps = ComponentThemeProps & {
   allowTitleWrap?: boolean;
   centeredTitle?: boolean;
   hideDivider?: boolean;
+  /** Keep only the logo (largest text sizes); the brand button keeps its accessibility label. */
+  hideBrandText?: boolean;
   /** Short text action on the right of a back header (e.g. "Đọc hết"). */
   rightAction?: { label: string; icon?: AppIconName; onPress: () => void; disabled?: boolean };
 };
@@ -53,9 +57,11 @@ export function AppHeader({
   allowTitleWrap = false,
   centeredTitle = false,
   hideDivider = false,
+  hideBrandText = false,
   rightAction,
   colors,
 }: AppHeaderProps) {
+  const styles = useScaledStyles(baseStyles);
   const showBrand = variant === 'home';
   return (
     <View style={[styles.band, { backgroundColor: colors?.surface, borderBottomColor: colors?.line }, hideDivider && { borderBottomWidth: 0 }]}>
@@ -69,9 +75,9 @@ export function AppHeader({
           style={styles.brand}
         >
           <BrandLogo size={44} />
-          <Text numberOfLines={allowTitleWrap ? undefined : 1} style={[styles.brandText, { color: colors?.text }, brandTextStyle]}>
+          {hideBrandText ? null : <Text numberOfLines={allowTitleWrap ? undefined : 1} style={[styles.brandText, { color: colors?.text }, brandTextStyle]}>
             {title}
-          </Text>
+          </Text>}
         </Pressable>
       ) : (
         <View style={styles.headerVariant}>
@@ -85,7 +91,7 @@ export function AppHeader({
               { backgroundColor: pressed ? colors?.soft : 'transparent', opacity: onPressBack ? 1 : 0.45 },
             ]}
           >
-            <AppIcon name="back" size={28} color={colors?.text} />
+            <AppIcon name="back" size={28} color={colors?.text} scaleWith="title" />
           </Pressable>
           <View style={styles.headerVariantTitle}>
             <Text
@@ -104,7 +110,7 @@ export function AppHeader({
           {rightAction && variant === 'back' ? (
             <Pressable accessibilityRole="button" accessibilityLabel={rightAction.label} accessibilityState={{ disabled: rightAction.disabled }} disabled={rightAction.disabled} hitSlop={6} onPress={rightAction.onPress}
               style={({ pressed }) => [styles.rightAction, { backgroundColor: pressed ? colors?.soft : 'transparent', opacity: rightAction.disabled ? 0.4 : 1 }]}>
-              {rightAction.icon ? <AppIcon name={rightAction.icon} size={24} color={colors?.primary} /> : <Text numberOfLines={1} style={[styles.rightActionText, { color: colors?.primary }]}>{rightAction.label}</Text>}
+              {rightAction.icon ? <AppIcon name={rightAction.icon} size={24} color={colors?.primary} scaleWith="title" /> : <Text numberOfLines={1} style={[styles.rightActionText, { color: colors?.primary }]}>{rightAction.label}</Text>}
             </Pressable>
           ) : centeredTitle && variant === 'back' ? <View style={styles.headerAction} /> : null}
           {variant === 'room' ? (
@@ -171,6 +177,8 @@ function HeaderAction({
   onPress?: () => void;
   colors?: ThemeColors;
 }) {
+  const styles = useScaledStyles(baseStyles);
+  const { v, h } = useTextScale();
   return (
     <Pressable
       accessibilityRole="button"
@@ -183,9 +191,9 @@ function HeaderAction({
         { backgroundColor: pressed ? colors?.soft : 'transparent', opacity: onPress ? 1 : 0.65 },
       ]}
     >
-      <AppIcon name={icon} size={24} color={colors?.text} />
+      <AppIcon name={icon} size={24} color={colors?.text} scaleWith="title" />
       {badge !== undefined && badge > 0 ? (
-        <View style={[styles.badge, { backgroundColor: colors?.danger }]}>
+        <View style={[styles.badge, { minWidth: v(18), minHeight: v(18), borderRadius: v(9), paddingHorizontal: h(3), backgroundColor: colors?.danger }]}>
           <Text style={styles.badgeText}>{badge > 99 ? '99+' : badge}</Text>
         </View>
       ) : null}
@@ -193,7 +201,7 @@ function HeaderAction({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   band: { width: '100%', borderBottomWidth: StyleSheet.hairlineWidth },
   // The logo starts on the gutter; icon buttons are pulled out by their inner space so their icons sit on the gutter too.
   headerHome: { paddingLeft: CONTAINER_GUTTER, paddingRight: CONTAINER_GUTTER - ICON_BUTTON_INSET },
@@ -221,7 +229,7 @@ const styles = StyleSheet.create({
     right: 1,
     top: 3,
     minWidth: 18,
-    height: 18,
+    minHeight: 18,
     paddingHorizontal: 3,
     borderRadius: 9,
     justifyContent: 'center',

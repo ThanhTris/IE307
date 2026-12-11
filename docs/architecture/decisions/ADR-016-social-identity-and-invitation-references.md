@@ -4,8 +4,10 @@ Status: proposed for GM-22 review
 Owner/reviewer: Trí / ThanhTris
 Contract: `food-v1/roadmap-v2/GM-22.1`
 
-GM-22 assigns a random, stable ten-character friend code to every authenticated
-guest. The code is generated from the server CSPRNG with an unambiguous alphabet;
+GM-22 assigns a random, stable friend code to every authenticated
+guest. It was ten characters; since `0020_profiles_friend_code_8.sql`
+(2026-12-09, Trí) it is eight, shown as two groups of four, and every existing
+account got a new code. The code is generated from the server CSPRNG with an unambiguous alphabet;
 it is never derived from a UUID and is the only lookup key exposed before a pair
 is accepted. Display name is copied from validated guest metadata and falls back
 to `Khách`; metadata never participates in authorization.

@@ -11,9 +11,11 @@ import type { ReactNode } from 'react';
 import { radii, spacing, typography } from '../../theme/tokens';
 import { AppIcon } from '../icons/AppIcon';
 import type { ComponentThemeProps } from '../types';
+import { useTextScale } from '../../lib/textScale';
+import { useScaledStyles } from '../../lib/scaledStyles';
 
 export type FormFieldProps = ComponentThemeProps &
-  Pick<TextInputProps, 'autoCapitalize' | 'autoComplete' | 'autoCorrect' | 'editable' | 'keyboardType' | 'maxLength' | 'secureTextEntry' | 'testID'> & {
+  Pick<TextInputProps, 'autoCapitalize' | 'autoComplete' | 'autoCorrect' | 'editable' | 'keyboardType' | 'maxLength' | 'multiline' | 'secureTextEntry' | 'testID'> & {
     label: string;
     value: string;
     onChangeText: (value: string) => void;
@@ -39,6 +41,8 @@ export function FormField({
   trailingAction,
   ...inputProps
 }: FormFieldProps) {
+  const styles = useScaledStyles(baseStyles);
+  const { v, border } = useTextScale();
   return (
     <View style={styles.field}>
       {!hideLabel ? <Text style={[styles.fieldLabel, { color: colors?.text }]}>{label}</Text> : null}
@@ -52,15 +56,16 @@ export function FormField({
         placeholder={placeholder}
         placeholderTextColor={colors?.muted}
         style={[
-          styles.input,
+          styles.input, { minHeight: v(48) },
           {
             backgroundColor: colors?.soft,
             borderColor: error ? colors?.danger : colors?.line,
-            borderWidth: error ? 1.5 : 1,
+            borderWidth: border(error ? 1.5 : 1),
             color: colors?.text,
           },
+          inputProps.multiline ? styles.multiline : undefined,
           inputStyle,
-          trailingAction ? styles.actionInset : undefined,
+          trailingAction ? [styles.actionInset, { paddingRight: v(52) }] : undefined,
         ]}
       />
       {trailingAction ? <View style={styles.action}>{trailingAction}</View> : null}
@@ -79,10 +84,11 @@ export function FormField({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   field: { gap: spacing.xs },
   fieldLabel: { ...typography.bodyBold },
   input: { minHeight: 48, borderRadius: radii.md, borderWidth: 1, paddingHorizontal: spacing.md, ...typography.body },
+  multiline: { minHeight: 120, paddingVertical: spacing.md, textAlignVertical: 'top' },
   withAction: { justifyContent: 'center' },
   actionInset: { paddingRight: 52 },
   action: { position: 'absolute', right: 2 },

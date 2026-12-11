@@ -32,7 +32,7 @@ export default function AccountRoute() {
     return <AccountEditScreen key={`${user.id}:${flow}`} kind={flow} user={user} account={live.account}
       onBack={back} onRecovery={() => router.push({
         pathname: '/account/[flow]', params: { flow: 'recovery', source: 'change-password' },
-      })} />;
+      })} onDeleteAccount={live.accountDeletion ? () => router.push('/account/delete-account') : undefined} />;
   }
   if (flow !== 'sign-in' && flow !== 'sign-up' && flow !== 'link' && flow !== 'recovery') return <Redirect href="/" />;
   if (flow === 'link' && !user) return <Redirect href="/welcome" />;

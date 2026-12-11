@@ -5,6 +5,7 @@ import { useHelp } from '../../../shared/help/HelpContext';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { ErrorRecovery, SkeletonBlock } from '../../../shared/ui';
 import type { ResultReadState } from '../services/resultPresentation';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 /** Waiting for the result renders a skeleton; failures keep a calm centered empty-error state with progressive help. */
 export function ResultReadNotice({ state, errorCode, retryCount = 0, onRetry }: {
@@ -13,6 +14,7 @@ export function ResultReadNotice({ state, errorCode, retryCount = 0, onRetry }: 
   retryCount?: number;
   onRetry: () => void;
 }) {
+  const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme();
   const help = useHelp();
   const pending = state === 'loading' || state === 'finalizing';
@@ -41,7 +43,7 @@ export function ResultReadNotice({ state, errorCode, retryCount = 0, onRetry }: 
     />
   </View>;
 }
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   skeleton: { gap: 20, paddingVertical: 24 },
   center: { alignSelf: 'center' },
   row: { flexDirection: 'row', justifyContent: 'space-between' },

@@ -5,9 +5,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppFonts } from '../../../bootstrap/AppFontProvider';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { CONTAINER_STYLE } from '../../../shared/ui/layout/ScreenContainer';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
-/** One way out: the X in the header goes home, where a new room is started. */
+/** The X in the header goes home; a screen with a dead end (no consensus) adds its next steps below. */
 export function DishResultFrame({ children, onHome }: { children: ReactNode; onHome: () => void; onNewSession?: () => void }) {
+  const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme(), { textStyle } = useAppFonts();
   useEffect(() => { const listener = BackHandler.addEventListener('hardwareBackPress', () => { onHome(); return true; }); return () => listener.remove(); }, [onHome]);
   return <SafeAreaView testID="dish-result-screen" style={[styles.root, { backgroundColor: colors.bg }]}>
@@ -17,4 +19,4 @@ export function DishResultFrame({ children, onHome }: { children: ReactNode; onH
     </ScrollView>
   </SafeAreaView>;
 }
-const styles = StyleSheet.create({ root: { flex: 1 }, header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, ...CONTAINER_STYLE, minHeight: 60 }, close: { minHeight: 48, minWidth: 48, justifyContent: 'center', alignItems: 'center' }, cross: { fontSize: 34, lineHeight: 40 }, title: { flex: 1, textAlign: 'center', fontSize: 20, lineHeight: 28 }, content: { flexGrow: 1, ...CONTAINER_STYLE, padding: 24, paddingTop: 4, gap: 16 } });
+const baseStyles = StyleSheet.create({ root: { flex: 1 }, header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, ...CONTAINER_STYLE, minHeight: 60 }, close: { minHeight: 48, minWidth: 48, justifyContent: 'center', alignItems: 'center' }, cross: { fontSize: 34, lineHeight: 40 }, title: { flex: 1, textAlign: 'center', fontSize: 20, lineHeight: 28 }, content: { flexGrow: 1, ...CONTAINER_STYLE, padding: 24, paddingTop: 4, gap: 16 } });

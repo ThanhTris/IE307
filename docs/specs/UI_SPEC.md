@@ -25,7 +25,7 @@ Nguồn hiện hành: [final handoff](../design/UI_FINAL_HANDOFF_2026-10-25.md),
 
 R1 WANT/OK/NO; không gửi phiếu là chưa tham gia, không phải OK. Cuối thẻ tạo một ballot đủ và khóa undo từ khi gửi; ACK unknown phải reconcile/retry ổn định. Không có UI tự chốt winner hoặc đếm local pending là server nhận.
 
-R1 kiểm winner trước; nếu chưa có, survivors từ pool khóa trừ NO của các ballot hoàn chỉnh ACK. N=0 → NO_CONSENSUS/EMPTY_INTERSECTION, N≥1 mở R2 thật. R2 là quyết định REMOVE hoặc không, cap max(1,floor(0.30*N)) kể cả N1; không bắt buộc loại ít nhất một món, không tự KEEP cho người chưa gửi, không auto-finalize. Loại hết → ALL_REMOVED; không bù món/R3.
+R1 kiểm winner trước; nếu chưa có, survivors từ pool khóa trừ NO của các ballot hoàn chỉnh ACK. N=0 → NO_CONSENSUS/EMPTY_INTERSECTION, N≥1 mở R2 thật. R2 là quyết định REMOVE hoặc không, cap max(1,ceil(0.30*N)) kể cả N1; không bắt buộc loại ít nhất một món, không tự KEEP cho người chưa gửi, không auto-finalize. Loại hết → ALL_REMOVED; không bù món/R3.
 
 Waiting60s từ lần vào chờ hợp lệ đầu tiên sau ACK; các thành viên khác vẫn chọn/gửi trước deadline. Host chỉ kết thúc chờ sớm khi quá nửa roster khóa đã ACK ballot của vòng hiện tại; server quyết định kết quả, timeout giữ quorum tối thiểu 1. Client dùng server time/deadline/snapshot, không khởi countdown cả game từ start.
 

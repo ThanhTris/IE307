@@ -19,6 +19,6 @@
 
 ## Checklist tự kiểm trước khi gửi review `GM-69`
 
-- [ ] Bao phủ đủ 6 phân cảnh trong [DEMO_SCRIPT.md](DEMO_SCRIPT.md): Tạo phòng theo ngữ cảnh, QR/Deep link + Realtime 2 máy, Quẹt thẻ 1 tay + khôi phục `force-stop` (`V09`), Offline retry bất biến, Vòng 2 (trần 30%) + Top 3 + Google Places, và `NO_CONSENSUS` + Lịch sử.
+- [ ] Bao phủ đủ 6 phân cảnh trong [DEMO_SCRIPT.md](DEMO_SCRIPT.md): Tạo phòng theo ngữ cảnh, QR/Deep link + Realtime 2 máy, Quẹt thẻ 1 tay + khôi phục `force-stop` (`V09`), Offline retry bất biến, Vòng 2 (trần 30%) + Top 3 + liên kết ngoài, và `NO_CONSENSUS` + Lịch sử.
 - [ ] Không lộ API key, JWT, email cá nhân nhạy cảm trong khung hình.
 - [ ] Phát thử mượt từ đầu đến cuối trên trình phát mặc định của Windows/macOS.

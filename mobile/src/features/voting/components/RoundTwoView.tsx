@@ -7,6 +7,7 @@ import type { FinalChoice } from '../hooks/useRoundTwoVoting';
 import { RoundHeader } from './RoundHeader';
 import { RoundTwoDishRow } from './RoundTwoDishRow';
 import { CONTAINER_GUTTER, CONTAINER_STYLE } from '../../../shared/ui/layout/ScreenContainer';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 /**
  * Round 2: a list of the round-1 survivors, each with a checkbox. Ticking a dish removes it (up to the cap).
@@ -17,6 +18,7 @@ export function RoundTwoView({ candidates, choices, cap, removed, locked, submit
   locked: boolean; submitting: boolean; failed: boolean; allRemoved: boolean;
   onChoose: (roundDishId: string, choice: FinalChoice) => void; onKeepAll: () => void; onSubmit: () => void; colors: Palette;
 }) {
+  const styles = useScaledStyles(baseStyles);
   const [help, setHelp] = useState(false);
   const keyExtractor = useCallback((dish: PoolDish) => dish.roundDishId, []);
   const renderItem: ListRenderItem<PoolDish> = useCallback(({ item }) => (
@@ -33,7 +35,7 @@ export function RoundTwoView({ candidates, choices, cap, removed, locked, submit
     <RoundHeader title="Vòng 2" colors={colors}>
       <Pressable accessibilityRole="button" accessibilityLabel="Hướng dẫn" hitSlop={6} onPress={() => setHelp(true)}
         style={({ pressed }) => [styles.iconButton, { backgroundColor: pressed ? colors.soft : 'transparent' }]}>
-        <AppIcon name="help" size={22} color={colors.text} />
+        <AppIcon name="help" size={22} color={colors.text} scaleWith="title" />
       </Pressable>
     </RoundHeader>
 
@@ -71,7 +73,7 @@ export function RoundTwoView({ candidates, choices, cap, removed, locked, submit
   </View>;
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   root: { flex: 1, paddingHorizontal: CONTAINER_GUTTER, ...CONTAINER_STYLE },
   iconButton: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   summary: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 },

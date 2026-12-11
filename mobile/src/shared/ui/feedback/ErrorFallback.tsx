@@ -7,6 +7,7 @@ import { recordLastFailure } from '../../errors/incident';
 import { captureException } from '../../observability/crashReporting';
 import { ErrorRecovery } from './ErrorRecovery';
 import { spacing } from '../../theme/tokens';
+import { useScaledStyles } from '../../lib/scaledStyles';
 
 export type ErrorFallbackProps = {
   error: Error;
@@ -20,6 +21,7 @@ export type ErrorFallbackProps = {
  * Reuses ErrorRecovery and the shared GM-65 Help/ReportErrorSheet entry without exposing raw stack traces.
  */
 export function ErrorFallback({ error, retry, screen = 'root' }: ErrorFallbackProps) {
+  const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme();
   const help = useHelp();
 
@@ -50,7 +52,7 @@ export function ErrorFallback({ error, retry, screen = 'root' }: ErrorFallbackPr
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   root: { flex: 1 },
   body: { flex: 1, justifyContent: 'center', paddingHorizontal: spacing.lg },
 });

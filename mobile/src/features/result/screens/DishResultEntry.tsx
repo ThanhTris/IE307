@@ -5,8 +5,6 @@ import { StatusNotice } from '../../../shared/ui';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { LiveDishResultScreen } from './LiveDishResultScreen';
 import type { ResultRepository } from '../services/resultRepository';
-import type { PlacesConfig } from '../services/placesRepository';
-import type { ResultMapRenderer } from '../services/nearbyPresentation';
 import type { FailureExit } from '../../../shared/errors/failure';
 
 export interface DishResultEntryProps {
@@ -14,8 +12,6 @@ export interface DishResultEntryProps {
   resultId?: string;
   noConsensus?: boolean;
   repository?: ResultRepository;
-  placesConfig?: PlacesConfig;
-  renderMap?: ResultMapRenderer;
   onHome: () => void;
   onSignIn?: () => void;
   onExit?: (exit: FailureExit) => void;
@@ -27,8 +23,6 @@ export function DishResultEntry({
   roomId,
   resultId,
   repository,
-  placesConfig,
-  renderMap,
   onHome,
   onSignIn,
   onExit,
@@ -47,8 +41,6 @@ export function DishResultEntry({
           roomId={roomId}
           resultId={resultId}
           repository={repository}
-          placesConfig={placesConfig}
-          renderMap={renderMap}
           onHome={onHome}
           onExit={onExit}
           onNewSession={onNewSession}

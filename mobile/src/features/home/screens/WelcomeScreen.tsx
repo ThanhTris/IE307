@@ -7,6 +7,8 @@ import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { AppButton } from '../../../shared/ui';
 import { radii, spacing } from '../../../shared/theme/tokens';
 import { FOCUSED_STYLE } from '../../../shared/ui/layout/ScreenContainer';
+import { useTextScale } from '../../../shared/lib/textScale';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 type Props = {
   onGuest: () => void;
@@ -18,6 +20,7 @@ type Props = {
 
 /** Decorative rings, "G" and ribbons shared by the welcome and guest-name screens; anchored to the bottom so any screen height works. */
 export function WelcomeArtwork({ bottomOffset = 0 }: { bottomOffset?: number }) {
+  const artStyles = useScaledStyles(baseArtStyles);
   const { colors } = useShellTheme();
   const { textStyle } = useAppFonts();
   return <View pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[StyleSheet.absoluteFill, { bottom: bottomOffset }]}>
@@ -31,6 +34,8 @@ export function WelcomeArtwork({ bottomOffset = 0 }: { bottomOffset?: number }) 
 
 /** Figma 298:2309. System bars belong to Android, not to the screen artwork. */
 export function WelcomeScreen({ onGuest, onSignIn, onSignUp, disabled, notice }: Props) {
+  const styles = useScaledStyles(baseStyles);
+  const { box } = useTextScale();
   const { colors, dark } = useShellTheme();
   const heroColor = dark ? colors.primary : colors.green;
   const { textStyle } = useAppFonts();
@@ -45,9 +50,9 @@ export function WelcomeScreen({ onGuest, onSignIn, onSignUp, disabled, notice }:
       </View>
       <View style={[styles.panel, { backgroundColor: colors.background, paddingBottom: Math.max(insets.bottom, spacing.xxl) }]}>
         {notice}
-        <AppButton testID="welcome-sign-in-btn" label="Đăng nhập" onPress={onSignIn} style={styles.accountButton} textStyle={{ fontSize: 17, lineHeight: 24, ...textStyle(600) }} colors={colors} />
-        <AppButton testID="welcome-sign-up-btn" label="Đăng ký" variant="secondary" onPress={onSignUp} style={styles.accountButton} textStyle={{ fontSize: 17, lineHeight: 24, ...textStyle(600) }} colors={colors} />
-        <Pressable testID="welcome-guest-btn" accessibilityRole="button" accessibilityLabel="Tham gia với tư cách khách" accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onGuest} style={({ pressed }) => [styles.guestButton, { opacity: disabled ? 0.55 : pressed ? 0.65 : 1 }]}>
+        <AppButton testID="welcome-sign-in-btn" label="Đăng nhập" onPress={onSignIn} style={[styles.accountButton, box(60)]} textStyle={{ fontSize: 17, lineHeight: 24, ...textStyle(600) }} colors={colors} />
+        <AppButton testID="welcome-sign-up-btn" label="Đăng ký" variant="secondary" onPress={onSignUp} style={[styles.accountButton, box(60)]} textStyle={{ fontSize: 17, lineHeight: 24, ...textStyle(600) }} colors={colors} />
+        <Pressable testID="welcome-guest-btn" accessibilityRole="button" accessibilityLabel="Tham gia với tư cách khách" accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onGuest} style={({ pressed }) => [styles.guestButton, box(48), { opacity: disabled ? 0.55 : pressed ? 0.65 : 1 }]}>
           <Text style={[styles.guestLabel, { color: dark ? colors.text : '#08765F' }, textStyle(700)]}>Tham gia với tư cách khách</Text>
         </Pressable>
       </View>
@@ -55,7 +60,7 @@ export function WelcomeScreen({ onGuest, onSignIn, onSignUp, disabled, notice }:
   </SafeAreaView>;
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   root: { flex: 1 },
   content: { flex: 1, ...FOCUSED_STYLE },
   hero: { flex: 1, paddingHorizontal: 30, paddingTop: 25, paddingBottom: 64, overflow: 'hidden' },
@@ -68,7 +73,7 @@ const styles = StyleSheet.create({
   mockLabel: { fontSize: 12, lineHeight: 18 },
 });
 
-const artStyles = StyleSheet.create({
+const baseArtStyles = StyleSheet.create({
   largeRing: { position: 'absolute', left: 78, bottom: 35, width: 334, height: 390 },
   smallRing: { position: 'absolute', left: 205, bottom: 60, width: 207, height: 240 },
   decorativeG: { position: 'absolute', left: 105, bottom: -17, width: 330, fontSize: 338, lineHeight: 360, opacity: 0.17 },

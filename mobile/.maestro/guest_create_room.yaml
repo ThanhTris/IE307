@@ -35,6 +35,15 @@ name: "GM-63: Guest entry -> Create room -> Preferences -> Lobby"
 - tapOn:
     id: "permissions-skip-btn"
 
+# First run shows the guide once; skip it.
+- extendedWaitUntil:
+    visible:
+      id: "tutorial-skip-btn"
+    timeout: 15000
+
+- tapOn:
+    id: "tutorial-skip-btn"
+
 - extendedWaitUntil:
     visible:
       id: "home-screen"

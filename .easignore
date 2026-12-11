@@ -1,0 +1,28 @@
+# EAS Build uploads only the app. Everything else at the repository root (local worktrees,
+# QA credentials, docs, data) stays on this machine. This file replaces .gitignore for EAS.
+/*
+!/mobile
+!/mobile/**
+
+node_modules/
+.expo/
+dist/
+build/
+coverage/
+mobile/android/
+mobile/ios/
+mobile/.maestro/
+mobile/tests/
+.env
+.env.*
+!mobile/.env.example
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+google-services.json
+GoogleService-Info.plist
+*.log
+*.tmp
+*.bak

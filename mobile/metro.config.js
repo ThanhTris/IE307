@@ -1,6 +1,7 @@
-const { getDefaultConfig } = require('expo/metro-config');
+// Adds debug IDs so Sentry can match uploaded source maps to a release bundle (GM-62).
+const { getSentryExpoConfig } = require('@sentry/react-native/metro');
 
-const config = getDefaultConfig(__dirname);
+const config = getSentryExpoConfig(__dirname);
 config.transformer = {
   ...config.transformer,
   babelTransformerPath: require.resolve('react-native-svg-transformer/expo'),

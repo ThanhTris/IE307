@@ -1,7 +1,6 @@
 import { Linking } from 'react-native';
 import {
   buildExternalUrl,
-  buildGoogleMapsGeoUri,
   buildGoogleMapsUrl,
   buildTikTokUrl,
   buildYouTubeUrl,
@@ -18,10 +17,8 @@ describe('GM-30 externalLinks — Results Maps & External Action Integration', (
       expect(isValidExternalUrl('https://www.youtube.com/results?search_query=m%C3%B3n+Ph%E1%BB%9F')).toBe(true);
     });
 
-    test('allows Android geo URIs', () => {
-      expect(isValidExternalUrl('geo:10.7769,106.7009')).toBe(true);
-      expect(isValidExternalUrl('geo:10.7769,106.7009?q=Qu%C3%A1n%20Ph%E1%BB%9F')).toBe(true);
-      expect(isValidExternalUrl('geo:0,0?q=C%C6%A1m%20T%E1%BA%A5m')).toBe(true);
+    test('no longer allows geo URIs (ADR-033)', () => {
+      expect(isValidExternalUrl('geo:10.7769,106.7009')).toBe(false);
     });
 
     test('rejects disallowed schemes and domains', () => {
@@ -47,46 +44,8 @@ describe('GM-30 externalLinks — Results Maps & External Action Integration', (
   });
 
   describe('URL Builders', () => {
-    test('buildGoogleMapsUrl with place coordinates and id', () => {
-      const url = buildGoogleMapsUrl({
-        resultId: 'res_01',
-        dishId: 'dish_01',
-        dishName: 'Phở Bò',
-        place: {
-          id: 'place_g123',
-          name: 'Phở Thìn 13 Lò Đúc',
-          address: '13 Lò Đúc, Hai Bà Trưng, Hà Nội',
-          distanceM: 350,
-          latitude: 21.0185,
-          longitude: 105.8562,
-          attribution: 'Google',
-        },
-      });
 
-      expect(url).toBe('https://www.google.com/maps/search/?api=1&query=21.0185,105.8562&query_place_id=place_g123');
-    });
-
-    test('buildGoogleMapsUrl with place name and address without coordinates', () => {
-      const url = buildGoogleMapsUrl({
-        resultId: 'res_01',
-        dishId: 'dish_01',
-        dishName: 'Bún Chả',
-        place: {
-          id: 'place_no_coords',
-          name: 'Bún Chả Hương Liên',
-          address: '24 Lê Văn Hưu, Hà Nội',
-          distanceM: null,
-          latitude: null,
-          longitude: null,
-          attribution: null,
-        },
-      });
-
-      expect(url).toContain('https://www.google.com/maps/search/?api=1&query=');
-      expect(url).toContain(encodeURIComponent('Bún Chả Hương Liên, 24 Lê Văn Hưu, Hà Nội'));
-    });
-
-    test('buildGoogleMapsUrl fallback without place searches for quán + dishName', () => {
+    test('buildGoogleMapsUrl searches for quán + dishName', () => {
       const url = buildGoogleMapsUrl({
         resultId: 'res_01',
         dishId: 'dish_01',
@@ -94,34 +53,6 @@ describe('GM-30 externalLinks — Results Maps & External Action Integration', (
       });
 
       expect(url).toBe(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('quán Cơm Tấm Sườn Bì Chả')}`);
-    });
-
-    test('buildGoogleMapsGeoUri returns valid geo URI if coordinates exist', () => {
-      const uri = buildGoogleMapsGeoUri({
-        resultId: 'res_01',
-        dishId: 'dish_01',
-        dishName: 'Bánh Mì',
-        place: {
-          id: 'p1',
-          name: 'Bánh Mì Huỳnh Hoa',
-          address: null,
-          distanceM: 500,
-          latitude: 10.7712,
-          longitude: 106.6923,
-          attribution: null,
-        },
-      });
-
-      expect(uri).toBe(`geo:10.7712,106.6923?q=${encodeURIComponent('Bánh Mì Huỳnh Hoa')}`);
-    });
-
-    test('buildGoogleMapsGeoUri returns null if place has no valid coordinates', () => {
-      const uri = buildGoogleMapsGeoUri({
-        resultId: 'res_01',
-        dishId: 'dish_01',
-        dishName: 'Bánh Mì',
-      });
-      expect(uri).toBeNull();
     });
 
     test('buildTikTokUrl formats search query correctly', () => {
@@ -196,6 +127,34 @@ describe('GM-30 externalLinks — Results Maps & External Action Integration', (
       expect(res.ok).toBe(true);
       expect(canOpenSpy).toHaveBeenCalled();
       expect(openSpy).toHaveBeenCalled();
+
+      canOpenSpy.mockRestore();
+      openSpy.mockRestore();
+    });
+
+    test('TikTok opens the app search without asking canOpenURL first', async () => {
+      const canOpenSpy = jest.spyOn(Linking, 'canOpenURL').mockResolvedValue(false);
+      const openSpy = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined as any);
+
+      const res = await openExternalAction('tiktok', { resultId: 'r1', dishId: 'd1', dishName: 'Bún bò' });
+      expect(res).toEqual({ ok: true, url: `snssdk1180://search?keyword=${encodeURIComponent('Bún bò')}` });
+      expect(openSpy).toHaveBeenCalledTimes(1);
+      expect(canOpenSpy).not.toHaveBeenCalled();
+
+      canOpenSpy.mockRestore();
+      openSpy.mockRestore();
+    });
+
+    test('TikTok falls back to the web search when the app is not installed', async () => {
+      const canOpenSpy = jest.spyOn(Linking, 'canOpenURL').mockResolvedValue(true);
+      const openSpy = jest.spyOn(Linking, 'openURL').mockImplementation(async url => {
+        if (url.startsWith('snssdk')) throw new Error('ActivityNotFoundException');
+        return undefined as any;
+      });
+
+      const res = await openExternalAction('tiktok', { resultId: 'r1', dishId: 'd1', dishName: 'Bún bò' });
+      expect(res).toEqual({ ok: true, url: `https://www.tiktok.com/search?q=${encodeURIComponent('Bún bò')}` });
+      expect(openSpy).toHaveBeenCalledTimes(3);
 
       canOpenSpy.mockRestore();
       openSpy.mockRestore();

@@ -16,12 +16,16 @@ import {
 } from '../services/expoPushDriver';
 import { ToastNotice } from '../../../shared/ui/feedback/Toast';
 import { CONTAINER_STYLE, CONTAINER_GUTTER } from '../../../shared/ui/layout/ScreenContainer';
+import { useTextScale } from '../../../shared/lib/textScale';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 export function PushSettingsScreen({ repository, onHome, onInbox }: {
   repository: RoomRepository;
   onHome: () => void;
   onInbox: () => void;
 }) {
+  const styles = useScaledStyles(baseStyles);
+  const { v } = useTextScale();
   const { colors } = useShellTheme();
   const driver = getActivePushDriver();
   const qaPushEnabled = isGm29QaPushEnabled();
@@ -219,7 +223,7 @@ export function PushSettingsScreen({ repository, onHome, onInbox }: {
               autoCapitalize="none"
               autoCorrect={false}
               selectTextOnFocus
-              style={[styles.input, { color: colors.text, borderColor: colors.line, backgroundColor: colors.surface }]}
+              style={[styles.input, { minHeight: v(48) }, { color: colors.text, borderColor: colors.line, backgroundColor: colors.surface }]}
             />
             <AppButton label="Lấy eventId mới nhất từ máy chủ" variant="secondary" onPress={() => { void loadLatestQaEvent(); }} loading={qaBusy} colors={colors} />
             <AppButton label="Tạo thông báo QA trên thiết bị" variant="secondary" onPress={() => { void scheduleQaNotification(); }} loading={qaBusy} colors={colors} />
@@ -231,13 +235,13 @@ export function PushSettingsScreen({ repository, onHome, onInbox }: {
           </View> : null}
           <AppButton label="Mở Hộp thư" variant="text" onPress={onInbox} colors={colors} />
         </View>
-        {message ? <ToastNotice title={messageTone === 'success' ? 'Đã lưu cài đặt' : messageTone === 'warning' ? 'Chưa bật thông báo' : 'Chưa lưu được'} message={message} tone={messageTone} /> : null}
+        {message ? <ToastNotice title={message} tone={messageTone} /> : null}
       </ScrollView>
     </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   root: { flex: 1 },
   content: { flexGrow: 1, padding: CONTAINER_GUTTER, gap: 16, ...CONTAINER_STYLE },
   card: { borderWidth: 1, borderRadius: 16, padding: 16, gap: 12 },

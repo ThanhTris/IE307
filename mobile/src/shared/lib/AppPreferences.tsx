@@ -3,8 +3,8 @@ import * as SecureStore from 'expo-secure-store';
 
 export type AppearanceChoice = 'system' | 'light' | 'dark';
 export type TextSizeChoice = 'small' | 'medium' | 'large';
-type Preferences = { appearance: AppearanceChoice; textSize: TextSizeChoice; notifications: boolean };
-const defaults: Preferences = { appearance: 'system', textSize: 'medium', notifications: true };
+type Preferences = { appearance: AppearanceChoice; textSize: TextSizeChoice; notifications: boolean; buttonVoting: boolean };
+const defaults: Preferences = { appearance: 'system', textSize: 'medium', notifications: true, buttonVoting: false };
 const storageKey = 'gcd.app.preferences.v1';
 
 type PreferencesContext = Preferences & {
@@ -22,6 +22,7 @@ function decode(raw: string | null): Preferences {
     appearance: row?.appearance === 'light' || row?.appearance === 'dark' ? row.appearance : defaults.appearance,
     textSize: row?.textSize === 'small' || row?.textSize === 'large' ? row.textSize : defaults.textSize,
     notifications: typeof row?.notifications === 'boolean' ? row.notifications : defaults.notifications,
+    buttonVoting: typeof row?.buttonVoting === 'boolean' ? row.buttonVoting : defaults.buttonVoting,
   };
 }
 

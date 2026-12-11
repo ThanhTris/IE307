@@ -43,3 +43,18 @@ và trả `RESULT: identical` cho `0001–0014` so với bản lưu trữ. Chu�
   `610bb94e534658f8e95c2782ede82a32e4b4591ef849d06049cf835cd6724164`.
   Trang của tác giả ghi đây là bún riêu chay tại quán chay Việt Nam ở Viêng Chăn.
   [Nguồn Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Vietnamese_vegetarian_crab_noodle_soup.jpg)
+
+## Báo cáo kiểm bundle hosted (2026-12-08)
+
+Chạy trên bundle trong repo, đúng mã băm đã nạp ngày 03/12, ngoại tuyến:
+
+```
+python scripts/release_catalogue_check.py --bundle <bundle> --require-photo-ratio --json <báo cáo>
+```
+
+| Đích | Bundle | SHA-256 | Kết quả | Báo cáo (gồm coverage theo bữa, nhóm, miền, vị) |
+| --- | --- | --- | --- | --- |
+| staging | `supabase/seed/catalogue/hosted/staging/dishes.json` | `694c3428dfe46562e9bbaba5caaf65a6301d86e8fcbd35902cb0e8796b4dbd37` | PASS 49/49 | [release-floor-staging.json](release-floor-staging.json) |
+| production | `supabase/seed/catalogue/hosted/production/dishes.json` | `09e303681cec8822a4fba097ca3249d55c5181ef83667bae464ff00656265509` | PASS 49/49 | [release-floor-production.json](release-floor-production.json) |
+
+Cảnh báo không chặn trong báo cáo: 137 món có giá quan sát (mục tiêu 202); 79 ảnh AI chưa khai nguồn gốc theo xác nhận của chủ dự án. `usageRights=unknown` còn lại trong bundle nằm ở nguồn tham chiếu (`dataSources`); mô tả hiển thị do nhóm tự viết theo quyết định ghi ở CHECKS GM-47. Rollback trên project hosted chưa chạy.

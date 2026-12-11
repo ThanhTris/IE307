@@ -52,7 +52,7 @@ Rà soát không thấy frame riêng cho các trạng thái sau ở các khu v�
 ## Quy tắc hành vi cần giữ khi đồng bộ
 
 - R1 kiểm winner trước. Chưa có winner thì lấy survivors từ pool đã khóa trừ NO của các ballot R1 hoàn chỉnh đã ACK. Không có survivor kết thúc `NO_CONSENSUS/EMPTY_INTERSECTION`; còn ít nhất một survivor thì mở R2 thật, kể cả N=1.
-- R2 cho người chơi REMOVE hoặc không REMOVE. Cap là `max(1, floor(0.30 * N))` theo N đã khóa khi bắt đầu R2. Không tự finalize, không tự sinh KEEP cho người chưa gửi. Loại hết trả `NO_CONSENSUS/ALL_REMOVED`; không bù món và không mở R3.
+- R2 cho người chơi REMOVE hoặc không REMOVE. Cap là `max(1, ceil(0.30 * N))` (ADR-023) theo N đã khóa khi bắt đầu R2. Không tự finalize, không tự sinh KEEP cho người chưa gửi. Loại hết trả `NO_CONSENSUS/ALL_REMOVED`; không bù món và không mở R3.
 - Điểm R1 là `2 * WANT + OK`; R2 chỉ loại món và không cộng điểm. Điểm, rank, winner, Top 3 và kết quả lịch sử lấy từ projection server đã lưu.
 - Mốc chờ 60 giây bắt đầu khi người đầu tiên hoàn tất lượt và vào waiting hợp lệ sau ACK. Host có thể chốt sớm theo điều kiện đã thống nhất.
 - Pool chọn món độc lập quán, offering, giờ bán và GPS. Places/map phục vụ món thắng sau kết quả, không lọc pool.

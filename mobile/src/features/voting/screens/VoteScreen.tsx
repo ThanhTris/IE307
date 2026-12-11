@@ -11,6 +11,7 @@ import type { ApiClient, ErrorCode, PoolDish, RoomResult } from '../../../data/a
 import { MOCK_DISHES } from '../fixtures';
 import {
   AppButton,
+  DialogActions,
   ErrorRecovery,
   AppHeader,
   SheetDialog,
@@ -31,6 +32,9 @@ import { FlashcardRoundView } from '../components/FlashcardRoundView';
 import { RoundWaitingView } from '../components/RoundWaitingView';
 import { RoundTwoNotice } from '../components/RoundTwoNotice';
 import { CONTAINER_STYLE, CONTAINER_GUTTER } from '../../../shared/ui/layout/ScreenContainer';
+import { useImagePrefetch } from '../../../shared/lib/useImagePrefetch';
+import { useWaitingRetryOffer } from '../hooks/useWaitingRetryOffer';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 export type VoteScreenProps = {
   pool?: PoolDish[];
@@ -71,6 +75,7 @@ export function VoteScreen({
   onBack,
   onExit,
 }: VoteScreenProps) {
+  const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme();
   const help = useHelp();
   const [confirmExit, setConfirmExit] = useState(false);
@@ -130,6 +135,7 @@ export function VoteScreen({
     handleUndoCard,
     handleClearVote,
     handleSubmit,
+    roomFinished,
   } = useRoundOneVoting({
     pool: poolProp ?? (repository ? undefined : MOCK_DISHES),
     roomId,
@@ -149,6 +155,9 @@ export function VoteScreen({
   });
 
   const pool = effectivePool;
+  // The whole deck's photos are fetched up front; the first cards wait for theirs (3 s at most).
+  const photosReady = useImagePrefetch(pool.map(dish => dish.artwork?.url), { waitFor: 3 });
+  const offerWaitingRetry = useWaitingRetryOffer(waitingError, needsWaitingTransition);
   const votedCount = pool.filter(dish => Boolean(votes[dish.roundDishId])).length;
   // Flashcard deck: answering the last card sends the ballot straight away (no extra "done" screen).
   const [deckFinished, setDeckFinished] = useState(false);
@@ -171,14 +180,15 @@ export function VoteScreen({
   const leaveDialog = onBack ? (
     <SheetDialog visible={confirmExit} presentation="dialog" showClose={false} title="Rời màn hình bình chọn?" onClose={() => setConfirmExit(false)} colors={colors}>
       <Text style={[styles.leaveBody, { color: colors.muted }]}>Nhóm vẫn đang chọn món. Bạn có thể quay lại phòng từ Trang chủ.</Text>
-      <View style={styles.leaveActions}>
-        <AppButton label="Ở lại" variant="secondary" onPress={() => setConfirmExit(false)} colors={colors} style={styles.leaveButton} />
-        <AppButton label="Về trang chủ" onPress={() => { setConfirmExit(false); onBack(); }} colors={colors} style={styles.leaveButton} />
-      </View>
+      <DialogActions>
+        <AppButton label="Ở lại" variant="secondary" onPress={() => setConfirmExit(false)} colors={colors} />
+        <AppButton label="Về trang chủ" onPress={() => { setConfirmExit(false); onBack(); }} colors={colors} />
+      </DialogActions>
     </SheetDialog>
   ) : null;
 
-  if (isLoadingSnapshot) {
+  const waitingForPhotos = !photosReady && viewMode === 'flashcard' && submissionState === 'idle';
+  if (isLoadingSnapshot || waitingForPhotos) {
     return (
       <SafeAreaView style={[styles.root, { backgroundColor: colors.background }]}>
         <VoteSkeleton label="Đang tải phòng bình chọn" colors={colors} />
@@ -210,19 +220,22 @@ export function VoteScreen({
     );
   }
 
-  const sentSubmitToast = submissionState === 'error' && errorMessage ? (() => {
-    const showSubmitHelp = Boolean(help && submitFailureCode && describeError({ messageKey: submitFailureCode }).reportable
-      && (submitRetryCount >= 2 || submitFailureCode === 'MALFORMED_RESPONSE' || submitFailureCode === 'CONTRACT_MISMATCH'));
-    return <ToastNotice
+  const showSubmitHelp = Boolean(help && submitFailureCode && describeError({ messageKey: submitFailureCode }).reportable
+    && (submitRetryCount >= 2 || submitFailureCode === 'MALFORMED_RESPONSE' || submitFailureCode === 'CONTRACT_MISMATCH'));
+  const openSubmitHelp = showSubmitHelp
+    ? () => help!.open({ errorCode: submitFailureCode!, screen: 'room/vote', action: 'submit_ballot' })
+    : undefined;
+  const sentSubmitToast = submissionState === 'error' && errorMessage ? (
+    <ToastNotice
       title="Chưa gửi được phiếu"
       message={errorMessage}
       tone="error"
       triggerKey={submitRetryCount}
       actionLabel={showSubmitHelp ? 'Báo lỗi' : undefined}
       actionAccessibilityLabel={showSubmitHelp ? 'Báo lỗi hoặc cần trợ giúp' : undefined}
-      onAction={showSubmitHelp ? () => help!.open({ errorCode: submitFailureCode!, screen: 'room/vote', action: 'submit_ballot' }) : undefined}
-    />;
-  })() : null;
+      onAction={openSubmitHelp}
+    />
+  ) : null;
 
   // Round 1 found no winner: the dialog covers the whole screen and the app moves on to round 2, so nothing of round 1
   // is drawn behind it, only the plain background.
@@ -237,9 +250,10 @@ export function VoteScreen({
   if (viewMode === 'flashcard' && !shouldShowScenarioPicker) {
     const sent = submissionState === 'pending' || submissionState === 'ack';
     const isDeckComplete = deckFinished || allVoted;
+    const showingRetryCard = !sent && isDeckComplete && submissionState === 'error';
     return (
       <SafeAreaView style={[styles.root, { backgroundColor: colors.background }]}>
-        {sentSubmitToast}
+        {showingRetryCard ? null : sentSubmitToast}
         {waitingError ? <ToastNotice title={waitingError} tone="error" /> : null}
         {sent ? (
           <>
@@ -247,6 +261,7 @@ export function VoteScreen({
               pending={submissionState === 'pending'}
               waiting={isWaitingForMembers}
               needsRoundTwo={needsRoundTwo}
+              finished={roomFinished}
               countdown={waitingCountdown}
               acknowledged={rosterAcknowledgedCount}
               total={totalRosterCount}
@@ -256,7 +271,7 @@ export function VoteScreen({
               onRoundTwo={onGoToFinalRound ? () => onGoToFinalRound(roundTwoCandidates) : undefined}
               colors={colors}
             />
-            {waitingError || needsWaitingTransition ? (
+            {offerWaitingRetry ? (
               <AppButton label={isRetryingWaiting ? 'Đang thử lại…' : 'Thử lại vào phòng chờ'} disabled={isRetryingWaiting} variant="text" onPress={handleRetryWaiting} colors={colors} />
             ) : null}
           </>
@@ -282,6 +297,7 @@ export function VoteScreen({
               handleUndoCard();
             }}
             onRetry={submit}
+            onHelp={openSubmitHelp}
             colors={colors}
           />
         )}
@@ -323,7 +339,7 @@ export function VoteScreen({
         />
 
         {/* Waiting error banner with retry (F4) */}
-        {waitingError || needsWaitingTransition ? (
+        {offerWaitingRetry ? (
           <View>
             {waitingError ? <ToastNotice title={waitingError} tone="error" /> : null}
             <AppButton
@@ -388,13 +404,11 @@ export function VoteScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   root: { flex: 1 },
   content: { padding: CONTAINER_GUTTER, gap: 16, ...CONTAINER_STYLE },
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, gap: 16 },
   leaveBody: { fontSize: 14, lineHeight: 20 },
-  leaveActions: { flexDirection: 'row', gap: 10 },
-  leaveButton: { flex: 1 },
   loadingText: { fontSize: 14, fontWeight: '600', textAlign: 'center' },
   viewModeRow: { flexDirection: 'row', gap: 10, justifyContent: 'center' },
   viewModeBtn: { flex: 1, minHeight: 44, borderRadius: 10, borderWidth: 1.5, justifyContent: 'center', alignItems: 'center' },

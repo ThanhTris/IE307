@@ -3,6 +3,7 @@ import { Text } from '../../../shared/ui/forms/ScaledText';
 import type { PoolDish } from '../../../data/api';
 import { DishCard, type DishCardData, type Palette, type VoteValue } from '../../../shared/ui';
 import { formatDishPrice } from '../services/priceLabel';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 export interface VoteDishCardItemProps {
   dish: PoolDish;
@@ -25,6 +26,7 @@ export function VoteDishCardItem({
   onClearVote,
   colors,
 }: VoteDishCardItemProps) {
+  const styles = useScaledStyles(baseStyles);
   const priceLabel = formatDishPrice(dish);
 
   const cardData: DishCardData = {
@@ -86,7 +88,7 @@ export function VoteDishCardItem({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   dishCardContainer: { gap: 8 },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   dishIndex: { fontSize: 13, fontWeight: '700' },

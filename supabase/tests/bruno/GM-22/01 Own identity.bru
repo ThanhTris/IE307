@@ -19,5 +19,5 @@ body:json {
   {}
 }
 tests {
-  test("identity is minimal", function() { expect(res.status).to.equal(200); expect(res.body.friendCode).to.match(/^[A-HJ-NP-Z2-9]{10}$/); });
+  test("identity is minimal", function() { expect(res.status).to.equal(200); expect(res.body.friendCode).to.match(/^[A-HJ-NP-Z2-9]{8}$/); });
 }

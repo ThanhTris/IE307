@@ -4,6 +4,7 @@ import type { RoomResult, SubmissionReceipt } from '../../../data/api';
 import { AppButton, StatusNotice, WaitingSummary, type Palette } from '../../../shared/ui';
 import type { FinalScreenScenario } from '../fixtures';
 import { formatDishPrice } from '../services/priceLabel';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 export interface FinalRoundHeaderAndOutcomeProps {
   showScenarioPicker: boolean;
@@ -56,6 +57,7 @@ export function FinalRoundHeaderAndOutcome({
   onRetryConsensus,
   colors,
 }: FinalRoundHeaderAndOutcomeProps) {
+  const styles = useScaledStyles(baseStyles);
   const winnerPriceLabel = result?.winnerDish ? formatDishPrice(result.winnerDish) : undefined;
   return (
     <>
@@ -290,7 +292,7 @@ export function FinalRoundHeaderAndOutcome({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   banner: { padding: 16, borderRadius: 16, borderWidth: 1, gap: 8 },
   bannerTitle: { fontSize: 18, fontWeight: '800', letterSpacing: 0.5 },
   bannerSubtitle: { fontSize: 14, fontWeight: '600' },
@@ -308,7 +310,7 @@ const styles = StyleSheet.create({
   smallChipText: { fontSize: 11, fontWeight: '700' },
   resultBox: { gap: 14 },
   waitingContainer: { gap: 10 },
-  waitingRuleCard: { padding: 12, borderRadius: 12, borderWidth: 1, gap: 4 },
+  waitingRuleCard: { paddingHorizontal: 16, paddingVertical: 14, borderRadius: 12, borderWidth: 1, gap: 4 },
   waitingRuleText: { fontSize: 12, fontWeight: '700' },
   waitingRuleSubtext: { fontSize: 11, lineHeight: 16 },
   winnerCard: { padding: 16, borderRadius: 16, borderWidth: 2, gap: 8 },

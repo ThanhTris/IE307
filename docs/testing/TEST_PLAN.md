@@ -4,7 +4,7 @@ Tài liệu mô tả cách kiểm thử ứng dụng "Gì Cũng Được" trư�
 
 ## 1. Mục tiêu và phạm vi
 
-- Chứng minh các yêu cầu P0 của release v1 hoạt động trên cả hai nền tảng với backend Supabase hosted: tài khoản, phòng, bình chọn hai vòng, kết quả Top 3, Places, bạn bè và hộp thư, lịch sử, xóa tài khoản, bảo mật và quyền riêng tư, trợ năng, nâng cấp.
+- Chứng minh các yêu cầu P0 của release v1 hoạt động trên cả hai nền tảng với backend Supabase hosted: tài khoản, phòng, bình chọn hai vòng, kết quả Top 3, liên kết ngoài, bạn bè và hộp thư, lịch sử, xóa tài khoản, bảo mật và quyền riêng tư, trợ năng, nâng cấp.
 - Ngoài phạm vi: OCR menu, AI sở thích, weather/mood, push từ xa FCM, Google Sign-In (hoãn sau khi lên store).
 - Đây là bộ test case cho ứng dụng, không chỉ liệt kê tính năng: mỗi ca có tiền điều kiện, dữ liệu, các bước, kết quả mong đợi, mức ưu tiên, loại ca, tầng kiểm, môi trường và liên kết tới yêu cầu.
 
@@ -39,7 +39,7 @@ Liên kết tự động hóa (`automation`) cho biết test nào chịu trách 
 | --- | --- | --- |
 | `ci` | Máy chạy Jest/unittest/node:test | Ca tự động mức unit và component |
 | `qa-local` | Supabase local do GM-03 dựng (Auth + REST + worker), catalogue 1.1.0 | Ca SQL/API, E2E hai client |
-| `staging` | Supabase staging hosted (GM-52), build release candidate | Ca cần hosted: chuyển vòng bằng pg_cron, quota Places, review store |
+| `staging` | Supabase staging hosted (GM-52), build release candidate | Ca cần hosted: chuyển vòng bằng pg_cron, review store |
 | `avd` | Android Virtual Device API 35–37 nối QA local hoặc staging | Giao diện và luồng đầu cuối |
 | `android` | Điện thoại Android thật qua USB | QR thật, camera, quyền, force-stop, chữ lớn, TalkBack |
 | `ios` | iPhone thật (TestFlight) và iOS Simulator trên Mac | Toàn bộ nhóm IOS và ca dùng chung cần xác nhận trên iOS |
@@ -78,7 +78,6 @@ Lỗi nghiêm trọng và cao chặn việc nộp store.
 - Ca thuộc GM-35 (đăng ký, đăng nhập email, khôi phục, đổi mật khẩu) và các ca của GM-46, GM-48, GM-49, GM-51, GM-53, GM-54 chưa có test tự động vì tính năng chưa merge; được liệt kê trong mục "Ca chưa có test tự động" của [TEST_REPORT](TEST_REPORT.md) và do GM-56/GM-57 lấp.
 - Nhóm UI, REL, IOS chủ yếu chạy tay trên thiết bị (GM-58); không có thiết bị thật thì ghi `Blocked`, không đánh dấu đạt.
 - FCM, push từ xa và Google Sign-In nằm ngoài phạm vi; các ca chỉ kiểm rằng app không hứa tính năng này.
-- Quota và key Places chỉ kiểm được trên staging với key thật; ghi kết quả có che khóa.
 
 ## 9. Phụ lục — kế hoạch food-v1 (lịch sử, 2026-10-07)
 

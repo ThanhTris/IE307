@@ -4,7 +4,7 @@
  "cases": [
   {
    "id": "TC-ENTRY-001",
-   "title": "Mở lần đầu: chào, hướng dẫn và nhập tên",
+   "title": "Mở lần đầu: chào, nhập tên, xin quyền rồi hướng dẫn",
    "req": [
     "REQ-ENTRY-01"
    ],
@@ -14,17 +14,20 @@
    "preconditions": "Cài mới, chưa có phiên.",
    "steps": [
     "Mở app.",
-    "Đi qua màn chào và hướng dẫn.",
-    "Nhập tên khách."
+    "Qua màn chào, nhập tên khách.",
+    "Ở màn xin quyền, chọn Cho phép hoặc Để sau.",
+    "Đi hết hoặc bỏ qua hướng dẫn 5 bước."
    ],
-   "expected": "Mở màn chào mà không tự tạo khách; sau khi xác nhận tên mới vào Home.",
+   "expected": "Mở màn chào mà không tự tạo khách; sau khi xác nhận tên mới tới màn xin quyền; xong màn xin quyền thì hướng dẫn tự mở một lần, xong hoặc bỏ qua thì vào Home.",
    "automation": [
     "mobile/tests/component/guestEntryScreen.test.tsx::opening welcome and account placeholders never creates a guest; guest entry stays available",
-    "mobile/tests/component/tutorialScreen.test.tsx::tutorial only advances after the requested NO/OK choice",
-    "mobile/tests/integration/guestEntryRoute.test.tsx::confirmed no-session entry creates a guest through the existing seam only after name confirmation"
+    "mobile/tests/component/tutorialScreen.test.tsx::tutorial walks five steps and finishes once without touching a room",
+    "mobile/tests/integration/guestEntryRoute.test.tsx::confirmed no-session entry creates a guest through the existing seam only after name confirmation",
+    "mobile/.maestro/guest_create_room.yaml"
    ],
    "env": [
-    "ci"
+    "ci",
+    "avd"
    ]
   },
   {
@@ -38,7 +41,7 @@
    "level": "component",
    "preconditions": "Vừa đăng nhập lần đầu.",
    "steps": [
-    "Từ chối quyền Thông báo, Camera, Vị trí.",
+    "Từ chối quyền Thông báo, Camera.",
     "Vào Home và tạo phòng.",
     "Mở quét QR."
    ],

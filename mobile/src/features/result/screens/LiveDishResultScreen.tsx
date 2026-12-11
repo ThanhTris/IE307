@@ -7,7 +7,6 @@ import { recordLastFailure } from '../../../shared/errors/incident';
 import { httpStatusOf } from '../../../shared/errors/errorReport';
 import { DishResultFlow } from './DishResultFlow';
 import {
-  type NearbyState,
   type ResultActionReply,
   type ResultActionTarget,
   type ResultCompanion,
@@ -18,34 +17,19 @@ import {
 import {
   createLiveResultRepository,
   mapSnapshotMembersToCompanions,
-  type FetchNearbyPlacesParams,
   type ResultRepository,
 } from '../services/resultRepository';
-import type { ResultMapRenderer } from '../services/nearbyPresentation';
-import {
-  createPlacesRepository,
-  getPlacesApiKeyFromEnv,
-  isPlacesSimulatedFromEnv,
-  type PlacesConfig,
-  type PlacesRepository,
-} from '../services/placesRepository';
 import { openExternalAction } from '../services/externalLinks';
-import { defaultResultMapRenderer } from '../components/DefaultResultMapView';
-import { isDevRuntime } from '../../../shared/lib/appEnv';
-import { LiveResultMapView } from '../components/LiveResultMapView';
 
 export interface LiveDishResultScreenProps {
   roomId: string;
   resultId?: string;
   repository?: ResultRepository;
-  placesRepository?: PlacesRepository;
-  placesConfig?: PlacesConfig;
   onHome: () => void;
   onExit?: (exit: FailureExit) => void;
   onNewSession: () => void;
   onOtherScreen?: () => void;
   artworkSources?: Readonly<Record<string, ImageSourcePropType>>;
-  renderMap?: ResultMapRenderer;
   pollIntervalMs?: number;
 }
 
@@ -53,61 +37,14 @@ export function LiveDishResultScreen({
   roomId,
   resultId,
   repository: customRepository,
-  placesRepository: customPlacesRepository,
-  placesConfig,
   onHome,
   onExit,
   onNewSession,
   onOtherScreen,
   artworkSources,
-  renderMap: renderMapProp,
   pollIntervalMs,
 }: LiveDishResultScreenProps) {
   const live = useRoomRepository();
-  const isDev = isDevRuntime();
-  const envSimulated = isPlacesSimulatedFromEnv();
-  const effectiveSimulated = placesConfig?.isDevSimulated !== undefined
-    ? (isDev ? placesConfig.isDevSimulated : false)
-    : (isDev && envSimulated);
-
-  const defaultMapRenderer = useMemo<ResultMapRenderer>(() => {
-    if (effectiveSimulated) {
-      // In QA/Dev simulation mode on AVD (Chặng 3A): use labeled schematic view with interactive pin markers
-      return defaultResultMapRenderer;
-    }
-    // In live mode: use real map renderer (or unavailable notice if key/coords missing)
-    const liveMapRenderer: ResultMapRenderer = function LiveMapRenderer(props) {
-      return <LiveResultMapView {...props} apiKey={placesConfig?.apiKey} />;
-    };
-    return liveMapRenderer;
-  }, [effectiveSimulated, placesConfig?.apiKey]);
-
-  const renderMap = renderMapProp ?? defaultMapRenderer;
-
-  const placesRepository = useMemo<PlacesRepository>(() => {
-    if (customPlacesRepository) return customPlacesRepository;
-    const envApiKey = getPlacesApiKeyFromEnv();
-    const effectiveApiKey = placesConfig?.apiKey ?? envApiKey;
-
-    return createPlacesRepository({
-      apiKey: effectiveApiKey,
-      isDevSimulated: effectiveSimulated,
-    });
-  }, [customPlacesRepository, placesConfig, effectiveSimulated]);
-
-  const placesFetcher = useMemo(() => {
-    if (customPlacesRepository?.fetchNearbyPlaces) {
-      return customPlacesRepository.fetchNearbyPlaces.bind(customPlacesRepository);
-    }
-    if (placesConfig) {
-      return placesRepository.fetchNearbyPlaces.bind(placesRepository);
-    }
-    if (customRepository?.fetchNearbyPlaces) {
-      return customRepository.fetchNearbyPlaces.bind(customRepository);
-    }
-    return placesRepository.fetchNearbyPlaces.bind(placesRepository);
-  }, [customPlacesRepository, placesConfig, customRepository, placesRepository]);
-
   const repository = useMemo<ResultRepository>(() => {
     if (customRepository) return customRepository;
     const getCurrentIdentity = () =>
@@ -117,15 +54,11 @@ export function LiveDishResultScreen({
         : null) ??
       null;
 
-    const repositoryPlacesFetcher = (params: FetchNearbyPlacesParams) =>
-      placesFetcher(params);
-
     return createLiveResultRepository({
       roomRepository: live.repository,
       getCurrentIdentity,
-      placesFetcher: repositoryPlacesFetcher,
     });
-  }, [customRepository, live.repository, live.user?.id, placesFetcher]);
+  }, [customRepository, live.repository, live.user?.id]);
 
   const [currentRoomId, setCurrentRoomId] = useState(roomId);
   const [currentResultId, setCurrentResultId] = useState(resultId);
@@ -134,7 +67,6 @@ export function LiveDishResultScreen({
   const [errorCode, setErrorCode] = useState<ErrorCode>();
   const [retryCount, setRetryCount] = useState(0);
   const [members, setMembers] = useState<readonly ResultCompanion[]>([]);
-  const [nearby, setNearby] = useState<NearbyState | undefined>();
   const [refreshIndex, setRefreshIndex] = useState(0);
 
   const isContextChanged = roomId !== currentRoomId || (resultId !== undefined && resultId !== currentResultId);
@@ -143,43 +75,18 @@ export function LiveDishResultScreen({
   const effectiveErrorCode = isContextChanged ? undefined : errorCode;
   const effectiveRetryCount = isContextChanged ? 0 : retryCount;
   const effectiveMembers = isContextChanged ? [] : members;
-  const effectiveNearby = isContextChanged ? undefined : nearby;
 
-  const mountedRef = useRef(true);
   const activeRoomIdRef = useRef(roomId);
   const fetchSeqRef = useRef(0);
-  const placesSeqRef = useRef(0);
 
-  useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-    };
-  }, []);
-
-  // Lifecycle cleanup: dispose internally-created repository or placesRepository on unmount.
+  // Lifecycle cleanup: dispose the internally-created repository on unmount.
   useEffect(() => {
     return () => {
       if (!customRepository && repository && typeof repository.dispose === 'function') {
         repository.dispose();
       }
-      if (!customPlacesRepository && placesRepository && typeof placesRepository.dispose === 'function') {
-        placesRepository.dispose();
-      }
     };
-  }, [customRepository, repository, customPlacesRepository, placesRepository]);
-
-  const toNearbyError = useCallback((targetResultId: string, winnerDishId: string, error?: { messageKey?: string }): NearbyState => {
-    const isNet = error?.messageKey === 'NETWORK_ERROR' || error?.messageKey === 'OFFLINE';
-    const isPerm = error?.messageKey === 'PERMISSION_DENIED';
-    return {
-      resultId: targetResultId,
-      winnerDishId,
-      status: isPerm ? 'denied' : isNet ? 'offline' : 'error',
-      places: [],
-      fetchedAt: new Date().toISOString(),
-    };
-  }, []);
+  }, [customRepository, repository]);
 
   useEffect(() => {
     activeRoomIdRef.current = roomId;
@@ -222,30 +129,6 @@ export function LiveDishResultScreen({
           setErrorCode(undefined);
           setInput(res.data);
           setReadState('ready');
-
-          // If decided winner exists, initiate non-blocking nearby places load
-          if (res.data.capability === 'scored-v4' && res.data.result.status === 'DECIDED' && res.data.result.winner) {
-            const winner = res.data.result.winner;
-            const targetResultId = res.data.result.resultId;
-            const currentPlacesSeq = ++placesSeqRef.current;
-
-            void placesFetcher({
-              resultId: targetResultId,
-              winnerDishId: winner.dishId,
-              dishName: winner.name,
-            }).then(placesRes => {
-              if (cancelled || activeRoomIdRef.current !== roomId || currentPlacesSeq !== placesSeqRef.current) return;
-              if (placesRes.ok) {
-                setNearby(placesRes.data);
-              } else {
-                setNearby(toNearbyError(targetResultId, winner.dishId, placesRes.error));
-              }
-            }).catch(() => {
-              if (!cancelled && activeRoomIdRef.current === roomId && currentPlacesSeq === placesSeqRef.current) {
-                setNearby(toNearbyError(targetResultId, winner.dishId, { messageKey: 'NETWORK_ERROR' }));
-              }
-            });
-          }
         } else {
           setCurrentRoomId(roomId);
           setCurrentResultId(resultId);
@@ -294,7 +177,7 @@ export function LiveDishResultScreen({
         clearTimeout(pollTimer);
       }
     };
-  }, [roomId, resultId, repository, placesFetcher, refreshIndex, toNearbyError, pollIntervalMs, live.user?.isGuest, onExit]);
+  }, [roomId, resultId, repository, refreshIndex, pollIntervalMs, live.user?.isGuest, onExit]);
 
   const handleRetryResult = useCallback(() => {
     setRetryCount(prev => prev + 1);
@@ -302,44 +185,6 @@ export function LiveDishResultScreen({
     setReadState('loading');
     setRefreshIndex(prev => prev + 1);
   }, []);
-
-  const handleRetryPlaces = useCallback(async () => {
-    if (!input || input.capability !== 'scored-v4' || input.result.status !== 'DECIDED' || !input.result.winner) return;
-    const winner = input.result.winner;
-    const targetResultId = input.result.resultId;
-    const targetRoomId = roomId;
-
-    setNearby(prev => prev ? { ...prev, status: 'loading' } : undefined);
-    const currentPlacesSeq = ++placesSeqRef.current;
-
-    try {
-      const res = await placesFetcher({
-        resultId: targetResultId,
-        winnerDishId: winner.dishId,
-        dishName: winner.name,
-      });
-      if (!mountedRef.current || activeRoomIdRef.current !== targetRoomId || currentPlacesSeq !== placesSeqRef.current) return;
-
-      if (res.ok) {
-        setNearby(res.data);
-      } else {
-        setNearby(toNearbyError(targetResultId, winner.dishId, res.error));
-      }
-    } catch {
-      if (mountedRef.current && activeRoomIdRef.current === targetRoomId && currentPlacesSeq === placesSeqRef.current) {
-        setNearby(toNearbyError(targetResultId, winner.dishId, { messageKey: 'NETWORK_ERROR' }));
-      }
-    }
-  }, [input, placesFetcher, roomId, toNearbyError]);
-
-  const handleRequestLocation = useCallback(async () => {
-    await placesRepository.requestLocationPermission();
-    await handleRetryPlaces();
-  }, [placesRepository, handleRetryPlaces]);
-
-  const handleOpenSettings = useCallback(async () => {
-    await placesRepository.openLocationSettings();
-  }, [placesRepository]);
 
   const handleExternalAction = useCallback(async (action: ResultExternalAction, target: ResultActionTarget): Promise<ResultActionReply> => {
     return openExternalAction(action, target);
@@ -352,16 +197,10 @@ export function LiveDishResultScreen({
       errorCode={effectiveErrorCode}
       retryCount={effectiveRetryCount}
       members={effectiveMembers}
-      nearby={effectiveNearby}
       artworkSources={artworkSources}
-      renderMap={renderMap}
-      mapApiKey={placesConfig?.apiKey}
       onHome={onHome}
       onNewSession={onNewSession}
       onRetryResult={handleRetryResult}
-      onRetryPlaces={handleRetryPlaces}
-      onRequestLocation={handleRequestLocation}
-      onOpenSettings={handleOpenSettings}
       onExternalAction={handleExternalAction}
     />
   );

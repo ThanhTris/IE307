@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import * as Clipboard from 'expo-clipboard';
 import Svg, { Rect } from 'react-native-svg';
@@ -9,6 +10,7 @@ import { AppButton } from '../../../shared/ui';
 import { ToastHost } from '../../../shared/ui/feedback/Toast';
 import { generateQrMatrix } from '../services/joinLinks';
 import { createJoinRoomOpenLink } from '../services/joinLinkUrl';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 export interface RoomQrModalProps {
   visible: boolean;
@@ -18,6 +20,7 @@ export interface RoomQrModalProps {
 }
 
 export function RoomQrModal({ visible, code, onClose, onCopyLink }: RoomQrModalProps) {
+  const styles = useScaledStyles(baseStyles);
   const { colors, dark } = useShellTheme();
   const { textStyle } = useAppFonts();
   const [copied, setCopied] = useState(false);
@@ -57,12 +60,14 @@ export function RoomQrModal({ visible, code, onClose, onCopyLink }: RoomQrModalP
       onRequestClose={onClose}
     >
       <Pressable style={styles.backdrop} onPress={onClose} accessibilityRole="button" accessibilityLabel="Đóng mã QR">
+        <SafeAreaView pointerEvents="box-none" style={styles.safeArea}>
         <Pressable
           style={[styles.card, { backgroundColor: dark ? colors.surface : '#FFFFFF', borderColor: colors.line }]}
           onPress={e => e.stopPropagation()}
           accessibilityViewIsModal
           accessibilityLabel="Mã QR phòng"
         >
+          <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
           <Text accessibilityRole="header" style={[styles.title, { color: colors.text }, textStyle(700)]}>
             Mã QR phòng
           </Text>
@@ -110,14 +115,16 @@ export function RoomQrModal({ visible, code, onClose, onCopyLink }: RoomQrModalP
               colors={colors}
             />
           </View>
+          </ScrollView>
         </Pressable>
+        </SafeAreaView>
       </Pressable>
       {visible ? <ToastHost /> : null}
     </Modal>
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   backdrop: {
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
@@ -125,12 +132,24 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 24,
   },
+  safeArea: {
+    width: '100%',
+    maxHeight: '92%',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   card: {
     width: '100%',
     maxWidth: 360,
+    maxHeight: '100%',
     borderRadius: 24,
     borderWidth: 1,
     padding: 24,
+  },
+  scroll: {
+    width: '100%',
+  },
+  scrollContent: {
     alignItems: 'center',
     gap: 16,
   },

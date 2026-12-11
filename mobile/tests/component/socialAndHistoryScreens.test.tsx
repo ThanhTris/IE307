@@ -79,7 +79,7 @@ test('notification retry resolves the same event from authenticated inbox after 
     notificationStatus="retry"
   />);
   expect(await screen.findByRole('button', { name: 'Thử lại tải thông báo' })).toBeOnTheScreen();
-  expect(screen.getByText('Chưa tải được thông báo từ máy chủ. Hãy thử lại cùng thông báo.')).toBeOnTheScreen();
+  expect(screen.getByText('Chưa tải được thông báo. Hãy thử lại.')).toBeOnTheScreen();
 
   online = true;
   await user.press(screen.getByRole('button', { name: 'Thử lại tải thông báo' }));
@@ -162,7 +162,7 @@ test('live inbox marks all pages read and keeps the request ID after an uncertai
   };
   await render(<InboxScreen repository={repository as any} displayName="Trí" onNavigate={nav} onHome={home} />);
   await user.press(await screen.findByRole('button', { name: 'Đánh dấu tất cả đã đọc' }));
-  expect(await screen.findByText(/thử lại an toàn/)).toBeOnTheScreen();
+  expect(await screen.findByText(/Chưa đánh dấu được/)).toBeOnTheScreen();
   await user.press(screen.getByRole('button', { name: 'Đánh dấu tất cả đã đọc' }));
   // Success needs no toast: the list simply shows everything as read.
   await waitFor(() => expect(requestIds).toHaveLength(2));
@@ -268,4 +268,53 @@ test('tapping a notification marks that one read; an invite shows the sender, wi
   expect(labels).toEqual(['Từ chối', 'Đồng ý']);
   await user.press(screen.getByRole('summary'));
   expect(repository.markRead).toHaveBeenCalledWith(item.eventId);
+});
+
+test('with very large text the invite buttons stack and Đồng ý comes first, on screen and for TalkBack', async () => {
+  const { Dimensions } = jest.requireActual<typeof import('react-native')>('react-native');
+  const window = Dimensions.get('window');
+  const item: InboxItem = {
+    id: '11111111-1111-4111-8111-111111111111', eventId: '22222222-2222-4222-8222-222222222222',
+    type: 'friend_invite', title: 'Linh', body: 'muốn kết bạn với bạn', read: false,
+    metadata: { invitationId: '33333333-3333-4333-8333-333333333333' }, createdAt: '2026-11-08T00:00:00Z',
+  };
+  const repository = {
+    list: jest.fn(async () => ({ ok: true as const, data: { items: [item], fetchedAt: '2026-11-08T00:00:00Z' } })),
+    markRead: jest.fn().mockResolvedValue({ ok: true, data: undefined }),
+  };
+  try {
+    Dimensions.set({ window: { ...window, fontScale: 2 } });
+    await render(<InboxScreen repository={repository as any} displayName="Trí" onNavigate={nav} onHome={home} />);
+    expect(await screen.findByText(/uốn kết bạn với bạn/)).toBeOnTheScreen();
+    const labels = screen.getAllByRole('button').map(button => button.props.accessibilityLabel).filter(label => label === 'Từ chối' || label === 'Đồng ý');
+    expect(labels).toEqual(['Đồng ý', 'Từ chối']);
+  } finally {
+    Dimensions.set({ window });
+  }
+});
+
+test('with large text the history tabs become one row each, the chosen one ticked', async () => {
+  const repository = {
+    cached: () => undefined, cachedDurable: async () => undefined,
+    fetch: async () => ({ ok: true as const, data: { items: [], fetchedAt: '2026-11-08T00:00:00Z' } }),
+    readConsent: async () => ({ ok: true as const, data: { personal: true, group: false } }), updateConsent: jest.fn(), delete: jest.fn(), invalidate: jest.fn(),
+  };
+  const { Dimensions, StyleSheet } = jest.requireActual<typeof import('react-native')>('react-native');
+  const window = Dimensions.get('window');
+  const flat = (testID: string) => StyleSheet.flatten(screen.getByTestId(testID).props.style);
+  await render(<HistoryScreen repository={repository as any} onNavigate={jest.fn()} onHome={jest.fn()} />);
+  expect(flat('history-filters').flexDirection).toBe('row');
+  try {
+    // 130%: three columns would put "Chưa chốt" on two lines.
+    Dimensions.set({ window: { ...window, fontScale: 1.3 } });
+    await render(<HistoryScreen repository={repository as any} onNavigate={jest.fn()} onHome={jest.fn()} />);
+    expect(flat('history-filters').flexDirection).toBe('column');
+    const tabs = screen.getAllByRole('tab');
+    expect(tabs.map(tab => tab.props.accessibilityLabel).slice(0, 3)).toEqual(['Tất cả', 'Đã chốt', 'Chưa chốt']);
+    expect(tabs[0]?.props.accessibilityState).toMatchObject({ selected: true });
+    expect(screen.getByLabelText('Lưu lịch sử bữa ăn')).toHaveProp('value', true);
+    expect(screen.queryByText(/Bữa đã chốt được lưu 30 ngày/)).toBeNull();
+  } finally {
+    Dimensions.set({ window });
+  }
 });

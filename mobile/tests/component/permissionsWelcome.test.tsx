@@ -18,16 +18,16 @@ function fakeService(status: Partial<Record<PermissionKind, RawPermission>>, out
   return { service, ensured };
 }
 
-test('the first-run screen asks for notifications, camera and location in turn', async () => {
+test('the first-run screen asks for notifications and camera in turn', async () => {
   const { service, ensured } = fakeService({});
   const done = jest.fn();
   await wrap(<PermissionsWelcomeScreen service={service} onDone={done} />);
   expect(screen.getByText('Thông báo')).toBeOnTheScreen();
   expect(screen.getByText('Camera')).toBeOnTheScreen();
-  expect(screen.getByText('Vị trí')).toBeOnTheScreen();
+  expect(screen.queryByText('Vị trí')).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: 'Cho phép' }));
   await waitFor(() => expect(done).toHaveBeenCalledTimes(1));
-  expect(ensured).toEqual(['notifications', 'camera', 'location']);
+  expect(ensured).toEqual(['notifications', 'camera']);
 });
 
 test('skipping asks for nothing and still continues', async () => {
@@ -39,20 +39,20 @@ test('skipping asks for nothing and still continues', async () => {
   expect(ensured).toEqual([]);
 });
 
-test('keeping the meal history is off until ticked and is saved on the account when ticked', async () => {
+test('meal history starts ticked; unticking turns it off on the account', async () => {
   const { service } = fakeService({});
   const save = jest.fn(async () => true);
   const done = jest.fn();
   await wrap(<PermissionsWelcomeScreen service={service} history={{ save }} onDone={done} />);
   const box = screen.getByRole('checkbox', { name: 'Lưu lịch sử bữa ăn của tôi' });
-  expect(box.props.accessibilityState.checked).toBe(false);
+  expect(box.props.accessibilityState.checked).toBe(true);
   await fireEvent.press(box);
   await fireEvent.press(screen.getByRole('button', { name: 'Để sau' }));
   await waitFor(() => expect(done).toHaveBeenCalledTimes(1));
-  expect(save).toHaveBeenCalledWith(true);
+  expect(save).toHaveBeenCalledWith(false);
 });
 
-test('history is not saved when the box stays unticked', async () => {
+test('leaving the box ticked keeps the default and writes nothing', async () => {
   const { service } = fakeService({});
   const save = jest.fn(async () => true);
   const done = jest.fn();

@@ -4,6 +4,8 @@ import { Text } from '../../../shared/ui/forms/ScaledText';
 import { AppIcon, SwipeToDeleteRow } from '../../../shared/ui';
 import { DishImage } from '../../../shared/ui/media';
 import type { useShellTheme } from '../../../shared/lib/useShellTheme';
+import { useTextScale } from '../../../shared/lib/textScale';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 type Colors = ReturnType<typeof useShellTheme>['colors'];
 
@@ -15,15 +17,17 @@ export const HistoryCard = memo(function HistoryCard({ title, meta, decided, ima
   title: string; meta: string; decided: boolean; imageUri?: string | null; ranks?: string[]; footer: string; winnerLabel?: string; largeText?: boolean; disabled?: boolean;
   onOpen?: () => void; onDelete: () => void | Promise<boolean | void>; colors: Colors;
 }) {
+  const styles = useScaledStyles(baseStyles);
+  const { box } = useTextScale();
   return <SwipeToDeleteRow accessibilityLabel={`Xóa ${title}`} disabled={disabled} onDelete={onDelete} colors={colors}>
     <Pressable accessibilityRole={onOpen ? 'button' : undefined} accessibilityLabel={`${title}. ${meta}`} accessibilityHint={onOpen ? 'Mở chi tiết. Vuốt sang trái để xóa.' : 'Vuốt sang trái để xóa.'}
       disabled={disabled || !onOpen} onPress={onOpen}
       style={({ pressed }) => [styles.card, { backgroundColor: colors.surface, borderColor: colors.line, opacity: pressed ? 0.85 : 1 }]}>
-      <View style={styles.main}>
+      <View style={[styles.main, box(68)]}>
         {decided && imageUri
           ? <DishImage testID="history-dish-image" uri={imageUri} contentFit="cover" style={styles.icon} colors={colors}
               fallback={<AppIcon name="bowl" size={24} color={colors.text} />} />
-          : <View style={[styles.icon, { backgroundColor: colors.warm }]}><AppIcon name={decided ? 'bowl' : 'noodles'} size={24} color={colors.text} /></View>}
+          : <View style={[styles.icon, { backgroundColor: colors.warm }]}><AppIcon scaleWith="none" name={decided ? 'bowl' : 'noodles'} size={24} color={colors.text} /></View>}
         <View style={styles.copy}>
           <Text numberOfLines={2} style={[styles.title, { color: colors.text }]}>{title}</Text>
           <Text style={[styles.caption, { color: colors.muted }]}>{meta}</Text>
@@ -32,7 +36,7 @@ export const HistoryCard = memo(function HistoryCard({ title, meta, decided, ima
       {ranks.length ? <View style={styles.rankList}>
         {ranks.map(line => <Text key={line} style={[styles.rankText, { color: colors.text }]}>{line}</Text>)}
       </View> : null}
-      <View style={[styles.footer, largeText && styles.footerLarge, { borderTopColor: colors.line }]}>
+      <View style={[styles.footer, box(38), largeText && styles.footerLarge, { borderTopColor: colors.line }]}>
         <Text style={[styles.score, { color: colors.text }]}>{footer}</Text>
         {winnerLabel ? <Text style={[styles.winner, { color: colors.green }]}>{winnerLabel}</Text> : null}
       </View>
@@ -40,8 +44,8 @@ export const HistoryCard = memo(function HistoryCard({ title, meta, decided, ima
   </SwipeToDeleteRow>;
 });
 
-const styles = StyleSheet.create({
-  card: { borderWidth: 1, borderRadius: 16, padding: 15, gap: 10 },
+const baseStyles = StyleSheet.create({
+  card: { borderWidth: 1, borderRadius: 16, padding: 16, gap: 10 },
   main: { minHeight: 68, flexDirection: 'row', alignItems: 'center', gap: 16 },
   icon: { width: 68, height: 68, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   copy: { flex: 1, minWidth: 0, gap: 4 },

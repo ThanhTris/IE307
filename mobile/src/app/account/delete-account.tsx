@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Redirect, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useRoomRepository } from '../../bootstrap/RoomRepositoryProvider';
 import { AccountFormFrame } from '../../features/account/components/AccountFormFrame';
 import { DeleteAccountScreen } from '../../features/account/screens/DeleteAccountScreen';
+import { SignedOutRedirect } from '../../features/auth/components/SignedOutRedirect';
 import { useShellTheme } from '../../shared/lib/useShellTheme';
 import { AppButton, StatusNotice } from '../../shared/ui';
 
@@ -27,7 +28,7 @@ export default function DeleteAccountRoute() {
     }} />
   </AccountFormFrame>;
 
-  if (live.status !== 'active' || !live.user) return <Redirect href="/welcome" />;
+  if (live.status !== 'active' || !live.user) return <SignedOutRedirect />;
   if (!live.accountDeletion) return <AccountFormFrame title="Xóa tài khoản" onBack={back}>
     <StatusNotice title="Chưa thể kết nối dịch vụ xóa tài khoản" colors={colors} />
   </AccountFormFrame>;

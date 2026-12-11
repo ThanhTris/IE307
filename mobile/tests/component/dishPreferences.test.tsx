@@ -64,4 +64,7 @@ test('long dish-group labels break at their last separator', () => {
   expect(plain('Bún / Phở')).toBe('Bún / Phở');
   // The two words of "Hủ tiếu" can never be split across lines.
   expect(breakLabel('Mì / Miến / Hủ tiếu')).toContain('Hủ\u00A0tiếu');
+  // Without a separator only the last two words stay together, so the label can still wrap between words.
+  expect(breakLabel('Các loại bánh mặn')).toBe('Các loại bánh\u00A0mặn');
+  expect(breakLabel('Đồ ăn vặt khô')).toBe('Đồ ăn vặt\u00A0khô');
 });

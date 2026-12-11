@@ -827,33 +827,6 @@ describe('GM-27 ResultRepository', () => {
       }
     });
 
-    test('Places error does NOT alter canonical result', async () => {
-      const mockPlacesFetcher = jest.fn().mockRejectedValue(new Error('Places quota exceeded'));
-
-      const repo = new LiveResultRepository({
-        rpcCaller: jest.fn().mockResolvedValue({ ok: true, data: canonicalDecidedPayload }),
-        placesFetcher: mockPlacesFetcher,
-      });
-
-      const resultRes = await repo.getResult('room_123');
-      expect(resultRes.ok).toBe(true);
-
-      const placesRes = await repo.fetchNearbyPlaces({
-        resultId: canonicalDecidedPayload.resultId,
-        winnerDishId: validWinner.dishId,
-      });
-
-      expect(placesRes.ok).toBe(true);
-      if (placesRes.ok) {
-        expect(placesRes.data.status).toBe('error');
-        expect(placesRes.data.places).toEqual([]);
-      }
-
-      // Re-verifying result is unchanged
-      const checkResult = await repo.getResult('room_123');
-      expect(checkResult).toEqual(resultRes);
-    });
-
     test('rejects canonical result when winner.description is missing (returns MALFORMED_RESPONSE)', async () => {
       const { description: _, ...winnerWithoutDesc } = validWinner;
       const badPayload = {

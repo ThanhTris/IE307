@@ -5,9 +5,11 @@ import type { FlavorProfile } from '../../../data/api/contracts';
 import { useAppFonts } from '../../../bootstrap/AppFontProvider';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { flavorDetailLevels, flavorDetailSelection, setFlavorDetail } from '../services/dishPreferences';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 const kinds = [{ key: 'spicy', label: 'Cay' }, { key: 'salty', label: 'Mặn' }, { key: 'sweet', label: 'Ngọt' }, { key: 'sour', label: 'Chua' }] as const;
 export function PreferenceFlavorLevels({ value, disabled, onChange }: { value?: FlavorProfile; disabled?: boolean; onChange: (value: FlavorProfile) => void }) {
+  const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme(), { textStyle } = useAppFonts();
   const [active, setActive] = useState<keyof FlavorProfile | null>(null);
   return <View style={styles.group}>
@@ -26,4 +28,4 @@ export function PreferenceFlavorLevels({ value, disabled, onChange }: { value?: 
     <Text style={[styles.note, { color: colors.muted }, textStyle(400)]}>Chọn mức độ bạn thích. Đây là ưu tiên mềm, không phải lựa chọn “Không ăn”.</Text>
   </View>;
 }
-const styles = StyleSheet.create({ group: { gap: 8 }, heading: { fontSize: 14, lineHeight: 21 }, section: { borderTopWidth: StyleSheet.hairlineWidth }, header: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }, label: { fontSize: 13, lineHeight: 20, flexShrink: 1 }, summary: { fontSize: 12, lineHeight: 18, flexShrink: 1, textAlign: 'right' }, options: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingBottom: 8 }, option: { minHeight: 48, borderRadius: 24, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 8, alignItems: 'center', justifyContent: 'center', maxWidth: '100%' }, note: { fontSize: 12, lineHeight: 18 } });
+const baseStyles = StyleSheet.create({ group: { gap: 8 }, heading: { fontSize: 14, lineHeight: 21 }, section: { borderTopWidth: StyleSheet.hairlineWidth }, header: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }, label: { fontSize: 13, lineHeight: 20, flexShrink: 1 }, summary: { fontSize: 12, lineHeight: 18, flexShrink: 1, textAlign: 'right' }, options: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingBottom: 8 }, option: { minHeight: 48, borderRadius: 24, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 8, alignItems: 'center', justifyContent: 'center', maxWidth: '100%' }, note: { fontSize: 12, lineHeight: 18 } });

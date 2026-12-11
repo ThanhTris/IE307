@@ -9,6 +9,7 @@ import { SheetDialog } from '../../src/shared/ui/dialogs/SheetDialog';
 import { ToastNotice, ToastProvider, useToast } from '../../src/shared/ui/feedback/Toast';
 import { NotificationProvider, useNotifications } from '../../src/shared/ui/feedback/NotificationBanner';
 import { HelpProvider } from '../../src/features/support/HelpProvider';
+import { FlashcardRoundView } from '../../src/features/voting/components/FlashcardRoundView';
 import { incidentFor } from '../../src/shared/errors/failure';
 import { clearIncident, setIncident } from '../../src/shared/errors/incident';
 import { getThemeColors } from '../../src/shared/theme/tokens';
@@ -143,4 +144,37 @@ test('closing a SheetDialog does not leave a ghost ToastHost stealing root toast
   await fireEvent.press(screen.getByText('leave-fail'));
   await waitFor(() => expect(screen.getByTestId('toast-error')).toBeOnTheScreen());
   expect(screen.getByText('Không kết nối được máy chủ')).toBeOnTheScreen();
+});
+
+test('StatusNotice error empty-state renders HelpLink only when onHelp is provided', async () => {
+  await wrap(<StatusNotice title="Chưa tải được bạn bè" message="Thử lại sau." tone="error" actionLabel="Thử lại" onAction={jest.fn()} colors={colors} />);
+  expect(screen.queryByRole('button', { name: 'Báo lỗi hoặc cần trợ giúp' })).toBeNull();
+
+  const onHelp = jest.fn();
+  await wrap(<StatusNotice title="Chưa tải được bạn bè" message="Thử lại sau." tone="error" actionLabel="Thử lại" onAction={jest.fn()} onHelp={onHelp} colors={colors} />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Báo lỗi hoặc cần trợ giúp' }));
+  expect(onHelp).toHaveBeenCalledTimes(1);
+});
+
+test('FlashcardRoundView retry card shows progressive HelpLink when onHelp is provided', async () => {
+  const onHelp = jest.fn();
+  await wrap(
+    <FlashcardRoundView
+      pool={[]}
+      votes={{}}
+      index={0}
+      retry
+      locked={false}
+      canUndo={false}
+      failureCode="NETWORK_ERROR"
+      retryCount={2}
+      onVote={jest.fn()}
+      onUndo={jest.fn()}
+      onRetry={jest.fn()}
+      onHelp={onHelp}
+      colors={{ ...colors, background: colors.bg, border: colors.line }}
+    />
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Báo lỗi hoặc cần trợ giúp' }));
+  expect(onHelp).toHaveBeenCalledTimes(1);
 });

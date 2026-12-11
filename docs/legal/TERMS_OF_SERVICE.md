@@ -6,7 +6,7 @@ permalink: /terms/
 
 # Điều khoản sử dụng
 
-**Nhà phát hành:** Nguyễn Thanh Trí. **Ngày hiệu lực:** 2026-11-26.
+**Nhà phát hành:** Nguyễn Thanh Trí. **Ngày hiệu lực:** 2026-12-08.
 
 Các điều khoản này áp dụng cho việc sử dụng ứng dụng Gì Cũng Được (`vn.gicungduoc.mobile`) do **Nguyễn Thanh Trí** vận hành (“chúng tôi”). Khi dùng ứng dụng, bạn đồng ý tuân thủ điều khoản sau khi bản chính thức được công bố.
 
@@ -20,11 +20,11 @@ Bạn chịu trách nhiệm bảo vệ thông tin đăng nhập và sử dụng 
 
 ## Quyền riêng tư
 
-Việc xử lý dữ liệu được mô tả trong [Chính sách quyền riêng tư](https://thanhtris.github.io/IE307/privacy/). Một số tính năng cần quyền camera hoặc vị trí foreground; bạn có thể từ chối các quyền đó. Lịch sử chỉ được lưu theo cài đặt đồng thuận liên quan.
+Việc xử lý dữ liệu được mô tả trong [Chính sách quyền riêng tư](https://thanhtris.github.io/IE307/privacy/). Một số tính năng cần quyền camera hoặc thông báo; bạn có thể từ chối các quyền đó. Lịch sử chỉ được lưu theo cài đặt đồng thuận liên quan.
 
 ## Nội dung và dịch vụ bên thứ ba
 
-Thông tin địa điểm do Google Places cung cấp và chịu điều khoản của Google. Dịch vụ phụ thuộc vào kết nối mạng và nhà cung cấp; có thể tạm ngừng hoặc thay đổi. Kết quả trong ứng dụng phục vụ tham khảo, không xác nhận chất lượng, an toàn thực phẩm hoặc sự sẵn có của quán.
+Liên kết mở Google Maps, TikTok hoặc YouTube đưa bạn tới dịch vụ bên thứ ba và chịu điều khoản của họ. Dịch vụ phụ thuộc vào kết nối mạng và nhà cung cấp; có thể tạm ngừng hoặc thay đổi. Kết quả trong ứng dụng phục vụ tham khảo, không xác nhận chất lượng, an toàn thực phẩm hoặc sự sẵn có của quán.
 
 ## Tính sẵn sàng và giới hạn
 
@@ -36,4 +36,4 @@ Bạn có thể yêu cầu xóa tài khoản/dữ liệu theo [hướng dẫn x�
 
 ## Liên hệ
 
-Email: [23521645@gm.uit.edu.vn](mailto:23521645@gm.uit.edu.vn). Không gửi mật khẩu, mã xác thực hoặc session token qua email.
+Email: [uit.gicungduoc@gmail.com](mailto:uit.gicungduoc@gmail.com). Không gửi mật khẩu, mã xác thực hoặc session token qua email.

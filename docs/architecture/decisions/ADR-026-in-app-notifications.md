@@ -41,7 +41,7 @@ first used, with no first-run request.
    Camera and Location, with a skip button. A refusal is never final: each feature asks again when it is used, and after the
    phone stops showing the question the app offers "Mở Cài đặt". Remote notifications are not available in Expo Go and are
    reported as unavailable.
-6. **History is opt-in.** The account choice (`update_history_consent`, scope `personal`) is off until the person turns it
+6. **History is opt-in.** _(Replaced by [ADR-034](ADR-034-history-default-on.md) on 2026-12-09: personal history is now on by default.)_ The account choice (`update_history_consent`, scope `personal`) is off until the person turns it
    on, on the first-run screen or with the switch on the history screen. Rooms finished while it is off are not saved and
    cannot be recovered afterwards.
 

@@ -1,41 +1,65 @@
-import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import { useAppFonts } from '../../../bootstrap/AppFontProvider';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
-import { AppIcon, type VoteValue } from '../../../shared/ui';
+import { AppButton, AppIcon, type VoteValue } from '../../../shared/ui';
+import { radii, spacing } from '../../../shared/theme/tokens';
 import { useTutorialCardMotion } from '../hooks/useTutorialCardMotion';
+import { useTextScale } from '../../../shared/lib/textScale';
 
-// Explicit illustrations transcribed from T03–T06, never sent to a room/catalogue.
-const examples = [
-  { name: 'Phở bò tái nạm', description: 'Món nước · Việt Nam', price: '45–65K/phần' },
-  { name: 'Cơm tấm sườn', description: 'Cơm · Việt Nam', price: '40–60K/phần' },
-  { name: 'Bún bò Huế', description: 'Món nước · Việt Nam', price: '40–65K/phần' },
-  { name: 'Cơm tấm sườn', description: 'Cơm · Việt Nam', price: '40–60K/phần' },
+const name = 'Phở bò';
+const choices: readonly { value: VoteValue; label: string; gesture: string }[] = [
+  { value: 'NO', label: 'Không ăn', gesture: 'Vuốt trái' },
+  { value: 'OK', label: 'Ăn được', gesture: 'Vuốt phải' },
+  { value: 'WANT', label: 'Muốn ăn', gesture: 'Chạm 2 lần' },
 ];
-export function TutorialSampleCard({ step, vote, onVote }: { step: number; vote?: VoteValue; onVote: (value: VoteValue) => void }) {
-  const { colors } = useShellTheme(), { textStyle } = useAppFonts();
-  const sample = examples[step - 2] ?? examples[0]!, practice = step < 5;
-  const motion = useTutorialCardMotion({ enabled: practice, vote, onVote });
-  return <Animated.View testID="tutorial-swipe-card" {...motion.panHandlers} style={[styles.highlight, practice && styles.outline, !motion.reduceMotion && { transform: [...motion.position.getTranslateTransform(), { rotate: motion.rotate }] }]}>
-    <Pressable accessibilityRole="button" accessibilityLabel={`Mở món ${sample.name}`} accessibilityHint="Thẻ mẫu hướng dẫn. Nhấn đúp để thử chọn Muốn ăn." accessibilityState={{ disabled: !practice }} disabled={!practice} onPress={motion.tap} unstable_pressDelay={0} style={[styles.card, { backgroundColor: vote === 'WANT' ? colors.warm : colors.surface, borderColor: vote ? colors.green : colors.line }]}>
-      <Animated.View testID="tutorial-want-glow" pointerEvents="none" style={[StyleSheet.absoluteFill, styles.glow, { opacity: motion.flashOpacity, backgroundColor: colors.green }]} />
-      <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.dragLabels}>
-        <Animated.Text style={[styles.dragLabel, { opacity: motion.noOpacity, color: colors.text, backgroundColor: colors.warm }, textStyle(700)]}>Không ăn</Animated.Text>
-        <Animated.Text style={[styles.dragLabel, { opacity: motion.okOpacity, color: colors.text, backgroundColor: colors.warm }, textStyle(700)]}>Ăn được</Animated.Text>
-      </View>
-      <View style={styles.leaf}><AppIcon name="leaf" size={28} color={colors.text} /></View>
-      <View style={[styles.circle, { backgroundColor: colors.warm }]}><AppIcon name="bowl" size={96} color={colors.text} strokeWidth={1.5} /></View>
-      {practice ? <View pointerEvents="none" style={styles.gesture}><AppIcon name="hand" size={60} color="#FFFFFF" /><Text accessible={false} style={styles.arrow}>{step === 2 ? '←' : step === 3 ? '→' : '×2'}</Text></View> : null}
-      <View style={styles.copy}><Text style={[styles.name, { color: colors.text }, textStyle(700)]}>{sample.name}</Text><Text style={[styles.body, { color: colors.text }, textStyle(400)]}>{sample.description}</Text><Text style={[styles.body, { color: colors.text }, textStyle(400)]}>{sample.price}</Text></View>
-      {vote ? <Text accessibilityLiveRegion="polite" style={[styles.selected, { color: colors.text }, textStyle(600)]}>{`Đã chọn: ${vote === 'NO' ? 'Không ăn' : vote === 'OK' ? 'Ăn được' : 'Muốn ăn'}`}</Text> : null}
-    </Pressable>
-  </Animated.View>;
+
+/** Practice card for round 1: the gestures and the buttons below never reach a room or a ballot. */
+export function TutorialSampleCard({ vote, tried, onVote }: { vote?: VoteValue; tried: readonly VoteValue[]; onVote: (value: VoteValue) => void }) {
+  const { colors } = useShellTheme(), { textStyle } = useAppFonts(), { height } = useWindowDimensions(), { large, v } = useTextScale();
+  const motion = useTutorialCardMotion({ enabled: true, vote, onVote });
+  const cardHeight = Math.round(Math.max(200, Math.min(340, height * 0.34)));
+  const chosen = choices.find(choice => choice.value === vote);
+  return <View style={styles.root}>
+    <Animated.View testID="tutorial-swipe-card" {...motion.panHandlers} style={!motion.reduceMotion && { transform: [...motion.position.getTranslateTransform(), { rotate: motion.rotate }] }}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`Mở món ${name}`} accessibilityHint="Thẻ mẫu. Chạm 2 lần để thử chọn Muốn ăn." onPress={motion.tap} unstable_pressDelay={0}
+        style={[styles.card, { minHeight: cardHeight, backgroundColor: vote === 'WANT' ? colors.warm : colors.surface, borderColor: vote ? colors.green : colors.line }]}>
+        <Animated.View testID="tutorial-want-glow" pointerEvents="none" style={[StyleSheet.absoluteFill, styles.glow, { opacity: motion.flashOpacity, backgroundColor: colors.green }]} />
+        <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.dragLabels}>
+          <Animated.Text style={[styles.dragLabel, { opacity: motion.noOpacity, color: colors.text, backgroundColor: colors.warm }, textStyle(700)]}>Không ăn</Animated.Text>
+          <Animated.Text style={[styles.dragLabel, { opacity: motion.okOpacity, color: colors.text, backgroundColor: colors.warm }, textStyle(700)]}>Ăn được</Animated.Text>
+        </View>
+        <View style={[styles.circle, { backgroundColor: colors.warm }]}><AppIcon name="bowl" size={64} color={colors.text} strokeWidth={1.5} /></View>
+        <Text style={[styles.name, { color: colors.text }, textStyle(700)]}>{name}</Text>
+        {chosen ? <Text accessibilityLiveRegion="polite" style={[styles.selected, { color: colors.muted }, textStyle(600)]}>{`Đã chọn: ${chosen.label}`}</Text> : null}
+      </Pressable>
+    </Animated.View>
+    <View style={[styles.choices, large && [styles.choicesLarge, { gap: v(10) }]]}>
+      {choices.map(choice => <View key={choice.value} style={[styles.choice, large && styles.choiceLarge]}>
+        <View style={styles.hint}>
+          {tried.includes(choice.value) ? <AppIcon testID={`tutorial-tried-${choice.value}`} name="check" size={16} color={colors.primary} /> : null}
+          <Text style={[styles.gesture, { color: colors.muted }, textStyle(500)]}>{choice.gesture}</Text>
+        </View>
+        <AppButton label={choice.label} variant={vote === choice.value ? 'primary' : 'secondary'} onPress={() => onVote(choice.value)} colors={colors}
+          style={styles.button} textStyle={{ fontSize: 13, lineHeight: 19, paddingHorizontal: 4, ...textStyle(600) }} />
+      </View>)}
+    </View>
+  </View>;
 }
 const styles = StyleSheet.create({
-  highlight: { marginHorizontal: -6, padding: 4, borderWidth: 2, borderColor: 'transparent', borderRadius: 28 }, outline: { borderColor: '#FFFFFF' },
-  card: { minHeight: 452, borderWidth: 1, borderRadius: 24, padding: 16 }, leaf: { position: 'absolute', top: 40, right: 64 },
-  circle: { width: 180, height: 180, borderRadius: 90, alignSelf: 'center', marginTop: 56, marginBottom: 88, alignItems: 'center', justifyContent: 'center' },
-  gesture: { position: 'absolute', top: 195, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 8 }, arrow: { color: '#FFFFFF', fontSize: 42, lineHeight: 52 },
-  copy: { marginTop: 'auto', gap: 12 }, name: { fontSize: 22, lineHeight: 29 }, body: { fontSize: 15, lineHeight: 22 },
-  glow: { borderRadius: 24 }, dragLabels: { position: 'absolute', top: 12, left: 12, right: 12, flexDirection: 'row', justifyContent: 'space-between' }, dragLabel: { fontSize: 14, lineHeight: 21, padding: 8, borderRadius: 8 }, selected: { fontSize: 14, lineHeight: 21, marginTop: 16 },
+  root: { gap: spacing.lg },
+  card: { borderWidth: 1, borderRadius: radii.xl, padding: spacing.lg, alignItems: 'center', justifyContent: 'center', gap: spacing.md },
+  glow: { borderRadius: radii.xl },
+  dragLabels: { position: 'absolute', top: spacing.md, left: spacing.md, right: spacing.md, flexDirection: 'row', justifyContent: 'space-between' },
+  dragLabel: { fontSize: 14, lineHeight: 21, padding: spacing.sm, borderRadius: 8 },
+  circle: { width: 112, height: 112, borderRadius: 56, alignItems: 'center', justifyContent: 'center' },
+  name: { fontSize: 22, lineHeight: 30 },
+  selected: { fontSize: 14, lineHeight: 21 },
+  choices: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm },
+  choicesLarge: { flexDirection: 'column', alignItems: 'stretch' },
+  choice: { flex: 1, minWidth: 0, gap: spacing.xs },
+  choiceLarge: { flex: 0 },
+  hint: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },
+  gesture: { fontSize: 12, lineHeight: 18, textAlign: 'center' },
+  button: { alignSelf: 'stretch', minWidth: 0 },
 });

@@ -11,6 +11,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import type { ApiClient, ErrorCode, PoolDish, RoomResult } from '../../../data/api';
 import {
   AppButton,
+  DialogActions,
   ErrorRecovery,
   AppHeader,
   SheetDialog,
@@ -32,6 +33,8 @@ import { CandidateKeepRemoveCard } from '../components/CandidateKeepRemoveCard';
 import { RoundTwoView } from '../components/RoundTwoView';
 import { RoundWaitingView } from '../components/RoundWaitingView';
 import { CONTAINER_STYLE, CONTAINER_GUTTER } from '../../../shared/ui/layout/ScreenContainer';
+import { useWaitingRetryOffer } from '../hooks/useWaitingRetryOffer';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 export type FinalRoundScreenProps = {
   candidates?: PoolDish[];
@@ -74,6 +77,7 @@ export function FinalRoundScreen({
   onBack,
   onExit,
 }: FinalRoundScreenProps) {
+  const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme();
   const help = useHelp();
   const [confirmExit, setConfirmExit] = useState(false);
@@ -90,6 +94,7 @@ export function FinalRoundScreen({
     capNotice,
     receipt,
     result,
+    roomFinished,
     isWaitingForMembers,
     waitingError,
     isRetryingWaiting,
@@ -136,6 +141,7 @@ export function FinalRoundScreen({
     onGoToNoConsensus,
     onExit,
   });
+  const offerWaitingRetry = useWaitingRetryOffer(waitingError, needsWaitingTransition);
 
   const candidates = effectiveCandidates;
 
@@ -153,10 +159,10 @@ export function FinalRoundScreen({
   const leaveDialog = onBack ? (
     <SheetDialog visible={confirmExit} presentation="dialog" showClose={false} title="Rời màn hình bình chọn?" onClose={() => setConfirmExit(false)} colors={colors}>
       <Text style={[styles.leaveBody, { color: colors.muted }]}>Bạn đang ở Vòng 2 và không thể quay lại Vòng 1. Bạn có muốn về Trang chủ không?</Text>
-      <View style={styles.leaveActions}>
-        <AppButton label="Ở lại" variant="secondary" onPress={() => setConfirmExit(false)} colors={colors} style={styles.leaveButton} />
-        <AppButton label="Về trang chủ" variant="danger" onPress={() => { setConfirmExit(false); onBack(); }} colors={colors} style={styles.leaveButton} />
-      </View>
+      <DialogActions>
+        <AppButton label="Ở lại" variant="secondary" onPress={() => setConfirmExit(false)} colors={colors} />
+        <AppButton label="Về trang chủ" onPress={() => { setConfirmExit(false); onBack(); }} colors={colors} />
+      </DialogActions>
     </SheetDialog>
   ) : null;
 
@@ -216,6 +222,7 @@ export function FinalRoundScreen({
               pending={submissionState === 'pending'}
               waiting={isWaitingForMembers}
               needsRoundTwo={false}
+              finished={roomFinished || Boolean(result && !isWaitingForMembers)}
               countdown={waitingCountdown}
               acknowledged={rosterAcknowledgedCount}
               total={totalRosterCount}
@@ -225,7 +232,7 @@ export function FinalRoundScreen({
               colors={colors}
             />
             {result && !isWaitingForMembers && onFinish ? <AppButton label="Xem kết quả" onPress={() => onFinish(result)} colors={colors} style={styles.sentButton} /> : null}
-            {waitingError || needsWaitingTransition ? (
+            {offerWaitingRetry ? (
               <AppButton label={isRetryingWaiting ? 'Đang thử lại…' : 'Thử lại vào phòng chờ'} disabled={isRetryingWaiting} variant="text" onPress={handleRetryWaiting} colors={colors} style={styles.sentButton} />
             ) : null}
           </>
@@ -284,7 +291,7 @@ export function FinalRoundScreen({
         />
 
         {/* Waiting error banner with retry (F4) */}
-        {waitingError || needsWaitingTransition ? (
+        {offerWaitingRetry ? (
           <View>
             {waitingError ? <ToastNotice title={waitingError} tone="error" /> : null}
             <AppButton
@@ -426,13 +433,11 @@ export function FinalRoundScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   root: { flex: 1 },
   sentButton: { marginHorizontal: 24, marginBottom: 24 },
   helpFooter: { paddingBottom: 16, alignItems: 'center' },
   leaveBody: { fontSize: 14, lineHeight: 20 },
-  leaveActions: { flexDirection: 'row', gap: 10 },
-  leaveButton: { flex: 1 },
   content: { padding: CONTAINER_GUTTER, gap: 16, ...CONTAINER_STYLE },
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, gap: 16 },
   loadingText: { fontSize: 14, fontWeight: '600', textAlign: 'center' },

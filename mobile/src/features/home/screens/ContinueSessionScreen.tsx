@@ -11,6 +11,7 @@ import type { RoomEntryReceipt, RoomEntryRepository } from '../../rooms/services
 import { activeRoomBackendCopy } from '../../rooms/hooks/useActiveRoom';
 import { HomeFlowFrame } from '../components/HomeFlowFrame';
 import { useHomeRoom } from '../hooks/useHomeRoom';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 const roomStage = (room: RoomSnapshot) => room.state === 'LOBBY' ? 'Đang ở phòng chờ' : room.state === 'ROUND_2' ? 'Vòng 2 · Đang chọn món' : 'Vòng 1 · Đang chọn món';
 
@@ -19,6 +20,7 @@ export function ContinueSessionScreen({ repository, receipt, lookup, userId, ena
   enabled?: boolean; isInitializing?: boolean; onContinue: (room: RoomSnapshot) => void; onHome: () => void;
   lookup?: { loading: boolean; error?: ErrorCode; retry(): void };
 }) {
+  const styles = useScaledStyles(baseStyles);
   const { colors, dark } = useShellTheme();
   const { textStyle } = useAppFonts();
   const room = useHomeRoom(repository, receipt, userId, enabled);
@@ -33,7 +35,7 @@ export function ContinueSessionScreen({ repository, receipt, lookup, userId, ena
     <Text accessibilityRole="header" style={[styles.title, { color: colors.text }, textStyle(700)]}>{room.active ? 'Bạn có phiên đang diễn ra' : 'Kiểm tra phiên của bạn'}</Text>
     {!receipt && !lookup?.error && !lookup?.loading && !isInitializing && enabled && userId ? <StatusNotice title="Không có phòng để tiếp tục" message="Về trang chủ để tạo hoặc tham gia phòng." colors={colors} /> : null}
     {isInitializing ? <StatusNotice title="Đang khôi phục phiên…" colors={colors} /> : null}
-    {!isInitializing && (!enabled || !userId) ? <StatusNotice title="Cần khôi phục danh tính" message="Về trang chủ và khôi phục phiên trước khi tìm phòng." colors={colors} /> : null}
+    {!isInitializing && (!enabled || !userId) ? <StatusNotice title="Cần khôi phục danh tính" message="Về trang chủ để tiếp tục." colors={colors} /> : null}
     {lookup?.loading || room.loading ? <StatusNotice title="Đang kiểm tra phòng…" colors={colors} /> : null}
     {lookup?.error ? <StatusNotice title="Chưa kiểm tra được phòng" message={lookup.error === 'CONTRACT_MISMATCH' ? activeRoomBackendCopy : describeError({ messageKey: lookup.error }).message} actionLabel="Kiểm tra lại phòng" onAction={lookup.retry} tone="error" colors={colors} /> : null}
     {room.error ? <StatusNotice title={room.unavailable ? 'Không thể tiếp tục phòng này' : 'Chưa kiểm tra được phòng'} message={describeError({ messageKey: room.error }).message} actionLabel={room.unavailable ? undefined : 'Kiểm tra lại phòng'} onAction={room.unavailable ? undefined : room.retry} tone={room.unavailable ? undefined : 'error'} colors={colors} /> : null}
@@ -56,7 +58,7 @@ export function ContinueSessionScreen({ repository, receipt, lookup, userId, ena
   </HomeFlowFrame>;
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   title: { fontSize: 27, lineHeight: 33, marginBottom: 34 },
   card: { minHeight: 216, borderWidth: 1, borderRadius: 20, padding: 20 },
   roomTitle: { fontSize: 21, lineHeight: 27 },

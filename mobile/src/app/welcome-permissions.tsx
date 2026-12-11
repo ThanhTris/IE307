@@ -8,7 +8,7 @@ import { PermissionsWelcomeScreen } from '../features/permissions/screens/Permis
 import { createPermissionService } from '../features/permissions/services/appPermissions';
 import { markPermissionsOnboarded } from '../features/permissions/services/permissionsOnboarding';
 
-/** First run on this phone: ask for notifications, camera and location, and offer to keep the meal history. */
+/** First run on this phone: ask for notifications and camera (meal history can be turned off here), then show the guide once. */
 export default function WelcomePermissionsRoute() {
   const router = useRouter();
   const live = useRoomRepository();
@@ -17,8 +17,8 @@ export default function WelcomePermissionsRoute() {
     const repository = createHistoryRepository(live.repository, undefined, getDurableOutbox());
     return { save: async (enabled: boolean) => (await repository.updateConsent({ scope: 'personal', consent: enabled })).ok };
   }, [live.repository]);
-  const done = useCallback(() => { void markPermissionsOnboarded().then(() => router.replace('/')); }, [router]);
+  const done = useCallback(() => { void markPermissionsOnboarded().then(() => router.replace('/tutorial')); }, [router]);
   return <RequireActiveSession onHome={() => router.replace('/')}>
-    <PermissionsWelcomeScreen service={service} history={live.user?.isGuest ? undefined : history} onDone={done} />
+    <PermissionsWelcomeScreen service={service} history={history} onDone={done} />
   </RequireActiveSession>;
 }

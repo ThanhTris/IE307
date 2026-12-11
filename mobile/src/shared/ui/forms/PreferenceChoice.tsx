@@ -2,6 +2,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from './ScaledText';
 import { radii, spacing, typography } from '../../theme/tokens';
 import type { ComponentThemeProps } from '../types';
+import { useTextScale } from '../../lib/textScale';
+import { useScaledStyles } from '../../lib/scaledStyles';
 
 export type PreferenceChoiceOption = { id: string; label: string; unknown?: boolean };
 
@@ -19,6 +21,9 @@ export function PreferenceChoice({
   disabled?: boolean;
   layout?: 'wrap' | 'stack';
 }) {
+  const styles = useScaledStyles(baseStyles);
+  const { box } = useTextScale();
+  const selectedAccent = colors?.link ?? colors?.primary;
   return (
     <View accessibilityRole="radiogroup" style={layout === 'stack' ? styles.stack : styles.preferenceChoice}>
       {options.map(option => {
@@ -34,10 +39,10 @@ export function PreferenceChoice({
             onPress={() => onSelect(option.id)}
             style={({ pressed }) => [
               styles.preferenceOption,
-              layout === 'stack' && styles.stackedOption,
+              layout === 'stack' && styles.stackedOption, box(56),
               {
                 backgroundColor: selected ? colors?.warm : colors?.surface,
-                borderColor: selected ? colors?.primary : colors?.line,
+                borderColor: selected ? selectedAccent : colors?.line,
                 opacity: unavailable && !option.unknown ? 0.5 : pressed ? 0.72 : 1,
               },
             ]}
@@ -45,13 +50,13 @@ export function PreferenceChoice({
             <Text
               style={[
                 styles.preferenceOptionText,
-                { color: option.unknown ? colors?.muted : selected ? colors?.primary : colors?.text },
+                { color: option.unknown ? colors?.muted : selected ? selectedAccent : colors?.text },
               ]}
             >
               {option.label}
             </Text>
             {selected ? (
-              <Text accessibilityLabel="Đã chọn" style={[styles.preferenceCheck, { color: colors?.primary }]}>
+              <Text accessibilityLabel="Đã chọn" style={[styles.preferenceCheck, { color: selectedAccent }]}>
                 ✓
               </Text>
             ) : null}
@@ -63,7 +68,7 @@ export function PreferenceChoice({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   preferenceChoice: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   stack: { gap: spacing.md },
   stackedOption: { justifyContent: 'space-between', borderRadius: radii.md, minHeight: 56 },

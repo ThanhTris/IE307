@@ -1,11 +1,9 @@
 import { Linking } from 'react-native';
 import { getActivePushDriver } from '../../inbox/services/expoPushDriver';
-import * as ExpoLocation from 'expo-location';
-import { NativeLocationAdapter, type NativeLocationProvider } from '../../context/services/location/NativeLocationAdapter';
 import { NativeQrScannerAdapter } from '../../rooms/services/joinLinks';
 
-/** The three things the app may ask the phone for. */
-export type PermissionKind = 'notifications' | 'camera' | 'location';
+/** The two things the app may ask the phone for. */
+export type PermissionKind = 'notifications' | 'camera';
 /** What the phone knows before asking. `undetermined`: never asked, or can be asked again. */
 export type RawPermission = 'granted' | 'undetermined' | 'denied' | 'unavailable';
 /**
@@ -55,12 +53,9 @@ async function openAppSettings(): Promise<void> {
 
 function defaultDrivers(): PermissionDrivers {
   const camera = new NativeQrScannerAdapter();
-  const location = new NativeLocationAdapter(ExpoLocation as unknown as NativeLocationProvider);
   const fromCamera = (value: string): RawPermission => value === 'granted' ? 'granted' : value === 'undetermined' ? 'undetermined' : value === 'unavailable' ? 'unavailable' : 'denied';
-  const fromLocation = (value: string): RawPermission => value === 'granted' ? 'granted' : value === 'undetermined' ? 'undetermined' : value === 'unavailable' ? 'unavailable' : 'denied';
   return {
     camera: { status: async () => fromCamera(await camera.getPermissionStatus()), request: async () => fromCamera(await camera.requestPermission()) },
-    location: { status: async () => fromLocation(await location.getPermissionStatus()), request: async () => fromLocation(await location.requestPermission()) },
     notifications: {
       async status() {
         const driver = getActivePushDriver();
@@ -82,5 +77,4 @@ function defaultDrivers(): PermissionDrivers {
 export const permissionCopy: Record<PermissionKind, { title: string; reason: string }> = {
   notifications: { title: 'Thông báo', reason: 'Biết ngay khi có lời mời kết bạn, lời rủ ăn hoặc kết quả phòng.' },
   camera: { title: 'Camera', reason: 'Quét mã QR để vào phòng nhanh.' },
-  location: { title: 'Vị trí', reason: 'Tìm quán gần bạn cho món được chọn. Tọa độ chỉ gửi tới Google để tìm quán, không lưu trên máy chủ của nhóm.' },
 };

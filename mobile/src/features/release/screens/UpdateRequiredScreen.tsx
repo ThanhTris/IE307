@@ -4,10 +4,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAppFonts } from '../../../bootstrap/AppFontProvider';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
-import { AppButton } from '../../../shared/ui';
+import { AppButton, IconBadge } from '../../../shared/ui';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import { FOCUSED_STYLE } from '../../../shared/ui/layout/ScreenContainer';
 import { DEFAULT_PLAY_STORE_URL, isAllowedUpdateUrl } from '../services/minimumVersion';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 export interface UpdateRequiredScreenProps {
   currentVersion: string;
@@ -25,6 +26,7 @@ export function UpdateRequiredScreen({
   message,
   onOpenUrl,
 }: UpdateRequiredScreenProps) {
+  const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme();
   const { textStyle } = useAppFonts();
   const [busy, setBusy] = useState(false);
@@ -53,9 +55,13 @@ export function UpdateRequiredScreen({
     <SafeAreaView style={[styles.root, { backgroundColor: colors.background }]}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-          <View style={[styles.iconWrap, { backgroundColor: colors.warm }]}>
-            <MaterialCommunityIcons name="cellphone-arrow-down" size={34} color={colors.primary} accessible={false} />
-          </View>
+          <IconBadge
+            size={64}
+            iconSize={34}
+            backgroundColor={colors.warm}
+            style={styles.iconWrap}
+            renderIcon={drawn => <MaterialCommunityIcons name="cellphone-arrow-down" size={drawn} color={colors.primary} accessible={false} />}
+          />
           <Text accessibilityRole="header" style={[styles.title, { color: colors.text }, textStyle(700)]}>
             Cần cập nhật
           </Text>
@@ -90,11 +96,11 @@ export function UpdateRequiredScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   root: { flex: 1 },
   content: { flexGrow: 1, padding: 24, justifyContent: 'center', ...FOCUSED_STYLE },
   card: { borderWidth: 1, borderRadius: 20, padding: 24, gap: 16, alignItems: 'stretch' },
-  iconWrap: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', alignSelf: 'center' },
+  iconWrap: { alignSelf: 'center' },
   title: { fontSize: 24, lineHeight: 32, textAlign: 'center' },
   message: { fontSize: 15, lineHeight: 22, textAlign: 'center' },
   versions: { borderWidth: 1, borderRadius: 14, padding: 14, gap: 8 },

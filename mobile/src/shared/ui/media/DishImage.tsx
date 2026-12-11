@@ -20,6 +20,8 @@ export type DishImageProps = ComponentThemeProps & {
   contentFit?: ImageContentFit;
   style?: StyleProp<ViewStyle>;
   imageScale?: number;
+  /** Fade-in in milliseconds; 0 for photos that were prefetched and must appear with their card. */
+  transition?: number;
   iconSize?: number;
   fallback?: ReactNode;
   testID?: string;
@@ -40,6 +42,7 @@ export const DishImage = memo(function DishImage({
   contentFit = 'cover',
   style,
   imageScale = 1,
+  transition = 150,
   iconSize = 36,
   fallback,
   testID,
@@ -79,7 +82,7 @@ export const DishImage = memo(function DishImage({
         accessibilityLabel={accessibilityLabel ? `${accessibilityLabel} · Chưa có ảnh` : undefined}
         style={[styles.fallback, { backgroundColor: colors?.warm ?? '#F4EFE4' }, style]}
       >
-        {fallback ?? <ChoiceIconView icon={{ food: 'silverware-fork-knife' }} size={iconSize} color={colors?.primary ?? '#2E9A3C'} />}
+        {fallback ?? <ChoiceIconView icon={{ food: 'silverware-fork-knife' }} size={iconSize} scaleWith="none" color={colors?.primary ?? '#2E9A3C'} />}
       </View>
     );
   }
@@ -91,7 +94,7 @@ export const DishImage = memo(function DishImage({
         source={resolvedSource as ExpoImageProps['source']}
         contentFit={contentFit}
         cachePolicy="memory-disk"
-        transition={150}
+        transition={transition}
         accessible={Boolean(accessibilityLabel)}
         accessibilityLabel={accessibilityLabel}
         accessibilityIgnoresInvertColors

@@ -6,16 +6,20 @@ import { useAppFonts } from '../../../bootstrap/AppFontProvider';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { AppIcon } from '../../../shared/ui/icons/AppIcon';
 import { normalizeRoomCode } from '../services/roomEntry';
+import { useTextScale } from '../../../shared/lib/textScale';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 /** Native glyphs and carets: no transparent IME input over simulated text. */
 export function RoomCodeField({ value, onChange, disabled, error }: { value: string; onChange: (value: string) => void; disabled?: boolean; error?: string }) {
+  const styles = useScaledStyles(baseStyles);
   const { colors, dark } = useShellTheme(), { textStyle } = useAppFonts();
-  const { width, fontScale } = useWindowDimensions();
+  const { width } = useWindowDimensions();
+  const { large, box, border } = useTextScale();
   const inputs = useRef<(ComponentRef<typeof TextInput> | null)[]>([]);
   const [active, setActive] = useState<number | null>(null);
   const [focusRequest, setFocusRequest] = useState<number>();
   const [measuredWidth, setMeasuredWidth] = useState<number>();
-  const columns = fontScale > 1.3 || (measuredWidth ?? Math.min(width, 480) - 82) < 328 ? 3 : 6;
+  const columns = large || (measuredWidth ?? Math.min(width, 480) - 82) < 328 ? 3 : 6;
   useEffect(() => {
     if (focusRequest !== undefined && !disabled) inputs.current[focusRequest]?.focus();
   }, [focusRequest, value, disabled]);
@@ -44,7 +48,7 @@ export function RoomCodeField({ value, onChange, disabled, error }: { value: str
   };
   return <View style={styles.field}>
     <Text accessibilityRole="header" style={[styles.label, { color: colors.text }, textStyle(700)]}>Mã phòng</Text>
-    <View style={[styles.card, { backgroundColor: dark ? colors.surface : '#FFFFFF', borderColor: error ? colors.danger : colors.line, borderWidth: error ? 1.5 : 1 }]}>
+    <View style={[styles.card, { backgroundColor: dark ? colors.surface : '#FFFFFF', borderColor: error ? colors.danger : colors.line, borderWidth: border(error ? 1.5 : 1) }]}>
       <View style={styles.slots} onLayout={event => setMeasuredWidth(event.nativeEvent.layout.width)}>
         {Array.from({ length: 6 }, (_, index) => <TextInput
           key={index}
@@ -74,11 +78,11 @@ export function RoomCodeField({ value, onChange, disabled, error }: { value: str
           returnKeyType={index === 5 ? 'done' : 'next'}
           submitBehavior={index === 5 ? 'blurAndSubmit' : 'submit'}
           onSubmitEditing={() => { if (index < 5) setFocusRequest(Math.min(index + 1, value.length, 5)); else inputs.current[index]?.blur(); }}
-          style={[styles.input, { flexBasis: columns === 6 ? '14%' : '30%', color: colors.text, borderColor: active === index ? colors.primary : error ? colors.danger : colors.line, backgroundColor: active === index ? colors.warm : colors.background }, textStyle(700)]}
+          style={[styles.input, box(58, 8), { flexBasis: columns === 6 ? '14%' : '30%', color: colors.text, borderColor: active === index ? colors.primary : error ? colors.danger : colors.line, backgroundColor: active === index ? colors.warm : colors.background }, textStyle(700)]}
         />)}
       </View>
       <Pressable accessibilityRole="button" accessibilityLabel="Dán mã phòng" disabled={disabled} onPress={() => { void paste(); }} hitSlop={8}
-        style={({ pressed }) => [styles.paste, { borderColor: colors.line, backgroundColor: pressed ? colors.soft : colors.warm, opacity: disabled ? 0.5 : 1 }]}>
+        style={({ pressed }) => [styles.paste, box(32), { borderColor: colors.line, backgroundColor: pressed ? colors.soft : colors.warm, opacity: disabled ? 0.5 : 1 }]}>
         <AppIcon name="copy" size={14} color={colors.text} /><Text style={[styles.pasteText, { color: colors.text }, textStyle(600)]}>Dán</Text>
       </Pressable>
     </View>
@@ -88,7 +92,7 @@ export function RoomCodeField({ value, onChange, disabled, error }: { value: str
     </View> : null}
   </View>;
 }
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   field: { gap: 14 }, label: { fontSize: 24, lineHeight: 32 },
   card: { borderWidth: 1, borderRadius: 20, padding: 16, gap: 12 },
   slots: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

@@ -96,7 +96,7 @@ export function DishSetupFlow({ gateway, onExit, onFailureExit, onLobby, control
   };
   // Recovery (retry / reload) is automatic now; the only extra content left is the optional host-provided controls.
   const extra = controls ? <View style={{ gap: 12 }}>{controls(locked, flow.data?.room?.state === 'CLOSED' ? 'closed' : flow.stage)}</View> : null;
-  if (!flow.data) return <DishSetupFrame title={initialStage === 'preferences' ? 'Khẩu vị' : 'Thiết lập phòng'} onBack={onExit} busy={locked} footer={extra}>
+  if (!flow.data) return <DishSetupFrame title={initialStage === 'preferences' ? 'Khẩu vị' : 'Tạo phòng'} onBack={onExit} busy={locked} footer={extra}>
     {flow.readError
       ? <StatusNotice title="Chưa tải được thiết lập" tone="error" colors={colors} actionLabel="Thử tải lại" onAction={() => { void flow.refresh(); }} />
       : <SetupSkeleton label="Đang tải các lựa chọn" colors={colors} />}

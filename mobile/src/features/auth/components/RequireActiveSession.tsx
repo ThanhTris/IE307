@@ -3,9 +3,11 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRoomRepository } from '../../../bootstrap/RoomRepositoryProvider';
-import { AppButton, AppHeader, AppIcon } from '../../../shared/ui';
+import { AppButton, AppHeader, IconBadge } from '../../../shared/ui';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { spacing, typography } from '../../../shared/theme/tokens';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
+import { useTextScale } from '../../../shared/lib/textScale';
 
 /**
  * `loading`: what to show while the session is being restored. A screen with its own skeleton passes it, so the person never
@@ -14,6 +16,8 @@ import { spacing, typography } from '../../../shared/theme/tokens';
 export function RequireActiveSession({ children, onHome, onSignIn, loading }: {
   children: ReactNode; onHome: () => void; onSignIn?: () => void; loading?: ReactNode;
 }) {
+  const styles = useScaledStyles(baseStyles);
+  const { large } = useTextScale();
   const live = useRoomRepository();
   const { colors } = useShellTheme();
   const [busy, setBusy] = useState(false);
@@ -32,7 +36,7 @@ export function RequireActiveSession({ children, onHome, onSignIn, loading }: {
 
   const isAccount = live.user?.isGuest === false || live.lastKnownGuest === false;
   let title = 'Chưa có phiên';
-  let message = 'Về màn hình chính để bắt đầu phiên làm việc trước khi mở phòng.';
+  let message = 'Về trang chủ để bắt đầu.';
   let primaryLabel: string | undefined;
   let primaryAction: (() => void) | undefined;
   if (live.isInitializing) {
@@ -67,11 +71,9 @@ export function RequireActiveSession({ children, onHome, onSignIn, loading }: {
   return <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
     <AppHeader title="Gì Cũng Được" onPressBrand={onHome} colors={colors} />
     <View style={styles.body}>
-      <View style={[styles.badge, { backgroundColor: colors.warm }]}>
-        <AppIcon name={live.isInitializing ? 'hourglass' : 'warning'} size={28} color={live.isInitializing ? colors.primary : colors.warning} />
-      </View>
+      <IconBadge size={64} iconSize={28} name={live.isInitializing ? 'hourglass' : 'warning'} color={live.isInitializing ? colors.primary : colors.warning} backgroundColor={colors.warm} style={styles.badge} />
       <Text accessibilityRole="header" style={[typography.titleMedium, styles.center, { color: colors.text }]}>{title}</Text>
-      <Text style={[typography.body, styles.center, styles.message, { color: colors.muted }]}>{message}</Text>
+      <Text style={[typography.body, styles.center, !large && styles.message, { color: colors.muted }]}>{message}</Text>
       <View style={styles.actions}>
         {primaryLabel && primaryAction ? <AppButton label={primaryLabel} loading={busy} onPress={primaryAction} colors={colors} /> : null}
         <AppButton label="Về trang chủ" variant={primaryLabel ? 'text' : 'primary'} onPress={onHome} disabled={busy} colors={colors} />
@@ -80,9 +82,9 @@ export function RequireActiveSession({ children, onHome, onSignIn, loading }: {
   </SafeAreaView>;
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   body: { flex: 1, padding: spacing.xl, gap: spacing.md, justifyContent: 'center', alignItems: 'center' },
-  badge: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.xs },
+  badge: { marginBottom: spacing.xs },
   center: { textAlign: 'center' },
   message: { maxWidth: 320 },
   actions: { alignSelf: 'stretch', gap: spacing.sm, marginTop: spacing.sm },

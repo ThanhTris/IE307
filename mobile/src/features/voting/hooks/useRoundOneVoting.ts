@@ -142,6 +142,8 @@ export function useRoundOneVoting({
   const [isRetryingWaiting, setIsRetryingWaiting] = useState(false);
   const [needsWaitingTransition, setNeedsWaitingTransition] = useState(false);
   const [needsRoundTwo, setNeedsRoundTwo] = useState(false);
+  /** The room ended (a dish or no consensus) and the result is about to open. */
+  const [roomFinished, setRoomFinished] = useState(false);
   const [roundTwoCandidates, setRoundTwoCandidates] = useState<PoolDish[]>(FIXTURE_ROUND_TWO_CANDIDATES);
   const [lastActionNotice, setLastActionNotice] = useState<string>('');
 
@@ -406,6 +408,7 @@ export function useRoundOneVoting({
 
     // R4: 1. Terminal states ALWAYS take precedence over round numbers
     if (snap.state === 'DECIDED' && snap.result) {
+      setRoomFinished(true);
       setIsWaitingForMembers(false);
       setNeedsWaitingTransition(false);
       clearBallotIntent({ identityId, roomId, round: 1, poolVersion: snap.poolVersion });
@@ -419,6 +422,7 @@ export function useRoundOneVoting({
       return;
     }
     if (snap.state === 'NO_CONSENSUS' && snap.result) {
+      setRoomFinished(true);
       setIsWaitingForMembers(false);
       setNeedsWaitingTransition(false);
       clearBallotIntent({ identityId, roomId, round: 1, poolVersion: snap.poolVersion });
@@ -922,6 +926,7 @@ export function useRoundOneVoting({
 
           // If room already advanced on submit (last member) (F4)
           if (res.data.allMembersSubmitted || res.state === 'ROUND_2' || res.state === 'DECIDED' || res.state === 'NO_CONSENSUS') {
+            if (res.state === 'DECIDED' || res.state === 'NO_CONSENSUS') setRoomFinished(true);
             void fetchSnapshot();
             return;
           }
@@ -1038,6 +1043,7 @@ export function useRoundOneVoting({
 
   return {
     votes,
+    roomFinished,
     scenario,
     setScenario,
     submissionState,

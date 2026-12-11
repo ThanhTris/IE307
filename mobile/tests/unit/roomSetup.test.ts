@@ -265,7 +265,7 @@ describe('GM-24 dish pool preview mock and live adapters', () => {
     expect(res.ok).toBe(false);
     if (!res.ok && res.code === 'INVALID_PAYLOAD') {
       expect(res.code).toBe('INVALID_PAYLOAD');
-      expect(res.message).toMatch(/Phiên bản hợp đồng/);
+      expect(res.message).toMatch(/cập nhật ứng dụng/);
     }
   });
 

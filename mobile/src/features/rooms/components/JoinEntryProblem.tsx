@@ -3,9 +3,11 @@ import { Text } from '../../../shared/ui/forms/ScaledText';
 import type { ErrorCode } from '../../../data/api/contracts';
 import { useAppFonts } from '../../../bootstrap/AppFontProvider';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
-import { AppButton, AppIcon, HelpLink, type AppIconName } from '../../../shared/ui';
+import { AppButton, IconBadge, HelpLink, type AppIconName } from '../../../shared/ui';
 import { describeError } from '../../../shared/errors/describeError';
 import { useHelp } from '../../../shared/help/HelpContext';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
+import { useTextScale } from '../../../shared/lib/textScale';
 
 /** Only these can change on their own, so only these get a retry button. */
 const RETRYABLE: ErrorCode[] = ['NETWORK_ERROR', 'TIMEOUT', 'RATE_LIMITED', 'UNKNOWN_ERROR', 'MALFORMED_RESPONSE', 'ROOM_FULL', 'INVALID_ROOM_STATE'];
@@ -22,6 +24,8 @@ function copyFor(error: ErrorCode): { title: string; body: string; icon: AppIcon
 export function JoinEntryProblem({ code, error, busy, retryCount = 0, onRetry, onEdit, onHome }: {
   code: string; error: ErrorCode; busy: boolean; retryCount?: number; onRetry: () => void; onEdit: () => void; onHome: () => void;
 }) {
+  const styles = useScaledStyles(baseStyles);
+  const { large } = useTextScale();
   const { colors } = useShellTheme(), { textStyle } = useAppFonts();
   const help = useHelp();
   const copy = copyFor(error);
@@ -30,9 +34,9 @@ export function JoinEntryProblem({ code, error, busy, retryCount = 0, onRetry, o
   const showHelp = description.reportable && help && (retryCount >= 2 || error === 'MALFORMED_RESPONSE' || error === 'CONTRACT_MISMATCH');
   return <>
     <View accessibilityLiveRegion="polite" style={styles.message}>
-      <View style={[styles.symbol, { backgroundColor: colors.warm }]}><AppIcon name={copy.icon} size={32} color={colors.text} /></View>
-      <Text accessibilityRole="header" numberOfLines={2} style={[styles.title, { color: colors.text }, textStyle(700)]}>{copy.title}</Text>
-      <Text style={[styles.body, { color: colors.muted }, textStyle(400)]}>{copy.body}</Text>
+      <IconBadge size={72} iconSize={32} name={copy.icon} color={colors.text} backgroundColor={colors.warm} style={styles.symbol} />
+      <Text accessibilityRole="header" numberOfLines={large ? undefined : 2} style={[styles.title, { color: colors.text }, textStyle(700)]}>{copy.title}</Text>
+      <Text style={[styles.body, !large && styles.bodyNarrow, { color: colors.muted }, textStyle(400)]}>{copy.body}</Text>
       {code ? <View style={[styles.codePill, { backgroundColor: colors.soft }]}>
         <Text style={[styles.codeLabel, { color: colors.muted }, textStyle(400)]}>Mã phòng</Text>
         <Text selectable style={[styles.codeValue, { color: colors.text }, textStyle(700)]}>{code}</Text>
@@ -50,11 +54,12 @@ export function JoinEntryProblem({ code, error, busy, retryCount = 0, onRetry, o
   </>;
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   message: { alignItems: 'center', paddingTop: 64, gap: 12 },
-  symbol: { width: 72, height: 72, borderRadius: 36, justifyContent: 'center', alignItems: 'center', marginBottom: 8 },
+  symbol: { marginBottom: 8 },
   title: { fontSize: 22, lineHeight: 30, textAlign: 'center' },
-  body: { fontSize: 15, lineHeight: 22, textAlign: 'center', maxWidth: 300 },
+  body: { fontSize: 15, lineHeight: 22, textAlign: 'center' },
+  bodyNarrow: { maxWidth: 300 },
   codePill: { flexDirection: 'row', alignItems: 'baseline', gap: 8, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 8, marginTop: 8 },
   codeLabel: { fontSize: 13, lineHeight: 18 },
   codeValue: { fontSize: 16, lineHeight: 22, letterSpacing: 2 },

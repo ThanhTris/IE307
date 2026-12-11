@@ -62,7 +62,13 @@ async function openProfile(isGuest: boolean, deletionReply: (options: RequestIni
     'account/[flow]': AccountRoute,
     welcome: () => <Text>Welcome</Text>,
   }, { initialUrl: '/profile' });
-  await screen.findByRole('button', { name: 'Xóa tài khoản' });
+  // Guests delete from Profile; members from the end of "Sửa hồ sơ".
+  if (isGuest) await fireEvent.press(await screen.findByRole('button', { name: 'Xóa dữ liệu khách' }));
+  else {
+    await fireEvent.press(await screen.findByRole('button', { name: 'Sửa hồ sơ' }));
+    await fireEvent.press(await screen.findByTestId('profile-delete-account-btn'));
+  }
+  await screen.findByLabelText('Nhập XÓA để xác nhận');
   return send;
 }
 
@@ -78,7 +84,6 @@ test('guest enters from Hồ sơ, blocks Back and duplicate submit, cleans priva
     release = () => resolve(response(200, { ok: true, data: { ...JSON.parse(String(options.body)), deleted: true } }));
   }));
   await openProfile(true, reply);
-  await fireEvent.press(screen.getByRole('button', { name: 'Xóa tài khoản' }));
   expect(screen).toHavePathname('/account/delete-account');
   expect(screen.queryByLabelText('Mật khẩu hiện tại')).toBeNull();
   expect(screen.queryByRole('button', { name: 'Quên mật khẩu?' })).toBeNull();
@@ -95,6 +100,7 @@ test('guest enters from Hồ sơ, blocks Back and duplicate submit, cleans priva
   expect(reply).toHaveBeenCalledTimes(1);
   await act(async () => { release(); });
   await waitFor(() => expect(screen).toHavePathname('/welcome'));
+  expect(router.canGoBack()).toBe(false);
   expect(SecureStore.deleteItemAsync).toHaveBeenCalledWith('gcd.auth.gm16.v1');
   expect(getDurableOutbox().clearIdentity).toHaveBeenCalledWith(userId);
 });
@@ -104,7 +110,6 @@ test('email password error stays in the form, and network retry sends the origin
     ok: true, data: { ...JSON.parse(String(options.body)), deleted: true },
   })).mockRejectedValueOnce(new TypeError('network unavailable'));
   await openProfile(false, reply);
-  await fireEvent.press(screen.getByRole('button', { name: 'Xóa tài khoản' }));
   await confirmPhrase();
   const password = screen.getByLabelText('Mật khẩu hiện tại');
   expect(screen.getByRole('button', { name: 'Xóa tài khoản' })).toBeDisabled();
@@ -128,12 +133,11 @@ test('email password error stays in the form, and network retry sends the origin
 test('email deletion opens recovery scoped to the signed-in account', async () => {
   const reply = jest.fn();
   const send = await openProfile(false, reply);
-  await fireEvent.press(screen.getByRole('button', { name: 'Xóa tài khoản' }));
   expect(screen.getByLabelText('Mật khẩu hiện tại')).toBeOnTheScreen();
   expect(screen.getByText(/đăng nhập lại để xóa tài khoản/)).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole('button', { name: 'Quên mật khẩu?' }));
   await waitFor(() => expect(screen).toHavePathname('/account/recovery'));
-  expect(screen.getByText('Nhập email của tài khoản đang đăng nhập để nhận mã đặt lại mật khẩu.')).toBeOnTheScreen();
+  expect(screen.getByText('Mã đặt lại gửi tới email của bạn.')).toBeOnTheScreen();
 
   await fireEvent.changeText(screen.getByLabelText('Email'), 'other@example.test');
   await fireEvent.press(screen.getByRole('button', { name: 'Gửi mã xác minh' }));
@@ -154,7 +158,6 @@ test('email recovery cannot open while a deletion request is pending', async () 
     release = () => resolve(response(409, { ok: false, error: { messageKey: 'ACTIVE_ROOM' } }));
   }));
   await openProfile(false, reply);
-  await fireEvent.press(screen.getByRole('button', { name: 'Xóa tài khoản' }));
   await confirmPhrase();
   await fireEvent.changeText(screen.getByLabelText('Mật khẩu hiện tại'), 'right');
   await fireEvent.press(screen.getByRole('button', { name: 'Xóa tài khoản' }));
@@ -167,11 +170,24 @@ test('email recovery cannot open while a deletion request is pending', async () 
   expect(await screen.findByText(/rời hoặc hủy phòng chờ/)).toBeOnTheScreen();
 });
 
+test.each([['XÓA', true], ['XOÁ', true], ['xoa', true], [' XOA ', true], ['XOAA', false], ['XO', false]])(
+  'confirmation "%s" unlocks the delete button: %s', async (typed, unlocks) => {
+    await openProfile(true, jest.fn());
+    await fireEvent.changeText(screen.getByLabelText('Nhập XÓA để xác nhận'), typed);
+    const submit = screen.getByRole('button', { name: 'Xóa tài khoản' });
+    if (unlocks) await waitFor(() => expect(submit).toBeEnabled());
+    else {
+      expect(await screen.findByText('Nhập XÓA hoặc XOA để xác nhận.')).toBeOnTheScreen();
+      expect(submit).toBeDisabled();
+    }
+  });
+
 test('legal rows use the GM-50 browser URLs', async () => {
   const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
   await openProfile(true, jest.fn());
+  await act(async () => { router.back(); });
   for (const [label, path] of [
-    ['Chính sách quyền riêng tư', 'privacy'], ['Điều khoản sử dụng', 'terms'], ['Hỗ trợ', 'support'],
+    ['Chính sách quyền riêng tư', 'privacy'], ['Điều khoản sử dụng', 'terms'], ['Trang hỗ trợ', 'support'],
   ]) {
     await fireEvent.press(screen.getByRole('link', { name: label }));
     expect(openURL).toHaveBeenLastCalledWith(`https://thanhtris.github.io/IE307/${path}/`);

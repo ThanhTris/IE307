@@ -129,7 +129,7 @@ async function rpc(name, bearer, body = {}) {
 }
 const ownerIdentity = await rpc('get_my_social_identity', ownerToken);
 assert.equal(ownerIdentity.id, signup.id);
-assert.match(ownerIdentity.friendCode, /^[A-HJ-NP-Z2-9]{10}$/);
+assert.match(ownerIdentity.friendCode, /^[A-HJ-NP-Z2-9]{8}$/);
 const invitation = await rpc('invite_partner', friendToken, { requestId: randomUUID(), friend_code: ownerIdentity.friendCode });
 assert.ok(invitation.ok && invitation.data?.id, 'Friend invitation must be created.');
 const accepted = await rpc('accept_partner', ownerToken, { requestId: randomUUID(), invitation_id: invitation.data.id });

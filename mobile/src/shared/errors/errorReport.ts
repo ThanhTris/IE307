@@ -4,7 +4,7 @@ import { Platform } from 'react-native';
 import type { ErrorCode } from '../../data/api/contracts';
 
 /** Same address as the public support page (GM-50). */
-export const SUPPORT_EMAIL = '23521645@gm.uit.edu.vn';
+export const SUPPORT_EMAIL = 'uit.gicungduoc@gmail.com';
 
 const QUEUE_KEY = 'gcd.error_reports.queue.v1';
 const INSTALL_KEY = 'gcd.error_reports.install.v1';
@@ -31,8 +31,8 @@ export type ErrorReport = {
   urgent: boolean;
 };
 
-/** `USER_FEEDBACK`: the person opened help on their own; their note is the report. */
-export type ReportCode = ErrorCode | 'USER_FEEDBACK';
+/** Codes the person creates themselves, where the note is the report: general feedback, or a report about someone. */
+export type ReportCode = ErrorCode | 'USER_FEEDBACK' | 'USER_REPORT';
 
 export type ReportContext = {
   errorCode: ReportCode;
@@ -182,8 +182,9 @@ export function supportMailUrl(report: ErrorReport, reportCode?: string): string
     `Thời điểm: ${report.occurredAt}`,
     `Phiên bản: ${report.appVersion} (${report.platform} ${report.osVersion ?? ''})`,
   ];
-  const subject = report.errorCode === 'USER_FEEDBACK'
-    ? `[Gì Cũng Được] Cần trợ giúp${reportCode ? `: ${reportCode}` : ''}`
+  const suffix = reportCode ? `: ${reportCode}` : '';
+  const subject = report.errorCode === 'USER_FEEDBACK' ? `[Gì Cũng Được] Cần trợ giúp${suffix}`
+    : report.errorCode === 'USER_REPORT' ? `[Gì Cũng Được] Báo cáo người dùng${suffix}`
     : `[Gì Cũng Được] Lỗi cần xử lý gấp: ${reportCode ?? report.errorCode}`;
   return `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
 }

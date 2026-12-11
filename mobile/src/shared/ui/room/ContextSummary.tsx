@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '../forms/ScaledText';
 import { radii, spacing, typography, type ThemeColors } from '../../theme/tokens';
 import type { ComponentThemeProps } from '../types';
+import { useScaledStyles } from '../../lib/scaledStyles';
 
 export type ContextSummaryProps = ComponentThemeProps & {
   anchorName: string;
@@ -19,6 +20,7 @@ export function ContextSummary({
   serviceModeLabel,
   colors,
 }: ContextSummaryProps) {
+  const styles = useScaledStyles(baseStyles);
   return (
     <View style={[styles.contextCard, { backgroundColor: colors?.surface, borderColor: colors?.line }]}>
       <Text style={[styles.caption, { color: colors?.muted }]}>BỐI CẢNH PHÒNG</Text>
@@ -34,6 +36,7 @@ export function ContextSummary({
 }
 
 function ContextValue({ label, value, colors }: { label: string; value: string; colors?: ThemeColors }) {
+  const styles = useScaledStyles(baseStyles);
   return (
     <View style={styles.contextValue}>
       <Text style={[styles.helper, { color: colors?.muted }]}>{label}</Text>
@@ -42,7 +45,7 @@ function ContextValue({ label, value, colors }: { label: string; value: string; 
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   contextCard: { padding: spacing.lg, borderRadius: radii.xl, borderWidth: 1, gap: spacing.sm },
   caption: { ...typography.caption },
   contextTitle: { ...typography.titleMedium },

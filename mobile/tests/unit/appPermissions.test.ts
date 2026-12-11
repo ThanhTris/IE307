@@ -8,7 +8,7 @@ function driver(initial: RawPermission, afterRequest: RawPermission): Permission
     request: async () => { state.asked += 1; state.current = afterRequest; return afterRequest; },
   };
 }
-const drivers = (camera: PermissionDriver): PermissionDrivers => ({ camera, location: driver('granted', 'granted'), notifications: driver('granted', 'granted') });
+const drivers = (camera: PermissionDriver): PermissionDrivers => ({ camera, notifications: driver('granted', 'granted') });
 
 test('an allowed permission is granted without asking', async () => {
   const camera = driver('granted', 'granted');
@@ -38,7 +38,7 @@ test('a refusal after an earlier refusal is blocked: only Settings can allow it'
 
 test('a permission this build cannot give is unavailable and never asked', async () => {
   const notifications = driver('unavailable', 'unavailable');
-  const service = createPermissionService({ camera: driver('granted', 'granted'), location: driver('granted', 'granted'), notifications });
+  const service = createPermissionService({ camera: driver('granted', 'granted'), notifications });
   expect(await service.ensure('notifications')).toBe('unavailable');
   expect(notifications.asked).toBe(0);
 });

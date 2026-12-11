@@ -113,6 +113,8 @@ export function useRoundTwoVoting({
   const [confirmModalVisible, setConfirmModalVisible] = useState(false);
   const [receipt, setReceipt] = useState<SubmissionReceipt | null>(() => getSubmissionReceipt(initialScope));
   const [result, setResult] = useState<RoomResult | null>(initialResult);
+  /** The server said the room ended on this ballot; the snapshot with the result is on its way. */
+  const [roomFinished, setRoomFinished] = useState(false);
   const [isWaitingForMembers, setIsWaitingForMembers] = useState(false);
   const [waitingError, setWaitingError] = useState<string | null>(null);
   const [isRetryingWaiting, setIsRetryingWaiting] = useState(false);
@@ -691,6 +693,7 @@ export function useRoundTwoVoting({
 
           // Check if server already transitioned on submit (F4, F5)
           if (res.data.allMembersSubmitted || res.state === 'DECIDED' || res.state === 'NO_CONSENSUS') {
+            if (res.state === 'DECIDED' || res.state === 'NO_CONSENSUS') setRoomFinished(true);
             void fetchSnapshot();
             return;
           }
@@ -841,6 +844,7 @@ export function useRoundTwoVoting({
 
   return {
     choices,
+    roomFinished,
     scenario,
     setScenario,
     submitting,

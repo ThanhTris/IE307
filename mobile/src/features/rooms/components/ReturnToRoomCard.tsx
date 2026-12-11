@@ -7,7 +7,9 @@ import { ToastNotice } from '../../../shared/ui/feedback/Toast';
 import { describeError } from '../../../shared/errors/describeError';
 import { useHomeRoom } from '../../home/hooks/useHomeRoom';
 import { activeRoomBackendCopy, useActiveRoom } from '../hooks/useActiveRoom';
+import { useTextScale } from '../../../shared/lib/textScale';
 import type { RoomEntryRepository } from '../services/roomEntry';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 /**
  * "Quay lại phòng": a highlighted card for this account's last room while it can still be entered (lobby or round 1).
@@ -16,7 +18,8 @@ import type { RoomEntryRepository } from '../services/roomEntry';
 export function ReturnToRoomCard({ repository, userId, enabled = true, revision = 0, onReturn }: {
   repository: RoomEntryRepository; userId?: string; enabled?: boolean; revision?: number; onReturn: (room: RoomSnapshot) => void;
 }) {
-  const { colors } = useShellTheme();
+  const styles = useScaledStyles(baseStyles);
+  const { colors } = useShellTheme(), { large, v, h } = useTextScale();
   const lookup = useActiveRoom(repository, userId, enabled, revision);
   const room = useHomeRoom(repository, lookup.data, userId, enabled, revision);
   const state = room.data?.state;
@@ -41,18 +44,19 @@ export function ReturnToRoomCard({ repository, userId, enabled = true, revision 
   }
   if (!room.active) return null;
   return <Pressable accessibilityRole="button" accessibilityLabel="Quay lại phòng" accessibilityHint={`Phòng ${room.data.code}`} onPress={() => onReturn(room.data!)}
-    style={({ pressed }) => [styles.card, styles.live, { backgroundColor: colors.warm, borderColor: colors.green, opacity: pressed ? 0.9 : 1 }]}>
+    style={({ pressed }) => [styles.card, styles.live, { paddingHorizontal: h(16), paddingVertical: v(14), gap: h(12), rowGap: v(12) }, large && styles.wrap, { backgroundColor: colors.warm, borderColor: colors.green, opacity: pressed ? 0.9 : 1 }]}>
     <View style={[styles.badge, { backgroundColor: colors.green }]}><AppIcon name="join" size={22} color={colors.onPrimary} /></View>
     <View style={styles.copy}>
       <View style={styles.liveRow}><View style={[styles.dot, { backgroundColor: colors.green }]} /><Text style={[styles.liveText, { color: colors.green }]}>Đang diễn ra</Text></View>
       <Text style={[styles.title, { color: colors.text }]}>{`Phòng #${room.data.code}`}</Text>
     </View>
-    <View style={[styles.go, { backgroundColor: colors.green }]}><Text style={[styles.goText, { color: colors.onPrimary }]}>Quay lại</Text><AppIcon name="next" size={16} color={colors.onPrimary} /></View>
+    {/* Large text: the button takes its own line, so the room code is never split. */}
+    <View style={[styles.go, { paddingVertical: v(8) }, large && styles.goFull, { backgroundColor: colors.green }]}><Text style={[styles.goText, { color: colors.onPrimary }]}>Quay lại</Text><AppIcon name="next" size={16} color={colors.onPrimary} /></View>
   </Pressable>;
 }
 
-const styles = StyleSheet.create({
-  card: { borderWidth: 1, borderRadius: 18, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
+const baseStyles = StyleSheet.create({
+  card: { borderWidth: 1, borderRadius: 18, paddingHorizontal: 16, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
   live: { borderWidth: 1.5 },
   badge: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   copy: { flex: 1, minWidth: 0, gap: 2 },
@@ -62,5 +66,7 @@ const styles = StyleSheet.create({
   title: { fontFamily: 'InterBold', fontSize: 17, lineHeight: 24 },
   status: { fontFamily: 'InterRegular', fontSize: 13, lineHeight: 18 },
   go: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8 },
+  wrap: { flexWrap: 'wrap' },
+  goFull: { width: '100%', justifyContent: 'center' },
   goText: { fontFamily: 'InterSemiBold', fontSize: 13, lineHeight: 18 },
 });

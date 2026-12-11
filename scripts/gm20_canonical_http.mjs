@@ -323,6 +323,8 @@ pass('all private candidate tables force RLS','t',sql("select count(*)=7 and boo
 const aliasCall=await legacyRpc(h,'dish_session_baseline_0111',{command:'history',payload:{contractVersion:'dish-session-v4/roadmap-v2/GM-07.B'}});
 pass('private baseline alias cannot bypass routing',403,aliasCall.status);
 // R1 winner, all ties, canonical projection and separate ACK/version namespace.
+// Personal history is on by default (0019): these two opt out so the no-consent cases below stay meaningful.
+await consent(h,'personal',false);await consent(m,'personal',false);
 const first=await room();const sFirst=await snapshot(h,first.id);
 const accepted=await send(h,first,()=> 'WANT');await send(m,first,()=> 'WANT');
 let terminal=(await allWait(first)).result;

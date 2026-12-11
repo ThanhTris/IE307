@@ -4,13 +4,16 @@ import { Text } from '../../../shared/ui/forms/ScaledText';
 import { useAppFonts } from '../../../bootstrap/AppFontProvider';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { AppIcon, type AppIconName } from '../../../shared/ui/icons/AppIcon';
+import { useTextScale } from '../../../shared/lib/textScale';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 const choices: { label: string; icon: AppIconName }[] = [{ label: 'Ăn ngay', icon: 'lightning' }, { label: 'Hẹn giờ', icon: 'history' }];
 const SLIDE_MS = 220, OPEN_DELAY_MS = 260, SETTLE_MS = 700;
 
 /** "Hẹn giờ" first slides the highlight across, then opens the schedule sheet. */
 export function SetupTimeMode({ scheduled, scheduleOpen = false, disabled, onNow, onSchedule }: { scheduled: boolean; /** The schedule sheet is open: the highlight stays on "Hẹn giờ" until it closes without a choice. */ scheduleOpen?: boolean; disabled?: boolean; onNow: () => void; onSchedule?: () => void }) {
-  const { colors } = useShellTheme(), { textStyle } = useAppFonts();
+  const styles = useScaledStyles(baseStyles);
+  const { colors } = useShellTheme(), { textStyle } = useAppFonts(), { huge, v, h } = useTextScale();
   const [pending, setPending] = useState<number | null>(null), [width, setWidth] = useState(0);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const effective = pending ?? (scheduled || scheduleOpen ? 1 : 0);
@@ -31,15 +34,17 @@ export function SetupTimeMode({ scheduled, scheduleOpen = false, disabled, onNow
     {choices.map((item, index) => {
       const selected = effective === index, unavailable = disabled || (index === 1 && !onSchedule);
       const foreground = selected ? colors.onPrimary : colors.text;
-      return <Pressable key={item.label} accessibilityRole="button" accessibilityLabel={item.label} accessibilityState={{ selected, disabled: unavailable }} disabled={unavailable} onPress={() => press(index)} style={[styles.option, { opacity: unavailable ? 0.5 : 1 }]}>
+      return <Pressable key={item.label} accessibilityRole="button" accessibilityLabel={item.label} accessibilityState={{ selected, disabled: unavailable }} disabled={unavailable} onPress={() => press(index)} style={[styles.option, huge && styles.optionStacked, { minHeight: v(48), paddingHorizontal: h(8), paddingVertical: v(10), opacity: unavailable ? 0.5 : 1 }]}>
         <AppIcon name={item.icon} size={20} color={foreground} /><Text style={[styles.label, { color: foreground }, textStyle(600)]}>{item.label}</Text>
       </Pressable>;
     })}
   </View>;
 }
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   segment: { flexDirection: 'row', borderWidth: 1, borderRadius: 12, overflow: 'hidden' },
   indicator: { position: 'absolute', top: 0, bottom: 0, left: 0, borderRadius: 10 },
-  option: { flex: 1, minWidth: 0, minHeight: 48, paddingHorizontal: 8, paddingVertical: 10, borderRadius: 10, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6 },
-  label: { fontSize: 14, lineHeight: 21, flexShrink: 1 },
+  option: { flex: 1, minWidth: 0, borderRadius: 10, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6 },
+  // Very large text: icon above the words, so each half keeps its width for the label.
+  optionStacked: { flexDirection: 'column', gap: 2 },
+  label: { fontSize: 14, lineHeight: 21, flexShrink: 1, textAlign: 'center' },
 });

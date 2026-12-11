@@ -10,6 +10,7 @@ import { ApiClientImpl } from '../../../data/api/client';
 import type { RoomRepository } from '../../rooms/services/roomRepository';
 import { createDurableRequestId } from '../../rooms/services/roomRepository';
 import { callSessionApi } from '../../rooms/services/sessionApi';
+import { FRIEND_CODE } from '../../../shared/lib/friendCode';
 
 /** Who a friend code belongs to, read before inviting. `null` data = no such code. */
 export type FriendCodeOwner = { displayName: string; friendCode: string; self: boolean; alreadyFriends: boolean };
@@ -67,7 +68,7 @@ function isSocialIdentityProjection(value: unknown): value is SocialIdentity {
   return isRecord(value) && hasExactKeys(value, ['id', 'displayName', 'friendCode', 'avatarSeed'])
     && typeof value.id === 'string' && UUID.test(value.id)
     && typeof value.displayName === 'string' && value.displayName.trim().length > 0 && value.displayName.length <= 24
-    && typeof value.friendCode === 'string' && /^[A-HJ-NP-Z2-9]{10}$/.test(value.friendCode)
+    && typeof value.friendCode === 'string' && FRIEND_CODE.test(value.friendCode)
     && typeof value.avatarSeed === 'string' && value.avatarSeed.length > 0 && value.avatarSeed.length <= 80;
 }
 function isFriendProjection(value: unknown): value is Friend {
@@ -75,7 +76,7 @@ function isFriendProjection(value: unknown): value is Friend {
     && typeof value.id === 'string' && UUID.test(value.id)
     && typeof value.friendUserId === 'string' && UUID.test(value.friendUserId)
     && typeof value.displayName === 'string' && value.displayName.trim().length > 0 && value.displayName.length <= 24
-    && typeof value.friendCode === 'string' && /^[A-HJ-NP-Z2-9]{10}$/.test(value.friendCode)
+    && typeof value.friendCode === 'string' && FRIEND_CODE.test(value.friendCode)
     && value.status === 'active' && isTimestamp(value.since);
 }
 function isFriendInvitationProjection(value: unknown): value is FriendInvitation {

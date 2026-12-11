@@ -2,9 +2,12 @@ import { Image, StyleSheet, View } from 'react-native';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import { useAppFonts } from '../../../bootstrap/AppFontProvider';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
+import { AppButton } from '../../../shared/ui';
 import { DishResultFrame } from '../components/DishResultFrame';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 export function DishNoConsensusScreen({ reason, onHome, onNewSession }: { reason: 'EMPTY_INTERSECTION' | 'ALL_REMOVED'; onHome: () => void; onNewSession: () => void }) {
+  const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme(), { textStyle } = useAppFonts(), first = reason === 'EMPTY_INTERSECTION';
   return <DishResultFrame onHome={onHome} onNewSession={onNewSession}>
     <View style={styles.body}>
@@ -13,6 +16,10 @@ export function DishNoConsensusScreen({ reason, onHome, onNewSession }: { reason
       <Text accessibilityRole="header" style={[styles.title, { color: colors.text }, textStyle(700)]}>{first ? 'Không thể chốt được món ăn' : 'Chưa chọn được món'}</Text>
       <Text style={[styles.description, first && styles.firstDescription, { color: colors.muted }, textStyle(400)]}>{first ? 'Không còn món phù hợp sau lượt chọn Vòng\u00a01.' : 'Không còn món phù hợp sau Vòng 2.'}</Text>
     </View>
+    <View style={styles.actions}>
+      <AppButton testID="no-consensus-new-room-btn" label="Tạo phòng mới" onPress={onNewSession} colors={colors} />
+      <AppButton testID="no-consensus-home-btn" label="Về trang chủ" variant="secondary" onPress={onHome} colors={colors} />
+    </View>
   </DishResultFrame>;
 }
-const styles = StyleSheet.create({ body: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: 20, paddingVertical: 24 }, image: { width: 220, maxWidth: '100%', height: 220, borderRadius: 36 }, round: { fontSize: 12, lineHeight: 18, textAlign: 'center' }, title: { fontSize: 28, lineHeight: 36, textAlign: 'center' }, description: { fontSize: 16, lineHeight: 25, textAlign: 'center' }, firstDescription: { fontSize: 14, lineHeight: 22 } });
+const baseStyles = StyleSheet.create({ actions: { gap: 12 }, body: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: 20, paddingVertical: 24 }, image: { width: 220, maxWidth: '100%', height: 220, borderRadius: 36 }, round: { fontSize: 12, lineHeight: 18, textAlign: 'center' }, title: { fontSize: 28, lineHeight: 36, textAlign: 'center' }, description: { fontSize: 16, lineHeight: 25, textAlign: 'center' }, firstDescription: { fontSize: 14, lineHeight: 22 } });

@@ -27,9 +27,9 @@ export function clearIncident(): void {
 
 export const peekIncident = (): Incident | undefined => current;
 
-/** Remembers the latest reportable failure context (allowlisted fields only) for "Cá nhân → Trợ giúp & Báo lỗi". */
+/** Remembers the latest reportable failure context (allowlisted fields only) for "Cá nhân → Trợ giúp & báo lỗi". */
 export function recordLastFailure(context: ReportContext): void {
-  if (context.errorCode === 'USER_FEEDBACK') return;
+  if (context.errorCode === 'USER_FEEDBACK' || context.errorCode === 'USER_REPORT') return;
   lastFailure = {
     context: { ...context, occurredAt: context.occurredAt ?? new Date().toISOString() },
     recordedAt: Date.now(),

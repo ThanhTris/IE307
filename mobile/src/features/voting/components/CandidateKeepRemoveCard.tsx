@@ -4,6 +4,8 @@ import type { PoolDish } from '../../../data/api';
 import type { Palette } from '../../../shared/ui';
 import type { FinalChoice } from '../hooks/useRoundTwoVoting';
 import { formatDishPrice } from '../services/priceLabel';
+import { useTextScale } from '../../../shared/lib/textScale';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 export interface CandidateKeepRemoveCardProps {
   dish: PoolDish;
@@ -24,6 +26,8 @@ export function CandidateKeepRemoveCard({
   onToggleChoice,
   colors,
 }: CandidateKeepRemoveCardProps) {
+  const styles = useScaledStyles(baseStyles);
+  const { box, border } = useTextScale();
   const isKeep = currentChoice === 'KEEP';
   const source = dish.artwork?.url ? { uri: dish.artwork.url } : undefined;
   const isRemoveDisabled = isLocked || (isKeep && !canRemove);
@@ -36,7 +40,7 @@ export function CandidateKeepRemoveCard({
         {
           backgroundColor: colors.surface,
           borderColor: isKeep ? colors.primary : colors.line,
-          borderWidth: isKeep ? 2 : 1,
+          borderWidth: border(isKeep ? 2 : 1),
         },
       ]}
     >
@@ -89,7 +93,7 @@ export function CandidateKeepRemoveCard({
           disabled={isLocked}
           onPress={() => onToggleChoice(dish.roundDishId, 'KEEP')}
           style={[
-            styles.toggleBtn,
+            styles.toggleBtn, box(48),
             {
               backgroundColor: isKeep ? colors.primary : colors.surface,
               borderColor: colors.primary,
@@ -114,7 +118,7 @@ export function CandidateKeepRemoveCard({
           disabled={isRemoveDisabled}
           onPress={() => onToggleChoice(dish.roundDishId, 'REMOVE')}
           style={[
-            styles.toggleBtn,
+            styles.toggleBtn, box(48),
             {
               backgroundColor: !isKeep ? colors.danger : colors.surface,
               borderColor: isRemoveDisabled && isKeep ? colors.border : colors.danger,
@@ -136,7 +140,7 @@ export function CandidateKeepRemoveCard({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   candidateCard: { borderRadius: 16, padding: 14, gap: 12 },
   candidateHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   candidateIndex: { fontSize: 13, fontWeight: '700' },

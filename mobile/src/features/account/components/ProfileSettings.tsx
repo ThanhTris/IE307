@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Switch, View, useWindowDimensions } from 'react-native';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import { useAppPreferences, type AppearanceChoice, type TextSizeChoice } from '../../../shared/lib/AppPreferences';
 import { useHelp } from '../../../shared/help/HelpContext';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
-import { radii, spacing, typography } from '../../../shared/theme/tokens';
-import { AppButton, AppIcon, SheetDialog } from '../../../shared/ui';
+import { typography } from '../../../shared/theme/tokens';
+import { AppButton, DialogActions, SheetDialog } from '../../../shared/ui';
 import { PreferenceChoice } from '../../../shared/ui/forms/PreferenceChoice';
 import { ToastNotice } from '../../../shared/ui/feedback/Toast';
 import type { PersonalHistorySettings } from '../services/profileHistorySettings';
 import { useAccountAction } from '../hooks/useAccountAction';
-import { accountErrorMessage } from '../services/accountMessages';
+import { accountToast } from '../services/accountMessages';
+import { SettingsGroup, SettingsRow } from './SettingsGroup';
+import { ScaledSwitch } from '../../../shared/ui/forms/ScaledSwitch';
 
 const appearances: Record<AppearanceChoice, string> = { system: 'Theo hệ thống', light: 'Sáng', dark: 'Tối' };
 const textSizes: Record<TextSizeChoice, string> = { small: 'Nhỏ', medium: 'Vừa', large: 'Lớn' };
@@ -18,12 +19,20 @@ const appearanceOptions = Object.entries(appearances).map(([id, label]) => ({ id
 const textSizeOptions = Object.entries(textSizes).map(([id, label]) => ({ id, label }));
 type Panel = 'appearance' | 'textSize' | 'delete';
 
-export function ProfileSettings({ history, onTutorial }: { history?: PersonalHistorySettings; onTutorial?: () => void }) {
+type Props = {
+  history?: PersonalHistorySettings;
+  /** Guests have no inbox and no history list: no notification switch and no "delete history". */
+  guest?: boolean;
+  onChangePassword?: () => void;
+  onDeleteGuest?: () => void;
+  onTutorial?: () => void;
+};
+
+/** The "Tài khoản", "Cài đặt" and "Hỗ trợ" groups of the profile screen. */
+export function ProfileSettings({ history, guest = false, onChangePassword, onDeleteGuest, onTutorial }: Props) {
   const { colors } = useShellTheme();
   const help = useHelp();
   const preferences = useAppPreferences();
-  const { width, fontScale } = useWindowDimensions();
-  const stackSettingValues = width <= 360 || fontScale >= 1.5;
   const [panel, setPanel] = useState<Panel>();
   const [consent, setConsent] = useState<boolean>();
   const [reload, setReload] = useState(0);
@@ -55,84 +64,48 @@ export function ProfileSettings({ history, onTutorial }: { history?: PersonalHis
     setPanel(undefined);
   }
 
-  function switchRow(label: string, value: boolean, disabled: boolean, onValueChange: (next: boolean) => void, hint?: string) {
-    return <View style={[styles.row, styles.divider, { borderColor: colors.line }]}>
-      <View style={styles.label}>
-        <Text style={[typography.body, { color: colors.text }]}>{label}</Text>
-        {hint ? <Text style={[typography.caption, { color: colors.muted }]}>{hint}</Text> : null}
-      </View>
-      <Switch accessibilityLabel={label} accessibilityHint={hint} value={value} disabled={disabled} onValueChange={onValueChange}
-        trackColor={{ false: colors.line, true: colors.primary }} />
-    </View>;
+  function openPanel(next: Panel) {
+    clearError();
+    setHistoryDeleted(false);
+    setPanel(next);
   }
 
-  function settingRow(label: string, value: string | undefined, next: Panel) {
-    const hasDivider = next === 'appearance'
-      || (next === 'textSize' && (Boolean(history) || Boolean(help)))
-      || (next === 'delete' && Boolean(help));
-    return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityHint={value}
-      disabled={busy || (next !== 'delete' && !preferences.ready)} onPress={() => {
-        clearError();
-        setHistoryDeleted(false);
-        setPanel(next);
-      }} style={({ pressed }) => [
-        styles.row, hasDivider && styles.divider, { borderColor: colors.line, opacity: pressed ? 0.7 : 1 },
-      ]}>
-      {value && stackSettingValues ? (
-        <View style={styles.label}>
-          <Text style={[typography.body, { color: colors.text }]}>{label}</Text>
-          <Text style={[typography.caption, { color: colors.muted }]}>{value}</Text>
-        </View>
-      ) : (
-        <>
-          <Text style={[typography.body, styles.label, { color: colors.text }]}>{label}</Text>
-          {value ? <Text style={[typography.caption, { color: colors.muted }]}>{value}</Text> : null}
-        </>
-      )}
-      <Text accessible={false} style={[typography.titleMedium, { color: colors.muted }]}>›</Text>
-    </Pressable>;
+  function toggle(label: string, value: boolean, disabled: boolean, onValueChange: (next: boolean) => void) {
+    return <ScaledSwitch accessibilityLabel={label} value={value} disabled={disabled} onValueChange={onValueChange}
+      trackColor={{ false: colors.line, true: colors.primary }} thumbColor={colors.onPrimary} />;
   }
+
+  const errorToast = error ? accountToast(error) : undefined;
 
   return <>
-    <View style={styles.section}>
-      <Text accessibilityRole="header" style={[typography.titleMedium, { color: colors.text }]}>Cài đặt</Text>
-      <View style={[styles.rows, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-        {history ? <>
-          {switchRow('Thông báo', preferences.notifications, !preferences.ready, next => { void updatePreferences({ notifications: next }); },
-            'Hiện thông báo trong ứng dụng.')}
-          {switchRow('Lưu lịch sử bữa ăn', consent ?? false, consent === undefined || busy, next => {
-            void run('Đang lưu…', () => history.updateConsent({ scope: 'personal', consent: next }), () => setConsent(next));
-          }, consent ? 'Tắt mục này sẽ xóa lịch sử bữa ăn cá nhân.' : undefined)}
-        </> : null}
-        {settingRow('Giao diện', appearances[preferences.appearance], 'appearance')}
-        {settingRow('Cỡ chữ', textSizes[preferences.textSize], 'textSize')}
-        {history ? settingRow('Xóa lịch sử', undefined, 'delete') : null}
-        {help ? <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Trợ giúp & Báo lỗi"
-          onPress={() => help.open()}
-          style={({ pressed }) => [styles.row, onTutorial && styles.divider, { borderColor: colors.line, opacity: pressed ? 0.7 : 1 }]}
-        >
-          <AppIcon name="help" size={18} color={colors.muted} />
-          <Text style={[typography.body, styles.label, { color: colors.text }]}>Trợ giúp &amp; Báo lỗi</Text>
-          <Text accessible={false} style={[typography.titleMedium, { color: colors.muted }]}>›</Text>
-        </Pressable> : null}
-        {onTutorial ? <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Xem lại hướng dẫn"
-          onPress={onTutorial}
-          style={({ pressed }) => [styles.row, { opacity: pressed ? 0.7 : 1 }]}
-        >
-          <Text style={[typography.body, styles.label, { color: colors.text }]}>Xem lại hướng dẫn</Text>
-          <Text accessible={false} style={[typography.titleMedium, { color: colors.muted }]}>›</Text>
-        </Pressable> : null}
-      </View>
-      {loadError ? <AppButton label="Tải lại cài đặt lịch sử" variant="text" colors={colors}
-        onPress={() => { setLoadError(false); setReload(value => value + 1); }} /> : null}
-      {saveError ? <ToastNotice title="Chưa lưu được cài đặt trên thiết bị" tone="error" /> : null}
-      {historyDeleted ? <ToastNotice title="Đã xóa lịch sử cá nhân" tone="success" /> : null}
-      {!panel && error ? <ToastNotice title="Chưa lưu được cài đặt lịch sử" message={accountErrorMessage(error)} tone="error" /> : null}
-    </View>
+    <SettingsGroup title="Tài khoản">
+      {onChangePassword ? <SettingsRow icon="lock" label="Đổi mật khẩu" onPress={onChangePassword} /> : null}
+      {history ? <SettingsRow icon="history" label="Lưu lịch sử bữa ăn" note={consent ? 'Tắt sẽ xóa lịch sử đã lưu' : undefined}
+        control={toggle('Lưu lịch sử bữa ăn', consent ?? false, consent === undefined || busy, next => {
+          void run('Đang lưu…', () => history.updateConsent({ scope: 'personal', consent: next }), () => setConsent(next));
+        })} /> : null}
+      {history && !guest ? <SettingsRow icon="trash" label="Xóa lịch sử" disabled={busy} onPress={() => openPanel('delete')} /> : null}
+      {onDeleteGuest ? <SettingsRow testID="profile-delete-account-btn" icon="trash" label="Xóa dữ liệu khách" danger onPress={onDeleteGuest} /> : null}
+    </SettingsGroup>
+    {loadError ? <AppButton label="Tải lại cài đặt lịch sử" variant="text" colors={colors}
+      onPress={() => { setLoadError(false); setReload(value => value + 1); }} /> : null}
+    <SettingsGroup title="Cài đặt">
+      {history && !guest ? <SettingsRow icon="bell" label="Thông báo"
+        control={toggle('Thông báo', preferences.notifications, !preferences.ready, next => { void updatePreferences({ notifications: next }); })} /> : null}
+      <SettingsRow icon="palette" label="Giao diện" value={appearances[preferences.appearance]}
+        disabled={busy || !preferences.ready} onPress={() => openPanel('appearance')} />
+      <SettingsRow icon="textSize" label="Cỡ chữ" value={textSizes[preferences.textSize]}
+        disabled={busy || !preferences.ready} onPress={() => openPanel('textSize')} />
+      <SettingsRow icon="hand" label="Chọn món bằng nút bấm" note="Đổi thao tác vuốt ở Vòng 1 sang 3 nút bấm"
+        control={toggle('Chọn món bằng nút bấm', preferences.buttonVoting, !preferences.ready, next => { void updatePreferences({ buttonVoting: next }); })} />
+    </SettingsGroup>
+    <SettingsGroup title="Hỗ trợ">
+      {onTutorial ? <SettingsRow icon="book" label="Hướng dẫn sử dụng" onPress={onTutorial} /> : null}
+      {help ? <SettingsRow icon="lifebuoy" label="Trợ giúp & báo lỗi" onPress={() => help.open()} /> : null}
+    </SettingsGroup>
+    {saveError ? <ToastNotice title="Chưa lưu được cài đặt trên thiết bị" tone="error" /> : null}
+    {historyDeleted ? <ToastNotice title="Đã xóa lịch sử cá nhân" tone="success" /> : null}
+    {!panel && errorToast ? <ToastNotice title={errorToast.title} message={errorToast.message} tone="error" /> : null}
     <SheetDialog visible={panel === 'appearance' || panel === 'textSize'}
       title={panel === 'appearance' ? 'Giao diện' : 'Cỡ chữ'} showClose={false} onClose={closePanel} colors={colors}>
       {panel === 'appearance' ? <PreferenceChoice layout="stack" options={appearanceOptions} selectedId={preferences.appearance}
@@ -142,25 +115,15 @@ export function ProfileSettings({ history, onTutorial }: { history?: PersonalHis
     </SheetDialog>
     {history ? <SheetDialog visible={panel === 'delete'} title="Xóa lịch sử?" presentation="dialog" showClose={false} onClose={closePanel} colors={colors}>
       <Text style={[typography.body, { color: colors.muted }]}>Bạn có chắc muốn xóa các bữa đã lưu trong lịch sử cá nhân?</Text>
-      {error ? <ToastNotice title="Chưa xóa hết lịch sử" message={accountErrorMessage(error)} tone="error" /> : null}
-      <View style={styles.actions}>
-        <AppButton label="Hủy" variant="secondary" onPress={closePanel} disabled={busy} colors={colors} style={styles.action} />
-        <AppButton label={pending ?? 'Xóa'} variant="danger" loading={busy} colors={colors} style={styles.action}
+      {errorToast ? <ToastNotice title={errorToast.title} message={errorToast.message} tone="error" /> : null}
+      <DialogActions>
+        <AppButton label="Hủy" variant="secondary" onPress={closePanel} disabled={busy} colors={colors} />
+        <AppButton label={pending ?? 'Xóa'} variant="danger" loading={busy} colors={colors}
           onPress={() => { void run('Đang xóa…', () => history.deletePersonal(), () => {
             setPanel(undefined);
             setHistoryDeleted(true);
           }); }} />
-      </View>
+      </DialogActions>
     </SheetDialog> : null}
   </>;
 }
-
-const styles = StyleSheet.create({
-  section: { gap: spacing.sm },
-  rows: { borderRadius: radii.lg, borderWidth: 1, paddingHorizontal: spacing.lg },
-  row: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xs },
-  divider: { borderBottomWidth: StyleSheet.hairlineWidth },
-  label: { flex: 1 },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
-  action: { flex: 1, minWidth: 96 },
-});

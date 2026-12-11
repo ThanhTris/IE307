@@ -18,6 +18,7 @@ import {
   type SetupDraft, type SetupRoom,
 } from '../../context/services/dishSetup';
 import { createDurableRequestId } from '../services/roomRepository';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 export type MealField = 'meal' | 'time' | 'count' | 'budget';
 
@@ -32,6 +33,7 @@ const titles: Record<MealField, string> = {
 export function LobbyMealEditor({ field, gateway, onClose, onSaved, now = Date.now }: {
   field: MealField | null; gateway: DishSetupGateway; onClose: () => void; onSaved: () => void; now?: () => number;
 }) {
+  const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme(), { textStyle } = useAppFonts(), toast = useToast();
   const [loaded, setLoaded] = useState<{ draft: SetupDraft; room: SetupRoom } | null>(null);
   const [count, setCount] = useState(15), [schedule, setSchedule] = useState<string>(), [busy, setBusy] = useState(false);
@@ -98,7 +100,7 @@ export function LobbyMealEditor({ field, gateway, onClose, onSaved, now = Date.n
   </>;
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   hint: { fontSize: 13, lineHeight: 18 },
 });

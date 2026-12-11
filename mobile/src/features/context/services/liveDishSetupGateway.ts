@@ -159,9 +159,9 @@ export function createLiveDishSetupGateway(
         }
       }
 
-      const consentRes = currentUser?.isGuest
-        ? { ok: true as const, data: { personal: false, group: false } }
-        : await repository.getHistoryConsent();
+      // Guests have their own history setting too (ADR-034). Read it from the server: a local `false` here would be
+      // written back when the guest saves preferences and silently turn their history off.
+      const consentRes = await repository.getHistoryConsent();
       if (!consentRes.ok) throw new Error(`Failed to read account history consent: ${consentRes.error.messageKey}`);
       const historyConsent = consentRes.data;
       let accountDefaults = emptyPreferences(historyConsent.personal);

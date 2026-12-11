@@ -2304,9 +2304,9 @@
       "verification": {
         "mode": "expo-api",
         "tool": "Expo Go Android + unit tests, AVD nối backend QA thật; build APK/AAB bằng EAS.",
-        "entrypoint": "`app.config.ts`, `eas.json`, màn Cần cập nhật, kết quả Places.",
-        "expected": "Cấu hình Android hợp lệ, build ra APK và AAB, bản cũ bị buộc cập nhật khi cần, Places chạy trong giới hạn.",
-        "cases": "Version thấp/bằng/cao, lỗi đọc cấu hình, quyền, ẩn push, bản đồ, quota, splash và icon trên APK, build release không có route dev."
+        "entrypoint": "`app.config.ts`, `eas.json`, màn Cần cập nhật.",
+        "expected": "Cấu hình Android hợp lệ, build ra APK và AAB, bản cũ bị buộc cập nhật khi cần.",
+        "cases": "Version thấp/bằng/cao, lỗi đọc cấu hình, quyền, ẩn push, splash và icon trên APK, build release không có route dev."
       }
     },
     {
@@ -2536,7 +2536,7 @@
         "tool": "EAS Build, Google Drive, AVD và điện thoại Android thật.",
         "entrypoint": "`mobile/eas.json` (profile `preview`, `production`) và `docs/release/handoff/`.",
         "expected": "AAB và APK được ký, hash khớp manifest, thầy có đủ hồ sơ để tự đăng lên Google Play.",
-        "cases": "Build, hash, chứng chỉ upload, key Places, hồ sơ store, Data safety, tài khoản review, nộp gói."
+        "cases": "Build, hash, chứng chỉ upload, hồ sơ store, Data safety, tài khoản review, nộp gói."
       }
     },
     {

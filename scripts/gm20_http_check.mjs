@@ -156,6 +156,8 @@ async function grant(s,scope,omit=-1,expired=-1,revoked=-1) {
 }
 async function tests() {
  await fixture('expand');
+ // These legacy v2/v3 cases grant room consent by hand; drop the account default added in 0019 so only those grants count.
+ await fixture('sql',`delete from gm21_private.settings where user_id in (${guests.map(g=>`'${g.user.id}'`).join(',')});`);
  await check('real GM07 client: opaque wire IDs, WAITING and unanimous persistent result',async()=>{
   let s=await startedRoom();const c=createApiClient('real',{baseUrl:base,publicKey:key,initialToken:host});
   const req=ballot(s);const a=await c.submitBallot({requestId:req.requestId,roomId:s.roomId,round:1,poolVersion:s.poolVersion,expectedVersion:s.version,intentId:req.intent_id,votes:req.votes});

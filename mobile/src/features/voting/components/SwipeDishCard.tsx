@@ -7,9 +7,12 @@ import { ChoiceIconView } from '../../../shared/ui/icons/ChoiceIcon';
 import { DishImage } from '../../../shared/ui/media';
 import { formatDishPrice } from '../services/priceLabel';
 import { dishCardFacts } from '../services/dishCardFacts';
+import { SWIPE_THRESHOLD, swipeVote } from '../services/swipeVote';
+import { useTextScale } from '../../../shared/lib/textScale';
 
-const SWIPE_THRESHOLD = 110;
 const DOUBLE_TAP_MS = 320;
+/** When the last drag started or ended: a tap right after it is the end of that drag, not a tap. */
+const markDrag = (ref: { current: number }) => { ref.current = Date.now(); };
 
 const LABEL: Record<VoteValue, string> = { OK: 'ĂN ĐƯỢC', NO: 'KHÔNG ĂN', WANT: 'MUỐN ĂN' };
 
@@ -20,28 +23,31 @@ const LABEL: Record<VoteValue, string> = { OK: 'ĂN ĐƯỢC', NO: 'KHÔNG ĂN',
 export function DishCardFace({ dish, colors }: { dish: PoolDish; colors: Palette }) {
   const price = formatDishPrice(dish);
   const facts = dishCardFacts(dish);
+  // Large text: the card grows with its words (nothing is clipped or shrunk) and the photo gives up some height.
+  const { large, huge } = useTextScale();
   return <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
     <View>
       <DishImage
         uri={dish.artwork?.url}
         contentFit="cover"
-        style={styles.image}
+        transition={0}
+        style={[styles.image, huge && styles.imageShort]}
         iconSize={56}
         fallbackTestID="dish-image-fallback"
         colors={colors}
       />
       {price ? <View testID="dish-price-badge" style={[styles.priceBadge, { backgroundColor: colors.surface }]}>
-        <AppIcon name="coins" size={16} color={colors.primary} />
+        <AppIcon name="coins" size={16} color={colors.link} />
         <Text numberOfLines={1} style={[styles.price, { color: colors.text }]}>{price}</Text>
       </View> : null}
     </View>
-    <View style={styles.info}>
-      <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={[styles.name, { color: colors.text }]}>{dish.name}</Text>
-      {dish.description ? <Text numberOfLines={2} textBreakStrategy="balanced" style={[styles.meta, { color: colors.muted }]}>{dish.description}</Text> : null}
-      {facts.length ? <View style={styles.facts}>
+    <View testID="dish-card-info" style={[styles.info, large && styles.infoLarge]}>
+      <Text {...(large ? null : { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.7 })} style={[styles.name, { color: colors.text }]}>{dish.name}</Text>
+      {dish.description ? <Text numberOfLines={large ? 3 : 2} textBreakStrategy="balanced" style={[styles.meta, { color: colors.muted }]}>{dish.description}</Text> : null}
+      {facts.length ? <View testID="dish-card-facts" style={[styles.facts, large && styles.factsLarge]}>
         {facts.map(fact => <View key={fact.key} style={[styles.fact, { backgroundColor: colors.warm }]}>
-          {fact.icon ? <ChoiceIconView icon={fact.icon} size={14} color={colors.primary} /> : null}
-          <Text numberOfLines={1} style={[styles.factText, { color: colors.text }]}>{fact.label}</Text>
+          {fact.icon ? <ChoiceIconView icon={fact.icon} size={14} color={colors.link} /> : null}
+          <Text numberOfLines={large ? undefined : 1} style={[styles.factText, { color: colors.text }]}>{fact.label}</Text>
         </View>)}
       </View> : null}
     </View>
@@ -65,7 +71,7 @@ export function SwipeDishCard({ dish, currentVote, disabled, onVote, enterFlip, 
   useEffect(() => { if (enterFlip) Animated.timing(flip, { toValue: 0, duration: 170, useNativeDriver: true }).start(); }, [enterFlip, flip]);
   const [burst] = useState(() => new Animated.Value(0));
   const [flashVote, setFlashVote] = useState<VoteValue | null>(null);
-  const lastTap = useRef(0), leaving = useRef(false);
+  const lastTap = useRef(0), lastPan = useRef(0), leaving = useRef(false);
   const live = useRef({ disabled, onVote });
   useEffect(() => { live.current = { disabled, onVote }; });
 
@@ -95,18 +101,21 @@ export function SwipeDishCard({ dish, currentVote, disabled, onVote, enterFlip, 
     // iOS may hand the touch to the back-swipe gesture; never give it up mid-swipe.
     onPanResponderTerminationRequest: () => false,
     onMoveShouldSetPanResponderCapture: (_e, g) => !live.current.disabled && !leaving.current && Math.abs(g.dx) > 8 && Math.abs(g.dx) > Math.abs(g.dy),
+    onPanResponderGrant: () => markDrag(lastPan),
     onPanResponderMove: (_e, g) => pan.setValue({ x: g.dx, y: g.dy * 0.15 }),
-    onPanResponderRelease: (_e, g) => {
-      if (g.dx > SWIPE_THRESHOLD) fly('OK', 1);
-      else if (g.dx < -SWIPE_THRESHOLD) fly('NO', -1);
+    onPanResponderRelease: (e, g) => {
+      markDrag(lastPan);
+      const vote = swipeVote({ gestureDx: g.dx, releaseDx: e.nativeEvent.pageX - g.x0, vx: g.vx });
+      if (vote) fly(vote, vote === 'OK' ? 1 : -1);
       else Animated.spring(pan, { toValue: { x: 0, y: 0 }, friction: 6, useNativeDriver: true }).start();
     },
-    onPanResponderTerminate: () => Animated.spring(pan, { toValue: { x: 0, y: 0 }, useNativeDriver: true }).start(),
+    onPanResponderTerminate: () => { markDrag(lastPan); Animated.spring(pan, { toValue: { x: 0, y: 0 }, useNativeDriver: true }).start(); },
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }), [pan, width]);
 
   const onPress = () => {
-    if (disabled || leaving.current) return;
+    // A drag that did not go far enough must not count as a tap (two of them would make a double tap = Muốn ăn).
+    if (disabled || leaving.current || Date.now() - lastPan.current < 400) return;
     const now = Date.now();
     if (now - lastTap.current < DOUBLE_TAP_MS) { lastTap.current = 0; showWant(); } else lastTap.current = now;
   };
@@ -151,15 +160,18 @@ export function SwipeDishCard({ dish, currentVote, disabled, onVote, enterFlip, 
 const styles = StyleSheet.create({
   card: { borderWidth: 1, borderRadius: 24, overflow: 'hidden' },
   image: { width: '100%', aspectRatio: 16 / 10 },
+  imageShort: { aspectRatio: 2 },
   fallback: { alignItems: 'center', justifyContent: 'center' },
   // Every card is the same height, so the layout never jumps between short and long dishes. Worst case: name (1 line), description (2),
   // up to three rows of chips all fit, so nothing is cut off.
   info: { padding: 16, gap: 4, height: 236, overflow: 'hidden' },
+  infoLarge: { height: undefined, minHeight: 236 },
   name: { fontFamily: 'InterBold', fontSize: 20, lineHeight: 28 },
   meta: { fontFamily: 'InterRegular', fontSize: 13, lineHeight: 18 },
   facts: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6, maxHeight: 84, overflow: 'hidden' },
-  fact: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-  factText: { fontFamily: 'InterMedium', fontSize: 12, lineHeight: 16 },
+  factsLarge: { maxHeight: undefined },
+  fact: { flexDirection: 'row', alignItems: 'center', gap: 4, maxWidth: '100%', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+  factText: { flexShrink: 1, fontFamily: 'InterMedium', fontSize: 12, lineHeight: 16 },
   // Bottom-right of the photo: the same spot on every card, taking no room from the text.
   priceBadge: { position: 'absolute', right: 12, bottom: 12, maxWidth: '80%', flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7, elevation: 4, shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } },
   price: { flexShrink: 1, fontFamily: 'InterBold', fontSize: 16, lineHeight: 22 },

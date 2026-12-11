@@ -103,13 +103,18 @@ test('a server error stays clean on first failure, then offers report help after
   expect(await screen.findByRole('button', { name: 'Báo lỗi hoặc cần trợ giúp' })).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole('button', { name: 'Báo lỗi hoặc cần trợ giúp' }));
   expect(screen.getByRole('header', { name: 'Báo lỗi' })).toBeOnTheScreen();
-  expect(screen.getByText('Mã lỗi: NETWORK_ERROR · Chạm để sao chép')).toBeOnTheScreen();
-  expect(screen.getByRole('radio', { name: 'Gửi trong app (nên dùng)' })).toBeChecked();
-  expect(screen.getByRole('button', { name: 'Gửi báo lỗi' })).toBeOnTheScreen();
-  await fireEvent.press(screen.getByRole('radio', { name: 'Gửi email cho quản trị viên' }));
-  expect(screen.getByRole('button', { name: 'Mở email để gửi' })).toBeOnTheScreen();
-  expect(screen.queryByRole('button', { name: 'Gửi báo lỗi' })).toBeNull();
-  await fireEvent.press(screen.getByRole('button', { name: 'Đóng báo lỗi' }));
+  // One field, one switch for the failure details, one send button; email is the fallback.
+  expect(screen.getByRole('switch', { name: 'Gửi kèm thông tin lỗi gần nhất' })).toHaveProp('value', true);
+  expect(screen.getByText(/Không kết nối được máy chủ —/)).toBeOnTheScreen();
+  expect(screen.queryByText(/NETWORK_ERROR/)).toBeNull();
+  expect(screen.getByRole('button', { name: 'Gửi' })).toBeEnabled();
+  expect(screen.getByRole('button', { name: 'Gửi qua email' })).toBeOnTheScreen();
+  // Without the failure attached there is nothing to send until the person writes something.
+  await fireEvent(screen.getByRole('switch', { name: 'Gửi kèm thông tin lỗi gần nhất' }), 'valueChange', false);
+  expect(screen.getByRole('button', { name: 'Gửi' })).toBeDisabled();
+  await fireEvent.changeText(screen.getByLabelText('Mô tả vấn đề'), 'Bấm Tiếp tục thì báo lỗi');
+  expect(screen.getByRole('button', { name: 'Gửi' })).toBeEnabled();
+  await fireEvent.press(screen.getByRole('button', { name: 'Đóng' }));
   await fireEvent.press(screen.getByRole('button', { name: 'Thử lại' }));
   await waitFor(() => expect(onComplete).toHaveBeenCalledTimes(1));
 });

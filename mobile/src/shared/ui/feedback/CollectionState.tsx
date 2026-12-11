@@ -5,6 +5,7 @@ import { AppButton } from '../buttons/AppButton';
 import type { ComponentThemeProps } from '../types';
 import { LoadingState } from './LoadingState';
 import { StatusNotice } from './StatusNotice';
+import { useScaledStyles } from '../../lib/scaledStyles';
 
 export type CollectionStateKind = 'loading' | 'empty' | 'error' | 'unavailable';
 
@@ -18,6 +19,7 @@ export function CollectionState({
   iconSource,
   actionLabel,
   onAction,
+  onHelp,
   colors,
 }: ComponentThemeProps & {
   state: CollectionStateKind;
@@ -26,10 +28,12 @@ export function CollectionState({
   iconSource?: ImageSourcePropType;
   actionLabel?: string;
   onAction?: () => void;
+  onHelp?: () => void;
 }) {
+  const styles = useScaledStyles(baseStyles);
   if (state === 'loading') return <LoadingState label={title} colors={colors} />;
   if (state !== 'empty') {
-    return <StatusNotice title={title} message={message} tone={state === 'error' ? 'error' : 'warning'} actionLabel={actionLabel} onAction={onAction} colors={colors} />;
+    return <StatusNotice title={title} message={message} tone={state === 'error' ? 'error' : 'warning'} actionLabel={actionLabel} onAction={onAction} onHelp={onHelp} colors={colors} />;
   }
   return (
     <View accessibilityRole="summary" style={[styles.collectionState, { backgroundColor: colors?.surface, borderColor: colors?.line }]}>
@@ -43,7 +47,7 @@ export function CollectionState({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   collectionState: {
     borderWidth: 1,
     borderRadius: radii.xl,

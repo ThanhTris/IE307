@@ -143,7 +143,7 @@ export async function previewDishPoolLive(
           ok: false,
           code: 'INVALID_PAYLOAD',
           messageKey: 'INVALID_PAYLOAD',
-          message: 'Phiên bản hợp đồng không hợp lệ từ máy chủ.',
+          message: 'Cần cập nhật ứng dụng để dùng tiếp.',
         };
       }
 

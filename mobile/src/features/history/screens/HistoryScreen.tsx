@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BackHandler, Pressable, StyleSheet, Switch, useWindowDimensions, View } from 'react-native';
+import { BackHandler, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../../../shared/ui/forms/ScaledText';
+import type { ErrorCode } from '../../../data/api/contracts';
+import { shouldOfferHelp } from '../../../shared/errors/describeError';
 import { recordLastFailure } from '../../../shared/errors/incident';
 import { httpStatusOf } from '../../../shared/errors/errorReport';
+import { useHelp } from '../../../shared/help/HelpContext';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { AppButton, AppIcon, LoadingState, SheetDialog, StatusNotice, ApiFeatureFrame } from '../../../shared/ui';
 import { errorMessage } from '../../friends/screens/FriendsScreen';
@@ -12,6 +15,9 @@ import { ToastNotice, useToast } from '../../../shared/ui/feedback/Toast';
 import { ResultDishArtwork } from '../../../shared/ui/result/ResultDishArtwork';
 import { HistoryCard } from '../components/HistoryCard';
 import { podiumOrder } from '../../result/services/resultPresentation';
+import { keepLastWordsTogether, useTextScale } from '../../../shared/lib/textScale';
+import { useScaledStyles } from '../../../shared/lib/scaledStyles';
+import { ScaledSwitch } from '../../../shared/ui/forms/ScaledSwitch';
 
 const HISTORY_LOAD_TIMEOUT_MS = 15_000;
 
@@ -28,13 +34,16 @@ type HistoryFilter = 'all' | 'decided' | 'no-consensus';
 type PendingAction = { kind: 'delete'; item: HistoryRow } | null;
 
 export function HistoryScreen({ repository, onNavigate, onHome, onAuthExpired }: Props) {
+  const { huge } = useTextScale();
+  const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme();
-  const { fontScale } = useWindowDimensions();
-  const largeText = fontScale >= 1.5;
+  const help = useHelp();
+  const largeText = useTextScale().large;
   const [items, setItems] = useState<HistoryRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
+  const [loadFailures, setLoadFailures] = useState(0);
   const [stale, setStale] = useState(false);
   const [fetchedAt, setFetchedAt] = useState(repository.cached()?.fetchedAt ?? '');
   const [filter, setFilter] = useState<HistoryFilter>('all');
@@ -86,11 +95,13 @@ export function HistoryScreen({ repository, onNavigate, onHome, onAuthExpired }:
           setFetchedAt('');
           setStale(false);
           setError(result.error.messageKey);
+          setLoadFailures(count => count + 1);
         }
       } else {
         setItems(result.data.items);
         setFetchedAt(result.data.fetchedAt);
         setStale(false);
+        setLoadFailures(0);
       }
     } catch {
       recordLastFailure({ errorCode: 'NETWORK_ERROR', screen: 'history', action: 'load', occurredAt: new Date().toISOString() });
@@ -105,6 +116,7 @@ export function HistoryScreen({ repository, onNavigate, onHome, onAuthExpired }:
         setFetchedAt('');
         setStale(false);
         setError('NETWORK_ERROR');
+        setLoadFailures(count => count + 1);
       }
     } finally {
       setLoading(false);
@@ -212,18 +224,18 @@ export function HistoryScreen({ repository, onNavigate, onHome, onAuthExpired }:
           onCreateNew={() => onNavigate('/room/create')}
           onDelete={() => setAction({ kind: 'delete', item: selectedHistory })} busy={busy} /> : null}
 
-        {!selectedHistory ? <View accessibilityRole="tablist" style={[styles.filters, largeText && styles.filtersLarge, { backgroundColor: colors.warm }]}>
-          <FilterButton title="Tất cả" value="all" selected={filter} onSelect={setFilter} largeText={largeText} colors={colors} />
-          <FilterButton title="Đã chốt" value="decided" selected={filter} onSelect={setFilter} largeText={largeText} colors={colors} />
-          <FilterButton title="Chưa chốt" value="no-consensus" selected={filter} onSelect={setFilter} largeText={largeText} colors={colors} />
+        {/* One row; when the labels outgrow the screen they wrap onto a second one, so none is hidden off to the side. */}
+        {!selectedHistory ? <View testID="history-filters" accessibilityRole="tablist" style={[styles.filters, largeText && styles.filtersStacked, { backgroundColor: colors.soft, borderColor: colors.line, borderWidth: 1 }]}>
+          <FilterButton title="Tất cả" value="all" selected={filter} onSelect={setFilter} colors={colors} />
+          <FilterButton title="Đã chốt" value="decided" selected={filter} onSelect={setFilter} colors={colors} />
+          <FilterButton title="Chưa chốt" value="no-consensus" selected={filter} onSelect={setFilter} colors={colors} />
         </View> : null}
 
-        {!selectedHistory && consent !== undefined ? <View style={[styles.consentCard, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-          <View style={styles.consentCopy}>
-            <Text style={[styles.consentTitle, { color: colors.text }]}>Lưu lịch sử bữa ăn</Text>
-            <Text style={[styles.caption, { color: colors.muted }]}>{consent ? 'Bữa đã chốt được lưu 30 ngày. Chỉ bạn xem được.' : 'Đang tắt: các bữa mới sẽ không hiện ở đây.'}</Text>
+        {!selectedHistory && consent !== undefined ? <View style={[styles.consentCard, huge && styles.consentCardStacked, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+          <View style={[styles.consentCopy, huge && styles.consentCopyStacked]}>
+            <Text style={[styles.consentTitle, { color: colors.text }]}>{keepLastWordsTogether('Lưu lịch sử bữa ăn')}</Text>
           </View>
-          <Switch accessibilityLabel="Lưu lịch sử bữa ăn" value={consent} disabled={consentBusy} onValueChange={value => { void toggleConsent(value); }} trackColor={{ false: colors.line, true: colors.primary }} />
+          <ScaledSwitch accessibilityLabel="Lưu lịch sử bữa ăn" value={consent} disabled={consentBusy} onValueChange={value => { void toggleConsent(value); }} trackColor={{ false: colors.line, true: colors.primary }} thumbColor={colors.onPrimary} />
         </View> : null}
 
         {stale && fetchedAt ? <ToastNotice
@@ -234,7 +246,9 @@ export function HistoryScreen({ repository, onNavigate, onHome, onAuthExpired }:
           onAction={() => { void load(true); }}
         /> : null}
         {loading ? <LoadingState label="Đang tải lịch sử" colors={colors} /> : null}
-        {!loading && error && !stale ? <StatusNotice title="Chưa tải được lịch sử" message={errorMessage(error)} tone="error" actionLabel="Thử lại" onAction={() => { void load(true); }} colors={colors} /> : null}
+        {!loading && error && !stale ? <StatusNotice title="Chưa tải được lịch sử" message={errorMessage(error)} tone="error" actionLabel="Thử lại" onAction={() => { void load(true); }}
+          onHelp={help && shouldOfferHelp(error as ErrorCode, loadFailures) ? () => help.open({ errorCode: error as ErrorCode, screen: 'history', action: 'load', occurredAt: new Date().toISOString() }) : undefined}
+          colors={colors} /> : null}
 
         {!selectedHistory && !loading && (!error || stale) ? <View style={styles.section}>
           <View style={styles.sectionTop}>
@@ -242,9 +256,9 @@ export function HistoryScreen({ repository, onNavigate, onHome, onAuthExpired }:
           </View>
           {visibleItems.length === 0 ? <View style={styles.emptyState}>
             {/* Figma 263:2012 "Lịch sử · Chưa có bữa đã lưu" */}
-            <View style={[styles.emptyIcon, { backgroundColor: colors.warm }]}>{filter === 'all' ? <AppIcon name="bowl" size={36} color={colors.text} /> : <AppIcon name="minus" size={20} color={colors.text} />}</View>
+            <View style={[styles.emptyIcon, { backgroundColor: colors.warm }]}>{filter === 'all' ? <AppIcon scaleWith="none" name="bowl" size={36} color={colors.text} /> : <AppIcon name="minus" size={20} color={colors.text} />}</View>
             <Text accessibilityRole="header" style={[styles.emptyTitle, { color: colors.text }]}>{filter === 'all' ? 'Chưa có bữa ăn đã lưu' : 'Không có mục phù hợp'}</Text>
-            <Text style={[styles.emptyBody, { color: colors.muted }]}>{filter === 'all' ? (consent === false ? 'Bật Lưu lịch sử ở trên để lưu các bữa sau.' : 'Bữa đã chốt sẽ hiện ở đây khi bật lưu lịch sử.') : 'Thử chọn bộ lọc khác.'}</Text>
+            <Text style={[styles.emptyBody, { color: colors.muted }]}>{filter === 'all' ? (consent === false ? 'Bật Lưu lịch sử ở trên để lưu các bữa sau.' : 'Bữa đã chốt sẽ hiện ở đây.') : 'Thử chọn bộ lọc khác.'}</Text>
             {filter === 'all'
               ? <AppButton label="Tạo phòng" onPress={() => onNavigate('/room/create')} colors={colors} />
               : <AppButton label="Xem tất cả" variant="text" onPress={() => setFilter('all')} colors={colors} />}
@@ -267,7 +281,7 @@ export function HistoryScreen({ repository, onNavigate, onHome, onAuthExpired }:
           })}</View>)}
         </View> : null}
 
-        {message ? <ToastNotice title={message.tone === 'success' ? 'Đã xóa' : 'Chưa xóa được'} message={message.text} tone={message.tone} /> : null}
+        {message ? <ToastNotice title={message.text} tone={message.tone} /> : null}
       </View>
 
       <SheetDialog visible={action !== null} title="Xóa mục lịch sử?" onClose={closeConfirm} colors={colors}>
@@ -278,14 +292,22 @@ export function HistoryScreen({ repository, onNavigate, onHome, onAuthExpired }:
   );
 }
 
-function FilterButton({ title, value, selected, onSelect, largeText, colors }: {
+function FilterButton({ title, value, selected, onSelect, colors }: {
   title: string; value: HistoryFilter; selected: HistoryFilter;
-  largeText: boolean;
   onSelect: (value: HistoryFilter) => void; colors: ReturnType<typeof useShellTheme>['colors'];
 }) {
+  const styles = useScaledStyles(baseStyles);
   const active = selected === value;
-  return <Pressable accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={() => onSelect(value)} style={[styles.filterButton, largeText && styles.filterButtonLarge, active && { backgroundColor: colors.surface }]}>
-    <Text style={[styles.filterText, largeText && styles.filterTextLarge, { color: active ? colors.text : colors.muted }]}>{title}</Text>
+  const { v, h, large } = useTextScale();
+  // Three equal columns. With large text (from 130%) three columns squeeze "Chưa chốt" onto two lines, so the tabs become
+  // one row each, the label from the left and a check on the chosen one (the white background alone is easy to miss).
+  if (large) return <Pressable accessibilityRole="tab" accessibilityLabel={title} accessibilityState={{ selected: active }} onPress={() => onSelect(value)}
+    style={[styles.filterRow, { minHeight: v(44), paddingHorizontal: h(14), paddingVertical: v(8), gap: h(12) }, active && { backgroundColor: colors.surface }]}>
+    <Text style={[styles.filterText, styles.filterRowText, { color: active ? colors.text : colors.muted }]}>{title}</Text>
+    {active ? <AppIcon name="check" size={18} color={colors.link} /> : null}
+  </Pressable>;
+  return <Pressable accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={() => onSelect(value)} style={[styles.filterButton, { minHeight: v(38), paddingHorizontal: h(4), paddingVertical: v(6) }, active && { backgroundColor: colors.primary }]}>
+    <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={[styles.filterText, styles.filterButtonText, { color: active ? colors.onPrimary : colors.muted, fontFamily: active ? 'InterSemiBold' : 'InterMedium' }]}>{title}</Text>
   </Pressable>;
 }
 
@@ -297,6 +319,8 @@ function SavedHistoryDetail({ item, largeText, colors, onCreateNew, onDelete, bu
   onDelete: () => void;
   busy: boolean;
 }) {
+  const styles = useScaledStyles(baseStyles);
+  const { box, huge } = useTextScale();
   const result = item.result;
   const decided = result.status === 'DECIDED';
   const scored = 'topDishes' in result ? result : undefined;
@@ -307,26 +331,29 @@ function SavedHistoryDetail({ item, largeText, colors, onCreateNew, onDelete, bu
   const participants = item.participants;
 
   return <View style={styles.detailContent}>
-    <Text style={[styles.detailTitle, largeText && styles.detailTitleLarge, { color: colors.text }]}>{winner ?? 'Chưa có món được chọn'}</Text>
+    <Text style={[styles.detailTitle, { color: colors.text }]}>{winner ?? 'Chưa có món được chọn'}</Text>
     <View style={[styles.detailWinner, { backgroundColor: colors.warm }]}>
       <ResultDishArtwork uri={winnerArtwork} label={winner ?? 'Chưa có món được chọn'} winner={decided} size={168} colors={colors} />
-      {!scored && decided ? <Text style={[styles.caption, { color: colors.muted }]}>Phiên bản kết quả cũ không lưu điểm hoặc bảng xếp hạng.</Text> : null}
+      {!scored && decided ? <Text style={[styles.caption, { color: colors.muted }]}>Bữa cũ này không lưu bảng xếp hạng.</Text> : null}
     </View>
 
     <Text accessibilityRole="header" style={[styles.detailSectionTitle, { color: colors.text }]}>Xếp hạng của nhóm</Text>
     {scored && scored.topDishes.length > 0 ? <View style={[styles.detailRanking, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-      {podiumOrder(scored.topDishes).map((entry, index) => <View key={entry.dish.roundDishId} style={[styles.detailRankRow, index < scored.topDishes.length - 1 && { borderBottomColor: colors.line, borderBottomWidth: StyleSheet.hairlineWidth }]}>
+      {podiumOrder(scored.topDishes).map((entry, index) => <View key={entry.dish.roundDishId} style={[styles.detailRankRow, huge && styles.detailRankRowHuge, box(58), index < scored.topDishes.length - 1 && { borderBottomColor: colors.line, borderBottomWidth: StyleSheet.hairlineWidth }]}>
         <View style={[styles.rankBadge, { backgroundColor: index === 0 ? colors.green : colors.warm }]}>
           <Text style={[styles.rankBadgeText, { color: index === 0 ? colors.surface : colors.text }]}>{index + 1}</Text>
         </View>
-        <Text style={[styles.detailRankDish, { color: colors.text }]}>{entry.dish.name}{entry.isWinner ? ' · Món được chọn' : ''}</Text>
-        <Text style={[styles.detailRankScore, { color: colors.green }]}>{entry.score} điểm</Text>
+        <View style={styles.detailRankCopy}>
+          <Text style={[styles.detailRankDish, { color: colors.text }]}>{entry.dish.name}{entry.isWinner ? ' · Món được chọn' : ''}</Text>
+          {huge ? <Text style={[styles.detailRankScore, { color: colors.green }]}>{entry.score} điểm</Text> : null}
+        </View>
+        {!huge ? <Text style={[styles.detailRankScore, { color: colors.green }]}>{entry.score} điểm</Text> : null}
       </View>)}
     </View> : <Text style={[styles.caption, { color: colors.muted }]}>{decided ? 'Không có bảng xếp hạng trong dữ liệu đã lưu.' : 'Phiên này không có món được xếp hạng.'}</Text>}
 
     <Text accessibilityRole="header" style={[styles.detailSectionTitle, { color: colors.text }]}>Cùng ăn</Text>
     <View style={[styles.participantCard, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-      {participants?.length ? <View style={styles.participantList}>{participants.map((person, index) => <View key={`${person.role}-${index}-${person.displayName}`} style={[styles.participantPill, { backgroundColor: colors.warm }]}>
+      {participants?.length ? <View style={styles.participantList}>{participants.map((person, index) => <View key={`${person.role}-${index}-${person.displayName}`} style={[styles.participantPill, box(36), { backgroundColor: colors.warm }]}>
         <Text style={[styles.participantInitial, { color: colors.text }]}>{person.displayName.trim().charAt(0).toLocaleUpperCase()}</Text>
         <Text style={[styles.participantName, { color: colors.text }]}>{person.displayName}</Text>
       </View>)}</View> : null}
@@ -337,17 +364,21 @@ function SavedHistoryDetail({ item, largeText, colors, onCreateNew, onDelete, bu
     </View>
 
     <AppButton label="Tạo phòng mới" onPress={onCreateNew} disabled={busy} colors={colors} />
-    <Pressable accessibilityRole="button" accessibilityLabel="Xóa mục lịch sử" disabled={busy} onPress={onDelete} style={styles.detailDelete}>
+    <Pressable accessibilityRole="button" accessibilityLabel="Xóa mục lịch sử" disabled={busy} onPress={onDelete} style={[styles.detailDelete, box(44)]}>
       <AppIcon name="trash" size={16} color={colors.danger} /><Text style={[styles.detailDeleteText, { color: colors.danger }]}>Xóa mục lịch sử</Text>
     </Pressable>
   </View>;
 }
 
 function InfoRow({ icon, label, value, colors, last }: { icon: Parameters<typeof AppIcon>[0]['name']; label: string; value: string; colors: ReturnType<typeof useShellTheme>['colors']; last?: boolean }) {
-  return <View style={[styles.infoRow, !last && { borderBottomColor: colors.line, borderBottomWidth: StyleSheet.hairlineWidth }]}>
-    <View style={[styles.infoIcon, { backgroundColor: colors.warm }]}><AppIcon name={icon} size={16} color={colors.primary} /></View>
-    <Text style={[styles.infoLabel, { color: colors.muted }]}>{label}</Text>
-    <Text numberOfLines={2} style={[styles.infoValue, { color: colors.text }]}>{value}</Text>
+  const styles = useScaledStyles(baseStyles);
+  const { box, large } = useTextScale();
+  return <View style={[styles.infoRow, large && styles.infoRowLarge, box(44), !last && { borderBottomColor: colors.line, borderBottomWidth: StyleSheet.hairlineWidth }]}>
+    <View style={styles.infoHead}>
+      <View style={[styles.infoIcon, { backgroundColor: colors.warm }]}><AppIcon name={icon} size={16} scaleWith="box" color={colors.primary} /></View>
+      <Text style={[styles.infoLabel, { color: colors.muted }]}>{label}</Text>
+    </View>
+    <Text numberOfLines={large ? undefined : 2} style={[styles.infoValue, large && styles.infoValueLarge, { color: colors.text }]}>{value}</Text>
   </View>;
 }
 
@@ -402,41 +433,49 @@ function historyCardMetadata(item: HistoryRow, date: string): string {
   return people ? `${when} · ${people}` : when;
 }
 
-const styles = StyleSheet.create({
-  consentCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderWidth: 1, borderRadius: 12 },
+const baseStyles = StyleSheet.create({
+  consentCard: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 10, borderWidth: 1, borderRadius: 12 },
   consentCopy: { flex: 1, minWidth: 0, gap: 2 },
+  // Very large text: the switch goes under the words instead of squeezing them.
+  consentCardStacked: { flexDirection: 'column', alignItems: 'flex-start' },
+  consentCopyStacked: { flex: 0, alignSelf: 'stretch' },
   consentTitle: { fontSize: 15, lineHeight: 22, fontWeight: '600' },
   content: { gap: 18 },
   pageTitle: { fontFamily: 'InterBold', fontSize: 30, lineHeight: 40 },
   detailContent: { gap: 14 },
   detailTitle: { fontFamily: 'InterBold', fontSize: 28, lineHeight: 36 },
-  detailTitleLarge: { fontSize: 32, lineHeight: 40 },
   detailWinner: { borderRadius: 18, paddingVertical: 20, paddingHorizontal: 16, gap: 12, alignItems: 'center' },
   detailSectionTitle: { fontFamily: 'InterBold', fontSize: 18, lineHeight: 26, marginTop: 4 },
-  detailRanking: { borderWidth: 1, borderRadius: 18, paddingHorizontal: 14 },
+  detailRanking: { borderWidth: 1, borderRadius: 18, paddingHorizontal: 16 },
   detailRankRow: { minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  detailRankRowHuge: { alignItems: 'flex-start', paddingVertical: 10 },
+  detailRankCopy: { flex: 1, minWidth: 0, gap: 2 },
   rankBadge: { width: 34, height: 34, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
   rankBadgeText: { fontFamily: 'InterBold', fontSize: 18, lineHeight: 24 },
-  detailRankDish: { flex: 1, minWidth: 0, fontFamily: 'InterSemiBold', fontSize: 14, lineHeight: 20 },
+  detailRankDish: { fontFamily: 'InterSemiBold', fontSize: 14, lineHeight: 20 },
   detailRankScore: { fontFamily: 'InterSemiBold', fontSize: 14, lineHeight: 20 },
-  participantCard: { borderWidth: 1, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 12, gap: 10 },
+  participantCard: { borderWidth: 1, borderRadius: 16, paddingHorizontal: 16, paddingVertical: 14, gap: 10 },
   infoRow: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 10, paddingBottom: 10 },
+  infoRowLarge: { flexDirection: 'column', alignItems: 'flex-start', gap: 6 },
+  infoHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   infoIcon: { width: 28, height: 28, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   infoLabel: { fontFamily: 'InterRegular', fontSize: 13, lineHeight: 18 },
   infoValue: { flex: 1, textAlign: 'right', fontFamily: 'InterSemiBold', fontSize: 13, lineHeight: 18 },
+  infoValueLarge: { flex: 0, alignSelf: 'stretch', textAlign: 'left' },
   detailDelete: { alignSelf: 'center', minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12 },
   detailDeleteText: { fontFamily: 'InterSemiBold', fontSize: 14, lineHeight: 20 },
   participantList: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   participantPill: { minHeight: 36, borderRadius: 18, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 6 },
   participantInitial: { fontFamily: 'InterBold', fontSize: 11, lineHeight: 16 },
   participantName: { fontFamily: 'InterMedium', fontSize: 12, lineHeight: 18 },
-  filters: { minHeight: 46, borderRadius: 14, padding: 4, flexDirection: 'row', alignItems: 'center' },
-  filtersLarge: { flexDirection: 'column', alignItems: 'stretch' },
-  filterButton: { flex: 1, minHeight: 38, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
-  filterButtonLarge: { flex: 0, alignItems: 'flex-start', paddingHorizontal: 12, paddingVertical: 6 },
+  filters: { minHeight: 46, padding: 4, borderRadius: 14, flexDirection: 'row', alignItems: 'stretch' },
+  filterButton: { flex: 1, flexBasis: 0, minWidth: 0, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  filterButtonText: { width: '100%' },
+  filtersStacked: { flexDirection: 'column', gap: 4 },
+  filterRow: { flexDirection: 'row', alignItems: 'center', borderRadius: 11 },
+  filterRowText: { flex: 1, minWidth: 0, textAlign: 'left' },
   // Full width: Android measures the custom font too narrow and would wrap "Đã chốt" onto a hidden second line.
-  filterText: { alignSelf: 'stretch', textAlign: 'center', fontFamily: 'InterMedium', fontSize: 13, lineHeight: 20 },
-  filterTextLarge: { textAlign: 'left' },
+  filterText: { textAlign: 'center', fontFamily: 'InterMedium', fontSize: 13, lineHeight: 20 },
   section: { gap: 12 },
   sectionTop: { minHeight: 28, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   sectionTitle: { fontFamily: 'InterSemiBold', fontSize: 18, lineHeight: 26 },

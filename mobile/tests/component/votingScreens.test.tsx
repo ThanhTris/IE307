@@ -8,6 +8,8 @@ import {
   VoteScreen,
   createMockVoteRepository,
 } from '../../src/features/voting';
+import { FlashcardRoundView } from '../../src/features/voting/components/FlashcardRoundView';
+import { lightColors } from '../../src/shared/theme/tokens';
 
 const TEST_POOL: PoolDish[] = [
   {
@@ -48,6 +50,8 @@ const TEST_POOL: PoolDish[] = [
     artwork: null, // fallback
   },
 ];
+
+const palette = { ...lightColors, background: lightColors.bg, border: lightColors.line };
 
 describe('GM-12 — VoteScreen (Vòng 1 Flashcard Vote)', () => {
   test('Ba nút WANT, OK, NO luôn hiện và bắt đầu ở trạng thái UNSET', async () => {
@@ -919,5 +923,50 @@ describe('GM-26 Reviewer Audit Fixes (Trí 2026-11-06)', () => {
     expect(capturedArgs[0].expectedVersion).toBe(capturedArgs[1].expectedVersion);
     expect(capturedArgs[0].poolVersion).toBe(capturedArgs[1].poolVersion);
     expect(capturedArgs[0].votes).toEqual(capturedArgs[1].votes);
+  });
+
+  test('FlashcardRoundView defaults to swipe mode without buttons and switches to 3-button mode when enabled', async () => {
+    const user = userEvent.setup();
+    const onVote = jest.fn();
+    const view = await render(
+      <FlashcardRoundView
+        pool={TEST_POOL}
+        votes={{}}
+        index={0}
+        retry={false}
+        locked={false}
+        canUndo={false}
+        onVote={onVote}
+        onUndo={jest.fn()}
+        onRetry={jest.fn()}
+        colors={palette}
+      />
+    );
+    expect(screen.getByTestId('swipe-dish-card')).toBeOnTheScreen();
+    expect(screen.queryByTestId('round-one-vote-buttons')).toBeNull();
+
+    await view.rerender(
+      <FlashcardRoundView
+        pool={TEST_POOL}
+        votes={{}}
+        index={0}
+        retry={false}
+        locked={false}
+        canUndo={false}
+        interactionMode="buttons"
+        onVote={onVote}
+        onUndo={jest.fn()}
+        onRetry={jest.fn()}
+        colors={palette}
+      />
+    );
+    expect(screen.queryByTestId('swipe-dish-card')).toBeNull();
+    expect(screen.getByTestId('button-dish-card')).toBeOnTheScreen();
+    expect(screen.getByTestId('round-one-vote-buttons')).toBeOnTheScreen();
+
+    await user.press(screen.getByRole('button', { name: 'Không ăn' }));
+    await user.press(screen.getByRole('button', { name: 'Ăn được' }));
+    await user.press(screen.getByRole('button', { name: 'Muốn ăn' }));
+    expect(onVote.mock.calls.map((c: unknown[]) => c[1])).toEqual(['NO', 'OK', 'WANT']);
   });
 });

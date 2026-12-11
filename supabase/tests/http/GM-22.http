@@ -12,7 +12,7 @@ Content-Type: application/json
 > {%
   client.test('self identity is minimal', function() {
     client.assert(response.status === 200);
-    client.assert(/^[A-HJ-NP-Z2-9]{10}$/.test(response.body.friendCode));
+    client.assert(/^[A-HJ-NP-Z2-9]{8}$/.test(response.body.friendCode));
   });
 %}
 

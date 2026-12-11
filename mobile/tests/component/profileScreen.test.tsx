@@ -1,5 +1,4 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { Redirect } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
 import ProfileRoute from '../../src/app/profile';
 import { useRoomRepository } from '../../src/bootstrap/RoomRepositoryProvider';
@@ -10,7 +9,11 @@ import { HelpProvider } from '../../src/features/support/HelpProvider';
 import { clearLastFailure, recordLastFailure } from '../../src/shared/errors/incident';
 import { lightColors } from '../../src/shared/theme/tokens';
 
-jest.mock('expo-router', () => ({ Redirect: jest.fn(() => null), useRouter: () => ({}) }));
+const mockRouter = { canDismiss: jest.fn(() => true), dismissAll: jest.fn(), replace: jest.fn(), push: jest.fn() };
+jest.mock('expo-router', () => ({
+  useRouter: () => mockRouter,
+  useFocusEffect: (effect: () => void) => jest.requireActual<typeof import('react')>('react').useEffect(effect, [effect]),
+}));
 jest.mock('../../src/bootstrap/RoomRepositoryProvider', () => ({ useRoomRepository: jest.fn() }));
 jest.mock('expo-secure-store', () => ({
   getItemAsync: jest.fn().mockResolvedValue(null), setItemAsync: jest.fn().mockResolvedValue(undefined),
@@ -22,22 +25,35 @@ test('guest profile opens the live sign-in and link-email routes', async () => {
   const navigate = jest.fn();
   await render(<ProfileScreen user={guest} onNavigate={navigate} onHome={jest.fn()} onLogout={jest.fn()} />);
   expect(screen.getByText('M', { includeHiddenElements: true })).toBeOnTheScreen();
-  expect(screen.getByRole('header', { name: 'Khách' })).toBeOnTheScreen();
   expect(screen.getByRole('header', { name: 'Minh' })).toBeOnTheScreen();
-  expect(screen.getByText('Giữ bạn bè và lịch sử khi đổi máy.')).toBeOnTheScreen();
-  expect(screen.getByText('Bạn vẫn có thể tạo hoặc tham gia phòng với tư cách khách.')).toBeOnTheScreen();
+  expect(screen.getByText('Khách')).toBeOnTheScreen();
+  expect(screen.getByText('Liên kết email để giữ dữ liệu')).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Đăng xuất' })).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: 'Đăng nhập' }));
   await fireEvent.press(screen.getByRole('button', { name: 'Liên kết email' }));
   expect(navigate.mock.calls).toEqual([['/account/sign-in'], ['/account/link']]);
 });
 
-test('the account screen ends with log out and then delete account, below settings and legal links', async () => {
-  await render(<ProfileScreen user={{ ...guest, isGuest: false }} canDeleteAccount onNavigate={jest.fn()} onHome={jest.fn()} onLogout={jest.fn()} />);
+test('the account screen starts with the profile card, ends with log out and has no delete row', async () => {
+  const navigate = jest.fn();
+  await render(<ProfileScreen user={{ ...guest, isGuest: false }} canDeleteAccount onNavigate={navigate} onHome={jest.fn()} onLogout={jest.fn()} />);
   const labels = screen.getAllByRole('button').map(node => node.props.accessibilityLabel as string);
-  expect(labels.slice(-2)).toEqual(['Đăng xuất', 'Xóa tài khoản']);
+  expect(labels[0]).toBe('Sửa hồ sơ');
+  expect(labels.at(-1)).toBe('Đăng xuất');
   expect(labels.indexOf('Giao diện')).toBeLessThan(labels.indexOf('Đăng xuất'));
-  // The chevron is decoration: the row is announced by its name only.
-  expect(screen.getByRole('button', { name: 'Sửa hồ sơ' })).toBeOnTheScreen();
+  // Deleting the account now sits at the end of "Sửa hồ sơ".
+  expect(screen.queryByTestId('profile-delete-account-btn')).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Sửa hồ sơ' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Đổi mật khẩu' }));
+  expect(navigate.mock.calls).toEqual([['/account/edit-profile'], ['/account/change-password']]);
+});
+
+test('a guest deletes the guest data from the account group', async () => {
+  const navigate = jest.fn();
+  await render(<ProfileScreen user={guest} canDeleteAccount onNavigate={navigate} onHome={jest.fn()} onLogout={jest.fn()} />);
+  await fireEvent.press(screen.getByTestId('profile-delete-account-btn'));
+  expect(screen.getByRole('button', { name: 'Xóa dữ liệu khách' })).toBeOnTheScreen();
+  expect(navigate).toHaveBeenCalledWith('/account/delete-account');
 });
 
 test('logout sheet offers Stay and Logout without a redundant Close button', async () => {
@@ -45,7 +61,8 @@ test('logout sheet offers Stay and Logout without a redundant Close button', asy
   await render(<ProfileScreen user={{ ...guest, isGuest: false }} onNavigate={jest.fn()} onHome={jest.fn()} onLogout={logout} />);
   await fireEvent.press(screen.getByRole('button', { name: 'Đăng xuất' }));
   expect(screen.getByText('Đăng xuất?')).toBeOnTheScreen();
-  expect(screen.getByText('Bạn có thể tiếp tục sử dụng ứng dụng với tài khoản khách')).toBeOnTheScreen();
+  expect(screen.getByText('Đăng nhập lại để xem tiếp bạn bè và lịch sử của bạn.')).toBeOnTheScreen();
+  expect(screen.queryByText(/tài khoản khách/)).toBeNull();
   expect(screen.queryByRole('button', { name: 'Đóng' })).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: 'Ở lại' }));
   expect(screen.queryByText('Đăng xuất?')).toBeNull();
@@ -91,11 +108,12 @@ test('profile skips the no-session screen during logout and redirects after clea
   useSession.mockReturnValue({ ...active, status: 'blocked', user: null, issue: 'no-session' });
   await view.rerender(<ProfileRoute />);
   expect(screen.queryByText('Chưa có phiên')).toBeNull();
-  expect(Redirect).not.toHaveBeenCalled();
+  expect(mockRouter.replace).not.toHaveBeenCalled();
 
   useSession.mockReturnValue({ ...active, status: 'empty', user: null, issue: 'no-session' });
   await act(async () => { finishLogout(true); });
-  expect(jest.mocked(Redirect).mock.lastCall?.[0]).toMatchObject({ href: '/welcome' });
+  expect(mockRouter.dismissAll).toHaveBeenCalledTimes(1);
+  expect(mockRouter.replace).toHaveBeenCalledWith('/welcome');
   expect(screen.queryByText('Chưa có phiên')).toBeNull();
 });
 
@@ -118,6 +136,12 @@ test('profile settings save real preferences, update personal consent and confir
   expect(SecureStore.setItemAsync).toHaveBeenLastCalledWith(expect.any(String),
     expect.stringContaining('"notifications":false'));
 
+  expect(screen.getByLabelText('Chọn món bằng nút bấm')).toHaveProp('value', false);
+  await fireEvent(screen.getByLabelText('Chọn món bằng nút bấm'), 'valueChange', true);
+  expect(screen.getByLabelText('Chọn món bằng nút bấm')).toHaveProp('value', true);
+  expect(SecureStore.setItemAsync).toHaveBeenLastCalledWith(expect.any(String),
+    expect.stringContaining('"buttonVoting":true'));
+
   await fireEvent(screen.getByLabelText('Lưu lịch sử bữa ăn'), 'valueChange', true);
   expect(history.updateConsent).toHaveBeenCalledWith({ scope: 'personal', consent: true });
   expect(screen.getByLabelText('Lưu lịch sử bữa ăn')).toHaveProp('value', true);
@@ -130,7 +154,7 @@ test('profile settings save real preferences, update personal consent and confir
   expect(screen.getByText('Đã xóa lịch sử cá nhân')).toBeOnTheScreen();
 });
 
-test('ProfileScreen hides standalone report buttons and moves Help entry into ProfileSettings with optional recent incident', async () => {
+test('Profile opens Help from its settings, with the recent incident ready to attach', async () => {
   clearLastFailure();
   recordLastFailure({ errorCode: 'NETWORK_ERROR', screen: 'room/lobby', action: 'start' });
   await render(<HelpProvider segments={['profile']}><AppPreferencesProvider>
@@ -138,8 +162,16 @@ test('ProfileScreen hides standalone report buttons and moves Help entry into Pr
   </AppPreferencesProvider></HelpProvider>);
 
   expect(screen.queryByRole('button', { name: 'Báo lỗi' })).toBeNull();
-  await fireEvent.press(screen.getByRole('button', { name: 'Trợ giúp & Báo lỗi' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Trợ giúp & báo lỗi' }));
+  // Short answers first; the form opens from them with the recent failure offered as an attachment.
+  expect(screen.getByRole('header', { name: 'Trợ giúp' })).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Quên mật khẩu thì làm sao?' })).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('button', { name: 'Báo lỗi' }));
   expect(screen.getByRole('header', { name: 'Báo lỗi' })).toBeOnTheScreen();
-  expect(screen.getByText('Đính kèm sự cố vừa gặp')).toBeOnTheScreen();
+  expect(screen.getByRole('switch', { name: 'Gửi kèm thông tin lỗi gần nhất' })).toHaveProp('value', true);
+  // Reporting a person never carries the technical failure and needs a description.
+  await fireEvent.press(screen.getByRole('radio', { name: 'Báo cáo người dùng' }));
+  expect(screen.queryByRole('switch', { name: 'Gửi kèm thông tin lỗi gần nhất' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Gửi' })).toBeDisabled();
   clearLastFailure();
 });
