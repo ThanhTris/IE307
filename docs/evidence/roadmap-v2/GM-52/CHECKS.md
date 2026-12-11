@@ -2,7 +2,22 @@
 
 Owner Trí, reviewer Trí. Contract `release-v1/2026-11-20/GM-52.1`. Ngày 2026-11-23 `python scripts/task_readiness.py --task GM-52` trả `BLOCKED`: GM-03, GM-48 và GM-49 đã Done, GM-51 đang In Progress trên Project #2. Phần độc lập (script, workflow, runbook, test) làm trước; phần chạy trên project hosted chờ GM-51 Done và hai project Supabase do Trí tạo. Hồ sơ này chưa có kết quả hosted nào. Ô `Not run` chặn Done cho tới khi có kết quả thật.
 
-## Cập nhật 07/12/2026 (hiện trạng)
+## Cập nhật 11/12/2026 (hiện trạng)
+
+Chạy với `main` `6ae94d35` (migration `0001`–`0020`). Production được áp `0019` và `0020` ngày 11/12 bằng `supabase db push` sau khi Trí đồng ý; trước đó dry-run chỉ liệt kê đúng hai file này.
+
+| Kiểm | Kết quả |
+| --- | --- |
+| Parity (phép so của `gm52_hosted_parity.py`) giữa stack local `gcd-test` (20 migration) và hosted, đọc bằng `supabase db query --remote=<ref> --read-only` qua driver tạm | Pass staging và production: 20/20 migration, 242/242 hàm, `schemaVersion` 0.39.0, `allowNewSessions=true`, hai job GM-48 active |
+| `gm52_hosted_smoke.mjs` (hai người, Realtime, cron tự chốt vòng, replay, xóa tài khoản) | Pass 8/8 ở staging và 8/8 ở production; khách tạo ra đã được xóa |
+| Catalogue đang bật | `dish-catalogue-v1:1.5.1:gm18.2`, SHA khớp manifest của từng đích; bản trong repo có 253 món |
+| Cổng phiên bản | `minimum_version=1.0.0` ở cả hai project |
+| Edge Function `delete-account` | ACTIVE v3 ở cả hai project |
+| Biến EAS `preview`/`production` | `preview` trỏ staging, `production` trỏ production; có publishable key và bốn biến Sentry (chỉ đọc tên và URL) |
+| `python -m unittest tests.test_gm52_backup tests.test_gm52_hosted_parity` (11 ca), `node --test tests/gm52-hosted.test.mjs` (7 ca) | Pass |
+| SMTP, rate limit trên dashboard, quét APK/AAB, workflow backup trên GitHub, khôi phục vào hosted | Not run |
+
+## Cập nhật 07/12/2026 (lịch sử)
 
 Các mục ngày 23–24/11 bên dưới mô tả bộ migration cũ (51 file, tới `0065`) và giữ làm lịch sử. Hai project đã reset ngày 03/12 và áp bộ ADR-032.
 

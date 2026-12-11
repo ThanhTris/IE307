@@ -1,6 +1,6 @@
 # GM-52 · Bàn giao Supabase hosted
 
-Trí thực hiện, Trí review. Contract `release-v1/2026-11-20/GM-52.1`. Không đổi schema, API hay migration; số 0066 thuộc GM-35, 0067 thuộc GM-54. Quy trình đầy đủ ở [runbook](../../../ops/SUPABASE_HOSTED_RUNBOOK.md).
+Trí thực hiện, Trí review. Contract `release-v1/2026-11-20/GM-52.1`. Không đổi schema, API hay migration. Migration đang dùng là bộ ADR-032 (`0001`–`0020`). Quy trình đầy đủ ở [runbook](../../../ops/SUPABASE_HOSTED_RUNBOOK.md).
 
 ## Điền sau khi tạo project
 
@@ -10,10 +10,10 @@ Trí thực hiện, Trí review. Contract `release-v1/2026-11-20/GM-52.1`. Khôn
 | Project ref | `cijknqhnmzdsturkzyiz` | `ijkuoizconywuddokdhh` |
 | Tổ chức, region | `Gì cũng được app` (free), `ap-southeast-1` | cùng tổ chức, `ap-southeast-1` |
 | URL | `https://cijknqhnmzdsturkzyiz.supabase.co` | `https://ijkuoizconywuddokdhh.supabase.co` |
-| Migration đã triển khai | `0001–0018` (reset 03/12) | `0001–0018` (reset 03/12) |
-| Parity `Pass` ngày | 2026-12-07 | 2026-12-07 |
+| Migration đã triển khai | `0001–0020` | `0001–0020` (`0019`, `0020` áp ngày 11/12) |
+| Parity `Pass` ngày | 2026-12-11 | 2026-12-11 |
 | Bucket `dish-images` | 506 ảnh (03/12) | 506 ảnh (03/12) |
-| Smoke `Pass` ngày | _chưa_ (chờ GM-51) | _chưa_ |
+| Smoke `Pass` ngày | 2026-12-11 (8/8) | 2026-12-11 (8/8) |
 | Publishable key | Đặt trong EAS và GitHub secrets, không ghi ở đây | như trái |
 
 ## Đầu vào cho task khác
