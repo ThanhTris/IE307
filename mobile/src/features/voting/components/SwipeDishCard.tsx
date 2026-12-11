@@ -23,8 +23,8 @@ const LABEL: Record<VoteValue, string> = { OK: 'ĂN ĐƯỢC', NO: 'KHÔNG ĂN',
 export function DishCardFace({ dish, colors }: { dish: PoolDish; colors: Palette }) {
   const price = formatDishPrice(dish);
   const facts = dishCardFacts(dish);
-  // Large text: the card grows with its words (nothing is clipped or shrunk) and the photo gives up some height.
-  const { large, huge } = useTextScale();
+  // The card grows with its words (nothing is clipped); with large text the photo also gives up some height.
+  const { huge } = useTextScale();
   return <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
     <View>
       <DishImage
@@ -41,17 +41,24 @@ export function DishCardFace({ dish, colors }: { dish: PoolDish; colors: Palette
         <Text numberOfLines={1} style={[styles.price, { color: colors.text }]}>{price}</Text>
       </View> : null}
     </View>
-    <View testID="dish-card-info" style={[styles.info, large && styles.infoLarge]}>
-      <Text {...(large ? null : { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.7 })} style={[styles.name, { color: colors.text }]}>{dish.name}</Text>
-      {dish.description ? <Text numberOfLines={large ? 3 : 2} textBreakStrategy="balanced" style={[styles.meta, { color: colors.muted }]}>{dish.description}</Text> : null}
-      {facts.length ? <View testID="dish-card-facts" style={[styles.facts, large && styles.factsLarge]}>
+    <View testID="dish-card-info" style={styles.info}>
+      <Text style={[styles.name, { color: colors.text }]}>{dish.name}</Text>
+      {dish.description ? <Text style={[styles.meta, { color: colors.muted }]}>{dish.description}</Text> : null}
+      {facts.length ? <View testID="dish-card-facts" style={styles.facts}>
         {facts.map(fact => <View key={fact.key} style={[styles.fact, { backgroundColor: colors.warm }]}>
           {fact.icon ? <ChoiceIconView icon={fact.icon} size={14} color={colors.link} /> : null}
-          <Text numberOfLines={large ? undefined : 1} style={[styles.factText, { color: colors.text }]}>{fact.label}</Text>
+          <Text style={[styles.factText, { color: colors.text }]}>{fact.label}</Text>
         </View>)}
       </View> : null}
     </View>
   </View>;
+}
+
+/** The big word across the card that says which choice was made. */
+export function VoteStamp({ vote, color, opacity, colors }: { vote: VoteValue; color: string; opacity: Animated.Value | Animated.AnimatedInterpolation<number>; colors: Palette }) {
+  return <Animated.View testID={`vote-stamp-${vote}`} pointerEvents="none" style={[styles.stampWrap, { opacity }]}>
+    <View style={[styles.stamp, { borderColor: color, backgroundColor: colors.surface }]}><Text style={[styles.stampText, { color }]}>{LABEL[vote]}</Text></View>
+  </Animated.View>;
 }
 
 /**
@@ -123,11 +130,6 @@ export function SwipeDishCard({ dish, currentVote, disabled, onVote, enterFlip, 
   const rotate = pan.x.interpolate({ inputRange: [-width, 0, width], outputRange: ['-14deg', '0deg', '14deg'] });
   const okOpacity = pan.x.interpolate({ inputRange: [20, SWIPE_THRESHOLD], outputRange: [0, 1], extrapolate: 'clamp' });
   const noOpacity = pan.x.interpolate({ inputRange: [-SWIPE_THRESHOLD, -20], outputRange: [1, 0], extrapolate: 'clamp' });
-  const stamp = (vote: VoteValue, color: string, opacity: Animated.Value | Animated.AnimatedInterpolation<number>) => (
-    <Animated.View pointerEvents="none" style={[styles.stampWrap, { opacity }]}>
-      <View style={[styles.stamp, { borderColor: color, backgroundColor: colors.surface }]}><Text style={[styles.stampText, { color }]}>{LABEL[vote]}</Text></View>
-    </Animated.View>
-  );
 
   return <Animated.View {...responder.panHandlers} style={{ transform: [{ perspective: 900 }, { translateX: pan.x }, { translateY: pan.y }, { rotate }, { scale: pulse }, { rotateY: flip.interpolate({ inputRange: [-1, 0, 1], outputRange: ['-90deg', '0deg', '90deg'] }) }] }}>
     <Pressable
@@ -145,8 +147,8 @@ export function SwipeDishCard({ dish, currentVote, disabled, onVote, enterFlip, 
       }}
     >
       <DishCardFace dish={dish} colors={colors} />
-      {stamp('OK', colors.green, okOpacity)}
-      {stamp('NO', colors.danger, noOpacity)}
+      <VoteStamp vote="OK" color={colors.green} opacity={okOpacity} colors={colors} />
+      <VoteStamp vote="NO" color={colors.danger} opacity={noOpacity} colors={colors} />
       {flashVote ? <Animated.View pointerEvents="none" style={[styles.stampWrap, { opacity: flash }]}>
         <Animated.View style={{ transform: [{ scale: burst.interpolate({ inputRange: [0, 1], outputRange: [0.3, 1] }) }], alignItems: 'center', gap: 10 }}>
           <View style={[styles.heart, { backgroundColor: colors.surface, borderColor: colors.primary }]}><AppIcon name="heart" size={44} color={colors.primary} /></View>
@@ -162,14 +164,11 @@ const styles = StyleSheet.create({
   image: { width: '100%', aspectRatio: 16 / 10 },
   imageShort: { aspectRatio: 2 },
   fallback: { alignItems: 'center', justifyContent: 'center' },
-  // Every card is the same height, so the layout never jumps between short and long dishes. Worst case: name (1 line), description (2),
-  // up to three rows of chips all fit, so nothing is cut off.
-  info: { padding: 16, gap: 4, height: 236, overflow: 'hidden' },
-  infoLarge: { height: undefined, minHeight: 236 },
+  // A minimum height keeps short dishes looking like a full card; long ones grow so every word stays readable.
+  info: { padding: 16, gap: 4, minHeight: 236 },
   name: { fontFamily: 'InterBold', fontSize: 20, lineHeight: 28 },
   meta: { fontFamily: 'InterRegular', fontSize: 13, lineHeight: 18 },
-  facts: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6, maxHeight: 84, overflow: 'hidden' },
-  factsLarge: { maxHeight: undefined },
+  facts: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 },
   fact: { flexDirection: 'row', alignItems: 'center', gap: 4, maxWidth: '100%', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
   factText: { flexShrink: 1, fontFamily: 'InterMedium', fontSize: 12, lineHeight: 16 },
   // Bottom-right of the photo: the same spot on every card, taking no room from the text.

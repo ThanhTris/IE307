@@ -30,6 +30,7 @@ import { AccountAccessScreen } from '../../src/features/account/screens/AccountA
 import { ProfileSettings } from '../../src/features/account/components/ProfileSettings';
 import { JoinRoomScreen } from '../../src/features/rooms/screens/JoinRoomScreen';
 import type { AccountService } from '../../src/data/auth';
+import { NameWithAction } from '../../src/shared/ui/layout/NameWithAction';
 
 const base = getThemeColors('light');
 const palette = { ...base, background: base.bg, border: base.line };
@@ -60,8 +61,8 @@ describe('shared text size rule', () => {
     await screen.findByText('Trang chủ');
     await act(async () => {});
     const label = screen.getByText('Trang chủ');
-    expect(StyleSheet.flatten(label.props.style).fontSize).toBeCloseTo(12 * 1.15);
-    expect(label.props.maxFontSizeMultiplier * 1.15).toBeCloseTo(1.3);
+    expect(StyleSheet.flatten(label.props.style).fontSize).toBeCloseTo(12 * 1.3);
+    expect(label.props.maxFontSizeMultiplier * 1.3).toBeCloseTo(1.3);
     stored.mockRestore();
   });
 
@@ -159,10 +160,12 @@ describe('result podium', () => {
 describe('round one card', () => {
   const dish = { roundDishId: 'r1', name: 'Lẩu cá linh điên điển', description: 'Cá linh và bông điên điển.' } as unknown as PoolDish;
 
-  test('normal size keeps one fixed card height', async () => {
+  test('normal size has a minimum card height and shows every word', async () => {
     await render(<DishCardFace dish={dish} colors={palette} />);
-    expect(style('dish-card-info').height).toBe(236);
-    expect(screen.getByText(dish.name).props.numberOfLines).toBe(1);
+    expect(style('dish-card-info').minHeight).toBe(236);
+    expect(style('dish-card-info').height).toBeUndefined();
+    expect(screen.getByText(dish.name).props.numberOfLines).toBeUndefined();
+    expect(screen.getByText(dish.description!).props.numberOfLines).toBeUndefined();
   });
 
   test('large text lets the card grow instead of clipping or shrinking', async () => {
@@ -433,5 +436,23 @@ describe('large text layout rules', () => {
     const dialog = screen.getByTestId('dialog-actions');
     const labels = within(dialog).getAllByRole('button').map(button => button.props.accessibilityLabel);
     expect(labels).toEqual(['Xóa', 'Hủy']);
+  });
+});
+
+describe('name with its button', () => {
+  const layout = (width: number) => ({ nativeEvent: { layout: { width, height: 40, x: 0, y: 0 } } });
+  async function measure(body: number, button: number) {
+    await render(<NameWithAction action={<Text>Rủ ăn</Text>}><Text>Abc</Text></NameWithAction>);
+    await fireEvent(screen.getByTestId('name-with-action'), 'layout', layout(body));
+    await fireEvent(screen.getByTestId('name-with-action-button'), 'layout', layout(button));
+    return StyleSheet.flatten(screen.getByTestId('name-with-action').props.style).flexDirection;
+  }
+
+  test('stays on one line on a phone row at large text', async () => {
+    expect(await measure(224, 100)).toBe('row');
+  });
+
+  test('drops under the name only when the name would get too narrow', async () => {
+    expect(await measure(200, 120)).toBeUndefined();
   });
 });

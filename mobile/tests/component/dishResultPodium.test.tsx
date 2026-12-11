@@ -70,7 +70,7 @@ test('podium renders cleanly in Dark Mode with cohesive rank colors', async () =
   expect(within(bar1).getByText('1')).toHaveStyle({ color: dark.onPrimary });
   expect(within(bar1).getByText(dishes[0]!.scoreLabel!)).toHaveStyle({ color: dark.onPrimary });
   expect(within(bar2).getByText('2')).toHaveStyle({ color: dark.text });
-  expect(within(bar2).getByText(dishes[1]!.scoreLabel!)).toHaveStyle({ color: dark.muted });
+  expect(within(bar2).getByText(dishes[1]!.scoreLabel!)).toHaveStyle({ color: dark.text });
   expect(within(bar3).getByText('3')).toHaveStyle({ color: dark.text });
-  expect(within(bar3).getByText(dishes[2]!.scoreLabel!)).toHaveStyle({ color: dark.muted });
+  expect(within(bar3).getByText(dishes[2]!.scoreLabel!)).toHaveStyle({ color: dark.text });
 });

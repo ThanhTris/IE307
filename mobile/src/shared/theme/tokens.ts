@@ -41,6 +41,12 @@ export const lightColors = {
   warning: '#D97706',
   /** Tappable words on the page background. */
   link: '#238633',
+  /** Edges that must stay visible on a panel (the dark page nearly swallows `line`). */
+  lineStrong: '#B9CB9B',
+  /** A raised fill one step above `soft`: chips and pedestals on the dark page. */
+  softRaised: '#F0F4E9',
+  /** A red deep enough for a white label in both themes. */
+  dangerStrong: '#DC2626',
 } as const;
 
 export const darkColors = {
@@ -59,6 +65,9 @@ export const darkColors = {
   warning: '#FBBF24',
   // primary is a button fill here; as words on the dark background it is only 3.9:1.
   link: '#46C34F',
+  lineStrong: '#55647A',
+  softRaised: '#364152',
+  dangerStrong: '#DC2626',
 } as const;
 
 export type ThemeColors = Record<keyof typeof lightColors, string>;

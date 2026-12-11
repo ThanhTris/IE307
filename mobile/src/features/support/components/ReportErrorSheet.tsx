@@ -142,7 +142,8 @@ function HelpCenter({ context, recentFailure, onClose, send }: Props & { context
           {result?.status === 'queued' ? <AppButton label="Gửi qua email nếu cần gấp" variant="text" onPress={() => { void openEmail(); }} colors={colors} /> : null}
         </View> : !writing ? <>
           <View style={card}><HelpTopics colors={colors} /></View>
-          <AppButton label="Báo lỗi" onPress={() => setWriting(true)} colors={colors} />
+          {/* dangerStrong: the dark theme's danger is too pale under a white label. */}
+          <AppButton label="Báo lỗi" variant="danger" onPress={() => setWriting(true)} colors={{ ...colors, danger: colors.dangerStrong }} />
         </> : <>
           <PreferenceChoice options={KINDS} selectedId={kind} disabled={busy} layout={large ? 'stack' : 'wrap'}
             onSelect={id => change(() => setKind(id as Kind))} colors={colors} />

@@ -10,7 +10,7 @@ import { httpStatusOf } from '../../../shared/errors/errorReport';
 import { useHelp } from '../../../shared/help/HelpContext';
 import { useInboxBadge } from '../../../shared/lib/inboxBadge';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
-import { AppButton, AppIcon, IconBadge, DialogActions, FormField, SkeletonBlock, type AppIconName, LoadingState, SheetDialog, StatusNotice, ApiFeatureFrame, SwipeToDeleteRow } from '../../../shared/ui';
+import { AppButton, AppIcon, IconBadge, DialogActions, FormField, SkeletonBlock, type AppIconName, LoadingState, SheetDialog, StatusNotice, ApiFeatureFrame, SwipeToDeleteRow, NameWithAction } from '../../../shared/ui';
 import type { InboxRepository } from '../../inbox/services/inboxRepository';
 import type { FriendCodeOwner, SocialRepository } from '../services/socialRepository';
 import { ToastNotice, useToast } from '../../../shared/ui/feedback/Toast';
@@ -276,15 +276,14 @@ export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome,
           <IconBadge size={56} iconSize={26} name="search" color={colors.primary} backgroundColor={colors.warm} style={styles.emptyIcon} />
           <Text style={[styles.emptyTitle, { color: colors.text }]}>Không tìm thấy mã này</Text>
           <Text style={[styles.emptyHint, !largeText && styles.emptyHintNarrow, { color: colors.muted }]}>Kiểm tra lại mã bạn bè rồi thử lại.</Text>
-        </View> : <View style={[styles.row, box(64, 8), rowRoom, largeText && styles.rowLarge]}>
+        </View> : <View style={[styles.row, box(64, 8), rowRoom]}>
           <View style={[styles.avatar, { backgroundColor: found ? avatarTint(found.displayName) : colors.warm }]}>
             {found ? <Text style={[styles.avatarText, { color: AVATAR_INK }]}>{initialFrom(found.displayName)}</Text> : <AppIcon name="inviteUser" size={20} color={colors.primary} />}
           </View>
-          <View style={styles.rowCopy}>
+          <FriendCopy below={largeText} action={found?.self || found?.alreadyFriends ? null : <PillButton label="Kết bạn" below={largeText} onPress={() => { void invite(newFriendCode, found?.displayName ?? newFriendCode); }} disabled={busy || lookingUp} colors={colors} />}>
             {lookingUp ? <SkeletonBlock width="55%" height={16} colors={colors} /> : <Text numberOfLines={largeText ? undefined : 1} style={[styles.name, { color: colors.text }]}>{found?.displayName ?? formatFriendCode(newFriendCode)}</Text>}
             <Text numberOfLines={largeText ? undefined : 1} style={[styles.caption, { color: colors.muted }]}>{found?.self ? 'Đây là mã của bạn' : found?.alreadyFriends ? 'Đã là bạn bè' : `Mã bạn bè · ${formatFriendCode(newFriendCode)}`}</Text>
-          </View>
-          {found?.self || found?.alreadyFriends ? null : <RowAction below={largeText}><PillButton label="Kết bạn" below={largeText} onPress={() => { void invite(newFriendCode, found?.displayName ?? newFriendCode); }} disabled={busy || lookingUp} colors={colors} /></RowAction>}
+          </FriendCopy>
         </View> : null}
 
         {loading ? <LoadingState label="Đang tải bạn bè" colors={colors} /> : null}
@@ -314,10 +313,11 @@ export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome,
             <Text style={[styles.emptyHint, !largeText && styles.emptyHintNarrow, { color: colors.muted }]}>{emptyHint}</Text>
           </View>) : visibleFriends.map(friend => (
             <SwipeToDeleteRow key={friend.id} accessibilityLabel={`Xóa ${friend.displayName}`} disabled={busy} onDelete={() => askUnfriend(friend)} colors={colors}>
-              <View style={[styles.row, box(64, 8), rowRoom, largeText && styles.rowLarge]}>
+              <View style={[styles.row, box(64, 8), rowRoom]}>
                 <View style={[styles.avatar, { backgroundColor: avatarTint(friend.displayName) }]}><Text style={[styles.avatarText, { color: AVATAR_INK }]}>{initialFrom(friend.displayName)}</Text></View>
-                <View style={styles.rowCopy}><Text numberOfLines={largeText ? undefined : 1} style={[styles.name, { color: colors.text }]}>{friend.displayName}</Text></View>
-                <RowAction below={largeText}><PillButton label="Rủ ăn" below={largeText} onPress={() => onNavigate(`/room/setup?invite=${encodeURIComponent(friend.friendUserId)}`)} disabled={busy} colors={colors} /></RowAction>
+                <FriendCopy below={largeText} action={<PillButton label="Rủ ăn" below={largeText} onPress={() => onNavigate(`/room/setup?invite=${encodeURIComponent(friend.friendUserId)}`)} disabled={busy} colors={colors} />}>
+                  <Text numberOfLines={largeText ? undefined : 1} style={[styles.name, { color: colors.text }]}>{friend.displayName}</Text>
+                </FriendCopy>
               </View>
             </SwipeToDeleteRow>
           ))}
@@ -358,10 +358,11 @@ function PillButton({ label, accessibilityLabel, onPress, disabled, variant = 'p
   </Pressable>;
 }
 
-/** With large text a row's button drops to its own line under the name. */
-function RowAction({ below, children }: { below: boolean; children: ReactNode }) {
+/** A row's name and button. With large text the button is placed by the room left, so it only drops when it must. */
+function FriendCopy({ below, action, children }: { below: boolean; action: ReactNode; children: ReactNode }) {
   const styles = useScaledStyles(baseStyles);
-  return below ? <View style={styles.belowName}>{children}</View> : <>{children}</>;
+  if (below) return <NameWithAction action={action}>{children}</NameWithAction>;
+  return <><View style={styles.rowCopy}>{children}</View>{action}</>;
 }
 
 function normalizeSearch(value: string): string {
@@ -405,9 +406,6 @@ const baseStyles = StyleSheet.create({
   pill: { minHeight: 36, minWidth: 72, paddingHorizontal: 14, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   pillHalf: { flex: 1, minWidth: 0, minHeight: 48, borderRadius: 24, paddingHorizontal: 8, paddingVertical: 8 },
   pillBelow: { minHeight: 44, borderRadius: 22 },
-  // Indented by the avatar and the row gap, so the button lines up with the name.
-  belowName: { width: '100%', paddingLeft: 56, alignItems: 'flex-start' },
-  rowLarge: { flexWrap: 'wrap' },
   pillText: { fontFamily: 'InterSemiBold', fontSize: 13, lineHeight: 18, textAlign: 'center' },
   iconAction: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   dialogText: { fontFamily: 'InterRegular', fontSize: 14, lineHeight: 20 },

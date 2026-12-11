@@ -320,7 +320,7 @@ function SavedHistoryDetail({ item, largeText, colors, onCreateNew, onDelete, bu
   busy: boolean;
 }) {
   const styles = useScaledStyles(baseStyles);
-  const { box, huge } = useTextScale();
+  const { box, v } = useTextScale();
   const result = item.result;
   const decided = result.status === 'DECIDED';
   const scored = 'topDishes' in result ? result : undefined;
@@ -339,15 +339,17 @@ function SavedHistoryDetail({ item, largeText, colors, onCreateNew, onDelete, bu
 
     <Text accessibilityRole="header" style={[styles.detailSectionTitle, { color: colors.text }]}>Xếp hạng của nhóm</Text>
     {scored && scored.topDishes.length > 0 ? <View style={[styles.detailRanking, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-      {podiumOrder(scored.topDishes).map((entry, index) => <View key={entry.dish.roundDishId} style={[styles.detailRankRow, huge && styles.detailRankRowHuge, box(58), index < scored.topDishes.length - 1 && { borderBottomColor: colors.line, borderBottomWidth: StyleSheet.hairlineWidth }]}>
+      {podiumOrder(scored.topDishes).map((entry, index) => <View key={entry.dish.roundDishId} style={[styles.detailRankRow, box(58), largeText && [styles.detailRankRowStacked, { paddingVertical: v(14) }], index < scored.topDishes.length - 1 && { borderBottomColor: colors.line, borderBottomWidth: StyleSheet.hairlineWidth }]}>
         <View style={[styles.rankBadge, { backgroundColor: index === 0 ? colors.green : colors.warm }]}>
           <Text style={[styles.rankBadgeText, { color: index === 0 ? colors.surface : colors.text }]}>{index + 1}</Text>
         </View>
-        <View style={styles.detailRankCopy}>
-          <Text style={[styles.detailRankDish, { color: colors.text }]}>{entry.dish.name}{entry.isWinner ? ' · Món được chọn' : ''}</Text>
-          {huge ? <Text style={[styles.detailRankScore, { color: colors.green }]}>{entry.score} điểm</Text> : null}
+        {/* Large text: name, "Món được chọn" and the score each get their own line, with air between the dishes. */}
+        <View style={[styles.detailRankCopy, largeText && { gap: v(4) }]}>
+          <Text style={[styles.detailRankDish, { color: colors.text }]}>{entry.dish.name}{entry.isWinner && !largeText ? ' · Món được chọn' : ''}</Text>
+          {entry.isWinner && largeText ? <Text style={[styles.detailRankDish, { color: colors.muted }]}>Món được chọn</Text> : null}
+          {largeText ? <Text style={[styles.detailRankScore, { color: colors.green }]}>{entry.score} điểm</Text> : null}
         </View>
-        {!huge ? <Text style={[styles.detailRankScore, { color: colors.green }]}>{entry.score} điểm</Text> : null}
+        {!largeText ? <Text style={[styles.detailRankScore, { color: colors.green }]}>{entry.score} điểm</Text> : null}
       </View>)}
     </View> : <Text style={[styles.caption, { color: colors.muted }]}>{decided ? 'Không có bảng xếp hạng trong dữ liệu đã lưu.' : 'Phiên này không có món được xếp hạng.'}</Text>}
 
@@ -448,7 +450,7 @@ const baseStyles = StyleSheet.create({
   detailSectionTitle: { fontFamily: 'InterBold', fontSize: 18, lineHeight: 26, marginTop: 4 },
   detailRanking: { borderWidth: 1, borderRadius: 18, paddingHorizontal: 16 },
   detailRankRow: { minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  detailRankRowHuge: { alignItems: 'flex-start', paddingVertical: 10 },
+  detailRankRowStacked: { alignItems: 'flex-start' },
   detailRankCopy: { flex: 1, minWidth: 0, gap: 2 },
   rankBadge: { width: 34, height: 34, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
   rankBadgeText: { fontFamily: 'InterBold', fontSize: 18, lineHeight: 24 },
@@ -466,8 +468,8 @@ const baseStyles = StyleSheet.create({
   detailDeleteText: { fontFamily: 'InterSemiBold', fontSize: 14, lineHeight: 20 },
   participantList: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   participantPill: { minHeight: 36, borderRadius: 18, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 6 },
-  participantInitial: { fontFamily: 'InterBold', fontSize: 11, lineHeight: 16 },
-  participantName: { fontFamily: 'InterMedium', fontSize: 12, lineHeight: 18 },
+  participantInitial: { fontFamily: 'InterBold', fontSize: 13, lineHeight: 19 },
+  participantName: { fontFamily: 'InterMedium', fontSize: 15, lineHeight: 22 },
   filters: { minHeight: 46, padding: 4, borderRadius: 14, flexDirection: 'row', alignItems: 'stretch' },
   filterButton: { flex: 1, flexBasis: 0, minWidth: 0, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   filterButtonText: { width: '100%' },

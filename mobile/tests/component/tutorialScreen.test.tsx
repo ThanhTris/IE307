@@ -12,7 +12,7 @@ test('tutorial walks five steps and finishes once without touching a room', asyn
   const onComplete = jest.fn(), onExit = jest.fn();
   try {
     await render(<TutorialScreen onComplete={onComplete} onExit={onExit} />);
-    for (const [index, title] of ['Tạo hoặc vào phòng', 'Chọn khẩu vị rồi bắt đầu', 'Vòng 1: chọn từng món', 'Vòng 2: loại bớt món'].entries()) {
+    for (const [index, title] of ['Tạo hoặc vào phòng', 'Chọn khẩu vị rồi bắt đầu', 'Vòng 1: chọn món', 'Vòng 2: loại bớt món'].entries()) {
       expect(screen.getByLabelText(`Bước ${index + 1} trên 5`)).toBeOnTheScreen();
       expect(screen.getByRole('header', { name: title })).toBeOnTheScreen();
       await press('Tiếp');
@@ -46,13 +46,20 @@ test('round 2 practice ticks one dish at a time', async () => {
   expect(screen.getByRole('checkbox', { name: 'Loại Bún bò Huế' })).toBeChecked();
 });
 
-test('Back moves within tutorial first, then exits; Skip exits without completion', async () => {
+test('Back moves within tutorial first, then exits without completion; there is no Skip', async () => {
   const exit = jest.fn(), complete = jest.fn();
   await render(<TutorialScreen onExit={exit} onComplete={complete} />);
   await reach(3); await press('Quay lại');
   expect(screen.getByLabelText('Bước 2 trên 5')).toBeOnTheScreen();
   await press('Quay lại'); await press('Quay lại');
   expect(exit).toHaveBeenCalledTimes(1);
-  await press('Bỏ qua hướng dẫn');
-  expect(exit).toHaveBeenCalledTimes(2); expect(complete).not.toHaveBeenCalled();
+  expect(complete).not.toHaveBeenCalled();
+  expect(screen.queryByRole('button', { name: 'Bỏ qua hướng dẫn' })).toBeNull();
+  expect(screen.queryByText('Bỏ qua')).toBeNull();
+});
+
+test('the practice buttons stand in the same order as round 1', async () => {
+  await render(<TutorialScreen onExit={jest.fn()} />); await reach(3);
+  const order = screen.getAllByRole('button').map(node => node.props.accessibilityLabel).filter(label => ['Không ăn', 'Muốn ăn', 'Ăn được'].includes(label));
+  expect(order).toEqual(['Không ăn', 'Muốn ăn', 'Ăn được']);
 });

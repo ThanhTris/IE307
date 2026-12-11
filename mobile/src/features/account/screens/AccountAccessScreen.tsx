@@ -261,7 +261,7 @@ export function AccountAccessScreen({ flow, account, isGuest, recoveryForCurrent
     </> : null}
     {stage === 'password' ? <>
       <PasswordField label="Mật khẩu mới" value={password} onChange={value => { setPassword(value); clearFieldError('password'); }}
-        error={fieldErrors.password} helper="Ít nhất 8 ký tự" disabled={busy} isNew />
+        error={fieldErrors.password} disabled={busy} isNew />
       <PasswordField label="Nhập lại mật khẩu mới" value={confirmation} onChange={value => { setConfirmation(value); clearFieldError('confirmation'); }}
         error={fieldErrors.confirmation} disabled={busy} isNew />
       <AppButton label={pending ?? 'Lưu mật khẩu'} loading={busy} onPress={savePassword} colors={colors} style={[styles.primary, box(56)]} />

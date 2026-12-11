@@ -4,6 +4,7 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAppFonts } from '../../../bootstrap/AppFontProvider';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { ToastNotice } from '../../../shared/ui/feedback/Toast';
+import { resultPanel } from './resultPanel';
 import { useResultAction } from '../hooks/useResultAction';
 import type { ResultExternalAction, ResultPresentationActions, ScoredResult } from '../services/resultPresentation';
 import { useTextScale } from '../../../shared/lib/textScale';
@@ -34,8 +35,9 @@ const baseStyles = StyleSheet.create({ group: { gap: 12 }, heading: { fontSize: 
 function LinkButton({ label, icon, primary, disabled, onPress, colors, style }: { label: string; icon: React.ReactNode; primary?: boolean; disabled?: boolean; onPress: () => void; colors: ReturnType<typeof useShellTheme>['colors']; style?: object }) {
   const linkStyles = useScaledStyles(baseLinkStyles);
   const { textStyle } = useAppFonts(), { v, h, large } = useTextScale();
+  const { dark } = useShellTheme(), panel = resultPanel(colors, dark);
   return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
-    style={({ pressed }) => [linkStyles.button, { minHeight: v(48), paddingHorizontal: h(16), paddingVertical: v(10) }, { backgroundColor: primary ? colors.primary : colors.surface, borderColor: primary ? colors.primary : colors.line, opacity: disabled ? 0.5 : pressed ? 0.85 : 1 }, style]}>
+    style={({ pressed }) => [linkStyles.button, { minHeight: v(48), paddingHorizontal: h(16), paddingVertical: v(10) }, { backgroundColor: primary ? colors.primary : panel.button, borderColor: primary ? colors.primary : panel.border, opacity: disabled ? 0.5 : pressed ? 0.85 : 1 }, style]}>
     {icon}<Text numberOfLines={large ? undefined : 1} style={[linkStyles.label, { color: primary ? colors.onPrimary : colors.text }, textStyle(600)]}>{label}</Text>
   </Pressable>;
 }

@@ -13,7 +13,8 @@ type PreferencesContext = Preferences & {
 };
 const Context = createContext<PreferencesContext>({ ...defaults, ready: true, update: async () => true });
 export const useAppPreferences = () => useContext(Context);
-export const appTextScales: Record<TextSizeChoice, number> = { small: 0.9, medium: 1, large: 1.15 };
+// "Lớn" reaches LARGE_TEXT (shared/lib/textScale), so it also switches screens to their large-text layouts.
+export const appTextScales: Record<TextSizeChoice, number> = { small: 0.9, medium: 1, large: 1.3 };
 
 function decode(raw: string | null): Preferences {
   if (!raw) return defaults;

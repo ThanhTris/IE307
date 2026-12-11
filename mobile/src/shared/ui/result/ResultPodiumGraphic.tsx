@@ -85,7 +85,7 @@ function RankPedestal({ rank, scoreLabel, showScore, heightScale, colors = light
   const artHeight = height * heightScale;
   const isDark = colors.bg !== lightColors.bg;
   const baseColor = isDark
-    ? (rank === 1 ? colors.primary : colors.soft)
+    ? (rank === 1 ? colors.primary : colors.softRaised)
     : (rank === 1 ? '#46C34F' : '#B9CB9B');
   const laurelColor = isDark
     ? (rank === 1 ? '#86EFAC' : colors.green)
@@ -94,7 +94,7 @@ function RankPedestal({ rank, scoreLabel, showScore, heightScale, colors = light
     ? (rank === 1 ? colors.onPrimary : colors.text)
     : (rank === 1 ? lightColors.onPrimary : lightColors.text);
   const scoreTextColor = isDark
-    ? (rank === 1 ? colors.onPrimary : colors.muted)
+    ? (rank === 1 ? colors.onPrimary : colors.text)
     : lightColors.text;
   return (
     <View

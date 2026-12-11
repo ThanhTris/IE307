@@ -1,16 +1,25 @@
-import { useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import type { PoolDish } from '../../../data/api';
 import { AppButton, AppIcon, HelpLink, IconBadge, SheetDialog, type Palette, type VoteValue } from '../../../shared/ui';
 import type { ErrorCode } from '../../../data/api/contracts';
 import { describeError } from '../../../shared/errors/describeError';
 import { RoundHeader } from './RoundHeader';
-import { DishCardFace, SwipeDishCard } from './SwipeDishCard';
+import { SwipeDishCard } from './SwipeDishCard';
+import { ButtonVoteCard } from './ButtonVoteCard';
+import { CardStack } from './CardStack';
 import { CONTAINER_GUTTER, CONTAINER_STYLE } from '../../../shared/ui/layout/ScreenContainer';
 import { useAppPreferences } from '../../../shared/lib/AppPreferences';
 import { useTextScale } from '../../../shared/lib/textScale';
 import { useScaledStyles } from '../../../shared/lib/scaledStyles';
+
+/** One explanation for both ways of choosing, in the order the buttons stand. */
+const HELP_CHOICES = [
+  { label: 'Không ăn', swipe: 'Vuốt trái', button: 'nút bên trái', meaning: 'Món có người chọn Không ăn sẽ không thắng.' },
+  { label: 'Muốn ăn', swipe: 'Chạm 2 lần', button: 'nút ở giữa', meaning: 'Cộng 2 điểm cho món này.' },
+  { label: 'Ăn được', swipe: 'Vuốt phải', button: 'nút bên phải', meaning: 'Cộng 1 điểm cho món này.' },
+];
 
 /**
  * Round 1 as a single flashcard deck: header (title, undo and help on the right), progress bar and the card centred
@@ -23,8 +32,8 @@ export function FlashcardRoundView({ pool, votes, index, retry, locked, canUndo,
 }) {
   const styles = useScaledStyles(baseStyles);
   const { buttonVoting } = useAppPreferences();
+  const { large } = useTextScale();
   const useButtons = (interactionMode ?? (buttonVoting ? 'buttons' : 'swipe')) === 'buttons';
-  const { large, v, h } = useTextScale();
   const [help, setHelp] = useState(false);
   const [flipNext, setFlipNext] = useState(false);
   const voted = pool.filter(dish => votes[dish.roundDishId]).length;
@@ -54,84 +63,26 @@ export function FlashcardRoundView({ pool, votes, index, retry, locked, canUndo,
         <Text style={[styles.retryBody, { color: colors.muted }]}>{failureDesc?.message ?? 'Phiếu của bạn đã được giữ lại, hãy thử gửi lại.'}</Text>
         <AppButton testID="round-one-retry-btn" label="Thử lại" onPress={onRetry} loading={locked} colors={colors} style={styles.retryButton} />
         {onHelp ? <HelpLink onPress={onHelp} colors={colors} /> : null}
-      </View> : <CardStack scrollable={large || useButtons}>
-        {useButtons ? <View testID="button-dish-card" style={styles.buttonModeWrap}>
-          <DishCardFace key={dish.roundDishId} dish={dish} colors={colors} />
-          <View testID="round-one-vote-buttons" style={[styles.voteButtons, large && styles.voteButtonsLarge]}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Không ăn"
-              accessibilityState={{ disabled: locked }}
-              disabled={locked}
-              onPress={() => onVote(dish, 'NO')}
-              style={({ pressed }) => [
-                styles.voteBtn,
-                !large && styles.voteBtnRow,
-                { minHeight: v(48), paddingHorizontal: h(12), paddingVertical: v(10), borderColor: colors.danger, backgroundColor: colors.surface, opacity: locked ? 0.5 : pressed ? 0.72 : 1 },
-              ]}
-            >
-              <AppIcon name="close" size={18} color={colors.danger} />
-              <Text {...(large ? null : { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.8 })} style={[styles.voteBtnText, { color: colors.danger }]}>Không ăn</Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Ăn được"
-              accessibilityState={{ disabled: locked }}
-              disabled={locked}
-              onPress={() => onVote(dish, 'OK')}
-              style={({ pressed }) => [
-                styles.voteBtn,
-                !large && styles.voteBtnRow,
-                { minHeight: v(48), paddingHorizontal: h(12), paddingVertical: v(10), borderColor: colors.link, backgroundColor: colors.warm, opacity: locked ? 0.5 : pressed ? 0.72 : 1 },
-              ]}
-            >
-              <AppIcon name="check" size={18} color={colors.link} />
-              <Text {...(large ? null : { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.8 })} style={[styles.voteBtnText, { color: colors.link }]}>Ăn được</Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Muốn ăn"
-              accessibilityState={{ disabled: locked }}
-              disabled={locked}
-              onPress={() => onVote(dish, 'WANT')}
-              style={({ pressed }) => [
-                styles.voteBtn,
-                !large && styles.voteBtnRow,
-                { minHeight: v(48), paddingHorizontal: h(12), paddingVertical: v(10), borderColor: colors.primary, backgroundColor: colors.primary, opacity: locked ? 0.5 : pressed ? 0.72 : 1 },
-              ]}
-            >
-              <AppIcon name="heart" size={18} color={colors.onPrimary} />
-              <Text {...(large ? null : { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.8 })} style={[styles.voteBtnText, { color: colors.onPrimary }]}>Muốn ăn</Text>
-            </Pressable>
-          </View>
-        </View> : <SwipeDishCard key={dish.roundDishId} dish={dish} currentVote={votes[dish.roundDishId]} disabled={locked} enterFlip={flipNext} onVote={vote => { setFlipNext(vote === 'WANT'); onVote(dish, vote); }} colors={colors} />}
+      </View> : useButtons ? <ButtonVoteCard key={dish.roundDishId} dish={dish} locked={locked} onVote={vote => onVote(dish, vote)} colors={colors} />
+        : <CardStack scrollable={large}>
+        <SwipeDishCard key={dish.roundDishId} dish={dish} currentVote={votes[dish.roundDishId]} disabled={locked} enterFlip={flipNext} onVote={vote => { setFlipNext(vote === 'WANT'); onVote(dish, vote); }} colors={colors} />
       </CardStack>}
     </View>
 
     <SheetDialog visible={help} title="Cách chọn món" presentation="dialog" showHandle={false} closeLabel="Đã hiểu" onClose={() => setHelp(false)} colors={colors}>
       <View style={styles.helpList}>
-        {(useButtons
-          ? [['Không ăn', 'Loại món này khỏi danh sách'], ['Ăn được', 'Giữ món nếu cả nhóm cùng đồng ý'], ['Muốn ăn', 'Ưu tiên cao hơn khi tính điểm']]
-          : [['Vuốt phải', 'Ăn được'], ['Vuốt trái', 'Không ăn'], ['Chạm 2 lần', 'Muốn ăn']]).map(([gesture, meaning]) => (
-          <View key={gesture} style={styles.helpRow}>
-            <Text style={[styles.helpGesture, { color: colors.text }]}>{gesture}</Text>
-            <Text style={[styles.helpMeaning, { color: colors.muted }]}>{meaning}</Text>
+        {HELP_CHOICES.map(choice => (
+          <View key={choice.label} style={[styles.helpItem, { borderColor: colors.line }]}>
+            <Text style={[styles.helpGesture, { color: colors.text }]}>{choice.label}</Text>
+            <Text style={[styles.helpHow, { color: colors.link }]}>{`${choice.swipe} · ${choice.button}`}</Text>
+            <Text style={[styles.helpMeaning, { color: colors.muted }]}>{choice.meaning}</Text>
           </View>
         ))}
+        <Text style={[styles.helpMeaning, { color: colors.text }]}>{`Đang dùng: ${useButtons ? 'Nút bấm' : 'Vuốt thẻ'}. Đổi ở Cá nhân → Cài đặt → Chọn món bằng nút bấm.`}</Text>
+        <Text style={[styles.helpMeaning, { color: colors.muted }]}>Chọn nhầm thì bấm Hoàn tác ở góc trên.</Text>
       </View>
     </SheetDialog>
   </View>;
-}
-
-/**
- * Large text makes the card taller than a short screen, so it may scroll up and down. Sideways drags still belong to the
- * card, which claims them before the scroll view and keeps them.
- */
-function CardStack({ scrollable, children }: { scrollable: boolean; children: ReactNode }) {
-  const styles = useScaledStyles(baseStyles);
-  return scrollable
-    ? <ScrollView testID="round-one-card-stack" showsVerticalScrollIndicator={false} style={styles.scroll} contentContainerStyle={styles.scrollContent}>{children}</ScrollView>
-    : <View testID="round-one-card-stack" style={styles.stack}>{children}</View>;
 }
 
 const baseStyles = StyleSheet.create({
@@ -141,23 +92,14 @@ const baseStyles = StyleSheet.create({
   track: { height: 6, borderRadius: 3, overflow: 'hidden' },
   fill: { height: 6, borderRadius: 3 },
   deck: { flex: 1, justifyContent: 'center' },
-  stack: { justifyContent: 'center' },
-  // Edge to edge, so a card flying off is not clipped at the screen's side margin.
-  scroll: { marginHorizontal: -CONTAINER_GUTTER },
-  scrollContent: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: CONTAINER_GUTTER, paddingTop: 12 },
   retry: { borderWidth: 1, borderRadius: 24, padding: 24, alignItems: 'center', gap: 10 },
   retryBadge: { marginBottom: 4 },
   retryTitle: { fontFamily: 'InterBold', fontSize: 18, lineHeight: 26, textAlign: 'center' },
   retryBody: { fontFamily: 'InterRegular', fontSize: 14, lineHeight: 20, textAlign: 'center' },
   retryButton: { alignSelf: 'stretch', marginTop: 6 },
-  buttonModeWrap: { gap: 14 },
-  voteButtons: { flexDirection: 'row', gap: 8 },
-  voteButtonsLarge: { flexDirection: 'column' },
-  voteBtn: { borderWidth: 1, borderRadius: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
-  voteBtnRow: { flex: 1, flexBasis: 0, minWidth: 0 },
-  voteBtnText: { flexShrink: 1, fontFamily: 'InterSemiBold', fontSize: 14, lineHeight: 20, textAlign: 'center' },
   helpList: { gap: 12 },
-  helpRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 8 },
-  helpGesture: { fontFamily: 'InterSemiBold', fontSize: 15 },
-  helpMeaning: { fontFamily: 'InterRegular', fontSize: 15 },
+  helpItem: { borderWidth: 1, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, gap: 2 },
+  helpGesture: { fontFamily: 'InterBold', fontSize: 15, lineHeight: 22 },
+  helpHow: { fontFamily: 'InterSemiBold', fontSize: 13, lineHeight: 19 },
+  helpMeaning: { fontFamily: 'InterRegular', fontSize: 14, lineHeight: 20 },
 });

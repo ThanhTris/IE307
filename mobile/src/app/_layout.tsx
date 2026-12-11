@@ -76,6 +76,8 @@ function RootNavigation() {
         <Stack.Screen name="friends" options={{ animation: 'fade', animationDuration: 200 }} />
         <Stack.Screen name="history" options={{ animation: 'fade', animationDuration: 200 }} />
         <Stack.Screen name="profile" options={{ animation: 'fade', animationDuration: 200 }} />
+        {/* The tutorial's practice card is swiped right for "Ăn được": iOS must not read that as going back. */}
+        <Stack.Screen name="tutorial" options={{ gestureEnabled: false, fullScreenGestureEnabled: false }} />
       </Stack>
     </HelpProvider>
   );

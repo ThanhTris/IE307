@@ -111,7 +111,7 @@ export function AccountEditScreen({ kind, user, account, onBack, onRecovery, onD
     </> : <>
       <PasswordField label="Mật khẩu hiện tại" value={currentPassword} error={fieldErrors.currentPassword}
         onChange={value => { setCurrentPassword(value); clearFieldError('currentPassword'); }} disabled={busy} />
-      <PasswordField label="Mật khẩu mới" value={password} error={fieldErrors.password} helper="Ít nhất 8 ký tự"
+      <PasswordField label="Mật khẩu mới" value={password} error={fieldErrors.password}
         onChange={value => { setPassword(value); clearFieldError('password'); }} disabled={busy} isNew />
       <PasswordField label="Nhập lại mật khẩu mới" value={confirmation} error={fieldErrors.confirmation}
         onChange={value => { setConfirmation(value); clearFieldError('confirmation'); }} disabled={busy} isNew />

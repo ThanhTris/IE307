@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, userEvent, waitFor } from '@testing-library/react-native';
+import { fireEvent, render, screen, userEvent, waitFor, within } from '@testing-library/react-native';
 import { type ApiClient, type PoolDish, type RoomResult } from '../../src/data/api';
 import {
   FIXTURE_CANDIDATES_N1,
@@ -964,9 +964,25 @@ describe('GM-26 Reviewer Audit Fixes (Trí 2026-11-06)', () => {
     expect(screen.getByTestId('button-dish-card')).toBeOnTheScreen();
     expect(screen.getByTestId('round-one-vote-buttons')).toBeOnTheScreen();
 
-    await user.press(screen.getByRole('button', { name: 'Không ăn' }));
-    await user.press(screen.getByRole('button', { name: 'Ăn được' }));
+    // The three choices stand left to right as: Không ăn, Muốn ăn, Ăn được.
+    const names = within(screen.getByTestId('round-one-vote-buttons')).getAllByRole('button').map(node => node.props.accessibilityLabel);
+    expect(names).toEqual(['Không ăn', 'Muốn ăn', 'Ăn được']);
+
+    // A press marks the choice, stamps the card and locks the row before the vote is handed over.
     await user.press(screen.getByRole('button', { name: 'Muốn ăn' }));
-    expect(onVote.mock.calls.map((c: unknown[]) => c[1])).toEqual(['NO', 'OK', 'WANT']);
-  });
+    expect(screen.getByRole('button', { name: 'Muốn ăn' })).toBeSelected();
+    expect(screen.getByRole('button', { name: 'Không ăn' })).toBeDisabled();
+    expect(screen.getByTestId('vote-stamp-WANT', { includeHiddenElements: true })).toBeTruthy();
+    await waitFor(() => expect(onVote).toHaveBeenCalledTimes(1), { timeout: 3000 });
+    expect(onVote.mock.calls[0]![1]).toBe('WANT');
+
+    // The card did not advance here, so the row comes back.
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Không ăn' })).toBeEnabled(), { timeout: 3000 });
+    await user.press(screen.getByRole('button', { name: 'Không ăn' }));
+    await waitFor(() => expect(onVote.mock.calls.map((c: unknown[]) => c[1])).toEqual(['WANT', 'NO']), { timeout: 3000 });
+
+    await user.press(screen.getByRole('button', { name: 'Hướng dẫn' }));
+    expect(screen.getByText('Chạm 2 lần · nút ở giữa')).toBeOnTheScreen();
+    expect(screen.getByText(/Đang dùng: Nút bấm\./)).toBeOnTheScreen();
+  }, 20000);
 });

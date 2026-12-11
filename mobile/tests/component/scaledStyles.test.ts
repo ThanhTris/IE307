@@ -36,6 +36,11 @@ test('pills stay pills and small squares beside text grow with it; illustrations
   expect(grown.photo).toEqual(sheet.photo);
 });
 
+test('a tile sized by its aspect ratio keeps its own corners instead of becoming a circle', () => {
+  const tile = StyleSheet.create({ tile: { minHeight: 0, aspectRatio: 1, borderRadius: 20 } });
+  expect(scaleStyles(tile, 1.3).tile.borderRadius).toBe(20);
+});
+
 test('outlines thicken with the text; hairline dividers stay hairlines', () => {
   const grown = scaleStyles(sheet, 2);
   expect(grown.card.borderWidth).toBeGreaterThanOrEqual(1.5);

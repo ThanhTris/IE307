@@ -50,7 +50,8 @@ export function scaleStyles<T extends object>(sheet: T, scale: number): T {
     }
     if (typeof style.gap === 'number' && style.gap > 0) next.gap = style.flexDirection === 'row' ? h(style.gap) : v(style.gap);
     const radius = style.borderRadius;
-    if (typeof radius === 'number' && typeof style.minHeight === 'number' && radius * 2 >= style.minHeight) next.borderRadius = 999;
+    // A tile with minHeight 0 (it takes its height from an aspect ratio) is not a pill: it keeps its own corners.
+    if (typeof radius === 'number' && typeof style.minHeight === 'number' && style.minHeight > 0 && radius * 2 >= style.minHeight) next.borderRadius = 999;
     // A small square beside text (letter avatar, checkbox, number badge, icon circle) grows with it and keeps its shape.
     const side = style.width;
     if (typeof side === 'number' && side === style.height && side >= SMALL_SQUARE.min && side <= SMALL_SQUARE.max) {

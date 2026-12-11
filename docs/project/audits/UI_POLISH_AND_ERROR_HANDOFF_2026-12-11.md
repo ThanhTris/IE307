@@ -76,7 +76,7 @@ Sau khi chụp và rà soát toàn bộ luồng app (Light/Dark, 100%/200%, lu�
    - Thêm dòng công tắc **`Chọn món bằng nút bấm`** (mô tả: `"Đổi thao tác vuốt ở Vòng 1 sang 3 nút bấm"`) trong mục `Cài đặt` tại `mobile/src/features/account/components/ProfileSettings.tsx`.
    - Cập nhật `mobile/src/features/voting/components/FlashcardRoundView.tsx`:
      - Khi `buttonVoting === false` (mặc định): giữ nguyên `SwipeDishCard` thuần túy, không trộn nút bấm vào màn vuốt.
-     - Khi `buttonVoting === true`: thay thẻ vuốt bằng `DishCardFace` tĩnh + 3 nút **`Không ăn` / `Ăn được` / `Muốn ăn`**, đồng thời bật cuộn dọc cho `CardStack` (`large || useButtons`) để không bị khuất nút trên màn hình nhỏ.
+     - Khi `buttonVoting === true`: thay thẻ vuốt bằng `DishCardFace` tĩnh + 3 nút **`Không ăn` / `Muốn ăn` / `Ăn được`** (khớp 100% hướng thao tác: Trái = Vuốt trái, Giữa = Chạm 2 lần, Phải = Vuốt phải), đồng thời bật cuộn dọc cho `CardStack` (`large || useButtons`) để không bị khuất nút trên màn hình nhỏ.
 
 ---
 
@@ -186,6 +186,24 @@ Toàn bộ `13` ảnh bằng chứng đã được lưu tại `docs/evidence/roa
 | **Kiểm chứng tổng thể** | Tổng hợp các trạng thái lỗi thực tế (503, lỗi nhập mã, báo lỗi) | [audit_09_error_states_strip.png](../../evidence/roadmap-v2/GM-58/ui-polish-2026-12-09/handoff-2026-12-11/audit_09_error_states_strip.png) |
 
 ---
+
+## 5b. Đợt chỉnh theo góp ý trực tiếp của chủ dự án (12/12/2026)
+
+Trí xem app trên 2 máy qua Expo Go và yêu cầu trực tiếp các thay đổi dưới đây. Chúng thay thế các điều cấm tương ứng ở mục 3, **chỉ trong phạm vi nêu ở đây**; phần còn lại của mục 3 giữ nguyên.
+
+| Yêu cầu của Trí | Thay đổi | Điều cấm ở mục 3 liên quan |
+| --- | --- | --- |
+| Nút "Tạo phòng"/"Tham gia phòng" bo quá tròn | `scaledStyles.ts`: chỉ coi là viên thuốc khi `minHeight > 0`. Không sửa `HomeScreen.tsx`. | Điều 1 (chỉ riêng bo góc) |
+| Ba nút Vòng 1 cần hiệu ứng, "Muốn ăn" ở giữa | `ButtonVoteCard.tsx` + `VoteChoiceRow.tsx` dùng chung với hướng dẫn; dấu chọn, con dấu trên thẻ, thẻ trượt đi. Vuốt vẫn là mặc định, không trộn nút vào chế độ vuốt. | Điều 3 giữ nguyên |
+| Dấu ? ở Vòng 1 | Một hộp giải thích cả hai cách chọn, điểm và chỗ đổi chế độ. | — |
+| Cỡ chữ "Lớn" phải đổi mọi màn | `appTextScales.large` 1.15 → 1.3 (người đã chọn "Lớn" nhận mức mới). | — |
+| Hướng dẫn chưa rõ, bỏ "Bỏ qua", iOS vuốt phải thành quay lại | Văn bản 2 dòng mỗi bước, bỏ nút Bỏ qua, tắt cử chỉ quay lại của route `tutorial`. | — |
+| Đổi mật khẩu hiện "Ít nhất 8 ký tự" khi chưa nhập | Bỏ dòng gợi ý. | — |
+| "Rủ ăn" xuống dòng khi chữ lớn, "Cùng ăn" chữ nhỏ, xếp hạng quá sát | `NameWithAction` (nút cùng hàng khi đủ chỗ), chữ "Cùng ăn" 18/15, hàng xếp hạng ở cỡ lớn tách dòng. | — |
+| Nút Báo lỗi phải đỏ | `variant="danger"` với `dangerStrong`. | — |
+| Màn Kết quả nền tối bị chìm | Chỉ màu: thẻ "Cùng ăn", chip, nút TikTok/YouTube, bục hạng 2–3 dùng token `lineStrong`/`softRaised`; chữ "Cùng ăn" to hơn. Bố cục giữ nguyên. | Điều 5 (chỉ màu và cỡ chữ) |
+
+Kiểm tra: Jest, typecheck, lint, kiểm kiến trúc đạt; AVD đã xem Vòng 1, hướng dẫn, Kết quả nền tối, Trợ giúp. **Chưa xem trên máy thật:** Kèo nhanh/Bạn bè/Lịch sử khi đăng nhập (AVD chỉ có tài khoản khách), iPad, và vuốt phải trên iOS.
 
 ## 6. Việc tiếp theo gợi ý cho AI kế nhiệm
 

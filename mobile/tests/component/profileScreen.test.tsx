@@ -77,7 +77,7 @@ test('guest can change and save appearance and font size without account setting
   await fireEvent.press(screen.getByRole('radio', { name: 'Tối' }));
   await fireEvent.press(screen.getByRole('button', { name: 'Cỡ chữ' }));
   await fireEvent.press(screen.getByRole('radio', { name: 'Lớn' }));
-  expect(screen.getByText('Cài đặt')).toHaveStyle({ fontSize: 23 });
+  expect(screen.getByText('Cài đặt')).toHaveStyle({ fontSize: 26 });
   expect(screen.getByText('Cài đặt')).not.toHaveStyle({ color: lightColors.text });
   expect(SecureStore.setItemAsync).toHaveBeenLastCalledWith(expect.any(String),
     expect.stringContaining('"appearance":"dark","textSize":"large"'));
@@ -127,7 +127,7 @@ test('profile settings save real preferences, update personal consent and confir
 
   await fireEvent.press(screen.getByRole('button', { name: 'Cỡ chữ' }));
   await fireEvent.press(screen.getByRole('radio', { name: 'Lớn' }));
-  expect(screen.getByText('Cài đặt')).toHaveStyle({ fontSize: 23 });
+  expect(screen.getByText('Cài đặt')).toHaveStyle({ fontSize: 26 });
   await fireEvent.press(screen.getByRole('button', { name: 'Giao diện' }));
   await fireEvent.press(screen.getByRole('radio', { name: 'Tối' }));
   expect(screen.getByText('Cài đặt')).not.toHaveStyle({ color: lightColors.text });
