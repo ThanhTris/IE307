@@ -77,7 +77,7 @@ Trí xác nhận giữ, hoặc chỉ ra mục nào cần giãn.
 | 8 | Khung xương lúc tải | `*Skeleton.tsx`, `SearchSkeletonRow.tsx` | Chỉ hiện vài trăm mili giây khi đang tải | Giữ cỡ |
 | 9 | Minh họa hướng dẫn | `TutorialGesture.tsx`, `TutorialSampleCard.tsx` | Hình động minh họa cử chỉ | Giữ cỡ |
 | 10 | Hàng vuốt để xóa | `SwipeToDeleteRow.tsx` | Khoảng vuốt cố định | Giữ cỡ |
-| 11 | Hình lớn từ 56dp | Vòng tròn trạng thái trống và báo lỗi (56–112dp) cùng icon bên trong, huy hiệu thành công (84dp), ảnh món nhỏ ở Vòng 2/Lịch sử (68–72dp), icon QR ở Tham gia phòng (56dp), logo, hình minh họa nhóm bạn ở Trang chủ | Đã đủ lớn; to thêm sẽ đẩy nội dung xuống | Giữ cỡ |
+| 11 | Hình lớn từ 96dp và ảnh món nhỏ | Vòng tròn trạng thái lớn từ `96dp` trở lên (vòng `112dp` ở Lịch sử trống, minh họa hướng dẫn), ảnh món nhỏ ở Vòng 2/Lịch sử (`68–72dp`), logo, hình minh họa nhóm bạn ở Trang chủ. Các vòng trạng thái `< 96dp` (`56–92dp`) nay dùng `IconBadge` giãn đồng bộ cùng icon bên trong tối đa `×1,5` tới trần `96dp` | Đã đủ lớn; to thêm sẽ đẩy nội dung xuống | Giữ cỡ từ `96dp`; `< 96dp` giãn cân đối tới `96dp` |
 | 11b | Ảnh món và ảnh minh họa lớn | Ảnh trong thẻ món (`DishCard`, cao 160dp), băng hình ở Trang chủ (`BrandBanner`, 116dp), ảnh màn chưa chốt được (220dp), khung ảnh món (`DishImage`), icon trong ô chọn (`ChoiceIcon`, cỡ do nơi dùng truyền vào) | Ảnh to hơn sẽ chiếm chỗ của chữ; icon ô chọn đã to theo chữ ở nơi dùng | Giữ cỡ |
 | 12 | Bo góc thẻ, nút, ô nhập | Mọi màn | Giữ như thiết kế, như app hệ thống ở chữ lớn; ô bo tròn kiểu viên thuốc vẫn tròn khi cao lên | Góc bo như cỡ thường trên khung to hơn |
 | 13 | Chữ "G" trang trí | Màn Chào mừng (`WelcomeScreen.tsx`) | Hình trang trí, không phải nội dung | Giữ cỡ |
@@ -114,7 +114,7 @@ Trí yêu cầu review lại toàn bộ code chữ lớn sau khi sửa. Review c
 
 | # | Lỗi | Sửa |
 | --- | --- | --- |
-| 1 | Icon trong 15 vòng tròn trạng thái (Hộp thư trống, Phòng chờ chưa mời ai, Vòng 1 gửi lỗi, Vòng 2, Báo lỗi đã gửi, tham gia phòng lỗi…) to gấp đôi ở 200% trong khi vòng tròn giữ 56–72dp, nên icon lấp kín hoặc chạm viền. Thêm 2 chỗ chưa tràn nhưng cùng loại (ảnh món nhỏ ở thẻ Lịch sử 68dp, vòng 112dp ở Lịch sử trống) | Icon giữ cỡ cùng khung (`scaleWith="none"`), cả 17 chỗ. Ảnh 02 "Tìm không thấy" |
+| 1 | Icon trong 15 vòng tròn trạng thái (Hộp thư trống, Phòng chờ chưa mời ai, Vòng 1 gửi lỗi, Vòng 2, Báo lỗi đã gửi, tham gia phòng lỗi…) to gấp đôi ở 200% trong khi vòng tròn giữ 56–72dp, nên icon lấp kín hoặc chạm viền. | Đã chuyển các vòng trạng thái `< 96dp` (`56–92dp`) sang `IconBadge` để vòng tròn và icon lớn cùng tỷ lệ `×1,5` (tối đa `96dp`), còn ảnh món nhỏ (`68dp`) và vòng `112dp` giữ cỡ cùng khung (`scaleWith="none"`). |
 | 2 | Icon nút Trang chủ 48dp cạnh chữ 30dp | Icon nút to đúng bằng nhãn của nút |
 | 3 | Icon dự phòng trong ảnh món (bục kết quả trên máy rất hẹp) to theo chữ trong khung ảnh giữ cỡ | `ChoiceIconView` có `scaleWith="none"`; ảnh món dùng nó |
 | 4 | Dòng bạn bè ở "Mời bạn" xê dịch khoảng 0,3dp khi tích, vì viền dày theo chữ còn phần đệm bù thì không | Đệm tính từ viền đã giãn |
