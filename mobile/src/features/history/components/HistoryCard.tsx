@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import { AppIcon, SwipeToDeleteRow } from '../../../shared/ui';
 import { DishImage } from '../../../shared/ui/media';
+import { catalogueDishThumbnail } from '../../../shared/ui/media/dishImageThumbnail';
 import type { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { useTextScale } from '../../../shared/lib/textScale';
 import { useScaledStyles } from '../../../shared/lib/scaledStyles';
@@ -25,7 +26,7 @@ export const HistoryCard = memo(function HistoryCard({ title, meta, decided, ima
       style={({ pressed }) => [styles.card, { backgroundColor: colors.surface, borderColor: colors.line, opacity: pressed ? 0.85 : 1 }]}>
       <View style={[styles.main, box(68)]}>
         {decided && imageUri
-          ? <DishImage testID="history-dish-image" uri={imageUri} contentFit="cover" style={styles.icon} colors={colors}
+          ? <DishImage testID="history-dish-image" uri={imageUri} thumbnailUri={catalogueDishThumbnail(imageUri)} preferThumbnail contentFit="cover" style={styles.icon} colors={colors}
               fallback={<AppIcon name="bowl" size={24} color={colors.text} />} />
           : <View style={[styles.icon, { backgroundColor: colors.warm }]}><AppIcon scaleWith="none" name={decided ? 'bowl' : 'noodles'} size={24} color={colors.text} /></View>}
         <View style={styles.copy}>

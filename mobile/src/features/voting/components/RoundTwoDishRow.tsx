@@ -13,7 +13,7 @@ import { useScaledStyles } from '../../../shared/lib/scaledStyles';
  */
 export const RoundTwoDishRow = memo(function RoundTwoDishRow({ dish, choice, locked, canRemove, onChoose, colors }: {
   dish: PoolDish; choice: FinalChoice; locked: boolean; canRemove: boolean;
-  onChoose: (roundDishId: string, choice: FinalChoice) => void; colors: Palette;
+  onChoose: (roundDishId: string, choice: FinalChoice) => void; colors: Pick<Palette, 'surface' | 'danger' | 'line' | 'muted' | 'onPrimary' | 'text'>;
 }) {
   const styles = useScaledStyles(baseStyles);
   const ticked = choice === 'REMOVE';

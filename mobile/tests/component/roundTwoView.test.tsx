@@ -25,6 +25,27 @@ describe('Round 2 screen', () => {
     expect(screen.queryByText(/Cap 30%/)).toBeNull();
   });
 
+  test('virtualizes the initial window for a full 20-item round', async () => {
+    const candidates = roundTwoCandidates(20);
+    await renderScreen('waiting', { candidates });
+
+    expect(screen.getAllByRole('checkbox')).toHaveLength(10);
+    expect(screen.getByTestId(`round-two-row-${candidates[0]!.roundDishId}`)).toBeOnTheScreen();
+    expect(screen.queryByTestId(`round-two-row-${candidates[19]!.roundDishId}`)).toBeNull();
+  });
+
+  test('keeps an unchanged row memoized when another choice changes below the cap', async () => {
+    const user = userEvent.setup();
+    await renderScreen();
+    const unchangedStyle = box(1).props.style;
+    expect(unchangedStyle).toBeDefined();
+
+    await user.press(box(0));
+
+    expect(box(0).props.accessibilityState.checked).toBe(true);
+    expect(box(1).props.style).toBe(unchangedStyle);
+  });
+
   test('ticking removes a dish; at the limit the other boxes are disabled; unticking frees one', async () => {
     const user = userEvent.setup();
     await renderScreen();

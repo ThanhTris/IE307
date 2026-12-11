@@ -48,3 +48,17 @@ test('a swipe deletes once it passes half of the row', () => {
   expect(SWIPE_DELETE_THRESHOLD).toBeGreaterThanOrEqual(0.5);
   expect(SWIPE_DELETE_THRESHOLD).toBeLessThanOrEqual(0.75);
 });
+
+test.each([
+  ['cijknqhnmzdsturkzyiz', ''],
+  ['ijkuoizconywuddokdhh', 'ai-images/'],
+])('uses the published thumbnail in %s and falls back to the full image', async (project, directory) => {
+  const prefix = `https://${project}.supabase.co/storage/v1/object/public/dish-images/${directory}`;
+  const filename = '00000000-0000-4000-8000-000000000001.webp';
+  const image = () => screen.getByTestId('history-dish-image', { includeHiddenElements: true });
+  await render(<Host onDelete={jest.fn()} imageUri={prefix + filename} />);
+
+  expect(image().props.source).toEqual({ uri: prefix + 'thumbnails/' + filename });
+  await fireEvent(image(), 'error');
+  expect(image().props.source).toEqual({ uri: prefix + filename });
+});

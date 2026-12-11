@@ -546,7 +546,7 @@ export function useRoundTwoVoting({
     void attemptEnterWaiting();
   }, [repository, needsWaitingTransition, contextKey, poolVersion, attemptEnterWaiting]);
 
-  const handleToggleChoice = (dishId: string, choice: FinalChoice) => {
+  const handleToggleChoice = useCallback((dishId: string, choice: FinalChoice) => {
     if (isLocked) return;
 
     if (choice === 'REMOVE' && enforceCap) {
@@ -563,7 +563,7 @@ export function useRoundTwoVoting({
     setCapNotice('');
     const next = { ...choicesRef.current, [dishId]: choice };
     replaceChoices(next);
-  };
+  }, [isLocked, enforceCap, eliminationCap, replaceChoices]);
 
   const handleSetAllKeep = () => {
     if (isLocked) return;
