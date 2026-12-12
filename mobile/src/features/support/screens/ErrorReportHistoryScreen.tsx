@@ -2,15 +2,17 @@ import { useCallback, useEffect, useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Text } from '../../../shared/ui/forms/ScaledText';
-import { AppHeader, CollectionState, StatusNotice } from '../../../shared/ui';
+import { AppHeader, AppIcon, CollectionState, StatusNotice, type AppIconName } from '../../../shared/ui';
 import { CONTAINER_GUTTER, CONTAINER_STYLE } from '../../../shared/ui/layout/ScreenContainer';
 import { radii, spacing, typography } from '../../../shared/theme/tokens';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 import { describeError } from '../../../shared/errors/describeError';
 import { isValidErrorCode } from '../../../data/api/client/helpers';
-import { loadReportHistory, refreshReportHistory, type ReportHistoryItem } from '../../../shared/errors/errorReportHistory';
+import { loadReportHistory, refreshReportHistory, type ReportHistoryItem, type ReportStatus } from '../../../shared/errors/errorReportHistory';
 import { ReportStatusBar, reportStatusLabel } from '../components/ReportStatusBar';
+
+const ICONS: Record<ReportStatus, AppIconName> = { queued: 'hourglass', unsent: 'warning', new: 'check', seen: 'search', fixed: 'success', ignored: 'close' };
 
 const pad = (value: number) => String(value).padStart(2, '0');
 export function formatReportTime(iso: string): string {
@@ -68,22 +70,20 @@ export function ErrorReportHistoryScreen({ onBack, refresh = refreshReportHistor
       : <FlatList testID="report-history-list" data={items} keyExtractor={item => item.clientReportId}
         contentContainerStyle={styles.content} refreshing={refreshing} onRefresh={() => { void reload(); }}
         ListHeaderComponent={<View style={styles.intro}>
-          <Text style={[typography.body, { color: colors.muted }]}>Các báo lỗi bạn đã gửi từ máy này, lưu 30 ngày. Kéo xuống để cập nhật trạng thái.</Text>
           {offline ? <StatusNotice title="Chưa cập nhật được trạng thái" message="Đang hiện trạng thái đã biết gần nhất. Kiểm tra mạng rồi thử lại." tone="warning" actionLabel="Thử lại" onAction={() => { void reload(); }} colors={colors} /> : null}
         </View>}
         ListEmptyComponent={<CollectionState state="empty" title="Chưa có báo lỗi nào"
-          message="Khi bạn báo lỗi từ Trợ giúp, báo lỗi sẽ hiện ở đây cùng trạng thái xử lý." colors={colors} />}
+          colors={colors} />}
         renderItem={({ item }) => <View testID={`report-${item.clientReportId}`} accessible accessibilityLabel={`${reportTitle(item)}, ${reportStatusLabel(item.status)}`}
           style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.lineStrong }]}>
           <View style={styles.cardTop}>
+            <AppIcon name={ICONS[item.status]} size={20} color={item.status === 'unsent' ? colors.warning : colors.green} />
             <Text accessibilityRole="header" style={[typography.bodyBold, styles.fill, { color: colors.text }]}>{reportTitle(item)}</Text>
             <Text style={[typography.caption, { color: colors.muted }]}>{formatReportTime(item.createdAt)}</Text>
           </View>
           {item.reportCode ? <Text selectable style={[typography.caption, { color: colors.muted }]}>{`Mã ${item.reportCode}`}</Text> : null}
           {item.note ? <Text style={[typography.body, { color: colors.text }]}>{item.note}</Text> : null}
           <ReportStatusBar status={item.status} colors={colors} />
-          {item.status === 'queued' ? <Text style={[typography.caption, { color: colors.muted }]}>Báo lỗi sẽ tự gửi khi có mạng.</Text> : null}
-          {item.status === 'unsent' ? <Text style={[typography.caption, { color: colors.warning }]}>Báo lỗi này chưa gửi được. Hãy gửi lại từ Trợ giúp hoặc gửi qua email.</Text> : null}
           {item.reply ? <View testID="report-reply" style={[styles.reply, { backgroundColor: colors.warm, borderColor: colors.line }]}>
             <Text style={[typography.caption, { color: colors.muted }]}>Phản hồi của nhóm</Text>
             <Text style={[typography.body, { color: colors.text }]}>{item.reply}</Text>

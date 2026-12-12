@@ -6,6 +6,7 @@ import { DeleteAccountScreen } from '../../features/account/screens/DeleteAccoun
 import { SignedOutRedirect } from '../../features/auth/components/SignedOutRedirect';
 import { useShellTheme } from '../../shared/lib/useShellTheme';
 import { AppButton, StatusNotice } from '../../shared/ui';
+import { LoadingState } from '../../shared/ui/feedback/LoadingState';
 
 export default function DeleteAccountRoute() {
   const live = useRoomRepository();
@@ -15,7 +16,7 @@ export default function DeleteAccountRoute() {
   const back = () => router.canGoBack() ? router.back() : router.replace('/profile');
 
   if (live.isInitializing) return <AccountFormFrame title="Xóa tài khoản" onBack={back}>
-    <StatusNotice title="Đang khôi phục phiên…" colors={colors} />
+    <LoadingState label="Đang khôi phục phiên" rows={1} colors={colors} />
   </AccountFormFrame>;
 
   if (live.status === 'blocked' && !live.user) return <AccountFormFrame title="Xóa tài khoản" onBack={back} busy={cleaning}>

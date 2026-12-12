@@ -11,7 +11,7 @@ export default function RoomLayout() {
   // Swiping right on a flashcard is "Ăn được": while voting, iOS must not read it as the swipe-back of the whole room group.
   // The only back swipe in the room group is the app's own edge swipe on the join page, so this group has none of iOS's.
   useEffect(() => { navigation.setOptions({ gestureEnabled: false, fullScreenGestureEnabled: false }); }, [navigation]);
-  return <Stack screenOptions={{ headerShown: false, gestureEnabled: false, fullScreenGestureEnabled: false }}>
+  return <Stack screenOptions={{ headerShown: false, gestureEnabled: false, fullScreenGestureEnabled: false, animation: 'none' }}>
     <Stack.Screen name="vote" options={{ gestureEnabled: false, fullScreenGestureEnabled: false }} />
     <Stack.Screen name="final-round" options={{ gestureEnabled: false, fullScreenGestureEnabled: false }} />
   </Stack>;

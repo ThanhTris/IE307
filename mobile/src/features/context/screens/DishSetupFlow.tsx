@@ -20,6 +20,23 @@ import { DishSetupScreen } from './DishSetupScreen';
 import { ToastNotice } from '../../../shared/ui/feedback/Toast';
 import { useHelp } from '../../../shared/help/HelpContext';
 import type { FailureExit } from '../../../shared/errors/failure';
+import { LoadingState } from '../../../shared/ui/feedback/LoadingState';
+
+/** How long the skeleton waits for the lobby before offering a way out. */
+export const LOBBY_PATIENCE_MS = 4_000;
+
+/** A skeleton while the lobby opens; if it has not after a few seconds, the person also gets buttons instead of waiting on. */
+function OpeningLobby({ colors, onOpen, onHome }: { colors: ReturnType<typeof useShellTheme>['colors']; onOpen: () => void; onHome: () => void }) {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), LOBBY_PATIENCE_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  return <View testID="setup-opening-lobby" style={{ flex: 1, justifyContent: 'center', gap: 12, padding: 24, backgroundColor: colors.background }}>
+    <LoadingState label="Đang mở phòng chờ" colors={colors} />
+    {slow ? <><AppButton label="Mở phòng chờ" colors={colors} onPress={onOpen} /><AppButton label="Về trang chủ" variant="text" colors={colors} onPress={onHome} /></> : null}
+  </View>;
+}
 
 export function DishSetupFlow({ gateway, onExit, onFailureExit, onLobby, controls, initialInvitees, initialStage = 'setup', initialPanel, initialSchedule, initialSearch, requestId, now = Date.now, canInviteFriends = true }: {
   canInviteFriends?: boolean;
@@ -103,6 +120,8 @@ export function DishSetupFlow({ gateway, onExit, onFailureExit, onLobby, control
   </DishSetupFrame>;
   if (flow.data.room?.state === 'CLOSED') return <DishSetupFrame title="Khẩu vị" onBack={onExit} footer={<><AppButton label="Về trang chủ" colors={colors} onPress={onExit} />{extra}</>}><StatusNotice title={flow.data.closedReason === 'cancelled' ? 'Phòng đã bị hủy' : 'Phòng đã đóng'} message={flow.data.closedReason === 'cancelled' ? 'Phòng đã kết thúc. Bạn có thể về trang chủ để tạo phòng khác.' : 'Phòng đã đóng. Thay đổi chưa được lưu.'} colors={colors} /></DishSetupFrame>;
   const exitDialog = confirmExit ? <SetupConfirmDialog title="Hủy phòng?" message={`Phòng ${flow.data.room?.code} đã được tạo. Hủy phòng để về trang chủ, hoặc ở lại để tiếp tục.`} confirmLabel="Xác nhận hủy phòng" continueLabel="Ở lại phòng" onConfirm={() => { setConfirmExit(false); setCancelling(true); flow.cancelRoom(); }} onContinue={() => setConfirmExit(false)} /> : null;
+  // Saved with a lobby to go to: the effect above is already opening it, so only a skeleton shows instead of a "saved" screen.
+  if (completedRoom && onLobby) return <OpeningLobby colors={colors} onOpen={() => onLobby(completedRoom, inviteeIds)} onHome={onExit} />;
   if (flow.stage === 'complete') return <><DishSetupFrame title="Đã lưu khẩu vị" onBack={back} busy={locked} footer={<>{onLobby && flow.data.room ? <AppButton label="Mở phòng chờ" colors={colors} disabled={locked} onPress={() => onLobby(flow.data!.room!, inviteeIds)} /> : <StatusNotice title="Đã hoàn tất thiết lập" message="Khẩu vị của bạn đã được lưu." colors={colors} />}<AppButton label="Sửa khẩu vị" colors={colors} disabled={locked} variant="text" onPress={flow.editPreferences} />{flow.data.canEditSettings ? <AppButton label="Sửa thiết lập" colors={colors} disabled={locked} variant="text" onPress={flow.editSettings} /> : null}<AppButton label={flow.data.canEditSettings ? "Hủy phòng" : "Về trang chủ"} colors={colors} disabled={locked} variant={flow.data.canEditSettings ? 'dangerText' : 'text'} onPress={leaveRoom} />{extra}</>}>
     <StatusNotice title={`Phòng ${flow.data.room?.code}`} message="Đã lưu khẩu vị của bạn. Vào phòng chờ để mời bạn bè hoặc chỉnh lại thiết lập." colors={colors} />
     {flow.notice ? <ToastNotice title={flow.notice} tone={flow.noticeTone} /> : null}

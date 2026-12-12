@@ -28,12 +28,15 @@ export const typography = {
 /** The veil behind a dialog or sheet, so the panel stands out from the page (a little deeper on the dark theme). */
 export const overlayColors = { light: 'rgba(0,0,0,0.5)', dark: 'rgba(0,0,0,0.65)' } as const;
 
+// The light theme's main green. A disabled button there is this colour faded (AppButton tells the two themes apart by it).
+const LIGHT_PRIMARY = '#238633';
+
 export const lightColors = {
   bg: '#FFFCF3',
   surface: '#FFFCF3',
   soft: '#F0F4E9',
   warm: '#ECF8EB',
-  primary: '#238633',
+  primary: LIGHT_PRIMARY,
   primaryPressed: '#1B6B29',
   onPrimary: '#FFFFFF',
   text: '#043B22',
@@ -55,6 +58,12 @@ export const lightColors = {
   onHero: '#FFFFFF',
   /** The knob of a switch: white on and off, since `onPrimary` is dark green on the dark theme. */
   switchThumb: '#FFFFFF',
+  /** The fill and edge of a secondary button ("Đóng", "Hủy"). */
+  secondaryFill: '#FFFCF3',
+  secondaryLine: '#B9CB9B',
+  /** A button that cannot be pressed yet. Light keeps the faded main colour; dark swaps to a grey that stays readable. */
+  disabledFill: LIGHT_PRIMARY,
+  onDisabled: '#FFFFFF',
 } as const;
 
 export const darkColors = {
@@ -68,19 +77,25 @@ export const darkColors = {
   onPrimary: '#062B12',
   text: '#F0F4F8',
   muted: '#94A3B8',
-  line: '#2D3748',
+  // Bright enough to be seen as an edge on a `surface` panel (#2D3748 melted into it).
+  line: '#3F4B60',
   green: '#46C34F',
   danger: '#F87171',
   warning: '#FBBF24',
   // primary is a button fill here; as words on the dark background it is only 3.9:1.
   link: '#46C34F',
-  lineStrong: '#55647A',
+  lineStrong: '#6B7C95',
   softRaised: '#364152',
   dangerStrong: '#DC2626',
   // Keeps the deeper green the welcome screens always had, so their white headline stays readable.
   hero: '#238633',
   onHero: '#FFFFFF',
   switchThumb: '#FFFFFF',
+  // Lighter than the panel it sits on, with a clear edge, so "Đóng" reads as a button.
+  secondaryFill: '#323C4E',
+  secondaryLine: '#7C8CA6',
+  disabledFill: '#2F3849',
+  onDisabled: '#A9B6C9',
 } as const;
 
 export type ThemeColors = Record<keyof typeof lightColors, string>;

@@ -74,12 +74,8 @@ function RootNavigation() {
       <PushLifecycle />
       {/* One swipe-back for every sub-page, from either edge (iOS's own left-edge swipe is off so the two never both fire). */}
       <EdgeSwipeBack enabled={edgeSwipeBackEnabled(segments)} onBack={() => { if (router.canGoBack()) router.back(); else router.replace('/'); }}>
-      <Stack screenOptions={{ headerShown: false, gestureEnabled: false, fullScreenGestureEnabled: false, animation: 'slide_from_right', animationDuration: 260, contentStyle: { backgroundColor: colors.background } }}>
-        {/* Bottom-navigation tabs cross-fade; every other page slides in from the right. */}
-        <Stack.Screen name="index" options={{ animation: 'fade', animationDuration: 200 }} />
-        <Stack.Screen name="friends" options={{ animation: 'fade', animationDuration: 200 }} />
-        <Stack.Screen name="history" options={{ animation: 'fade', animationDuration: 200 }} />
-        <Stack.Screen name="profile" options={{ animation: 'fade', animationDuration: 200 }} />
+      {/* No page transition anywhere: a page is simply there, and whatever waits on the API shows its skeleton. */}
+      <Stack screenOptions={{ headerShown: false, gestureEnabled: false, fullScreenGestureEnabled: false, animation: 'none', contentStyle: { backgroundColor: colors.background } }}>
         {/* The tutorial's practice card is swiped right for "Ăn được": iOS must not read that as going back. */}
         <Stack.Screen name="tutorial" options={{ gestureEnabled: false, fullScreenGestureEnabled: false }} />
       </Stack>

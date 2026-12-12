@@ -57,7 +57,7 @@ export function RoomQrModal({ visible, code, onClose, onCopyLink }: RoomQrModalP
     <Modal
       visible={visible}
       transparent
-      animationType="fade"
+      animationType="none"
       onRequestClose={onClose}
     >
       <Pressable style={[styles.backdrop, { backgroundColor: dark ? overlayColors.dark : overlayColors.light }]} onPress={onClose} accessibilityRole="button" accessibilityLabel="Đóng mã QR">

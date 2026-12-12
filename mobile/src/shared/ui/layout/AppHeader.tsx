@@ -193,7 +193,7 @@ function HeaderAction({
     >
       <AppIcon name={icon} size={24} color={colors?.text} scaleWith="title" />
       {badge !== undefined && badge > 0 ? (
-        <View style={[styles.badge, { minWidth: v(18), minHeight: v(18), borderRadius: v(9), paddingHorizontal: h(3), backgroundColor: colors?.danger }]}>
+        <View style={[styles.badge, { minWidth: v(18), minHeight: v(18), borderRadius: v(9), paddingHorizontal: h(3), backgroundColor: colors?.dangerStrong }]}>
           <Text style={styles.badgeText}>{badge > 99 ? '99+' : badge}</Text>
         </View>
       ) : null}

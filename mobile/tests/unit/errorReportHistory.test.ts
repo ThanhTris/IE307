@@ -51,8 +51,7 @@ describe('report history on the phone', () => {
   it('stores only what the history screen shows: a short note, no ids of the person, no token', async () => {
     const report = await buildErrorReport(context, 'a'.repeat(400));
     await recordReportHistory(report, 'GCD-CCCCCCCCCC');
-    const raw = store.get('gcd.error_reports.history.v1')!;
-    const [item] = JSON.parse(raw) as Record<string, unknown>[];
+    const item = JSON.parse(store.get(`gcd.error_reports.history.v2.${report.clientReportId}`)!) as Record<string, unknown>;
     expect(Object.keys(item!).sort()).toEqual(['clientReportId', 'createdAt', 'errorCode', 'note', 'reportCode', 'screen', 'status']);
     expect((item!.note as string).length).toBe(120);
   });
@@ -65,6 +64,40 @@ describe('report history on the phone', () => {
     expect(await loadReportHistory()).toHaveLength(5);
     await recordReportHistory({ clientReportId: 'old', errorCode: 'NETWORK_ERROR', screen: 's', occurredAt: new Date(Date.now() - 31 * day).toISOString() }, 'GCD-OLD');
     expect((await loadReportHistory()).some(item => item.clientReportId === 'old')).toBe(false);
+  });
+});
+
+describe('fitting in SecureStore', () => {
+  it('cuts a long team reply in the stored copy only, and keeps every value under 2048 bytes', async () => {
+    const report = await buildErrorReport(context, 'ữ'.repeat(120));
+    await recordReportHistory(report, 'GCD-AAAAAAAAAA');
+    const reply = 'Đã sửa lỗi này rồi ạ. '.repeat(30).slice(0, 500);
+    const result = await refreshReportHistory(fetchOf({ ok: true, reports: [{ clientReportId: report.clientReportId, reportCode: 'GCD-AAAAAAAAAA', status: 'fixed', reply: 'ữ'.repeat(500) + reply }] }));
+    expect(result.items[0]!.reply!.length).toBeGreaterThan(500);
+    for (const value of store.values()) expect(Buffer.byteLength(value)).toBeLessThanOrEqual(2048);
+    expect((await loadReportHistory())[0]).toMatchObject({ status: 'fixed' });
+  });
+
+  it('removes the entry of a report that falls off the list', async () => {
+    for (let index = 0; index < 6; index += 1) {
+      await recordReportHistory({ clientReportId: `id-${index}`, errorCode: 'NETWORK_ERROR', screen: 's', occurredAt: new Date(Date.now() - index * 1000).toISOString() }, `GCD-${index}`);
+    }
+    expect(store.has('gcd.error_reports.history.v2.id-5')).toBe(false);
+    expect(store.has('gcd.error_reports.history.v2.id-0')).toBe(true);
+  });
+});
+
+describe('a report filed while the waiting list is being retried', () => {
+  it('stays in the list', async () => {
+    const first = await buildErrorReport(context, 'a'), second = await buildErrorReport(context, 'b');
+    await sendErrorReport(first, offline);
+    const during = jest.fn(async () => {
+      await sendErrorReport(second, offline);
+      return { ok: true, json: async () => ({ ok: true, reportCode: 'GCD-AAAAAAAAAA' }) };
+    }) as unknown as typeof fetch;
+    await flushErrorReports(during);
+    const queue = JSON.parse(store.get('gcd.error_reports.queue.v1')!) as { clientReportId: string }[];
+    expect(queue.map(item => item.clientReportId)).toEqual([second.clientReportId]);
   });
 });
 
@@ -123,5 +156,22 @@ describe('asking the server how each report is doing', () => {
     await recordReportHistory(report, 'GCD-EEEEEEEEEE');
     const result = await refreshReportHistory(fetchOf({ ok: true, reports: [{ clientReportId: report.clientReportId, reportCode: 'GCD-EEEEEEEEEE', status: 'weird' }] }));
     expect(result.items[0]!.status).toBe('new');
+  });
+});
+
+describe('a write that fails halfway', () => {
+  it('still remembers the newest report when an older entry cannot be written again', async () => {
+    const older = await buildErrorReport(context, 'cũ');
+    await recordReportHistory(older, 'GCD-OLDER00000');
+    const write = SecureStore.setItemAsync as jest.Mock;
+    const original = write.getMockImplementation()!;
+    write.mockImplementation(async (key: string, value: string) => {
+      if (key.endsWith(older.clientReportId)) throw new Error('disk full');
+      return original(key, value);
+    });
+    const newer = await buildErrorReport(context, 'mới');
+    await recordReportHistory(newer, 'GCD-NEWER00000');
+    write.mockImplementation(original);
+    expect((await loadReportHistory()).map(item => item.clientReportId).sort()).toEqual([older.clientReportId, newer.clientReportId].sort());
   });
 });

@@ -82,7 +82,7 @@ test('saved receipt is checked before offering continuation; ended room enables 
   const pending = deferred<ReadResult<RoomSnapshot>>();
   jest.spyOn(repository, 'getRoomSnapshot').mockReturnValue(pending.promise);
   await render(<HomeScreen repository={repository} liveSession={session()} activeRoom={receipt} onCreate={jest.fn()} onJoin={jest.fn()} onResume={jest.fn()} />);
-  expect(screen.getByText('Đang kiểm tra phòng đã lưu…')).toBeOnTheScreen();
+  expect(screen.getByLabelText('Đang kiểm tra phòng đã lưu')).toBeOnTheScreen();
   expect(screen.getByRole('button', { name: 'Tạo phòng' })).toBeDisabled();
   expect(screen.queryByRole('button', { name: 'Quay lại phòng' })).toBeNull();
   await act(async () => pending.resolve({ ok: true, data: { ...data.data, state: 'EXPIRED' } }));

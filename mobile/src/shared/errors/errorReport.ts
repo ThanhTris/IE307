@@ -149,13 +149,21 @@ async function writeQueue(reports: ErrorReport[]): Promise<void> {
   await markReportsUnsent(reports.slice(0, reports.length - kept.length).map(report => report.clientReportId));
 }
 
+/** Changes to the waiting list run one after another, each on the list as it is then, so none overwrites another. */
+let queueTurn: Promise<unknown> = Promise.resolve();
+function changeQueue(change: (queue: ErrorReport[]) => ErrorReport[]): Promise<void> {
+  const result = queueTurn.then(async () => writeQueue(change(await readQueue())));
+  queueTurn = result.catch(() => undefined);
+  return result;
+}
+
 /** Sends now; if the server cannot be reached the report waits on the phone. */
 export async function sendErrorReport(report: ErrorReport, fetcher: typeof fetch = fetch): Promise<SendResult> {
   const result = await post(report, fetcher);
   // Kept for "Lịch sử báo lỗi": sent reports with their code, queued ones until they reach the server.
   if (result.status !== 'rejected') await recordReportHistory(report, result.status === 'sent' ? result.reportCode : undefined);
   if (result.status === 'queued') {
-    await writeQueue([...(await readQueue()).filter(item => item.clientReportId !== report.clientReportId), report]);
+    await changeQueue(queue => [...queue.filter(item => item.clientReportId !== report.clientReportId), report]);
   }
   return result;
 }
@@ -164,15 +172,15 @@ export async function sendErrorReport(report: ErrorReport, fetcher: typeof fetch
 export async function flushErrorReports(fetcher: typeof fetch = fetch): Promise<number> {
   const queue = await readQueue();
   if (!queue.length) return 0;
-  const waiting: ErrorReport[] = [];
+  const handled = new Set<string>();
   let sent = 0;
   for (const report of queue) {
     const result = await post(report, fetcher);
-    if (result.status === 'sent') { sent++; await markReportSent(report.clientReportId, result.reportCode); }
-    else if (result.status === 'queued') waiting.push(report);
-    else await markReportsUnsent([report.clientReportId]);
+    if (result.status === 'sent') { sent++; handled.add(report.clientReportId); await markReportSent(report.clientReportId, result.reportCode); }
+    else if (result.status === 'rejected') { handled.add(report.clientReportId); await markReportsUnsent([report.clientReportId]); }
   }
-  await writeQueue(waiting);
+  // Only what was dealt with leaves the list: a report filed while this was running stays.
+  if (handled.size) await changeQueue(current => current.filter(item => !handled.has(item.clientReportId)));
   return sent;
 }
 

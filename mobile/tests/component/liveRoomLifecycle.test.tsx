@@ -341,7 +341,7 @@ describe('GM-25 Review Feedback Regression Suite', () => {
       />
     );
 
-    expect(await screen.findByText(currentUserId ? 'Bạn không thuộc phòng này' : 'Chưa xác định được danh tính phiên')).toBeOnTheScreen();
+    expect(await (currentUserId ? screen.findByText('Bạn không thuộc phòng này') : screen.findByLabelText('Đang khôi phục phiên'))).toBeOnTheScreen();
     expect(screen.queryByText('Thành viên (2)')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Tôi sẵn sàng' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Bắt đầu chọn món' })).toBeNull();

@@ -1,10 +1,11 @@
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import { AppButton, IconBadge, WaitingSummary, type Palette } from '../../../shared/ui';
 import { CountdownRing } from './CountdownRing';
 import { CONTAINER_GUTTER, CONTAINER_STYLE } from '../../../shared/ui/layout/ScreenContainer';
 import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 import { useTextScale } from '../../../shared/lib/textScale';
+import { SkeletonBlock } from '../../../shared/ui/feedback/SkeletonBlock';
 
 /**
  * Shown after the ballot is sent: who has voted, the 60 s window, and the host's early finish. `finished` covers the
@@ -22,9 +23,9 @@ export function RoundWaitingView({ pending, waiting, needsRoundTwo, finished = f
   return <View testID="round-waiting-screen" style={styles.root}>
     {counting
       ? <CountdownRing seconds={countdown ?? null} colors={colors} />
-      : <IconBadge size={72} iconSize={30} name={pending ? undefined : finished ? 'check' : needsRoundTwo ? 'next' : 'hourglass'} color={colors.primary} backgroundColor={colors.warm} style={styles.badge}>
-        {pending ? <ActivityIndicator color={colors.primary} /> : null}
-      </IconBadge>}
+      : pending
+        ? <SkeletonBlock width={72} height={72} radius={36} style={styles.badge} colors={colors} />
+        : <IconBadge size={72} iconSize={30} name={finished ? 'check' : needsRoundTwo ? 'next' : 'hourglass'} color={colors.primary} backgroundColor={colors.warm} style={styles.badge} />}
     <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>
       {pending ? 'Đang gửi phiếu…' : finished ? 'Đã có kết quả' : needsRoundTwo && !waiting ? 'Sang vòng 2' : 'Đã gửi phiếu'}
     </Text>

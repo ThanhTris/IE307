@@ -168,7 +168,7 @@ export function HomeScreen({ repository, liveSession, activeRoom, onReturnToRoom
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={homeStyles.content}>
       <FailureNotice destination="home" colors={colors} />
       {sessionNotice}
-      {room.loading ? <StatusNotice title="Đang kiểm tra phòng đã lưu…" colors={colors} /> : null}
+      {room.loading ? <LoadingState label="Đang kiểm tra phòng đã lưu" rows={1} colors={colors} /> : null}
       {room.active && room.data ? <StatusNotice title={`Phòng #${room.data.code}`} message="Bạn có thể tiếp tục phiên hiện tại." actionLabel="Quay lại phòng" onAction={onResume} colors={colors} /> : null}
       {room.error && room.unavailable ? <ToastNotice title="Không thể tiếp tục phòng đã lưu" message={describeError({ messageKey: room.error }).message} tone="info" /> : null}
       {room.error && !room.unavailable ? <StatusNotice title="Chưa kiểm tra được phòng đã lưu" message={describeError({ messageKey: room.error }).message} actionLabel="Kiểm tra lại phòng" onAction={room.retry} tone="error" colors={colors} /> : null}
@@ -237,7 +237,7 @@ export function HomeScreen({ repository, liveSession, activeRoom, onReturnToRoom
         </>}
       </View>
 
-      {sessionLoading ? <StatusNotice title="Đang khôi phục phiên…" colors={colors} /> : null}
+      {sessionLoading ? <LoadingState label="Đang khôi phục phiên" rows={1} colors={colors} /> : null}
     </ScrollView>
     <AppBottomNavigation items={bottomTabs} activeId="home" bottomInset={insets.bottom} labelTextStyle={textStyle(500)} colors={colors} />
     <SheetDialog visible={!!guestDestination} title={guestDestination === 'join' ? 'Đặt tên để vào phòng' : 'Đặt tên để tạo phòng'} onClose={closeGuestSheet} colors={colors}>

@@ -8,10 +8,11 @@ import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { spacing, typography } from '../../../shared/theme/tokens';
 import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 import { useTextScale } from '../../../shared/lib/textScale';
+import { LoadingState } from '../../../shared/ui/feedback/LoadingState';
 
 /**
  * `loading`: what to show while the session is being restored. A screen with its own skeleton passes it, so the person never
- * sees the home-style header and a "restoring" notice in between.
+ * sees the home-style header in between.
  */
 export function RequireActiveSession({ children, onHome, onSignIn, loading }: {
   children: ReactNode; onHome: () => void; onSignIn?: () => void; loading?: ReactNode;
@@ -40,8 +41,7 @@ export function RequireActiveSession({ children, onHome, onSignIn, loading }: {
   let primaryLabel: string | undefined;
   let primaryAction: (() => void) | undefined;
   if (live.isInitializing) {
-    title = 'Đang khôi phục phiên…';
-    message = 'Chờ xác nhận danh tính trước khi tải dữ liệu phòng.';
+    // Nothing to say while restoring: the skeleton below stands in for the words.
   } else if (live.issue === 'session-recovery-required') {
     title = 'Phiên cần kết nối lại';
     message = 'Máy chủ chưa xác nhận phiên hiện tại. Thử kết nối lại để tiếp tục.';
@@ -71,9 +71,11 @@ export function RequireActiveSession({ children, onHome, onSignIn, loading }: {
   return <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
     <AppHeader title="Gì Cũng Được" onPressBrand={onHome} colors={colors} />
     <View style={styles.body}>
-      <IconBadge size={64} iconSize={28} name={live.isInitializing ? 'hourglass' : 'warning'} color={live.isInitializing ? colors.primary : colors.warning} backgroundColor={colors.warm} style={styles.badge} />
-      <Text accessibilityRole="header" style={[typography.titleMedium, styles.center, { color: colors.text }]}>{title}</Text>
-      <Text style={[typography.body, styles.center, !large && styles.message, { color: colors.muted }]}>{message}</Text>
+      {live.isInitializing ? <View style={styles.actions}><LoadingState label="Đang khôi phục phiên" colors={colors} /></View> : <>
+        <IconBadge size={64} iconSize={28} name="warning" color={colors.warning} backgroundColor={colors.warm} style={styles.badge} />
+        <Text accessibilityRole="header" style={[typography.titleMedium, styles.center, { color: colors.text }]}>{title}</Text>
+        <Text style={[typography.body, styles.center, !large && styles.message, { color: colors.muted }]}>{message}</Text>
+      </>}
       <View style={styles.actions}>
         {primaryLabel && primaryAction ? <AppButton label={primaryLabel} loading={busy} onPress={primaryAction} colors={colors} /> : null}
         <AppButton label="Về trang chủ" variant={primaryLabel ? 'text' : 'primary'} onPress={onHome} disabled={busy} colors={colors} />

@@ -1,9 +1,9 @@
+import { useRef } from 'react';
 import { ScrollView, StyleSheet, useWindowDimensions } from 'react-native';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import { useAppFonts } from '../../../bootstrap/AppFontProvider';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { AppButton, SheetDialog } from '../../../shared/ui';
-import { useConfirmationMotion } from '../hooks/useConfirmationMotion';
 import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 export function SetupConfirmDialog({ title, message, confirmLabel, continueLabel, onConfirm, onContinue }: {
@@ -11,12 +11,14 @@ export function SetupConfirmDialog({ title, message, confirmLabel, continueLabel
 }) {
   const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme(), { textStyle } = useAppFonts(), { height } = useWindowDimensions();
-  const motion = useConfirmationMotion(height);
-  return <SheetDialog scrollable={false} visible title={title} onClose={() => motion.dismiss(onContinue)} colors={colors} presentation="dialog" showClose={false} showHandle={false} nativeAnimation="none" backdropAnimation={{ opacity: motion.opacity }} panelAnimation={{ transform: [{ translateY: motion.translation }] }}>
+  // A second tap while the first answer is still being handled does nothing.
+  const answered = useRef(false);
+  const answer = (action: () => void) => { if (answered.current) return; answered.current = true; action(); };
+  return <SheetDialog scrollable={false} visible title={title} onClose={() => answer(onContinue)} colors={colors} presentation="dialog" showClose={false} showHandle={false}>
     <ScrollView style={{ maxHeight: height * 0.65 }} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <Text style={[styles.body, { color: colors.text }, textStyle(400)]}>{message}</Text>
-      <AppButton label={confirmLabel} disabled={motion.closing} onPress={() => motion.dismiss(onConfirm)} colors={colors} />
-      <AppButton label={continueLabel} disabled={motion.closing} onPress={() => motion.dismiss(onContinue)} variant="secondary" colors={colors} />
+      <AppButton label={confirmLabel} onPress={() => answer(onConfirm)} colors={colors} />
+      <AppButton label={continueLabel} onPress={() => answer(onContinue)} variant="secondary" colors={colors} />
     </ScrollView>
   </SheetDialog>;
 }

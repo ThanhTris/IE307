@@ -61,14 +61,13 @@ test('Next stays shut until the card was swiped both ways and double-tapped; the
   await render(<TutorialScreen onExit={jest.fn()} />); await reach(3);
   const next = () => screen.getByTestId('tutorial-next-btn');
   expect(next()).toBeDisabled();
-  expect(screen.getByText('Thử đủ 3 thao tác (0/3)')).toBeOnTheScreen();
+  expect(screen.getByTestId('tutorial-next-btn')).toBeDisabled();
   for (const label of ['Không ăn', 'Muốn ăn', 'Ăn được']) await press(label);
-  expect(screen.getByText('Thử đủ 3 thao tác (0/3)')).toBeOnTheScreen();
-  await swipe(-80); expect(screen.getByText('Thử đủ 3 thao tác (1/3)')).toBeOnTheScreen();
-  await swipe(-80); expect(screen.getByText('Thử đủ 3 thao tác (1/3)')).toBeOnTheScreen();
-  await swipe(80); expect(screen.getByText('Thử đủ 3 thao tác (2/3)')).toBeOnTheScreen();
+  expect(screen.getByTestId('tutorial-next-btn')).toBeDisabled();
+  await swipe(-80); expect(screen.getByTestId('tutorial-next-btn')).toBeDisabled();
+  await swipe(-80); expect(screen.getByTestId('tutorial-next-btn')).toBeDisabled();
+  await swipe(80); expect(screen.getByTestId('tutorial-next-btn')).toBeDisabled();
   await doubleTap();
-  expect(screen.getByText('Tiếp')).toBeOnTheScreen();
   expect(next()).toBeEnabled();
   // Going back is never blocked.
   await press('Quay lại');

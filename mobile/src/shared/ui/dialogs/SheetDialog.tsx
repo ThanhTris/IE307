@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Animated, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '../forms/ScaledText';
 import { DIALOG_MAX_WIDTH } from '../layout/ScreenContainer';
 import { NotificationHost } from '../feedback/NotificationBanner';
@@ -23,9 +23,6 @@ export function SheetDialog({
   showHandle = true,
   closeLabel = 'Đóng',
   backdropColor,
-  nativeAnimation = 'slide',
-  backdropAnimation,
-  panelAnimation,
   showTitle = true,
   dismissOnBackdrop = true,
   scrollable,
@@ -39,9 +36,6 @@ export function SheetDialog({
   showHandle?: boolean;
   closeLabel?: string;
   backdropColor?: string;
-  nativeAnimation?: 'none' | 'slide' | 'fade';
-  backdropAnimation?: Animated.WithAnimatedValue<StyleProp<ViewStyle>>;
-  panelAnimation?: Animated.WithAnimatedValue<StyleProp<ViewStyle>>;
   showTitle?: boolean;
   /** Tap outside the panel to close; on by default for every dialog and sheet. */
   dismissOnBackdrop?: boolean;
@@ -57,15 +51,15 @@ export function SheetDialog({
   const { dark } = useShellTheme();
   const scrolls = scrollable ?? large;
   return (
-    <Modal testID="sheet-dialog" visible={visible} transparent animationType={nativeAnimation} onRequestClose={onClose}>
+    <Modal testID="sheet-dialog" visible={visible} transparent animationType="none" onRequestClose={onClose}>
       <View style={styles.root}>
-      <Animated.View testID="dialog-backdrop" pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: backdropColor ?? (dark ? overlayColors.dark : overlayColors.light) }, backdropAnimation]} />
+      <View testID="dialog-backdrop" pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: backdropColor ?? (dark ? overlayColors.dark : overlayColors.light) }]} />
       {dismissOnBackdrop ? <Pressable testID="dialog-dismiss" accessible={false} importantForAccessibility="no" onPress={onClose} style={StyleSheet.absoluteFill} /> : null}
       <SafeAreaView pointerEvents="box-none" edges={['top', 'bottom']} style={[styles.modalBackdrop, presentation === 'dialog' && styles.centered]}>
         <KeyboardAvoidingView pointerEvents="box-none" behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.keyboard}>
-        <Animated.View testID="dialog-panel" accessibilityViewIsModal style={[styles.sheet, presentation === 'dialog' && styles.dialog, { backgroundColor: colors?.surface, paddingHorizontal: h(spacing.xl), paddingVertical: v(spacing.xl), gap: v(spacing.lg) },
+        <View testID="dialog-panel" accessibilityViewIsModal style={[styles.sheet, presentation === 'dialog' && styles.dialog, { backgroundColor: colors?.surface, paddingHorizontal: h(spacing.xl), paddingVertical: v(spacing.xl), gap: v(spacing.lg) },
           // On the dark page a panel needs an edge, or it melts into the veil.
-          dark && { borderWidth: 1, borderColor: colors?.lineStrong }, panelAnimation]}>
+          dark && { borderWidth: 1, borderColor: colors?.lineStrong }]}>
           {showHandle && presentation === 'sheet' ? <View style={styles.sheetHandle} /> : null}
           {showTitle ? <Text accessibilityRole="header" style={[styles.contextTitle, { color: colors?.text }]}>
             {title}
@@ -77,7 +71,7 @@ export function SheetDialog({
             {children}
             {showClose ? <AppButton label={closeLabel} variant="text" onPress={onClose} colors={colors} /> : null}
           </>}
-        </Animated.View>
+        </View>
         </KeyboardAvoidingView>
       </SafeAreaView>
       </View>

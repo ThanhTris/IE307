@@ -42,7 +42,7 @@ export function ReportErrorSheet({ context, recentFailure, onClose, onOpenHistor
   const styles = useScaledStyles(baseStyles);
   if (!context) return null;
   // A sheet over a veil, not a whole screen: tapping the veil above it closes it, like every other dialog.
-  return <Modal testID="help-center" visible transparent animationType="slide" onRequestClose={onClose}>
+  return <Modal testID="help-center" visible transparent animationType="none" onRequestClose={onClose}>
     <SafeAreaProvider>
       <View style={[styles.veil, { backgroundColor: dark ? overlayColors.dark : overlayColors.light }]}>
         <Pressable testID="help-center-dismiss" accessibilityRole="button" accessibilityLabel="Đóng" importantForAccessibility="no" onPress={onClose} style={StyleSheet.absoluteFill} />
@@ -154,8 +154,7 @@ function HelpCenter({ context, recentFailure, onClose, onOpenHistory, send }: Pr
         </View> : !writing ? <>
           <View style={card}><HelpTopics colors={colors} /></View>
           {onOpenHistory ? <AppButton label="Lịch sử báo lỗi" variant="secondary" onPress={onOpenHistory} colors={colors} /> : null}
-          {/* dangerStrong: the dark theme's danger is too pale under a white label. */}
-          <AppButton label="Báo lỗi" variant="danger" onPress={() => setWriting(true)} colors={{ ...colors, danger: colors.dangerStrong }} />
+          <AppButton label="Báo lỗi" variant="danger" onPress={() => setWriting(true)} colors={colors} />
         </> : <>
           <PreferenceChoice options={KINDS} selectedId={kind} disabled={busy} layout={large ? 'stack' : 'wrap'}
             onSelect={id => change(() => setKind(id as Kind))} colors={colors} />

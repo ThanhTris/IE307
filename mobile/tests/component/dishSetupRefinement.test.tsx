@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { Animated, StyleSheet } from 'react-native';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { DishSetupCasePicker } from '../fixtures/setup/DishSetupCasePicker';
 import { createDishSetupPreview } from '../fixtures/setup/dishSetupPreview';
 import { SetupConfirmDialog } from '../../src/features/context/components/SetupConfirmDialog';
@@ -84,21 +83,15 @@ test('advanced flavor controls include sweetness, preserve other flavors and dis
   expect(setFlavorDetail(absent, 'sweet', 'present').sweet).toEqual({ present: true, intensity: 'unknown' });
 });
 
-test('confirmation animates the backdrop separately and finishes closing before invoking an action once', async () => {
-  const starts: ((result: { finished: boolean }) => void)[] = [];
-  const parallel = jest.spyOn(Animated, 'parallel').mockImplementation(() => ({ start: callback => { if (callback) starts.push(callback); }, stop: jest.fn(), reset: jest.fn() }));
-  const stay = jest.fn();
-  try {
-    await render(<SetupConfirmDialog title="Hủy phòng mẫu?" message="Xác nhận" confirmLabel="Hủy phòng mẫu" continueLabel="Ở lại phòng" onConfirm={jest.fn()} onContinue={stay} />);
-    expect(screen.getByTestId('sheet-dialog').props.animationType).toBe('none');
-    const backdrop = StyleSheet.flatten(screen.getByTestId('dialog-backdrop').props.style), panel = StyleSheet.flatten(screen.getByTestId('dialog-panel').props.style);
-    expect(backdrop.opacity).toBeDefined(); expect(backdrop.transform).toBeUndefined(); expect(panel.transform).toHaveLength(1);
-    await fireEvent.press(screen.getByText('Ở lại phòng'));
-    await fireEvent.press(screen.getByText('Ở lại phòng'));
-    expect(stay).not.toHaveBeenCalled(); expect(starts).toHaveLength(1);
-    await act(async () => { starts[0]!({ finished: true }); starts[0]!({ finished: true }); });
-    expect(stay).toHaveBeenCalledTimes(1);
-  } finally { parallel.mockRestore(); }
+test('confirmation opens in place and answers once', async () => {
+  const stay = jest.fn(), confirm = jest.fn();
+  await render(<SetupConfirmDialog title="Hủy phòng mẫu?" message="Xác nhận" confirmLabel="Hủy phòng mẫu" continueLabel="Ở lại phòng" onConfirm={confirm} onContinue={stay} />);
+  expect(screen.getByTestId('sheet-dialog').props.animationType).toBe('none');
+  await fireEvent.press(screen.getByText('Ở lại phòng'));
+  await fireEvent.press(screen.getByText('Ở lại phòng'));
+  await fireEvent.press(screen.getByText('Hủy phòng mẫu'));
+  expect(stay).toHaveBeenCalledTimes(1);
+  expect(confirm).not.toHaveBeenCalled();
 });
 
 test('host completion offers cancellation and Home is shown only after confirmed closure', async () => {

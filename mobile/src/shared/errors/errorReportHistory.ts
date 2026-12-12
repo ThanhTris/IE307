@@ -22,8 +22,9 @@ export type ReportHistoryItem = {
   statusUpdatedAt?: string;
 };
 
-const HISTORY_KEY = 'gcd.error_reports.history.v1';
-// SecureStore documents 2048 bytes per value on iOS: five short entries stay well under it.
+/** The list of ids; each report is kept under its own key, because SecureStore documents 2048 bytes per value on iOS. */
+const HISTORY_KEY = 'gcd.error_reports.history.v2';
+const VALUE_LIMIT = 2000;
 const HISTORY_LIMIT = 5;
 const NOTE_LIMIT = 120;
 const RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
@@ -37,11 +38,35 @@ const isItem = (value: unknown): value is ReportHistoryItem => {
     && typeof item.createdAt === 'string' && (item.status === 'queued' || item.status === 'unsent' || SERVER_STATUSES.includes(item.status as ReportStatus));
 };
 
+const itemKey = (clientReportId: string) => `${HISTORY_KEY}.${clientReportId}`;
+const byteLength = (value: string) => encodeURIComponent(value).replace(/%[0-9A-F]{2}/g, 'x').length;
+
+/** The stored copy of one report: a long team reply is cut to fit (the server sends the whole one on every refresh). */
+function serialise(item: ReportHistoryItem): string {
+  let raw = JSON.stringify(item);
+  let reply = [...item.reply ?? ''];
+  while (byteLength(raw) > VALUE_LIMIT && reply.length) {
+    reply = reply.slice(0, Math.floor(reply.length * 0.8));
+    raw = JSON.stringify({ ...item, reply: `${reply.join('')}…` });
+  }
+  return raw;
+}
+
+async function storedIds(): Promise<string[]> {
+  const value: unknown = JSON.parse(await SecureStore.getItemAsync(HISTORY_KEY) ?? '[]');
+  return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : [];
+}
+
 async function load(now = Date.now()): Promise<ReportHistoryItem[]> {
   try {
-    const value: unknown = JSON.parse(await SecureStore.getItemAsync(HISTORY_KEY) ?? '[]');
-    if (!Array.isArray(value)) return [];
-    return value.filter(isItem).filter(item => now - Date.parse(item.createdAt) < RETENTION_MS);
+    const values = await Promise.all((await storedIds()).map(async id => {
+      try {
+        return JSON.parse(await SecureStore.getItemAsync(itemKey(id)) ?? 'null') as unknown;
+      } catch {
+        return null;
+      }
+    }));
+    return values.filter(isItem).filter(item => now - Date.parse(item.createdAt) < RETENTION_MS);
   } catch {
     return [];
   }
@@ -58,8 +83,22 @@ function inTurn<T>(work: () => Promise<T>): Promise<T> {
 async function save(items: ReportHistoryItem[]): Promise<void> {
   try {
     const kept = [...items].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)).slice(0, HISTORY_LIMIT);
-    if (kept.length) await SecureStore.setItemAsync(HISTORY_KEY, JSON.stringify(kept));
+    const before = await storedIds().catch((): string[] => []);
+    // One failed write loses at most that entry: the others and the list are still saved.
+    const ids: string[] = [];
+    for (const item of kept) {
+      const id = item.clientReportId;
+      try {
+        await SecureStore.setItemAsync(itemKey(id), serialise(item));
+        ids.push(id);
+      } catch {
+        if (before.includes(id)) ids.push(id); // the older copy is still there
+      }
+    }
+    const dropped = before.filter(id => !kept.some(item => item.clientReportId === id));
+    if (ids.length) await SecureStore.setItemAsync(HISTORY_KEY, JSON.stringify(ids));
     else await SecureStore.deleteItemAsync(HISTORY_KEY);
+    for (const id of dropped) await SecureStore.deleteItemAsync(itemKey(id));
   } catch { /* A lost history entry must never break reporting. */ }
 }
 
@@ -163,7 +202,7 @@ export async function refreshReportHistory(fetcher: typeof fetch = fetch): Promi
       return { ...item, reportCode: report.reportCode, status: report.status, reply: report.reply, statusUpdatedAt: report.statusUpdatedAt };
     });
     await save(next);
-    return next;
+    return next; // with the whole replies; only the copy on the phone is cut
   });
   return { items: merged.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)), offline: false };
 }

@@ -91,6 +91,11 @@ describe('GM-54 release configuration, permissions, and runtime safety', () => {
     expect(eas.build?.production?.autoIncrement).toBe(true);
     expect(eas.build?.production?.env?.EXPO_PUBLIC_APP_ENV).toBe('production');
 
+    // The APK handed over with the AAB: same backend and versionCode, installable without the store.
+    expect(eas.build?.['production-apk']?.android?.buildType).toBe('apk');
+    expect(eas.build?.['production-apk']?.autoIncrement).toBe(false);
+    expect(eas.build?.['production-apk']?.env?.EXPO_PUBLIC_APP_ENV).toBe('production');
+
     for (const profile of Object.values(eas.build ?? {})) {
       expect(profile.env).not.toHaveProperty('NODE_ENV');
       expect(profile.env).not.toHaveProperty('EXPO_PUBLIC_GM29_QA_PUSH');
@@ -107,7 +112,7 @@ describe('GM-54 release configuration, permissions, and runtime safety', () => {
     const prevEasId = process.env.EXPO_PUBLIC_EAS_PROJECT_ID;
     try {
       expect(eas.cli?.appVersionSource).toBe('remote');
-      for (const profileName of ['development', 'preview', 'production'] as const) {
+      for (const profileName of ['development', 'preview', 'production', 'production-apk'] as const) {
         const profile = eas.build?.[profileName];
         expect(profile).toBeDefined();
         process.env.EXPO_PUBLIC_APP_ENV = profile?.env?.EXPO_PUBLIC_APP_ENV ?? '';

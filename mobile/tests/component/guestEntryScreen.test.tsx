@@ -177,7 +177,7 @@ test('restoring a saved session disables guest entry without auto signup', async
   const session = { ...idleSession(), isInitializing: true };
   const onContinue = jest.fn();
   await render(<GuestEntryScreen session={session} onContinue={onContinue} onComplete={jest.fn()} />);
-  expect(screen.getByText('Đang mở lại tài khoản…')).toBeOnTheScreen();
+  expect(screen.getByLabelText('Đang mở lại tài khoản')).toBeOnTheScreen();
   expect(screen.getByRole('button', { name: guestLabel })).toBeDisabled();
   expect(onContinue).not.toHaveBeenCalled();
 });

@@ -20,7 +20,7 @@ const PRACTICE_PATIENCE_MS = 25_000;
 const steps = [
   { title: 'Tạo hoặc vào phòng', lines: ['Một người tạo phòng và chọn số món (10–20).', 'Người khác vào bằng mã 6 ký tự hoặc quét QR, tối đa 20 người.'] },
   { title: 'Chọn khẩu vị rồi bắt đầu', lines: ['Mỗi người chọn khẩu vị để báo đã sẵn sàng.', 'Mọi người xong thì chủ phòng bấm Bắt đầu.'] },
-  { title: 'Vòng 1: chọn món', lines: ['Thử đủ 3 cách: vuốt trái, chạm 2 lần, vuốt phải.', 'Có người Không ăn thì món đó thua.'] },
+  { title: 'Vòng 1: chọn món', lines: ['Có người Không ăn thì món đó thua.'] },
   { title: 'Vòng 2: loại bớt món', lines: ['Chỉ mở khi vòng 1 chưa chốt được món.', 'Tick vài món không muốn ăn rồi gửi, hoặc không loại món nào. Cả phòng chờ tối đa 60 giây.'] },
   { title: 'Chốt món, đi ăn', lines: ['Xem món thắng và 3 món đứng đầu.', 'Mở Google Maps tìm quán, xem món trên TikTok và YouTube.'] },
 ];
@@ -88,14 +88,14 @@ export function TutorialScreen({ onExit, onComplete }: { onExit: () => void; onC
       <View style={styles.scene}>
         {step === 0 ? <TutorialRoomScene />
           : step === 1 ? <TutorialLobbyScene />
-            : step === 2 ? <TutorialSampleCard vote={vote} onVote={applyVote} onGesture={tryGesture} />
+            : step === 2 ? <TutorialSampleCard vote={vote} onVote={applyVote} onGesture={tryGesture} tried={tried} />
               : step === 3 ? <TutorialRoundTwoScene />
                 : <TutorialResultScene />}
       </View>
     </ScrollView>
     <View style={styles.footer}>
-      <AppButton testID="tutorial-next-btn" label={practising ? `Thử đủ 3 thao tác (${tried.length}/3)` : last ? 'Xong' : 'Tiếp'} disabled={practising} onPress={next} colors={colors}
-        accessibilityHint={practising ? 'Mở sau khi thử đủ 3 thao tác, hoặc sau ít giây nếu bạn không vuốt được' : undefined} />
+      <AppButton testID="tutorial-next-btn" label={last ? 'Xong' : 'Tiếp'} disabled={practising} onPress={next} colors={colors}
+        accessibilityHint={practising ? 'Mở sau khi thử vuốt trái, chạm 2 lần và vuốt phải trên thẻ, hoặc sau ít giây nếu bạn không vuốt được' : undefined} />
     </View>
   </SafeAreaView>;
 }

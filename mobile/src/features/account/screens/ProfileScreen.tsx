@@ -15,6 +15,7 @@ import { ProfileLegalLinks } from '../components/ProfileLegalLinks';
 import { SettingsGroup, SettingsRow } from '../components/SettingsGroup';
 import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 import { useTextScale } from '../../../shared/lib/textScale';
+import { SkeletonBlock } from '../../../shared/ui/feedback/SkeletonBlock';
 
 type Props = {
   user: SessionUser;
@@ -44,7 +45,8 @@ export function ProfileScreen({ user, account, historySettings, canDeleteAccount
   }, [guest, account, profileRequest, user.id]);
 
   const email = !guest && profile?.ok ? profile.data.email : undefined;
-  const secondLine = guest ? 'Khách' : email ?? (account && !profile ? 'Đang tải email…' : undefined);
+  const secondLine = guest ? 'Khách' : email;
+  const emailLoading = !guest && Boolean(account) && !profile;
   // The circle grows with the name beside it; at very large text the card stacks: picture and arrow on top, then the name
   // and the whole email on full-width lines (as iOS does at its accessibility sizes), never "chu.phong@..".
   const avatarSide = v(56);
@@ -55,6 +57,7 @@ export function ProfileScreen({ user, account, historySettings, canDeleteAccount
   const identity = <View style={[styles.identity, huge && styles.identityBelow]}>
     <Text accessibilityRole={guest ? 'header' : undefined} style={[typography.titleMedium, { color: colors.text }]}>{user.displayName}</Text>
     {secondLine ? <Text numberOfLines={large ? undefined : 1} style={[typography.caption, { color: colors.muted }]}>{secondLine}</Text> : null}
+    {emailLoading ? <View accessibilityRole="progressbar" accessibilityLabel="Đang tải email" style={[styles.emailSkeleton, { height: v(typography.caption.lineHeight) }]}><SkeletonBlock width="70%" height={12} colors={colors} /></View> : null}
   </View>;
 
   // No brand bar or page title: the card with the person's name is the top of this screen.
@@ -110,6 +113,7 @@ export function ProfileScreen({ user, account, historySettings, canDeleteAccount
 }
 
 const baseStyles = StyleSheet.create({
+  emailSkeleton: { justifyContent: 'center' },
   card: { borderRadius: radii.xl, padding: spacing.lg, gap: spacing.md },
   who: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   avatar: { width: 56, height: 56, borderRadius: 28, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },

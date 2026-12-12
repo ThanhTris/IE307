@@ -21,13 +21,11 @@ test('lists each report with its code, note, state and the team reply', async ()
   expect(screen.getByText('Đã sửa ở bản 1.0.1')).toBeOnTheScreen();
   expect(screen.getByLabelText('Có lỗi xảy ra, Đã sửa')).toBeOnTheScreen();
   expect(screen.getByLabelText('Có lỗi xảy ra, Chờ gửi')).toBeOnTheScreen();
-  expect(screen.getByText('Báo lỗi sẽ tự gửi khi có mạng.')).toBeOnTheScreen();
 });
 
 test('a report the phone gave up on says it was not sent', async () => {
   const items = [item({ clientReportId: 'u1', reportCode: undefined, status: 'unsent' })];
   await render(<ErrorReportHistoryScreen onBack={jest.fn()} load={async () => items} refresh={async () => ({ items, offline: false })} />);
-  expect(await screen.findByText('Báo lỗi này chưa gửi được. Hãy gửi lại từ Trợ giúp hoặc gửi qua email.')).toBeOnTheScreen();
   expect(screen.getByLabelText('Có lỗi xảy ra, Chưa gửi được')).toBeOnTheScreen();
 });
 

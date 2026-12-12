@@ -63,16 +63,20 @@ export function AppButton({
   const labelSize = StyleSheet.flatten([baseStyles.buttonText, textStyle])?.fontSize ?? typography.bodyBold.fontSize;
   const iconGrowth = Math.max(1, Math.min(MAX_TEXT_SCALE, scale, labelMaxScale ?? maxTextScale(labelSize)));
   const drawnIcon = iconSize > INLINE_ICON_MAX ? iconSize : Math.round(iconSize * iconGrowth);
-  const background =
-    variant === 'primary'
+  // Where the theme has its own grey for a button that cannot be pressed (or is busy), it is shown solid instead of faded.
+  const inactive = Boolean(disabled || loading) && (variant === 'primary' || variant === 'danger')
+    && colors !== undefined && colors.disabledFill !== colors.primary;
+  const background = inactive
+    ? colors?.disabledFill
+    : variant === 'primary'
       ? colors?.primary
       : variant === 'danger'
-        ? colors?.danger
+        ? colors?.dangerStrong
         : variant === 'secondary'
-          ? colors?.surface
+          ? colors?.secondaryFill
           : colors?.soft;
   // A red button keeps a white label in both themes: `onPrimary` is dark green on the dark theme's bright green.
-  const foreground = variant === 'danger' ? '#FFFFFF' : variant === 'primary' ? colors?.onPrimary
+  const foreground = inactive ? colors?.onDisabled : variant === 'danger' ? '#FFFFFF' : variant === 'primary' ? colors?.onPrimary
     : variant === 'text' ? colors?.link : variant === 'dangerText' ? colors?.danger : colors?.text;
   return (
     <Pressable
@@ -93,8 +97,8 @@ export function AppButton({
               : pressed && variant === 'secondary'
                 ? colors?.soft
                 : background,
-          borderColor: colors?.line,
-          opacity: disabled || loading ? 0.55 : pressed && variant === 'danger' ? 0.65 : 1,
+          borderColor: inactive ? colors?.lineStrong : variant === 'secondary' ? colors?.secondaryLine : colors?.line,
+          opacity: inactive ? 1 : disabled || loading ? 0.55 : pressed && variant === 'danger' ? 0.65 : 1,
         },
         variant === 'secondary' && styles.buttonSecondary,
         asText && [styles.textButton, { alignSelf: TEXT_ALIGN[align], backgroundColor: 'transparent', opacity: disabled || loading ? 0.5 : pressed ? 0.6 : 1 }],

@@ -67,7 +67,7 @@ Nhóm nộp cho thầy, theo [GM-59](../../tasks/backlog/GM-59.md):
 | Mục | Nội dung | Ghi chú |
 | --- | --- | --- |
 | AAB | Bản `production` để thầy upload lên Google Play | Ký bằng upload key do EAS giữ |
-| APK | Bản `preview` để cài thử trực tiếp | Nối Supabase staging, cùng commit với AAB |
+| APK | Bản `production-apk` để cài thử trực tiếp (từ 12/12/2026) | Nối Supabase production như AAB, cùng commit và versionCode; APK `preview` (staging) chỉ để nhóm kiểm thử |
 | Chứng chỉ upload | `.pem` xuất bằng `eas credentials` | Không nộp file `.jks` hay mật khẩu |
 | `BUILD_MANIFEST.json` | Package, version, versionCode, SHA-256 từng file, SHA-1/SHA-256 chứng chỉ, commit, backend | Mẫu theo `BUILD_MANIFEST` của Seminar-IE307 |
 | `README.md` | Các bước thầy làm trên Play Console | Trí đối chiếu với Play Console hiện hành |

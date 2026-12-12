@@ -51,7 +51,7 @@ export function CandidateKeepRemoveCard({
         <View
           style={[
             styles.statusPill,
-            { backgroundColor: isKeep ? colors.primary : colors.danger },
+            { backgroundColor: isKeep ? colors.primary : colors.dangerStrong },
           ]}
         >
           <Text style={[styles.statusPillText, isKeep && { color: colors.onPrimary }]}>
@@ -120,7 +120,7 @@ export function CandidateKeepRemoveCard({
           style={[
             styles.toggleBtn, box(48),
             {
-              backgroundColor: !isKeep ? colors.danger : colors.surface,
+              backgroundColor: !isKeep ? colors.dangerStrong : colors.surface,
               borderColor: isRemoveDisabled && isKeep ? colors.border : colors.danger,
               opacity: isRemoveDisabled && isKeep ? 0.4 : 1,
             },
@@ -129,7 +129,7 @@ export function CandidateKeepRemoveCard({
           <Text
             style={[
               styles.toggleBtnText,
-              { color: !isKeep ? colors.onPrimary : isRemoveDisabled && isKeep ? colors.muted : colors.danger },
+              { color: !isKeep ? '#FFFFFF' : isRemoveDisabled && isKeep ? colors.muted : colors.danger },
             ]}
           >
             ✕ Đã loại

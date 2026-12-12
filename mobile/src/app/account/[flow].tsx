@@ -5,6 +5,7 @@ import { AccountAccessScreen, AccountEditScreen, type AccountAccessFlow } from '
 import { AppButton } from '../../shared/ui';
 import { AccountFormFrame } from '../../features/account/components/AccountFormFrame';
 import { useShellTheme } from '../../shared/lib/useShellTheme';
+import { LoadingState } from '../../shared/ui/feedback/LoadingState';
 
 export default function AccountRoute() {
   const { flow, source } = useLocalSearchParams<{ flow: string; source?: string }>();
@@ -21,7 +22,7 @@ export default function AccountRoute() {
     } else router.push(destination);
   };
   if (live.isInitializing) return <AccountFormFrame title="Tài khoản" onBack={back}>
-    <Text accessibilityLiveRegion="polite" style={{ color: colors.text }}>Đang khôi phục phiên…</Text>
+    <LoadingState label="Đang khôi phục phiên" colors={colors} />
   </AccountFormFrame>;
   if (!live.account) return <AccountFormFrame title="Tài khoản" onBack={back}>
     <Text accessibilityRole="alert" style={{ color: colors.text }}>Tính năng tài khoản chưa có kết nối xác thực.</Text>

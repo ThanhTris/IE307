@@ -4,7 +4,7 @@ import { Text } from '../../../shared/ui/forms/ScaledText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppFonts } from '../../../bootstrap/AppFontProvider';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
-import { AppButton, ErrorRecovery, FormField, SheetDialog, StatusNotice } from '../../../shared/ui';
+import { AppButton, ErrorRecovery, FormField, SheetDialog } from '../../../shared/ui';
 import type { ApiError, ErrorCode } from '../../../data/api/contracts';
 import { describeError } from '../../../shared/errors/describeError';
 import { httpStatusOf, type ReportContext } from '../../../shared/errors/errorReport';
@@ -18,6 +18,7 @@ import { WelcomeArtwork, WelcomeScreen } from './WelcomeScreen';
 import { FOCUSED_STYLE } from '../../../shared/ui/layout/ScreenContainer';
 import { useTextScale } from '../../../shared/lib/textScale';
 import { useScaledStyles } from '../../../shared/lib/scaledStyles';
+import { LoadingState } from '../../../shared/ui/feedback/LoadingState';
 
 type Props = {
   /** `true` when the guest is ready; `false` or the API error when it is not. */
@@ -133,7 +134,7 @@ export function GuestEntryScreen({ onContinue, onComplete, session, onSignIn, on
   const blockedContext: ReportContext = failure
     ?? { errorCode: needsRestore ? 'NETWORK_ERROR' : 'AUTH_REQUIRED', screen: 'guest_entry', action: 'restore_session' };
   const notice = session?.isInitializing
-    ? <StatusNotice title="Đang mở lại tài khoản…" message="Chờ một chút trước khi tiếp tục." colors={colors} />
+    ? <LoadingState label="Đang mở lại tài khoản" rows={1} colors={colors} />
     : blocked
       ? <ErrorRecovery
         title={failure ? 'Vẫn chưa được' : undefined} message={failure ? 'Kiểm tra mạng rồi thử lại.' : undefined}

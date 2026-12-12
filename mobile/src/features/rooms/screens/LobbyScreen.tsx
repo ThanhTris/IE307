@@ -125,14 +125,9 @@ export function LobbyScreen({
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.content, { gap: v(16) }]}>
         {loadState === 'loading' ? <LoadingState label="Đang tải phòng" colors={colors} /> : null}
         {loadState === 'error' ? <LoadFailure code={loadError as ErrorCode} failureCount={lobby.loadFailureCount} onRetry={reload} colors={colors} /> : null}
-        {room && loadState === 'ready' && !viewer ? (
-          <StatusNotice
-            title={currentUserId ? 'Bạn không thuộc phòng này' : 'Chưa xác định được danh tính phiên'}
-            message={currentUserId ? 'Bạn không còn trong danh sách của phòng.' : 'Đang khôi phục phiên…'}
-            tone="error"
-            colors={colors}
-          />
-        ) : null}
+        {room && loadState === 'ready' && !viewer ? currentUserId ? (
+          <StatusNotice title="Bạn không thuộc phòng này" message="Bạn không còn trong danh sách của phòng." tone="error" colors={colors} />
+        ) : <LoadingState label="Đang khôi phục phiên" colors={colors} /> : null}
 
         {room && ready ? <>
           <View style={[styles.codeCard, { padding: h(16), gap: v(10) }, { backgroundColor: colors.warm, borderColor: colors.line }]}>

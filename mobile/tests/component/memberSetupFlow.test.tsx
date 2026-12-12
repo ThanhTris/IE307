@@ -22,13 +22,13 @@ test('member starts on preferences, saves once and reaches the lobby without tou
   expect(screen.queryByText('Buổi ăn')).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: 'Cơm' }));
   await fireEvent.press(screen.getByRole('button', { name: 'Vào phòng chờ →' }));
-  await screen.findByText('Đã lưu khẩu vị');
+  // No "saved" screen in between: the lobby opens straight away.
+  await waitFor(() => expect(onLobby).toHaveBeenCalledWith(expect.objectContaining({ id: 'ui-room', code: 'MCK234' }), expect.any(Array)));
+  expect(screen.getByTestId('setup-opening-lobby')).toBeOnTheScreen();
+  expect(screen.queryByText('Đã lưu khẩu vị')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Mở phòng chờ' })).toBeNull();
   expect(write).toHaveBeenCalledTimes(1);
   expect(write.mock.calls[0]![0]).toMatchObject({ kind: 'preferences' });
-  expect(screen.queryByRole('button', { name: 'Sửa thiết lập' })).toBeNull();
-  expect(screen.queryByRole('button', { name: 'Hủy phòng' })).toBeNull();
-  await fireEvent.press(screen.getByRole('button', { name: 'Mở phòng chờ' }));
-  expect(onLobby).toHaveBeenCalledWith(expect.objectContaining({ id: 'ui-room', code: 'MCK234' }), expect.any(Array));
 });
 
 test('member leaving the first preferences pass exits instead of showing room settings', async () => {

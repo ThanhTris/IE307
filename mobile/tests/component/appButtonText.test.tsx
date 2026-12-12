@@ -34,3 +34,14 @@ test('a disabled text action is centred by default and cannot be pressed', async
   await fireEvent.press(screen.getByRole('button', { name: 'Gửi lại mã' }));
   expect(onPress).not.toHaveBeenCalled();
 });
+
+test.each([['disabled', { disabled: true }], ['busy', { loading: true }]] as const)('a %s main button on the dark theme is a solid grey, not a faded green', async (_, state) => {
+  const dark = getThemeColors('dark');
+  await render(<AppButton label="Tạo phòng" colors={dark} {...state} />);
+  expect(boxStyle('Tạo phòng')).toMatchObject({ backgroundColor: dark.disabledFill, opacity: 1 });
+});
+
+test('a disabled main button on the light theme stays the faded main colour', async () => {
+  await render(<AppButton label="Tạo phòng" colors={colors} disabled />);
+  expect(boxStyle('Tạo phòng')).toMatchObject({ backgroundColor: colors.primary, opacity: 0.55 });
+});

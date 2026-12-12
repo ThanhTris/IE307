@@ -34,10 +34,11 @@ test('while the session is restoring, a screen that brings its own skeleton show
   expect(screen.queryByText('Gì Cũng Được')).toBeNull();
 });
 
-test('without a skeleton the restoring notice still shows', async () => {
+test('without its own skeleton the restoring wait shows the list skeleton, not words', async () => {
   mockLive = { isInitializing: true, status: 'empty', user: null, issue: 'none' };
   await wrap(<RequireActiveSession onHome={jest.fn()}><></></RequireActiveSession>);
-  expect(screen.getByText('Đang khôi phục phiên…')).toBeOnTheScreen();
+  expect(screen.getByLabelText('Đang khôi phục phiên')).toBeOnTheScreen();
+  expect(screen.queryByText('Đang khôi phục phiên…')).toBeNull();
 });
 
 const pendingRepository = { getSnapshot: () => new Promise(() => undefined), submitBallot: jest.fn(), enterWaiting: jest.fn(), finalize: jest.fn() } as never;

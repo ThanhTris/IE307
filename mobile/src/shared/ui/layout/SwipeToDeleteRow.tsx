@@ -47,7 +47,7 @@ export function SwipeToDeleteRow({ children, onDelete, label = 'Xóa', accessibi
 
   const bin = x.interpolate({ inputRange: [-width, -width * SWIPE_DELETE_THRESHOLD, -width * 0.2, 0], outputRange: [1.35, 1.35, 1, 0.7], extrapolate: 'clamp' });
   return <View style={styles.root} onLayout={event => setWidth(event.nativeEvent.layout.width || 320)}>
-    <View style={[styles.action, { backgroundColor: colors?.danger }]}>
+    <View style={[styles.action, { backgroundColor: colors?.dangerStrong }]}>
       <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label} disabled={disabled} onPress={() => onDelete()} style={styles.actionButton}>
         <Animated.View style={{ transform: [{ scale: bin }] }}><AppIcon name="trash" size={22} color="#FFFFFF" /></Animated.View>
       </Pressable>
