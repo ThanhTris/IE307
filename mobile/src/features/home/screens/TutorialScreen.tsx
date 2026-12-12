@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BackHandler, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, BackHandler, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import { useAppFonts } from '../../../bootstrap/AppFontProvider';
@@ -14,10 +14,13 @@ import { TutorialRoundTwoScene } from '../components/TutorialRoundTwoScene';
 import { TutorialResultScene } from '../components/TutorialResultScene';
 import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
+/** How long the round 1 practice keeps "Tiếp" shut for someone who is not managing the gestures. */
+const PRACTICE_PATIENCE_MS = 25_000;
+
 const steps = [
   { title: 'Tạo hoặc vào phòng', lines: ['Một người tạo phòng và chọn số món (10–20).', 'Người khác vào bằng mã 6 ký tự hoặc quét QR, tối đa 20 người.'] },
   { title: 'Chọn khẩu vị rồi bắt đầu', lines: ['Mỗi người chọn khẩu vị để báo đã sẵn sàng.', 'Mọi người xong thì chủ phòng bấm Bắt đầu.'] },
-  { title: 'Vòng 1: chọn món', lines: ['Vuốt thẻ hoặc bấm nút.', 'Có người Không ăn thì món đó thua.'] },
+  { title: 'Vòng 1: chọn món', lines: ['Thử đủ 3 cách: vuốt trái, chạm 2 lần, vuốt phải.', 'Có người Không ăn thì món đó thua.'] },
   { title: 'Vòng 2: loại bớt món', lines: ['Chỉ mở khi vòng 1 chưa chốt được món.', 'Tick vài món không muốn ăn rồi gửi, hoặc không loại món nào. Cả phòng chờ tối đa 60 giây.'] },
   { title: 'Chốt món, đi ăn', lines: ['Xem món thắng và 3 món đứng đầu.', 'Mở Google Maps tìm quán, xem món trên TikTok và YouTube.'] },
 ];
@@ -29,10 +32,20 @@ export function TutorialScreen({ onExit, onComplete }: { onExit: () => void; onC
   const [step, setStep] = useState(0);
   const finished = useRef(false);
   const [vote, setVote] = useState<VoteValue>();
+  // Round 1 practice: "Tiếp" opens once the card has been swiped both ways and double-tapped, so the practice is not skipped.
   const [tried, setTried] = useState<readonly VoteValue[]>([]);
+  const tryGesture = useCallback((value: VoteValue) => setTried(current => current.includes(value) ? current : [...current, value]), []);
+  // Someone using a screen reader cannot swipe the card, so the three buttons count for them.
+  const [screenReader, setScreenReader] = useState(false);
   const applyVote = useCallback((value: VoteValue) => {
     setVote(value);
-    setTried(current => current.includes(value) ? current : [...current, value]);
+    if (screenReader) tryGesture(value);
+  }, [screenReader, tryGesture]);
+  useEffect(() => {
+    let active = true;
+    void AccessibilityInfo.isScreenReaderEnabled().then(value => { if (active) setScreenReader(value); }).catch(() => {});
+    const subscription = AccessibilityInfo.addEventListener('screenReaderChanged', setScreenReader);
+    return () => { active = false; subscription.remove(); };
   }, []);
   const back = useCallback(() => { if (step === 0) onExit(); else setStep(value => value - 1); }, [onExit, step]);
   const last = step === steps.length - 1;
@@ -48,6 +61,14 @@ export function TutorialScreen({ onExit, onComplete }: { onExit: () => void; onC
     return () => subscription.remove();
   }, [back]);
   const current = steps[step]!;
+  // Someone who cannot swipe (voice or switch control) is not stuck: after a while "Tiếp" opens anyway.
+  const [patienceOver, setPatienceOver] = useState(false);
+  useEffect(() => {
+    if (step !== 2 || patienceOver) return undefined;
+    const timer = setTimeout(() => setPatienceOver(true), PRACTICE_PATIENCE_MS);
+    return () => clearTimeout(timer);
+  }, [step, patienceOver]);
+  const practising = step === 2 && tried.length < 3 && !patienceOver;
   return <SafeAreaView style={[styles.root, { backgroundColor: colors.background }]}>
     <View style={styles.top}>
       <View style={styles.bar}>
@@ -60,19 +81,21 @@ export function TutorialScreen({ onExit, onComplete }: { onExit: () => void; onC
         {steps.map((item, index) => <View key={item.title} style={[styles.segment, { backgroundColor: index <= step ? colors.primary : colors.line }]} />)}
       </View>
     </View>
-    <ScrollView key={step} style={styles.scroll} contentContainerStyle={styles.content}>
+    {/* No bounce: on iOS a vertical drift while swiping the card made the whole page rock up and down. */}
+    <ScrollView key={step} style={styles.scroll} contentContainerStyle={styles.content} bounces={false} alwaysBounceVertical={false} overScrollMode="never">
       <Text accessibilityRole="header" style={[styles.title, { color: colors.text }, textStyle(700)]}>{current.title}</Text>
       {current.lines.map(line => <Text key={line} style={[styles.line, { color: colors.muted }, textStyle(400)]}>{line}</Text>)}
       <View style={styles.scene}>
         {step === 0 ? <TutorialRoomScene />
           : step === 1 ? <TutorialLobbyScene />
-            : step === 2 ? <TutorialSampleCard vote={vote} tried={tried} onVote={applyVote} />
+            : step === 2 ? <TutorialSampleCard vote={vote} onVote={applyVote} onGesture={tryGesture} />
               : step === 3 ? <TutorialRoundTwoScene />
                 : <TutorialResultScene />}
       </View>
     </ScrollView>
     <View style={styles.footer}>
-      <AppButton testID="tutorial-next-btn" label={last ? 'Xong' : 'Tiếp'} onPress={next} colors={colors} />
+      <AppButton testID="tutorial-next-btn" label={practising ? `Thử đủ 3 thao tác (${tried.length}/3)` : last ? 'Xong' : 'Tiếp'} disabled={practising} onPress={next} colors={colors}
+        accessibilityHint={practising ? 'Mở sau khi thử đủ 3 thao tác, hoặc sau ít giây nếu bạn không vuốt được' : undefined} />
     </View>
   </SafeAreaView>;
 }

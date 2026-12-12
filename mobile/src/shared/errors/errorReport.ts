@@ -2,6 +2,7 @@ import Constants from 'expo-constants';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 import type { ErrorCode } from '../../data/api/contracts';
+import { markReportSent, markReportsUnsent, recordReportHistory } from './errorReportHistory';
 
 /** Same address as the public support page (GM-50). */
 export const SUPPORT_EMAIL = 'uit.gicungduoc@gmail.com';
@@ -139,15 +140,20 @@ async function readQueue(): Promise<ErrorReport[]> {
 }
 
 async function writeQueue(reports: ErrorReport[]): Promise<void> {
+  const kept = reports.slice(-QUEUE_LIMIT);
   try {
-    if (reports.length) await SecureStore.setItemAsync(QUEUE_KEY, JSON.stringify(reports.slice(-QUEUE_LIMIT)));
+    if (kept.length) await SecureStore.setItemAsync(QUEUE_KEY, JSON.stringify(kept));
     else await SecureStore.deleteItemAsync(QUEUE_KEY);
   } catch { /* Losing a queued report must never break the app. */ }
+  // The oldest ones fell off the end of the waiting list: "Lịch sử báo lỗi" must not keep promising to send them.
+  await markReportsUnsent(reports.slice(0, reports.length - kept.length).map(report => report.clientReportId));
 }
 
 /** Sends now; if the server cannot be reached the report waits on the phone. */
 export async function sendErrorReport(report: ErrorReport, fetcher: typeof fetch = fetch): Promise<SendResult> {
   const result = await post(report, fetcher);
+  // Kept for "Lịch sử báo lỗi": sent reports with their code, queued ones until they reach the server.
+  if (result.status !== 'rejected') await recordReportHistory(report, result.status === 'sent' ? result.reportCode : undefined);
   if (result.status === 'queued') {
     await writeQueue([...(await readQueue()).filter(item => item.clientReportId !== report.clientReportId), report]);
   }
@@ -162,8 +168,9 @@ export async function flushErrorReports(fetcher: typeof fetch = fetch): Promise<
   let sent = 0;
   for (const report of queue) {
     const result = await post(report, fetcher);
-    if (result.status === 'sent') sent++;
+    if (result.status === 'sent') { sent++; await markReportSent(report.clientReportId, result.reportCode); }
     else if (result.status === 'queued') waiting.push(report);
+    else await markReportsUnsent([report.clientReportId]);
   }
   await writeQueue(waiting);
   return sent;

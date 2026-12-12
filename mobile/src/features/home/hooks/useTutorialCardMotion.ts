@@ -34,14 +34,17 @@ export function useTutorialCardMotion({ enabled, vote, onVote }: { enabled: bool
     onMoveShouldSetPanResponder: (_, gesture) => enabled && Math.abs(gesture.dx) > 8 && Math.abs(gesture.dx) > Math.abs(gesture.dy) * 1.25,
     onPanResponderGrant: () => { setLastTap(null); position.stopAnimation(); },
     onPanResponderMove: (_, gesture) => {
-      if (enabled && !reduceMotion) position.setValue({ x: Math.max(-120, Math.min(120, gesture.dx)), y: Math.max(-24, Math.min(24, gesture.dy * 0.2)) });
+      // The card only follows the finger sideways: moving up and down as well made it jump on iOS.
+      if (enabled && !reduceMotion) position.setValue({ x: Math.max(-120, Math.min(120, gesture.dx)), y: 0 });
     },
     onPanResponderRelease: (_, gesture) => {
       if (enabled && Math.abs(gesture.dx) >= 40 && Math.abs(gesture.dx) > Math.abs(gesture.dy)) onVote(gesture.dx < 0 ? 'NO' : 'OK');
       center();
     },
+    // A sideways drag belongs to the card: the scroll view around it must not take it over (iOS does so on a little vertical drift).
+    onMoveShouldSetPanResponderCapture: (_, gesture) => enabled && Math.abs(gesture.dx) > 8 && Math.abs(gesture.dx) > Math.abs(gesture.dy) * 1.25,
     onPanResponderTerminate: center,
-    onPanResponderTerminationRequest: () => true,
+    onPanResponderTerminationRequest: () => false,
   }), [center, enabled, onVote, position, reduceMotion]);
   const tap = (event?: GestureResponderEvent) => {
     if (!enabled) return;

@@ -105,7 +105,7 @@ describe('home screen', () => {
   jest.setTimeout(20000);
   test('normal size keeps the avatar row and the illustration', async () => {
     await renderHome();
-    expect(await screen.findByText('KÈO NHANH VỚI BẠN THÂN', {}, { timeout: 8000 })).toBeOnTheScreen();
+    expect(await screen.findByText('Kèo nhanh với bạn', {}, { timeout: 8000 })).toBeOnTheScreen();
     expect(screen.getByLabelText('Danh sách bạn ăn cùng')).toBeOnTheScreen();
     expect(screen.getByTestId('brand-banner-illustration')).toBeOnTheScreen();
     expect(screen.queryByText('Rủ ăn')).toBeNull();
@@ -124,7 +124,7 @@ describe('home screen', () => {
     setFontScale(2);
     const invite = await renderHome();
     expect(await screen.findByText('Huy Đồng Nghiệp', {}, { timeout: 8000 })).toBeOnTheScreen();
-    expect(screen.getByText('Kèo nhanh')).toBeOnTheScreen();
+    expect(screen.getByText('Kèo nhanh với bạn')).toBeOnTheScreen();
     expect(screen.getAllByText('Rủ ăn')).toHaveLength(3);
     expect(screen.queryByText('An Đàn Anh')).toBeNull();
     expect(screen.getByText('Xem tất cả (4)')).toBeOnTheScreen();

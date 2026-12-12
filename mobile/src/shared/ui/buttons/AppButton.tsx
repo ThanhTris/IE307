@@ -71,7 +71,8 @@ export function AppButton({
         : variant === 'secondary'
           ? colors?.surface
           : colors?.soft;
-  const foreground = variant === 'primary' || variant === 'danger' ? colors?.onPrimary
+  // A red button keeps a white label in both themes: `onPrimary` is dark green on the dark theme's bright green.
+  const foreground = variant === 'danger' ? '#FFFFFF' : variant === 'primary' ? colors?.onPrimary
     : variant === 'text' ? colors?.link : variant === 'dangerText' ? colors?.danger : colors?.text;
   return (
     <Pressable

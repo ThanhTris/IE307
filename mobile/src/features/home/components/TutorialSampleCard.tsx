@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { Animated, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import { useAppFonts } from '../../../bootstrap/AppFontProvider';
@@ -15,14 +16,16 @@ const choices: Record<VoteValue, { label: string; gesture: string }> = {
 };
 
 /** Practice card for round 1: the gestures and the buttons below never reach a room or a ballot. */
-export function TutorialSampleCard({ vote, tried, onVote }: { vote?: VoteValue; tried: readonly VoteValue[]; onVote: (value: VoteValue) => void }) {
+export function TutorialSampleCard({ vote, onVote, onGesture }: { vote?: VoteValue; onVote: (value: VoteValue) => void; onGesture?: (value: VoteValue) => void }) {
   const { colors } = useShellTheme(), { textStyle } = useAppFonts(), { height } = useWindowDimensions(), { large } = useTextScale();
-  const motion = useTutorialCardMotion({ enabled: true, vote, onVote });
+  // A swipe or a double tap on the card counts as trying that gesture; the buttons below only choose.
+  const onCardVote = useCallback((value: VoteValue) => { onVote(value); onGesture?.(value); }, [onVote, onGesture]);
+  const motion = useTutorialCardMotion({ enabled: true, vote, onVote: onCardVote });
   // The card takes all the room left over, like the card on the voting screen. Large text gives it a lower floor so the
   // three buttons stay on screen above "Tiếp".
   const cardHeight = large ? 160 : Math.round(Math.max(260, Math.min(380, height * 0.34)));
   const chosen = vote ? choices[vote] : undefined;
-  const caption = (value: VoteValue) => ({ text: choices[value].gesture, done: tried.includes(value), doneTestID: `tutorial-tried-${value}` });
+  const caption = (value: VoteValue) => ({ text: choices[value].gesture });
   return <View style={styles.root}>
     <Animated.View testID="tutorial-swipe-card" {...motion.panHandlers} style={[styles.motion, !motion.reduceMotion && { transform: [...motion.position.getTranslateTransform(), { rotate: motion.rotate }] }]}>
       <Pressable accessibilityRole="button" accessibilityLabel={`Mở món ${name}`} accessibilityHint="Thẻ mẫu. Chạm 2 lần để thử chọn Muốn ăn." onPress={motion.tap} unstable_pressDelay={0}
@@ -34,7 +37,8 @@ export function TutorialSampleCard({ vote, tried, onVote }: { vote?: VoteValue; 
         </View>
         <View style={[styles.circle, large && styles.circleCompact, { backgroundColor: colors.warm }]}><AppIcon name="bowl" size={large ? 44 : 64} color={colors.text} strokeWidth={1.5} /></View>
         <Text style={[styles.name, { color: colors.text }, textStyle(700)]}>{name}</Text>
-        {chosen ? <Text accessibilityLiveRegion="polite" style={[styles.selected, { color: colors.muted }, textStyle(600)]}>{`Đã chọn: ${chosen.label}`}</Text> : null}
+        {/* Always there (blank until a choice), so the card never changes height between states. */}
+        <Text accessibilityLiveRegion="polite" style={[styles.selected, { color: colors.muted }, textStyle(600)]}>{chosen ? `Đã chọn: ${chosen.label}` : '\u00a0'}</Text>
       </Pressable>
     </Animated.View>
     <VoteChoiceRow selected={vote} captions={{ NO: caption('NO'), WANT: caption('WANT'), OK: caption('OK') }} onChoose={onVote} colors={colors} />

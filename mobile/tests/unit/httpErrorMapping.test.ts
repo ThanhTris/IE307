@@ -13,3 +13,21 @@ describe('mapErrorHelper HTTP status', () => {
     expect(mapErrorHelper({ status: 418, body: null }).messageKey).toBe('UNKNOWN_ERROR');
   });
 });
+
+describe('mapErrorHelper messages the phone itself produces', () => {
+  it.each([
+    'The request timed out.',
+    'The network connection was lost.',
+    'The Internet connection appears to be offline.',
+    'Load failed',
+    'Network request failed',
+    'Connection reset by peer',
+    'Could not connect: not connected to the internet',
+  ])('reads "%s" as a connection problem, so the app retries instead of reporting an unknown error', message => {
+    expect(mapErrorHelper(new Error(message)).messageKey).toBe('NETWORK_ERROR');
+  });
+
+  it('keeps a message that is not about the connection unknown', () => {
+    expect(mapErrorHelper(new Error('Unexpected token < in JSON')).messageKey).toBe('UNKNOWN_ERROR');
+  });
+});

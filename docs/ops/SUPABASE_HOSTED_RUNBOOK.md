@@ -141,3 +141,14 @@ Phòng đã quá hạn lưu có thể bị job dọn xóa ngay sau khi khôi ph�
 | SMTP | Đổi trên nhà cung cấp rồi cập nhật dashboard |
 
 Nếu một khóa bí mật lọt vào lịch sử git, coi như đã lộ: xoay khóa trước, rồi mới xử lý lịch sử.
+
+## Báo lỗi từ app: xem và trả lời (migration 0021)
+
+Báo lỗi người dùng gửi nằm ở `gm65_private.error_reports` (giữ 30 ngày). Người gửi xem trạng thái và phản hồi trong app ở **Cài đặt, Trợ giúp & báo lỗi, Lịch sử báo lỗi**. Trí cập nhật bằng `supabase db query --linked` (cần đã `npx supabase login` và link đúng project):
+
+```powershell
+npx supabase db query --linked "select public.gm65_admin_list_error_reports(true)"
+npx supabase db query --linked "select public.gm65_admin_update_error_report('GCD-XXXXXXXXXX', 'fixed', 'Đã sửa ở bản 1.0.1')"
+```
+
+Trạng thái: `new` (đã gửi), `seen` (đang xem xét), `fixed` (đã sửa), `ignored` (đã đóng, nên ghi lý do ở phản hồi, tối đa 500 ký tự). Phản hồi để trống thì giữ phản hồi cũ. Chỉ `service_role` gọi được hàm cập nhật; app chỉ hỏi được các báo lỗi có `clientReportId` nằm trên máy người gửi.

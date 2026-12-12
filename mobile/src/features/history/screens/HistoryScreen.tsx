@@ -235,7 +235,7 @@ export function HistoryScreen({ repository, onNavigate, onHome, onAuthExpired }:
           <View style={[styles.consentCopy, huge && styles.consentCopyStacked]}>
             <Text style={[styles.consentTitle, { color: colors.text }]}>{keepLastWordsTogether('Lưu lịch sử bữa ăn')}</Text>
           </View>
-          <ScaledSwitch accessibilityLabel="Lưu lịch sử bữa ăn" value={consent} disabled={consentBusy} onValueChange={value => { void toggleConsent(value); }} trackColor={{ false: colors.line, true: colors.primary }} thumbColor={colors.onPrimary} />
+          <ScaledSwitch accessibilityLabel="Lưu lịch sử bữa ăn" value={consent} disabled={consentBusy} onValueChange={value => { void toggleConsent(value); }} trackColor={{ false: colors.line, true: colors.primary }} thumbColor={colors.switchThumb} />
         </View> : null}
 
         {stale && fetchedAt ? <ToastNotice

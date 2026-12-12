@@ -34,7 +34,7 @@ export function GuestEntryScreen({ onContinue, onComplete, session, onSignIn, on
   const { box, v } = useTextScale();
   const { colors, dark } = useShellTheme();
   const { textStyle } = useAppFonts();
-  const heroColor = dark ? colors.primary : colors.green;
+  const heroColor = colors.hero;
   const [step, setStep] = useState<'welcome' | 'name'>('welcome');
   const [name, setName] = useState('');
   /** Mistake in the typed name only; server failures live in `failure`. */
@@ -175,11 +175,11 @@ export function GuestEntryScreen({ onContinue, onComplete, session, onSignIn, on
     <WelcomeArtwork bottomOffset={250} />
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.content}>
       <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" accessibilityState={{ disabled }} disabled={disabled} onPress={back} style={styles.back}>
-        <Text style={[styles.backLabel, { color: '#FFFFFF' }, textStyle(500)]}>‹ Quay lại</Text>
+        <Text style={[styles.backLabel, { color: colors.onHero }, textStyle(500)]}>‹ Quay lại</Text>
       </Pressable>
       <View style={styles.center}>
-        <Text accessibilityRole="header" style={[styles.question, { color: '#FFFFFF' }, textStyle(700)]}>Bạn tên gì?</Text>
-        <Text style={[styles.description, { color: '#FFFFFF' }, textStyle(400)]}>Tên của bạn sẽ hiện trong phòng ăn.</Text>
+        <Text accessibilityRole="header" style={[styles.question, { color: colors.onHero }, textStyle(700)]}>Bạn tên gì?</Text>
+        <Text style={[styles.description, { color: colors.onHero }, textStyle(400)]}>Tên của bạn sẽ hiện trong phòng ăn.</Text>
         <View style={[styles.card, { backgroundColor: colors.background }]}>
           <FormField testID="guest-name-input" label="Tên khách" hideLabel value={name} onChangeText={value => { setName(value); setError(''); setFailureCount(0); }} editable={!disabled} placeholder="Nhập tên của bạn" error={error || undefined} autoCorrect={false} inputStyle={[styles.input, { minHeight: v(64) }, { backgroundColor: dark ? colors.surface : colors.onPrimary }, textStyle(500)]} colors={colors} />
           {notice}

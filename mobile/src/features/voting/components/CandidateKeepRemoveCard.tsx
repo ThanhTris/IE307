@@ -54,7 +54,7 @@ export function CandidateKeepRemoveCard({
             { backgroundColor: isKeep ? colors.primary : colors.danger },
           ]}
         >
-          <Text style={styles.statusPillText}>
+          <Text style={[styles.statusPillText, isKeep && { color: colors.onPrimary }]}>
             {isKeep ? '✓ GIỮ' : '✕ ĐÃ LOẠI'}
           </Text>
         </View>

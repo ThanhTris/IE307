@@ -11,7 +11,7 @@ export function CardStack({ scrollable = true, children }: { scrollable?: boolea
   const styles = useScaledStyles(baseStyles);
   // A card that fits stays in a plain View, so a swipe is never shared with a scroll view (the way it was before).
   if (!scrollable) return <View testID="round-one-card-stack" style={styles.stack}>{children}</View>;
-  return <ScrollView testID="round-one-card-stack" showsVerticalScrollIndicator={false} style={styles.scroll} contentContainerStyle={styles.scrollContent}>{children}</ScrollView>;
+  return <ScrollView testID="round-one-card-stack" showsVerticalScrollIndicator={false} bounces={false} alwaysBounceVertical={false} overScrollMode="never" style={styles.scroll} contentContainerStyle={styles.scrollContent}>{children}</ScrollView>;
 }
 
 const baseStyles = StyleSheet.create({

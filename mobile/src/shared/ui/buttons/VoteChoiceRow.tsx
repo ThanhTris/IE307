@@ -12,8 +12,8 @@ const CHOICES = [
   { vote: 'OK', label: 'Ăn được', icon: 'check' },
 ] as const;
 
-/** A small line under a button; the tutorial names the matching gesture there and ticks it once tried. */
-export type VoteCaption = { text: string; done?: boolean; doneTestID?: string };
+/** A small line under a button; the tutorial names the matching gesture there. */
+export type VoteCaption = { text: string };
 
 /**
  * The three round 1 choices, always in one row of equal columns: Không ăn, Muốn ăn, Ăn được. The icon sits above the
@@ -48,7 +48,8 @@ export function VoteChoiceRow({ selected, disabled = false, locked = false, capt
             {
               minHeight: v(52), paddingHorizontal: 4, paddingVertical: v(8),
               borderColor: tone[choice.vote], backgroundColor: background,
-              borderWidth: picked ? 3 : 1,
+              // One width in every state, so choosing a button never changes the row's height.
+              borderWidth: 2,
               opacity: locked || (disabled && !picked) ? 0.45 : pressed ? 0.72 : 1,
               transform: [{ scale: pressed ? 0.95 : picked ? 1.04 : 1 }],
             },
@@ -61,7 +62,6 @@ export function VoteChoiceRow({ selected, disabled = false, locked = false, capt
     </View>
     {captions ? <View style={styles.captions}>
       {CHOICES.map(({ vote }) => <View key={vote} style={[styles.column, styles.caption]}>
-        {captions[vote].done ? <AppIcon testID={captions[vote].doneTestID} name="check" size={14} color={colors.primary} /> : null}
         <Text {...(large ? null : { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.7 })} style={[styles.captionText, { color: colors.muted }]}>{captions[vote].text}</Text>
       </View>)}
     </View> : null}

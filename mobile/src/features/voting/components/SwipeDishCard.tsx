@@ -109,7 +109,8 @@ export function SwipeDishCard({ dish, currentVote, disabled, onVote, enterFlip, 
     onPanResponderTerminationRequest: () => false,
     onMoveShouldSetPanResponderCapture: (_e, g) => !live.current.disabled && !leaving.current && Math.abs(g.dx) > 8 && Math.abs(g.dx) > Math.abs(g.dy),
     onPanResponderGrant: () => markDrag(lastPan),
-    onPanResponderMove: (_e, g) => pan.setValue({ x: g.dx, y: g.dy * 0.15 }),
+    // Sideways only: following the finger up and down as well made the card jump on iOS.
+    onPanResponderMove: (_e, g) => pan.setValue({ x: g.dx, y: 0 }),
     onPanResponderRelease: (e, g) => {
       markDrag(lastPan);
       const vote = swipeVote({ gestureDx: g.dx, releaseDx: e.nativeEvent.pageX - g.x0, vx: g.vx });

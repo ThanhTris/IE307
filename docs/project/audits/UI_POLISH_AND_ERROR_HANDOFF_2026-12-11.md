@@ -205,6 +205,20 @@ Trí xem app trên 2 máy qua Expo Go và yêu cầu trực tiếp các thay đ�
 
 Kiểm tra: Jest, typecheck, lint, kiểm kiến trúc đạt; AVD đã xem Vòng 1, hướng dẫn, Kết quả nền tối, Trợ giúp. **Chưa xem trên máy thật:** Kèo nhanh/Bạn bè/Lịch sử khi đăng nhập (AVD chỉ có tài khoản khách), iPad, và vuốt phải trên iOS.
 
+### 5c. Đợt chỉnh thứ hai ngày 12/12/2026 (Trí kiểm trên iPhone và Android)
+
+Cũng là yêu cầu trực tiếp của Trí; chúng thay các điều cấm ở mục 3 chỉ trong phạm vi nêu ở đây.
+
+| Yêu cầu của Trí | Thay đổi | Ghi chú |
+| --- | --- | --- |
+| Hướng dẫn bước 3: phải vuốt trái, chạm 2 lần, vuốt phải thì mới bấm được "Tiếp"; card không được nhảy lên xuống (iOS) | `TutorialScreen.tsx` khóa "Tiếp" tới khi đủ 3 cử chỉ trên card (nút bên dưới không tính, trừ khi bật trình đọc màn hình); `useTutorialCardMotion.ts` và `SwipeDishCard.tsx` chỉ chạy ngang (`y = 0`) và giữ cử chỉ, ScrollView tắt nảy (`bounces`, `overScrollMode`). Bỏ dấu tick ở dòng chú thích (`VoteChoiceRow.tsx`, viền luôn 2px). | Android không nảy nên Trí chỉ thấy ở iOS; chưa chạy được iOS trên máy này. |
+| Tiêu đề "Kèo nhanh" thành "Kèo nhanh với bạn" ở mọi cỡ chữ | `HomeScreen.tsx` | Sửa `HomeScreen.tsx` theo yêu cầu trực tiếp. |
+| Báo lỗi `GCD-EA42D63787` (iOS, `room/vote`, `submit_ballot`, `UNKNOWN_ERROR`) | `mapErrorHelper` nhận thêm các lỗi mạng kiểu iOS ("timed out", "connection was lost", "Load failed"...) thành `NETWORK_ERROR`; `VoteScreen` gửi kèm `requestId` khi báo lỗi. | **Chưa xác định nguyên nhân gốc** vì không chạy được iOS. Cần Trí thử lại trên iPhone; báo lỗi mới sẽ có `requestId` để tra. Vòng 2 (`FinalRoundScreen`) chưa gửi `requestId`. |
+| "Lịch sử báo lỗi" có thanh trạng thái, đặt cạnh "Trợ giúp & báo lỗi" | Migration `0021_support_error_report_status.sql` (cột `reply`, `status_updated_at`; RPC `error_report_status`, `gm65_admin_update_error_report`; `gm65_admin_list_error_reports` trả thêm `reply`); app: `errorReportHistory.ts`, `ErrorReportHistoryScreen.tsx`, `ReportStatusBar.tsx`, route `report-history`, hàng "Lịch sử báo lỗi" trong sheet Trợ giúp. Lệnh trả lời báo lỗi ở `docs/ops/SUPABASE_HOSTED_RUNBOOK.md`. | **Chưa áp 0021 lên staging/production** (cần Trí đồng ý ngay lúc áp). Trước đó màn lịch sử chỉ hiện "Đã gửi" cho mọi báo lỗi vì RPC chưa có. |
+| Bấm ngoài modal để tắt, thêm lớp phủ cho nổi | `SheetDialog.tsx` bật `dismissOnBackdrop` cho mọi hộp thoại; màu phủ chung `overlayColors` (0,5 sáng, 0,65 tối); viền `lineStrong` ở nền tối; bỏ lớp phủ xanh của `SetupConfirmDialog`; `RoomQrModal` cùng màu; `ReportErrorSheet` là sheet 90% chiều cao có lớp phủ bấm để tắt. | `WinnerCelebration` giữ lớp phủ riêng 0,72. |
+| Vuốt từ mép trái hoặc phải để quay lại, chỉ vài trang con, tắt ở flashcard | `EdgeSwipeBack.tsx` bọc `Stack` ở `_layout.tsx`, bật theo danh sách ở `bootstrap/edgeSwipeRoutes.ts` (tài khoản, xóa tài khoản, cài đặt thông báo, hộp thư, chi tiết hộp thư, lịch sử báo lỗi, tham gia phòng). Cử chỉ quay lại gốc của iOS đã tắt toàn app để hai cử chỉ không chạy cùng lúc, nên phòng chờ, chọn món và kết quả không còn vuốt quay lại trên iOS. `backGuard.ts` chặn vuốt khi đang gửi thay đổi tài khoản. | Cần Trí kiểm trên iPhone. |
+| Chế độ tối: xanh sáng hơn cho nổi | `darkColors.primary` `#238633` → `#46C34F`, `primaryPressed` `#3AAE44`, `onPrimary` `#062B12`, `warm` `#1F4029`; token mới `hero` (nền màn Welcome/Guest giữ xanh đậm cũ) và `switchThumb` (núm công tắc luôn trắng); chữ "GIỮ" trên nền primary dùng `onPrimary`. | Màu #46C34F trên nền tối 7,9:1, chữ `onPrimary` trên nó 6,7:1. |
+
 ## 6. Việc tiếp theo gợi ý cho AI kế nhiệm
 
 1. Khi chủ dự án yêu cầu lưu thay đổi: rà `git diff`, tách commit gọn theo nhóm (ví dụ: `large-text-3` + `error-ui-polish` + `ui-refinements-5-items`) rồi chỉ `push` khi có lệnh rõ ràng.
@@ -212,3 +226,12 @@ Kiểm tra: Jest, typecheck, lint, kiểm kiến trúc đạt; AVD đã xem Vòn
    - Trong `mobile/`: `npm test`, `npm run typecheck`, `npm run lint`, `npm run check:architecture`.
    - Ở root repo: `python scripts/validate_repository.py`, `python scripts/task_readiness.py --check-docs`.
 3. Chạy kiểm thử trên điện thoại Android thật qua USB (Chặng 3B / GM-33, GM-34) hoặc tiếp tục các task release v1 còn lại theo `AGENTS.md`.
+
+### 5d. Sửa sau rà soát code (12/12/2026)
+
+- **Vuốt cạnh:** bỏ hai dải phủ 20dp; chạm và cuộn ở mép trang giờ đi thẳng vào nội dung. Chỉ khi một chạm bắt đầu trong 20dp ở mép và biến thành cú kéo ngang rõ ràng thì mới quay lại.
+- **Màn lỗi gốc:** `HelpProvider` nhận `canOpenHistory`; `ErrorBoundary` gốc đặt `false` nên không hiện nút "Lịch sử báo lỗi" khi chưa có điều hướng.
+- **Lịch sử báo lỗi:** thêm trạng thái "Chưa gửi được" cho báo lỗi bị đẩy khỏi hàng đợi (giữ 3) hoặc bị server từ chối khi gửi lại; lịch sử giữ 5 mục (giới hạn 2 KB của SecureStore trên iOS) và các thao tác ghi xếp hàng nhau để không mất mục.
+- **Hướng dẫn bước 3:** sau 25 giây nút "Tiếp" tự mở cho người không vuốt được (Voice Access, Switch Access).
+- Chưa làm: vuốt cạnh dùng `router.back()` chung, chưa theo `returnTo` của hộp thư.
+

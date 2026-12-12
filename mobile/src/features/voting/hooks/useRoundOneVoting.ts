@@ -123,6 +123,8 @@ export function useRoundOneVoting({
   );
   const [snapshotError, setSnapshotError] = useState<string | null>(null);
   const [submitFailureCode, setSubmitFailureCode] = useState<ErrorCode | undefined>();
+  // The id of the ballot that failed, so a report about it can be traced to the server's answer.
+  const [submitFailureRequestId, setSubmitFailureRequestId] = useState<string | undefined>();
   const [submitRetryCount, setSubmitRetryCount] = useState(0);
   const [snapshotRetryCount, setSnapshotRetryCount] = useState(0);
 
@@ -945,6 +947,7 @@ export function useRoundOneVoting({
         } else {
           setSubmissionState('error');
           setSubmitFailureCode(res.error.messageKey);
+          setSubmitFailureRequestId(intent.requestId);
           setSubmitRetryCount(count => count + 1);
           if (describeError(res.error).reportable) {
             recordLastFailure({ errorCode: res.error.messageKey, httpStatus: httpStatusOf(res.error), screen: 'room/vote', action: 'submit_ballot', requestId: intent.requestId });
@@ -1035,6 +1038,7 @@ export function useRoundOneVoting({
       if (!isCurrentContext(requestedContext)) return;
       setSubmissionState('error');
       setSubmitFailureCode('NETWORK_ERROR');
+      setSubmitFailureRequestId(intent.requestId);
       setSubmitRetryCount(count => count + 1);
       recordLastFailure({ errorCode: 'NETWORK_ERROR', screen: 'room/vote', action: 'submit_ballot' });
       setErrorMessage('Không kết nối được máy chủ. Vui lòng thử lại.');
@@ -1071,6 +1075,7 @@ export function useRoundOneVoting({
     snapshotError,
     snapshotRetryCount,
     submitFailureCode,
+    submitFailureRequestId,
     submitRetryCount,
     pool,
     allVoted,

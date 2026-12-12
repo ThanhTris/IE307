@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Stack, useNavigation, usePathname, type ErrorBoundaryProps } from 'expo-router';
+import { Stack, useNavigation, type ErrorBoundaryProps } from 'expo-router';
 import { ErrorFallback } from '../../shared/ui/feedback/ErrorFallback';
 
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
@@ -8,10 +8,10 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
 
 export default function RoomLayout() {
   const navigation = useNavigation();
-  const voting = /^\/room\/(vote|final-round)/.test(usePathname());
   // Swiping right on a flashcard is "Ăn được": while voting, iOS must not read it as the swipe-back of the whole room group.
-  useEffect(() => { navigation.setOptions({ gestureEnabled: !voting, fullScreenGestureEnabled: !voting }); }, [navigation, voting]);
-  return <Stack screenOptions={{ headerShown: false }}>
+  // The only back swipe in the room group is the app's own edge swipe on the join page, so this group has none of iOS's.
+  useEffect(() => { navigation.setOptions({ gestureEnabled: false, fullScreenGestureEnabled: false }); }, [navigation]);
+  return <Stack screenOptions={{ headerShown: false, gestureEnabled: false, fullScreenGestureEnabled: false }}>
     <Stack.Screen name="vote" options={{ gestureEnabled: false, fullScreenGestureEnabled: false }} />
     <Stack.Screen name="final-round" options={{ gestureEnabled: false, fullScreenGestureEnabled: false }} />
   </Stack>;

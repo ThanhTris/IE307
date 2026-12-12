@@ -1,4 +1,6 @@
 import { useMemo, useState, type PropsWithChildren } from 'react';
+// The router object, not the hook: this provider also wraps the root error screen, where the hook may not be ready.
+import { router } from 'expo-router';
 import { HelpContext, type HelpApi } from '../../shared/help/HelpContext';
 import type { ReportContext } from '../../shared/errors/errorReport';
 import { peekLastFailure } from '../../shared/errors/incident';
@@ -18,7 +20,8 @@ export function screenIdFromSegments(segments: readonly string[]): string {
   return /^[a-z0-9]/.test(id) ? id : 'home';
 }
 
-export function HelpProvider({ segments, children }: PropsWithChildren<{ segments: readonly string[] }>) {
+/** `canOpenHistory` is false on the root error screen, where there is no navigation to open the history page in. */
+export function HelpProvider({ segments, canOpenHistory = true, children }: PropsWithChildren<{ segments: readonly string[]; canOpenHistory?: boolean }>) {
   const [context, setContext] = useState<ReportContext>();
   const [recentFailure, setRecentFailure] = useState<ReportContext>();
   const screen = screenIdFromSegments(segments);
@@ -34,6 +37,7 @@ export function HelpProvider({ segments, children }: PropsWithChildren<{ segment
       context={context}
       recentFailure={recentFailure}
       onClose={() => { setContext(undefined); setRecentFailure(undefined); }}
+      onOpenHistory={canOpenHistory ? () => { setContext(undefined); setRecentFailure(undefined); router.push('/report-history'); } : undefined}
     />
   </HelpContext.Provider>;
 }

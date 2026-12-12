@@ -216,7 +216,7 @@ export function HomeScreen({ repository, liveSession, activeRoom, onReturnToRoom
       <View style={[homeStyles.quickCard, { backgroundColor: colors.surface, borderColor: colors.line }]}>
         <View style={homeStyles.quickHeading}>
           <AppIcon name="lightning" size={16} color={colors.text} />
-          <Text style={[homeStyles.quickTitle, large && homeStyles.quickTitleLarge, { color: colors.text }, textStyle(700)]}>{large ? 'Kèo nhanh' : 'KÈO NHANH VỚI BẠN THÂN'}</Text>
+          <Text style={[homeStyles.quickTitle, large && homeStyles.quickTitleLarge, { color: colors.text }, textStyle(700)]}>Kèo nhanh với bạn</Text>
           {!isGuest && !large ? <Pressable accessibilityRole="button" accessibilityLabel="Tất cả bạn bè" onPress={openFriends} style={homeStyles.allFriends}>
             <Text style={[homeStyles.allFriendsText, { color: colors.text }, textStyle(500)]}>{friends.data ? `Tất cả (${quickFriends.length}) ›` : 'Tất cả ›'}</Text>
           </Pressable> : null}

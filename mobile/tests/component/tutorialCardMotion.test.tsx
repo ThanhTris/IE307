@@ -18,6 +18,13 @@ test.each([[-70, 'NO'], [75, 'OK']] as const)('card follows horizontal drag %s a
   await act(() => callbacks.onPanResponderGrant?.(event, gesture(0)));
   await act(() => callbacks.onPanResponderMove?.(event, gesture(dx, 4)));
   expect(translated).toBe(dx); expect(onVote).not.toHaveBeenCalled();
+  // Sideways only, and the scroll view around the card may not take the drag over.
+  let lifted = 0;
+  result.current.position.y.addListener(state => { lifted = state.value; });
+  await act(() => callbacks.onPanResponderMove?.(event, gesture(dx, 40)));
+  expect(lifted).toBe(0);
+  expect(callbacks.onMoveShouldSetPanResponderCapture?.(event, gesture(dx, 4))).toBe(true);
+  expect(callbacks.onPanResponderTerminationRequest?.(event, gesture(dx))).toBe(false);
   await act(() => callbacks.onPanResponderRelease?.(event, gesture(dx, 4)));
   expect(onVote).toHaveBeenCalledTimes(1); expect(onVote).toHaveBeenCalledWith(choice);
   await unmount();

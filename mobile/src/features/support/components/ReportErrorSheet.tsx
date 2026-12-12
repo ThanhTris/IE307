@@ -1,13 +1,13 @@
 import { useRef, useState } from 'react';
 import { KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import { AppButton, AppIcon, FormField, IconBadge } from '../../../shared/ui';
 import { PreferenceChoice } from '../../../shared/ui/forms/PreferenceChoice';
 import { ToastHost, useToast } from '../../../shared/ui/feedback/Toast';
 import { FOCUSED_STYLE } from '../../../shared/ui/layout/ScreenContainer';
-import { radii, spacing, typography } from '../../../shared/theme/tokens';
+import { overlayColors, radii, spacing, typography } from '../../../shared/theme/tokens';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import type { ComponentThemeProps } from '../../../shared/ui/types';
 import { describeError } from '../../../shared/errors/describeError';
@@ -31,21 +31,31 @@ type Props = ComponentThemeProps & {
   /** Latest reportable failure recorded in memory when the person opens Help from Profile. */
   recentFailure?: ReportContext;
   onClose: () => void;
+  /** Opens "Lịch sử báo lỗi"; the sheet closes itself first. */
+  onOpenHistory?: () => void;
   send?: typeof sendErrorReport;
 };
 
 /** After a failure: the report form. Opened from Profile: short answers first, then the same form. */
-export function ReportErrorSheet({ context, recentFailure, onClose, send = sendErrorReport }: Props) {
+export function ReportErrorSheet({ context, recentFailure, onClose, onOpenHistory, send = sendErrorReport }: Props) {
+  const { dark } = useShellTheme();
+  const styles = useScaledStyles(baseStyles);
   if (!context) return null;
-  return <Modal testID="help-center" visible animationType="slide" onRequestClose={onClose}>
+  // A sheet over a veil, not a whole screen: tapping the veil above it closes it, like every other dialog.
+  return <Modal testID="help-center" visible transparent animationType="slide" onRequestClose={onClose}>
     <SafeAreaProvider>
-      <HelpCenter context={context} recentFailure={recentFailure} onClose={onClose} send={send} />
+      <View style={[styles.veil, { backgroundColor: dark ? overlayColors.dark : overlayColors.light }]}>
+        <Pressable testID="help-center-dismiss" accessibilityRole="button" accessibilityLabel="Đóng" importantForAccessibility="no" onPress={onClose} style={StyleSheet.absoluteFill} />
+        <View accessibilityViewIsModal style={styles.panel}>
+          <HelpCenter context={context} recentFailure={recentFailure} onClose={onClose} onOpenHistory={onOpenHistory} send={send} />
+        </View>
+      </View>
       <ToastHost />
     </SafeAreaProvider>
   </Modal>;
 }
 
-function HelpCenter({ context, recentFailure, onClose, send }: Props & { context: ReportContext; send: typeof sendErrorReport }) {
+function HelpCenter({ context, recentFailure, onClose, onOpenHistory, send }: Props & { context: ReportContext; send: typeof sendErrorReport }) {
   const styles = useScaledStyles(baseStyles);
   const { box, large, huge } = useTextScale();
   const { colors } = useShellTheme();
@@ -115,7 +125,7 @@ function HelpCenter({ context, recentFailure, onClose, send }: Props & { context
 
   const title = writing ? 'Báo lỗi' : 'Trợ giúp';
   const card = [styles.card, { backgroundColor: colors.surface, borderColor: colors.line }];
-  return <SafeAreaView style={[styles.root, { backgroundColor: colors.background }]}>
+  return <View style={[styles.root, { backgroundColor: colors.background }]}>
     <View style={[styles.header, { borderBottomColor: colors.line }]}>
       <Text accessibilityRole="header" style={[typography.titleMedium, styles.fill, { color: colors.text }]}>{title}</Text>
       <Pressable accessibilityRole="button" accessibilityLabel="Đóng" onPress={onClose}
@@ -139,9 +149,11 @@ function HelpCenter({ context, recentFailure, onClose, send }: Props & { context
             <AppIcon name="copy" size={16} color={colors.primary} />
           </Pressable> : null}
           <AppButton label="Xong" onPress={onClose} colors={colors} style={styles.fullWidth} />
+          {onOpenHistory ? <AppButton label="Xem trạng thái báo lỗi" variant="text" onPress={onOpenHistory} colors={colors} /> : null}
           {result?.status === 'queued' ? <AppButton label="Gửi qua email nếu cần gấp" variant="text" onPress={() => { void openEmail(); }} colors={colors} /> : null}
         </View> : !writing ? <>
           <View style={card}><HelpTopics colors={colors} /></View>
+          {onOpenHistory ? <AppButton label="Lịch sử báo lỗi" variant="secondary" onPress={onOpenHistory} colors={colors} /> : null}
           {/* dangerStrong: the dark theme's danger is too pale under a white label. */}
           <AppButton label="Báo lỗi" variant="danger" onPress={() => setWriting(true)} colors={{ ...colors, danger: colors.dangerStrong }} />
         </> : <>
@@ -152,7 +164,7 @@ function HelpCenter({ context, recentFailure, onClose, send }: Props & { context
               <View style={styles.attachTop}>
                 <AppIcon name="warning" size={20} color={colors.warning} />
                 <ScaledSwitch accessibilityLabel="Gửi kèm thông tin lỗi gần nhất" value={attach} disabled={busy}
-                  onValueChange={next => change(() => setAttach(next))} trackColor={{ false: colors.line, true: colors.primary }} thumbColor={colors.onPrimary} />
+                  onValueChange={next => change(() => setAttach(next))} trackColor={{ false: colors.line, true: colors.primary }} thumbColor={colors.switchThumb} />
               </View>
               <View style={styles.attachCopy}>
                 <Text style={[typography.bodyBold, { color: colors.text }]}>Gửi kèm thông tin lỗi vừa gặp</Text>
@@ -168,7 +180,7 @@ function HelpCenter({ context, recentFailure, onClose, send }: Props & { context
                 </Text>
               </View>
               <ScaledSwitch accessibilityLabel="Gửi kèm thông tin lỗi gần nhất" value={attach} disabled={busy}
-                onValueChange={next => change(() => setAttach(next))} trackColor={{ false: colors.line, true: colors.primary }} thumbColor={colors.onPrimary} />
+                onValueChange={next => change(() => setAttach(next))} trackColor={{ false: colors.line, true: colors.primary }} thumbColor={colors.switchThumb} />
             </>}
           </View> : null}
           <FormField label="Mô tả vấn đề" value={note} onChangeText={setNote} maxLength={500} editable={!busy} multiline
@@ -182,10 +194,13 @@ function HelpCenter({ context, recentFailure, onClose, send }: Props & { context
         </>}
       </ScrollView>
     </KeyboardAvoidingView>
-  </SafeAreaView>;
+  </View>;
 }
 
 const baseStyles = StyleSheet.create({
+  veil: { flex: 1, justifyContent: 'flex-end' },
+  // 90% of the screen: the strip above it is the veil that closes the sheet.
+  panel: { height: '90%', borderTopLeftRadius: radii.xl, borderTopRightRadius: radii.xl, overflow: 'hidden' },
   root: { flex: 1 },
   fill: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, borderBottomWidth: StyleSheet.hairlineWidth, ...FOCUSED_STYLE },

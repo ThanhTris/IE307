@@ -26,9 +26,9 @@ export function WelcomeArtwork({ bottomOffset = 0 }: { bottomOffset?: number }) 
   return <View pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[StyleSheet.absoluteFill, { bottom: bottomOffset }]}>
     <Image source={require('../../../../assets/brand/entry/welcome-ring-large.png')} style={artStyles.largeRing} />
     <Image source={require('../../../../assets/brand/entry/welcome-ring-small.png')} style={artStyles.smallRing} />
-    <Text allowFontScaling={false} style={[artStyles.decorativeG, { color: colors.onPrimary }, textStyle(700)]}>G</Text>
-    <View style={[artStyles.horizontalRibbon, { backgroundColor: colors.onPrimary }]} />
-    <View style={[artStyles.verticalRibbon, { backgroundColor: colors.onPrimary }]} />
+    <Text allowFontScaling={false} style={[artStyles.decorativeG, { color: colors.onHero }, textStyle(700)]}>G</Text>
+    <View style={[artStyles.horizontalRibbon, { backgroundColor: colors.onHero }]} />
+    <View style={[artStyles.verticalRibbon, { backgroundColor: colors.onHero }]} />
   </View>;
 }
 
@@ -37,7 +37,7 @@ export function WelcomeScreen({ onGuest, onSignIn, onSignUp, disabled, notice }:
   const styles = useScaledStyles(baseStyles);
   const { box } = useTextScale();
   const { colors, dark } = useShellTheme();
-  const heroColor = dark ? colors.primary : colors.green;
+  const heroColor = colors.hero;
   const { textStyle } = useAppFonts();
   const insets = useSafeAreaInsets();
 
@@ -45,8 +45,8 @@ export function WelcomeScreen({ onGuest, onSignIn, onSignUp, disabled, notice }:
     <View style={styles.content}>
       <View style={[styles.hero, { backgroundColor: heroColor }]}>
         <WelcomeArtwork />
-        <Text accessibilityRole="header" style={[styles.headline, { color: '#FFFFFF' }, textStyle(700)]}>{'Cả nhóm\năn gì?'}</Text>
-        <Text style={[styles.subtitle, { color: '#FFFFFF' }, textStyle(400)]}>Tạo phòng, cùng chọn, rồi chốt món.</Text>
+        <Text accessibilityRole="header" style={[styles.headline, { color: colors.onHero }, textStyle(700)]}>{'Cả nhóm\năn gì?'}</Text>
+        <Text style={[styles.subtitle, { color: colors.onHero }, textStyle(400)]}>Tạo phòng, cùng chọn, rồi chốt món.</Text>
       </View>
       <View style={[styles.panel, { backgroundColor: colors.background, paddingBottom: Math.max(insets.bottom, spacing.xxl) }]}>
         {notice}

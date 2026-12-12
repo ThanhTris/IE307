@@ -6,6 +6,7 @@ import * as Clipboard from 'expo-clipboard';
 import Svg, { Rect } from 'react-native-svg';
 import { useAppFonts } from '../../../bootstrap/AppFontProvider';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
+import { overlayColors } from '../../../shared/theme/tokens';
 import { AppButton } from '../../../shared/ui';
 import { ToastHost } from '../../../shared/ui/feedback/Toast';
 import { generateQrMatrix } from '../services/joinLinks';
@@ -59,7 +60,7 @@ export function RoomQrModal({ visible, code, onClose, onCopyLink }: RoomQrModalP
       animationType="fade"
       onRequestClose={onClose}
     >
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityRole="button" accessibilityLabel="Đóng mã QR">
+      <Pressable style={[styles.backdrop, { backgroundColor: dark ? overlayColors.dark : overlayColors.light }]} onPress={onClose} accessibilityRole="button" accessibilityLabel="Đóng mã QR">
         <SafeAreaView pointerEvents="box-none" style={styles.safeArea}>
         <Pressable
           style={[styles.card, { backgroundColor: dark ? colors.surface : '#FFFFFF', borderColor: colors.line }]}

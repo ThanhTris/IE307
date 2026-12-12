@@ -125,6 +125,7 @@ export function VoteScreen({
     snapshotError,
     snapshotRetryCount,
     submitFailureCode,
+    submitFailureRequestId,
     submitRetryCount,
     pool: effectivePool,
     fetchSnapshot,
@@ -223,7 +224,7 @@ export function VoteScreen({
   const showSubmitHelp = Boolean(help && submitFailureCode && describeError({ messageKey: submitFailureCode }).reportable
     && (submitRetryCount >= 2 || submitFailureCode === 'MALFORMED_RESPONSE' || submitFailureCode === 'CONTRACT_MISMATCH'));
   const openSubmitHelp = showSubmitHelp
-    ? () => help!.open({ errorCode: submitFailureCode!, screen: 'room/vote', action: 'submit_ballot' })
+    ? () => help!.open({ errorCode: submitFailureCode!, screen: 'room/vote', action: 'submit_ballot', requestId: submitFailureRequestId })
     : undefined;
   const sentSubmitToast = submissionState === 'error' && errorMessage ? (
     <ToastNotice

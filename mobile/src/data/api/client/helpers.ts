@@ -130,7 +130,7 @@ export function mapErrorHelper(err: unknown): ApiError {
   }
 
   if (errObj.message && typeof errObj.message === 'string'
-    && /network|failed to fetch|fetch failed|econnrefused|enotfound|etimedout|err_network|offline|internet/i.test(errObj.message)) {
+    && /network|failed to fetch|fetch failed|load failed|econnrefused|enotfound|etimedout|err_network|offline|internet|timed out|connection (was )?(lost|reset|closed|aborted)|not connected|socket hang up/i.test(errObj.message)) {
     return { messageKey: 'NETWORK_ERROR', message: 'Network connection error' };
   }
 

@@ -193,3 +193,43 @@ Content-Type: application/json
     client.assert(!('install_id' in first) && !('installId' in first));
   });
 %}
+
+# ---- Lịch sử báo lỗi (migration 0021_support_error_report_status.sql) ----
+
+### 9. The sender reads the status of their own report by clientReportId (anonymous is enough)
+POST {{baseUrl}}/rest/v1/rpc/error_report_status
+apikey: {{anonKey}}
+Content-Type: application/json
+
+{ "client_report_ids": ["{{clientReportId}}", "99999999-9999-4999-8999-999999999999"] }
+
+# Expect: ok true, one entry (the unknown id is simply absent); no note, device or person in the entry.
+
+### 10. More than 50 ids are refused
+POST {{baseUrl}}/rest/v1/rpc/error_report_status
+apikey: {{anonKey}}
+Content-Type: application/json
+
+{ "client_report_ids": null }
+
+# Expect: ok false, messageKey INVALID_INPUT.
+
+### 11. Anonymous and signed-in users cannot change a status
+POST {{baseUrl}}/rest/v1/rpc/gm65_admin_update_error_report
+apikey: {{anonKey}}
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{ "report_code": "GCD-TEST000001", "new_status": "fixed", "reply_text": "x" }
+
+# Expect: 401/403 permission denied.
+
+### 12. The owner (service role) answers a report
+POST {{baseUrl}}/rest/v1/rpc/gm65_admin_update_error_report
+apikey: {{serviceKey}}
+Authorization: Bearer {{serviceKey}}
+Content-Type: application/json
+
+{ "report_code": "GCD-REPLACE-WITH-REAL-CODE", "new_status": "fixed", "reply_text": "Đã sửa ở bản 1.0.1" }
+
+# Expect: ok true; request 9 now shows status fixed with the reply. Unknown code: NOT_FOUND. Status other than new/seen/fixed/ignored, or reply over 500 characters: INVALID_INPUT.

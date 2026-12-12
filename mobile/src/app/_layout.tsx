@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Stack, useSegments, type ErrorBoundaryProps } from 'expo-router';
+import { Stack, router, useSegments, type ErrorBoundaryProps } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppProviders } from '../bootstrap/AppProviders';
@@ -9,6 +9,8 @@ import { checkMinimumVersionFromServer, type MinimumVersionDecision } from '../f
 import { AppPreferencesProvider } from '../shared/lib/AppPreferences';
 import { useShellTheme } from '../shared/lib/useShellTheme';
 import { ToastProvider } from '../shared/ui/feedback/Toast';
+import { EdgeSwipeBack } from '../shared/ui/layout/EdgeSwipeBack';
+import { edgeSwipeBackEnabled } from '../bootstrap/edgeSwipeRoutes';
 import { HelpProvider } from '../features/support/HelpProvider';
 import { ErrorFallback } from '../shared/ui/feedback/ErrorFallback';
 import { initCrashReporting } from '../shared/observability/crashReporting';
@@ -20,7 +22,7 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
     <SafeAreaProvider>
       <AppPreferencesProvider>
         <ToastProvider>
-          <HelpProvider segments={['root']}>
+          <HelpProvider segments={['root']} canOpenHistory={false}>
             <ErrorFallback error={error} retry={retry} screen="root" />
           </HelpProvider>
         </ToastProvider>
@@ -70,7 +72,9 @@ function RootNavigation() {
     <HelpProvider segments={segments}>
       <StatusBar style={dark ? 'light' : 'dark'} />
       <PushLifecycle />
-      <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right', animationDuration: 260, contentStyle: { backgroundColor: colors.background } }}>
+      {/* One swipe-back for every sub-page, from either edge (iOS's own left-edge swipe is off so the two never both fire). */}
+      <EdgeSwipeBack enabled={edgeSwipeBackEnabled(segments)} onBack={() => { if (router.canGoBack()) router.back(); else router.replace('/'); }}>
+      <Stack screenOptions={{ headerShown: false, gestureEnabled: false, fullScreenGestureEnabled: false, animation: 'slide_from_right', animationDuration: 260, contentStyle: { backgroundColor: colors.background } }}>
         {/* Bottom-navigation tabs cross-fade; every other page slides in from the right. */}
         <Stack.Screen name="index" options={{ animation: 'fade', animationDuration: 200 }} />
         <Stack.Screen name="friends" options={{ animation: 'fade', animationDuration: 200 }} />
@@ -79,6 +83,7 @@ function RootNavigation() {
         {/* The tutorial's practice card is swiped right for "Ăn được": iOS must not read that as going back. */}
         <Stack.Screen name="tutorial" options={{ gestureEnabled: false, fullScreenGestureEnabled: false }} />
       </Stack>
+      </EdgeSwipeBack>
     </HelpProvider>
   );
 }

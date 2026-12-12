@@ -2,6 +2,19 @@
 
 Owner Trí, reviewer Trí. Contract `release-v1/2026-11-20/GM-52.1`. Ngày 2026-11-23 `python scripts/task_readiness.py --task GM-52` trả `BLOCKED`: GM-03, GM-48 và GM-49 đã Done, GM-51 đang In Progress trên Project #2. Phần độc lập (script, workflow, runbook, test) làm trước; phần chạy trên project hosted chờ GM-51 Done và hai project Supabase do Trí tạo. Hồ sơ này chưa có kết quả hosted nào. Ô `Not run` chặn Done cho tới khi có kết quả thật.
 
+## Cập nhật 12/12/2026 (migration 0021)
+
+Migration `0021_support_error_report_status.sql` (báo lỗi: cột `reply`, `status_updated_at`, RPC `error_report_status`, `gm65_admin_update_error_report`) được áp bằng `supabase db push` lên staging rồi production sau khi Trí đồng ý từng môi trường; trước mỗi lần, ledger khớp `0001`–`0020` và dry-run chỉ liệt kê `0021`. Chạy trên checkout có `0021` chưa commit (nền `df993cd0`).
+
+| Mục | Kết quả |
+| --- | --- |
+| Parity `gm52_hosted_parity.py` với stack QA `gm52-ref` dựng từ checkout này | Pass staging và production: 21/21 migration, 244/244 hàm, không có chênh lệch |
+| Smoke `gm52_hosted_smoke.mjs` (hai client, Realtime, cron đóng vòng, xóa tài khoản, token hết hiệu lực) | Pass 8/8 trên staging và trên production |
+| `schemaVersion` sau khi áp | `0.40.0` ở cả hai; `anon` gọi được `error_report_status`, không gọi được `gm65_admin_update_error_report` |
+| Chưa chạy | Gọi `gm65_admin_update_error_report` bằng `service_role` trên hosted và đọc lại từ app (mới thử trong giao dịch hoàn tác trên DB QA local) |
+
+Báo cáo JSON ở `.work/gm52/` (không commit).
+
 ## Cập nhật 11/12/2026 (hiện trạng)
 
 Chạy với `main` `6ae94d35` (migration `0001`–`0020`). Production được áp `0019` và `0020` ngày 11/12 bằng `supabase db push` sau khi Trí đồng ý; trước đó dry-run chỉ liệt kê đúng hai file này.

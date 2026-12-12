@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { BackHandler } from 'react-native';
 import type { ApiError, ReadResult } from '../../../data/api/contracts';
+import { useBackBlocked } from '../../../shared/lib/backGuard';
 
 export function useAccountAction() {
   const [pending, setPending] = useState<string>();
   const [error, setError] = useState<ApiError>();
   const inFlight = useRef(false);
   const mounted = useRef(false);
+  // Same rule as the hardware Back button below: no leaving while the change is being sent.
+  useBackBlocked(pending !== undefined);
 
   useEffect(() => {
     mounted.current = true;
