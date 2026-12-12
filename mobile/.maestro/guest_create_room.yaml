@@ -1,5 +1,5 @@
 appId: vn.gicungduoc.mobile
-name: "GM-63: Guest entry -> Create room -> Preferences -> Lobby"
+name: "GM-63 guest entry, create room, preferences, lobby"
 ---
 - launchApp:
     clearState: true
@@ -35,14 +35,13 @@ name: "GM-63: Guest entry -> Create room -> Preferences -> Lobby"
 - tapOn:
     id: "permissions-skip-btn"
 
-# First run shows the guide once; skip it.
+# First run shows the guide once; Back on its first step closes it.
 - extendedWaitUntil:
     visible:
-      id: "tutorial-skip-btn"
+      id: "tutorial-next-btn"
     timeout: 15000
 
-- tapOn:
-    id: "tutorial-skip-btn"
+- back
 
 - extendedWaitUntil:
     visible:
@@ -54,7 +53,14 @@ name: "GM-63: Guest entry -> Create room -> Preferences -> Lobby"
 
 - extendedWaitUntil:
     visible:
+      id: "screen-content"
+    timeout: 15000
+
+# The button sits at the end of the form, below the fold on a normal phone.
+- scrollUntilVisible:
+    element:
       id: "dish-setup-continue-btn"
+    direction: DOWN
     timeout: 15000
 
 - tapOn:
@@ -62,8 +68,14 @@ name: "GM-63: Guest entry -> Create room -> Preferences -> Lobby"
 
 - extendedWaitUntil:
     visible:
-      id: "preferences-save-btn"
+      id: "preferences-skip-btn"
     timeout: 15000
+
+- scrollUntilVisible:
+    element:
+      id: "preferences-save-btn"
+    direction: DOWN
+    timeout: 20000
 
 - tapOn:
     id: "preferences-save-btn"

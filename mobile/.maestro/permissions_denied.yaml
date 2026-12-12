@@ -1,5 +1,5 @@
 appId: vn.gicungduoc.mobile
-name: "GM-63: Permissions denied -> App remains usable"
+name: "GM-63 permissions denied, app stays usable"
 ---
 - launchApp:
     clearState: true
@@ -34,14 +34,13 @@ name: "GM-63: Permissions denied -> App remains usable"
 - tapOn:
     id: "permissions-skip-btn"
 
-# First run shows the guide once; skip it.
+# First run shows the guide once; Back on its first step closes it.
 - extendedWaitUntil:
     visible:
-      id: "tutorial-skip-btn"
+      id: "tutorial-next-btn"
     timeout: 15000
 
-- tapOn:
-    id: "tutorial-skip-btn"
+- back
 
 - extendedWaitUntil:
     visible:
@@ -58,6 +57,20 @@ name: "GM-63: Permissions denied -> App remains usable"
 
 - tapOn:
     id: "join-room-scan-qr-btn"
+
+# Android still asks on first use; refuse it, as a person would.
+- extendedWaitUntil:
+    visible:
+      id: "com.android.permissioncontroller:id/permission_deny_button"
+    timeout: 10000
+    optional: true
+- runFlow:
+    when:
+      visible:
+        id: "com.android.permissioncontroller:id/permission_deny_button"
+    commands:
+      - tapOn:
+          id: "com.android.permissioncontroller:id/permission_deny_button"
 
 - extendedWaitUntil:
     visible:

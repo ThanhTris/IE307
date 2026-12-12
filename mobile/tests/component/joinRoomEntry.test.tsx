@@ -29,6 +29,16 @@ test('preview shows count only, ignores supplied private fields, and confirmatio
   expect(p.onEntered).toHaveBeenCalledWith(expect.objectContaining({ role: 'member', code: 'GCD234' }));
 });
 
+test.each(['Quay lại', 'Nhập mã khác'])('%s on the confirm step keeps the code and offers to check it again', async label => {
+  const p = props();
+  await render(<JoinRoomScreen {...p} />); await settled();
+  expect(screen.queryByRole('button', { name: 'Kiểm tra mã phòng' })).toBeNull();
+  await press(label);
+  expect(displayedCode()).toBe('GCD234');
+  await press('Kiểm tra mã phòng'); await settled();
+  expect(screen.getByRole('button', { name: 'Xác nhận vào phòng' })).toBeOnTheScreen();
+});
+
 test.each(['', 'ABC', 'ABC01I'])('invalid code %s never previews or joins', async initialCode => {
   const p = props(); p.initialCode = initialCode; p.preview = jest.fn();
   const join = jest.spyOn(p.repository, 'joinRoom');

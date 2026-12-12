@@ -1,5 +1,5 @@
 appId: vn.gicungduoc.mobile
-name: "GM-63: Join room with peer -> Vote Round 1/2 -> Result"
+name: "GM-63 join room with peer, vote, result"
 env:
   ROOM_CODE: "${ROOM_CODE}"
 ---
@@ -36,14 +36,13 @@ env:
 - tapOn:
     id: "permissions-skip-btn"
 
-# First run shows the guide once; skip it.
+# First run shows the guide once; Back on its first step closes it.
 - extendedWaitUntil:
     visible:
-      id: "tutorial-skip-btn"
+      id: "tutorial-next-btn"
     timeout: 15000
 
-- tapOn:
-    id: "tutorial-skip-btn"
+- back
 
 - extendedWaitUntil:
     visible:
@@ -61,7 +60,7 @@ env:
 - tapOn:
     id: "room-code-slot-0"
 - inputText: "${ROOM_CODE}"
-- hideKeyboard
+# No hideKeyboard here: the code closes the keyboard itself, and Android Back would leave the confirm step.
 
 - extendedWaitUntil:
     visible:
@@ -103,6 +102,13 @@ env:
       - runFlow:
           when:
             visible:
+              id: "winner-celebration-skip-btn"
+          commands:
+            - tapOn:
+                id: "winner-celebration-skip-btn"
+      - runFlow:
+          when:
+            visible:
               id: "round-two-continue-btn"
           commands:
             - tapOn:
@@ -124,7 +130,7 @@ env:
       - runFlow:
           when:
             notVisible:
-              id: "dish-result-screen"
+              id: "winner-celebration-skip-btn|dish-result-screen"
           commands:
             - extendedWaitUntil:
                 visible:

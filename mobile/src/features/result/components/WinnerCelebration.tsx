@@ -23,7 +23,7 @@ export function WinnerCelebration({ winner, imageSource, imageScale, onDismiss }
       <ResultDishArtwork source={imageSource} imageScale={imageScale} uri={winner.dish.artwork?.uri} label={winner.dish.name} winner size={photo} colors={colors} />
       <Text style={[styles.name, { color: colors.text }, textStyle(700)]}>{winner.dish.name}</Text>
       <Text style={[styles.points, { color: colors.text, backgroundColor: colors.warm }, textStyle(700)]}>{winner.score} điểm</Text>
-      <AppButton label="Chạm để bỏ qua" variant="text" onPress={onDismiss} colors={colors} />
+      <AppButton testID="winner-celebration-skip-btn" label="Chạm để bỏ qua" variant="text" onPress={onDismiss} colors={colors} />
     </Pressable></ScrollView>
   </SheetDialog>;
 }

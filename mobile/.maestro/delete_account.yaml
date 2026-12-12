@@ -1,5 +1,5 @@
 appId: vn.gicungduoc.mobile
-name: "GM-63: Delete guest account -> Return to Welcome"
+name: "GM-63 delete guest account, back to welcome"
 ---
 - launchApp:
     clearState: true
@@ -34,14 +34,13 @@ name: "GM-63: Delete guest account -> Return to Welcome"
 - tapOn:
     id: "permissions-skip-btn"
 
-# First run shows the guide once; skip it.
+# First run shows the guide once; Back on its first step closes it.
 - extendedWaitUntil:
     visible:
-      id: "tutorial-skip-btn"
+      id: "tutorial-next-btn"
     timeout: 15000
 
-- tapOn:
-    id: "tutorial-skip-btn"
+- back
 
 - extendedWaitUntil:
     visible:
@@ -67,7 +66,7 @@ name: "GM-63: Delete guest account -> Return to Welcome"
 
 - tapOn:
     id: "delete-account-confirm-input"
-- inputText: "XÓA"
+- inputText: "XOA"
 - hideKeyboard
 
 - tapOn:

@@ -212,6 +212,9 @@ export function JoinRoomScreen(props: JoinRoomEntryProps) {
             <FormField label="Tên của bạn" value={flow.name} onChangeText={flow.editName} editable={!flow.disabled} colors={colors} />
           ) : null}
           <RoomCodeField value={flow.code} onChange={value => { if (props.linkError && value !== flow.code) props.onClearLinkError?.(); setRetryCount(0); flow.editCode(value); }} disabled={flow.disabled} error={flow.validation ?? (flow.readError ? describeError({ messageKey: flow.readError }).message : undefined)} />
+          {flow.dismissed && validRoomCode(flow.code) && validDisplayName(flow.name) ? (
+            <AppButton testID="join-room-check-btn" label="Kiểm tra mã phòng" loading={flow.readBusy} disabled={flow.disabled} onPress={() => { void flow.read(); }} colors={colors} />
+          ) : null}
           <Pressable
             testID="join-room-scan-qr-btn"
             accessibilityRole="button"

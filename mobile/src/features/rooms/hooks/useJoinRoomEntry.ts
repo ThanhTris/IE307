@@ -16,6 +16,8 @@ export function useJoinRoomEntry({ repository, preview, initialCode = '', initia
   const [validation, setValidation] = useState<string>();
   const [readError, setReadError] = useState<ErrorCode>();
   const [readBusy, setReadBusy] = useState(false);
+  // The checked room was left without joining: the code stays, so it needs a button to check it again.
+  const [dismissed, setDismissed] = useState(false);
   const [cameraMessage, setCameraMessage] = useState('Hướng camera về phía mã QR để quét.');
   const mounted = useRef(false), readLock = useRef(false), joinLock = useRef(false);
   const readGeneration = useRef(0);
@@ -27,9 +29,10 @@ export function useJoinRoomEntry({ repository, preview, initialCode = '', initia
   const disabled = readBusy || mutationLocked;
   const normalizedIncoming = normalizeRoomCode(initialCode);
   if (incoming !== normalizedIncoming && !disabled) {
-    setIncoming(normalizedIncoming); setCode(normalizedIncoming); setSummary(undefined); setValidation(undefined); setReadError(undefined); submitted.clearError();
+    setIncoming(normalizedIncoming); setCode(normalizedIncoming); setSummary(undefined); setValidation(undefined); setReadError(undefined); setDismissed(false); submitted.clearError();
   }
-  const clearPreview = () => { setSummary(undefined); setValidation(undefined); setReadError(undefined); submitted.clearError(); };
+  const clearPreview = () => { setSummary(undefined); setValidation(undefined); setReadError(undefined); setDismissed(false); submitted.clearError(); };
+  const leavePreview = () => { const had = !!summary || !!readError; clearPreview(); setDismissed(had); };
   const editCode = (value: string) => { if (!disabled) { setCode(normalizeRoomCode(value)); clearPreview(); } };
   const editName = (value: string) => { if (!disabled) { setName(value); clearPreview(); } };
   const read = async () => {
@@ -37,7 +40,7 @@ export function useJoinRoomEntry({ repository, preview, initialCode = '', initia
     if (!validRoomCode(code)) { setValidation('Mã cần đúng 6 chữ/số, không dùng I, O, 0 hoặc 1.'); return; }
     if (!validDisplayName(name)) { setValidation('Tên cần từ 1 đến 24 ký tự.'); return; }
     const requested = normalizeRoomCode(code), generation = ++readGeneration.current;
-    readLock.current = true; setReadBusy(true); setReadError(undefined); setSummary(undefined); setValidation(undefined);
+    readLock.current = true; setReadBusy(true); setReadError(undefined); setSummary(undefined); setValidation(undefined); setDismissed(false);
     try {
       const result = await preview(requested);
       if (!mounted.current || generation !== readGeneration.current) return;
@@ -105,13 +108,13 @@ export function useJoinRoomEntry({ repository, preview, initialCode = '', initia
     if (mutationLocked || joinLock.current) return;
     cancelRead();
     if (camera) { setCamera(false); setCameraStatus('idle'); }
-    else if (summary || readError) clearPreview();
+    else if (summary || readError) leavePreview();
     else onBack();
   };
   return {
-    code, name, camera, cameraStatus, summary, validation, readError, readBusy, cameraMessage, submitted, disabled, mutationLocked,
+    code, name, camera, cameraStatus, summary, validation, readError, readBusy, dismissed, cameraMessage, submitted, disabled, mutationLocked,
     editCode, editName, read, join, scan, back,
-    edit: () => { if (!disabled) { clearPreview(); setCamera(false); setCameraStatus('idle'); } },
+    edit: () => { if (!disabled) { leavePreview(); setCamera(false); setCameraStatus('idle'); } },
     openCamera: async () => {
       if (disabled) return;
       clearPreview();

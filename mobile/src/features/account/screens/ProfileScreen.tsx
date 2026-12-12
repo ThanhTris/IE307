@@ -12,6 +12,7 @@ import { accountErrorMessage } from '../services/accountMessages';
 import type { PersonalHistorySettings } from '../services/profileHistorySettings';
 import { ProfileSettings } from '../components/ProfileSettings';
 import { ProfileLegalLinks } from '../components/ProfileLegalLinks';
+import { PreviewCrashTest } from '../components/PreviewCrashTest';
 import { SettingsGroup, SettingsRow } from '../components/SettingsGroup';
 import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 import { useTextScale } from '../../../shared/lib/textScale';
@@ -95,6 +96,7 @@ export function ProfileScreen({ user, account, historySettings, canDeleteAccount
       onTutorial={() => onNavigate('/tutorial')}
     />
     <ProfileLegalLinks />
+    <PreviewCrashTest />
     {!guest ? <SettingsGroup>
       <SettingsRow icon="logout" label="Đăng xuất" danger onPress={() => setConfirmLogout(true)} />
     </SettingsGroup> : null}
