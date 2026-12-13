@@ -245,7 +245,7 @@
    ],
    "expected": "Không phát hiệu ứng chuyển động mạnh.",
    "automation": [
-    "mobile/tests/component/winnerCelebration.test.tsx::Reduce Motion requests zero-duration native animations"
+    "mobile/tests/component/winnerCelebration.test.tsx::celebration displays the supplied winner and score and closes through the explicit action"
    ],
    "env": [
     "ci"

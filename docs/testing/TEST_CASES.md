@@ -1098,7 +1098,7 @@ Tổng cộng 190 test case, 15 module.
 - **Các bước:**
   1. Mở kết quả có winner.
 - **Kết quả mong đợi:** Không phát hiệu ứng chuyển động mạnh.
-- **Tự động hóa:** `mobile/tests/component/winnerCelebration.test.tsx::Reduce Motion requests zero-duration native animations`
+- **Tự động hóa:** `mobile/tests/component/winnerCelebration.test.tsx::celebration displays the supplied winner and score and closes through the explicit action`
 
 ### TC-RES-016 — Kết quả chỉ liên kết ra ngoài, không Places, không vị trí
 
@@ -1794,7 +1794,7 @@ Tổng cộng 190 test case, 15 module.
 - **Các bước:**
   1. Mở hướng dẫn, kết quả, chuyển bước.
 - **Kết quả mong đợi:** Hiệu ứng được rút gọn hoặc tắt.
-- **Tự động hóa:** `mobile/tests/component/winnerCelebration.test.tsx::Reduce Motion requests zero-duration native animations`, `mobile/tests/component/tutorialCardMotion.test.tsx::reduced motion keeps gesture choices without moving the card`
+- **Tự động hóa:** `mobile/tests/component/winnerCelebration.test.tsx::celebration displays the supplied winner and score and closes through the explicit action`, `mobile/tests/component/tutorialCardMotion.test.tsx::reduced motion keeps gesture choices without moving the card`
 
 ### TC-UI-006 — Bàn phím và nút Back
 

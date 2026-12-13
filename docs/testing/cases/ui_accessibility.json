@@ -107,7 +107,7 @@
    ],
    "expected": "Hiệu ứng được rút gọn hoặc tắt.",
    "automation": [
-    "mobile/tests/component/winnerCelebration.test.tsx::Reduce Motion requests zero-duration native animations",
+    "mobile/tests/component/winnerCelebration.test.tsx::celebration displays the supplied winner and score and closes through the explicit action",
     "mobile/tests/component/tutorialCardMotion.test.tsx::reduced motion keeps gesture choices without moving the card"
    ],
    "env": [
