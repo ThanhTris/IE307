@@ -36,6 +36,7 @@ Maestro 2.13.0. Người chơi thứ hai là script khách trên `gcd-staging`. 
 | OPPO | `5031b87f` | Luồng bình chọn, chữ 200% | `Fail`: nút "Để sau" nằm dưới màn đầu, luồng không cuộn tới (lỗi của luồng test) |
 | OPPO | bản sửa, từ `dfb4357e` (`6dc5997d…cc11`) | 4 luồng × 1 lần, luồng đã thêm `scrollUntilVisible` | `Pass` 4/4 |
 | OPPO | bản sửa | Luồng bình chọn, chữ 200% | `Pass` |
+| OPPO | `c5693c34` (`cd825831…1a26`), `mobile/` giống hệt bản nộp `3646f40b` | 4 luồng × 1 lần | `Pass` 4/4 |
 
 - Log JUnit, debug và video ván bình chọn nằm ở `.work/release/maestro/` (không commit).
 - Bộ 4 luồng đã sửa mới chạy một vòng trên bản sửa, chưa chạy 3 lần liên tiếp.

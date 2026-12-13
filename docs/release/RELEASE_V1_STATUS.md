@@ -29,7 +29,7 @@ Task [GM-61](../../tasks/backlog/GM-61.md). Phạm vi ở [RELEASE_V1_SCOPE](../
 | Tối đa 30 lượt vào bằng khách mỗi giờ cho một địa chỉ IP | Người thử đông từ một mạng có thể bị chặn tạm |
 | Chưa nghe kiểm TalkBack; chưa quét QR bằng hai máy | Ca trợ năng và quét QR còn `Blocked` |
 | Nút "Mở trong app" trên trang mời chưa thử trong trình duyệt của Zalo và Messenger | Nếu không mở được thì người nhận nhập mã bằng tay (trang có hướng dẫn) |
-| Các ca thủ công và Maestro chạy trước bốn sửa nhỏ cuối (hai lỗi chữ lớn, link mời, dán link, thông báo phòng đã đóng) | Phần sửa được kiểm bằng Jest (CI) và trên máy thật; chưa chạy lại toàn bộ trên bản nộp. Riêng thông báo phòng đã đóng mới kiểm bằng test tự động |
+| Các ca thủ công chạy trước bốn sửa nhỏ cuối (hai lỗi chữ lớn, link mời, dán link, thông báo phòng đã đóng) | Phần sửa được kiểm bằng Jest (CI) và trên máy thật, Maestro 4/4 đạt lại trên preview cùng mã; chưa chạy lại các ca thủ công. Riêng thông báo phòng đã đóng mới kiểm bằng test tự động |
 | Các ca chỉ định máy ảo (`avd`) và các ca cần tài khoản email chưa chạy trên thiết bị | Đang `Partial`, có test tự động |
 
 Số ca theo trạng thái: [TEST_REPORT](../testing/TEST_REPORT.md).
