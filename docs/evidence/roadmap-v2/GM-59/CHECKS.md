@@ -25,7 +25,7 @@ Ngày 13/12/2026. Bản nộp: `1.0.0` (3), commit `90e5363e4b320811410f652e0c0b
 | README đủ để thầy làm; Trí đối chiếu Play Console | Đã viết; **Trí chưa đọc lại** |
 | LISTING đủ mục; Data safety khớp; URL mở được | Đã viết, 6 ảnh chụp (từ bản `preview` cùng mã, backend staging), icon, feature graphic. Trí đối chiếu trên Play Console |
 | REVIEW_NOTES có hai tài khoản đăng nhập được, video | Video có; Trí đã tạo 2 tài khoản, **chưa điền và chưa đăng nhập thử** |
-| APK `preview` và AAB `production` được GM-58 chạy đúng hash | **Chưa đạt đủ**: ca thủ công chạy trên build `preview` trước các sửa cuối ([GM-58](../GM-58/CHECKS.md)); APK bản nộp mới kiểm cài và mở |
+| APK `preview` và AAB `production` được GM-58 chạy đúng hash | **Chưa đạt đủ**: ca thủ công chạy trên build `preview` trước các sửa cuối ([GM-58](../GM-58/CHECKS.md)); Maestro 4/4 đạt trên preview có `mobile/` giống bản nộp. APK bản nộp đã kiểm: cài, mở, chơi một ván hai khách tới kết quả, màn Cá nhân không có nút thử, đường dẫn dev không mở được |
 | Không có secret hay quyền vị trí | Đạt |
 | Mọi issue `release:v1` khác đã Done; GM-65 Done | **Chưa**: Trí review và chuyển trạng thái |
 

@@ -20,5 +20,6 @@ Ghi lỗi tìm thấy khi chuẩn bị bản nộp (12–13/12/2026). Kết qu�
 | --- | --- | --- |
 | Người đang mở sẵn màn phòng đúng lúc một thành viên xóa tài khoản vẫn thấy "Bản app này không còn khớp máy chủ" | Thấp, thông báo sai | Đường bấm từ thông báo đã sửa; bữa ăn vẫn còn trong Lịch sử ([GM-52](../evidence/roadmap-v2/GM-52/CHECKS.md)) |
 | Nhấn giữ rồi dán cả tin nhắn mời vào một ô mã phòng thì ô nhận chữ rác; nút "Dán" lấy đúng mã | Thấp | Chỉ sửa đường nút "Dán"; sửa nốt ở bản sau |
+| Trên bản release, đường dẫn `/dev/*` hiện trang "Không tìm thấy trang" có nút về thay vì tự chuyển về Home như TC-REL-008 mô tả | Thấp | Không màn dev nào mở được nên đang ghi Pass; Trí quyết giữ hay đổi thành Fail |
 | Báo lỗi `GCD-EA42D63787`: không chọn được món ở vòng 1 (thiết bị iOS) | Chưa điều tra | Bản v1 chỉ Android; trên Android các lượt kiểm chọn món đều chạy được |
 | Đường dẫn route dev hiện trang không tìm thấy kèm nút về trang chủ, không tự chuyển | Thấp | Khác câu chữ kỳ vọng của TC-REL-008 |
