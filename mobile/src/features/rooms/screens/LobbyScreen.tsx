@@ -10,7 +10,6 @@ import { AppButton, AppIcon, DialogActions, IconBadge, LoadingState, SheetDialog
 import { ChoiceIconView } from '../../../shared/ui/icons/ChoiceIcon';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { createJoinRoomShareMessage } from '../services/joinLinks';
-import { createJoinRoomOpenLink } from '../services/joinLinkUrl';
 import { lobbyMealSummary, lobbyPreferenceRows } from '../services/lobbyPresentation';
 import { useLobby, type LobbyRepository } from '../hooks/useLobby';
 import { RoomQrModal } from '../components/RoomQrModal';
@@ -110,7 +109,7 @@ export function LobbyScreen({
   const needsMoreMembers = Boolean(room && room.members.length < 2);
   const exitLabel = isHost ? 'Hủy phòng' : 'Rời phòng';
   const copyCode = () => { if (!room) return; void Clipboard.setStringAsync(room.code).catch(() => undefined); setCopied(true); };
-  const share = () => { if (room) void Share.share({ message: createJoinRoomShareMessage(room.code, createJoinRoomOpenLink(room.code)) }).catch(() => undefined); };
+  const share = () => { if (room) void Share.share({ title: 'Mời vào phòng', message: createJoinRoomShareMessage(room.code) }, { dialogTitle: 'Mời vào phòng' }).catch(() => undefined); };
 
   return (
     <SafeAreaView testID="lobby-screen" edges={['top', 'left', 'right']} style={[styles.root, { backgroundColor: colors.background }]}>

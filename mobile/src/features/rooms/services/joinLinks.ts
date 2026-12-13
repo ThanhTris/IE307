@@ -1,5 +1,6 @@
 import { Linking } from 'react-native';
 import * as ExpoLinking from 'expo-linking';
+import { roomInviteLink } from '../../../shared/lib/inviteLinks';
 import { normalizeRoomCode, validRoomCode } from './roomEntry';
 import { encodeQrCodeMatrix } from './qrEncoder';
 
@@ -216,8 +217,7 @@ export function createJoinRoomDeepLink(code: string): string {
 }
 
 export function createJoinRoomWebLink(code: string): string {
-  const normalized = normalizeRoomCode(code);
-  return `https://gicungduoc.vn/join/${normalized}`;
+  return roomInviteLink(normalizeRoomCode(code));
 }
 
 export function createJoinRoomShareMessage(code: string, link: string = createJoinRoomWebLink(code)): string {

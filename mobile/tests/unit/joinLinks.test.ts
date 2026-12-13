@@ -217,13 +217,13 @@ describe('GM-30 joinLinks — Native QR, Links, Allowlist & Resolvers', () => {
     });
 
     test('createJoinRoomWebLink creates canonical web share link', () => {
-      expect(createJoinRoomWebLink('abc234')).toBe('https://gicungduoc.vn/join/ABC234');
+      expect(createJoinRoomWebLink('abc234')).toBe('https://thanhtris.github.io/IE307/join/#ABC234');
     });
 
     test('createJoinRoomShareMessage creates friendly invite text without sensitive data', () => {
       const msg = createJoinRoomShareMessage('abc234');
       expect(msg).toContain('ABC234');
-      expect(msg).toContain('https://gicungduoc.vn/join/ABC234');
+      expect(msg).toContain('https://thanhtris.github.io/IE307/join/#ABC234');
       expect(msg).not.toContain('token');
       expect(msg).not.toContain('secret');
     });

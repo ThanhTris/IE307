@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Pressable, Share, StyleSheet, View } from 'react-native';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import * as Clipboard from 'expo-clipboard';
-import * as Linking from 'expo-linking';
 import type { ErrorCode, Friend, InboxItem, SocialIdentity } from '../../../data/api/contracts';
 import { describeError, shouldOfferHelp } from '../../../shared/errors/describeError';
 import { recordLastFailure } from '../../../shared/errors/incident';
@@ -17,6 +16,7 @@ import { ToastNotice, useToast } from '../../../shared/ui/feedback/Toast';
 import { FriendRequestRow } from '../components/FriendRequestRow';
 import { useTextScale } from '../../../shared/lib/textScale';
 import { formatFriendCode, parseFriendCode } from '../../../shared/lib/friendCode';
+import { friendInviteLink } from '../../../shared/lib/inviteLinks';
 import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 type Props = {
@@ -225,10 +225,8 @@ export function FriendsScreen({ repository, inboxRepository, onNavigate, onHome,
   };
   const shareLink = async () => {
     if (!identity?.friendCode) return;
-    let link = '';
-    try { link = Linking.createURL('/friends', { queryParams: { code: identity.friendCode } }); } catch { /* no link available */ }
     try {
-      await Share.share({ message: `Kết bạn với mình trên Gì Cũng Được! Mã bạn bè: ${identity.friendCode}${link ? `\n${link}` : ''}` });
+      await Share.share({ title: 'Mời kết bạn', message: `Kết bạn với mình trên Gì Cũng Được! Mã bạn bè: ${identity.friendCode}\n${friendInviteLink(identity.friendCode)}` }, { dialogTitle: 'Mời kết bạn' });
     } catch {
       setMessage('Chưa mở được chia sẻ'); setMessageDetail('Bạn có thể sao chép mã ở thẻ bên dưới.'); setMessageTone('error');
     }
