@@ -286,6 +286,19 @@ describe('Social, inbox, and history live adapters', () => {
     expect(roomRepository.getRoomSnapshot).toHaveBeenCalledTimes(3);
   });
 
+  test('a result notification for a room the server has removed reads as a closed room', async () => {
+    const roomRepository = {
+      getRoomSnapshot: jest.fn().mockResolvedValue({ ok: false, error: { messageKey: 'CONTRACT_MISMATCH' } }),
+    } as unknown as RoomRepository;
+    const inbox = createInboxRepository(roomRepository);
+    const roomId = uuidFrom('purged-room');
+
+    expect(await inbox.resolveRoomResult(roomId, uuidFrom('result-a'), 'dish-session-v4/roadmap-v2/GM-07.B-supplement'))
+      .toEqual({ ok: false, error: { messageKey: 'ROOM_EXPIRED' } });
+    // An accepted invite has no result reference, so its error is passed through unchanged.
+    expect(await inbox.resolveAcceptedRoom(roomId)).toEqual({ ok: false, error: { messageKey: 'CONTRACT_MISMATCH' } });
+  });
+
   test('routes a legacy result inbox item through the authenticated legacy snapshot RPC', async () => {
     const roomId = uuidFrom('legacy-inbox-room');
     const resultId = uuidFrom('legacy-inbox-result');

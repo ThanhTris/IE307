@@ -87,7 +87,11 @@ export function createInboxRepository(roomRepository: RoomRepository): InboxRepo
     const response = resultContract === 'legacy'
       ? await callSessionApi(roomRepository, client => client.getRoomSnapshot(roomId))
       : await roomRepository.getRoomSnapshot(roomId);
-    if (!response.ok) return response;
+    // A finished room is removed after 24 h (sooner when a member deletes their account), while its result notification
+    // stays for 7 days. The server answers CONTRACT_MISMATCH for a room it no longer has.
+    if (!response.ok) return resultContract === 'canonical' && expectedResultId && response.error.messageKey === 'CONTRACT_MISMATCH'
+      ? { ok: false, error: { messageKey: 'ROOM_EXPIRED' } }
+      : response;
     const snapshot = response.data;
     const raw = snapshot as unknown as Record<string, unknown>;
     const state = raw.state;

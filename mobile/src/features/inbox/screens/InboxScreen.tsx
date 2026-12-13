@@ -332,7 +332,9 @@ export function InboxScreen({ repository, displayName, onNavigate, onHome, onAut
       if (!result.ok) {
         if (result.error.messageKey === 'AUTH_REQUIRED' && onAuthExpired) { onAuthExpired(); return; }
         setMessage('Chưa mở được kết quả');
-        setMessageDetail(describeError({ messageKey: result.error.messageKey }).message);
+        setMessageDetail(result.error.messageKey === 'ROOM_EXPIRED'
+          ? 'Phòng này đã đóng. Bạn xem lại bữa ăn trong Lịch sử.'
+          : describeError({ messageKey: result.error.messageKey }).message);
         recordLastFailure({ errorCode: result.error.messageKey, httpStatus: httpStatusOf(result.error), screen: 'inbox', action: 'open_room_result', occurredAt: new Date().toISOString() });
         return;
       }
