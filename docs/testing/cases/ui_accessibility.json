@@ -38,7 +38,7 @@
    "steps": [
     "Mở Hồ sơ, Cài đặt giao diện, Lịch sử, Thông báo, Bạn bè (có lời mời kết bạn), Lobby, Kết quả."
    ],
-   "expected": "Nhãn đọc trọn, không bẻ giữa từ, vẫn cuộn được; bộ lọc Lịch sử và Thông báo nằm một hàng và cuộn ngang; email ở thẻ hồ sơ một dòng, dài quá thì có dấu …; nút lời mời kết bạn xuống dưới tên.",
+   "expected": "Nhãn đọc trọn, không bẻ giữa từ, vẫn cuộn được; bộ lọc Thông báo nằm một hàng và cuộn ngang; bộ lọc Lịch sử từ cỡ chữ 130% xếp mỗi mục một dòng; email ở thẻ hồ sơ hiện đủ địa chỉ khi chữ lớn; nút lời mời kết bạn xuống dưới tên.",
    "automation": [
     "mobile/tests/component/dishPreferences.test.tsx::long dish-group labels break at their last separator",
     "mobile/tests/component/friendRequestRow.test.tsx::a long name keeps the full width on a phone; the buttons sit beside it only on a wide screen"

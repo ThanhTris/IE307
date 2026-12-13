@@ -12,6 +12,7 @@ Môi trường máy bị quá tải: worker QA dừng hai lần và `adb` hết 
 |---|---|---|
 | TC-VOTE1-004 | Bước "Mở chi tiết bằng nút" thành "Mở rồi đóng Hướng dẫn" | Thẻ món đã hiện sẵn mô tả, app không còn nút chi tiết |
 | TC-AUTH-013 | Mong đợi "xóa cả ba ô" thành "sai mật khẩu hiện tại thì chỉ xóa ô đó; lỗi khác xóa cả ba" | Commit `7940918f` (18/11) đổi hành vi, có test `provider credential errors target the current password`. Tài liệu GM-35 (mục G05) vẫn ghi cả ba ô trống |
+| TC-UI-002 | Mong đợi "bộ lọc Lịch sử và Thông báo nằm một hàng; email một dòng có dấu …" thành "Lịch sử từ 130% xếp mỗi mục một dòng; email hiện đủ" | Commit `f8dca114` (09/12) đổi bố cục khi chữ lớn |
 
 ## Lỗi tìm thấy
 

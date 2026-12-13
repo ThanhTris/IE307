@@ -1743,12 +1743,12 @@ Tổng cộng 198 test case, 16 module.
 | TC-UI-004 | P0 | accessibility | component | Vùng chạm tối thiểu 48dp | REQ-UI-03 | 1 | Pass |
 | TC-UI-005 | P1 | accessibility | component | Giảm chuyển động được tôn trọng | REQ-UI-03 | 2 | Pass |
 | TC-UI-006 | P0 | functional | component | Bàn phím và nút Back | REQ-UI-01 | 2 | Blocked |
-| TC-UI-007 | P1 | compatibility | e2e | Chế độ tối giữ nội dung và độ tương phản | REQ-UI-04 | — | Partial |
+| TC-UI-007 | P1 | compatibility | e2e | Chế độ tối giữ nội dung và độ tương phản | REQ-UI-04 | — | Pass |
 | TC-UI-008 | P0 | functional | component | Mọi màn có loading, rỗng, lỗi, thử lại | REQ-UI-04 | 3 | Pass |
 | TC-UI-009 | P1 | functional | component | Thông báo toast chỉ cho lỗi API và thao tác của chính mình | REQ-UI-04 | 3 | Pass |
 | TC-UI-010 | P1 | compatibility | e2e | Safe area và tai thỏ | REQ-UI-01 | — | Pass |
 | TC-UI-011 | P1 | resilience | component | Phông chữ tải và dự phòng | REQ-UI-01 | 2 | Pass |
-| TC-UI-012 | P0 | accessibility | e2e | Màn tài khoản ở 320dp và chữ 200% | REQ-UI-02 | — | Partial |
+| TC-UI-012 | P0 | accessibility | e2e | Màn tài khoản ở 320dp và chữ 200% | REQ-UI-02 | — | Pass |
 | TC-UI-013 | P0 | compatibility | e2e | Đối chiếu Figma cùng state ở 412dp | REQ-UI-01 | — | Partial |
 | TC-UI-014 | P1 | compatibility | e2e | Xoay ngang điện thoại | REQ-UI-01 | — | Not run |
 | TC-UI-015 | P1 | compatibility | e2e | Màn lớn (máy tính bảng) | REQ-UI-01 | — | Not run |
@@ -1768,7 +1768,7 @@ Tổng cộng 198 test case, 16 module.
 - **Tiền điều kiện:** Font scale 2.0 ở 320dp.
 - **Các bước:**
   1. Mở Hồ sơ, Cài đặt giao diện, Lịch sử, Thông báo, Bạn bè (có lời mời kết bạn), Lobby, Kết quả.
-- **Kết quả mong đợi:** Nhãn đọc trọn, không bẻ giữa từ, vẫn cuộn được; bộ lọc Lịch sử và Thông báo nằm một hàng và cuộn ngang; email ở thẻ hồ sơ một dòng, dài quá thì có dấu …; nút lời mời kết bạn xuống dưới tên.
+- **Kết quả mong đợi:** Nhãn đọc trọn, không bẻ giữa từ, vẫn cuộn được; bộ lọc Thông báo nằm một hàng và cuộn ngang; bộ lọc Lịch sử từ cỡ chữ 130% xếp mỗi mục một dòng; email ở thẻ hồ sơ hiện đủ địa chỉ khi chữ lớn; nút lời mời kết bạn xuống dưới tên.
 - **Tự động hóa:** `mobile/tests/component/dishPreferences.test.tsx::long dish-group labels break at their last separator`, `mobile/tests/component/friendRequestRow.test.tsx::a long name keeps the full width on a phone; the buttons sit beside it only on a wide screen`
 
 ### TC-UI-003 — Nhãn và vai trò cho TalkBack/VoiceOver
@@ -1908,7 +1908,7 @@ Tổng cộng 198 test case, 16 module.
 | TC-REL-010 | P1 | functional | e2e | Phiên bản và build ghi nhận đúng | REQ-REL-01 | — | Pass |
 | TC-REL-011 | P0 | privacy | e2e | Chỉ xin camera khi dùng, không có quyền vị trí, không chạy nền | REQ-ENTRY-02 | — | Pass |
 | TC-REL-012 | P0 | functional | e2e | Closed testing và hướng dẫn cho người review | REQ-REL-03 | — | Not run |
-| TC-REL-013 | P0 | functional | component | Báo lỗi và báo cáo người dùng từ Trợ giúp | REQ-REL-04 | 3 | Partial |
+| TC-REL-013 | P0 | functional | component | Báo lỗi và báo cáo người dùng từ Trợ giúp | REQ-REL-04 | 3 | Pass |
 
 ### TC-REL-001 — Cài mới chạy được
 

@@ -129,6 +129,34 @@
       "status": "Pass",
       "actual": "Khách đã chơi nhiều ván liên kết email: UUID giống hệt trước và sau, hết ẩn danh, lịch sử còn. Khách khác nhập mã sai khi liên kết: lỗi dưới ô mã, quay ra vẫn đúng khách đó (cùng UUID, còn ẩn danh). Khẩu vị không quan sát trực tiếp: khách đầu chưa lưu, bản lưu trong phòng gắn theo UUID; app chưa lưu mặc định theo tài khoản (xem TC-PREF-001)",
       "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-UI-012",
+      "env": "avd",
+      "status": "Pass",
+      "actual": "320dp, chữ 200%: Hồ sơ, Cài đặt, Đăng nhập, Đăng ký cuộn được, nhãn Giao diện và Cỡ chữ đọc trọn trên hai dòng. Khi cuộn, nút quay lại nổi đè lên tiêu đề hoặc nhãn đang trôi qua (chỉ thẩm mỹ)",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-REL-013",
+      "env": "avd",
+      "status": "Pass",
+      "actual": "Báo lỗi kèm lỗi gần nhất: Đã gửi, cảm ơn bạn, mã báo lỗi; bấm mã chép được. Đổi sang Báo cáo người dùng là báo cáo mới, mã khác. Server chậm quá 10 giây: app ghi Đã lưu, sẽ gửi khi có mạng; mở lại app, server vẫn đúng 2 bản ghi và lịch sử hiện đúng 2 mã. Màn Bạn bè không còn dòng báo cáo quấy rối",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-UI-002",
+      "env": "avd",
+      "status": "Pass",
+      "actual": "320dp, chữ hệ thống 200%: Hồ sơ, Cài đặt, bảng Giao diện và Cỡ chữ, Lịch sử, Thông báo, Bạn bè có lời mời, Phòng chờ, Vòng 1, Kết quả đọc trọn, không gãy giữa từ, cuộn được; bộ lọc Thông báo một hàng, cuộn ngang tới Chưa đọc; nút lời mời xuống dưới tên. Bộ lọc Lịch sử xếp dọc và email hiện đủ trên hai dòng, đúng thiết kế đổi ngày 09/12",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-UI-007",
+      "env": "avd",
+      "status": "Pass",
+      "actual": "Chế độ tối của hệ điều hành: Trang chủ, Tạo phòng, Phòng chờ, Vòng 1, Kết quả, Cá nhân, Bạn bè, Lịch sử, Thông báo đọc được, không mất biểu tượng hay trạng thái chọn",
+      "tester": "Claude Code for Trí"
     }
   ]
 }
