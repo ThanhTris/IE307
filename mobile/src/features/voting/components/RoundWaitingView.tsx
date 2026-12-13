@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import { AppButton, IconBadge, WaitingSummary, type Palette } from '../../../shared/ui';
 import { CountdownRing } from './CountdownRing';
@@ -20,7 +20,8 @@ export function RoundWaitingView({ pending, waiting, needsRoundTwo, finished = f
   const styles = useScaledStyles(baseStyles);
   const { large } = useTextScale();
   const counting = waiting && !pending && !finished;
-  return <View testID="round-waiting-screen" style={styles.root}>
+  // Scrolls only when the pieces are taller than the space (a rotated phone); otherwise they stay centred.
+  return <ScrollView testID="round-waiting-screen" style={styles.scroll} contentContainerStyle={styles.root}>
     {counting
       ? <CountdownRing seconds={countdown ?? null} colors={colors} />
       : pending
@@ -46,11 +47,12 @@ export function RoundWaitingView({ pending, waiting, needsRoundTwo, finished = f
       {isHost && onFinish ? <AppButton testID="round-waiting-finish-btn" label={canFinish ? 'Chốt ngay' : `Chốt ngay (${acknowledged}/${total})`} disabled={!canFinish} onPress={onFinish} colors={colors} style={styles.button} /> : null}
     </> : null}
     {needsRoundTwo && !waiting && onRoundTwo ? <AppButton testID="round-waiting-round2-btn" label="Vào vòng 2" onPress={onRoundTwo} colors={colors} style={styles.button} /> : null}
-  </View>;
+  </ScrollView>;
 }
 
 const baseStyles = StyleSheet.create({
-  root: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: CONTAINER_GUTTER, gap: 12, ...CONTAINER_STYLE },
+  scroll: { flex: 1 },
+  root: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: CONTAINER_GUTTER, paddingVertical: 12, gap: 12, ...CONTAINER_STYLE },
   badge: { marginBottom: 4 },
   title: { fontFamily: 'InterBold', fontSize: 22, lineHeight: 30, textAlign: 'center' },
   body: { fontFamily: 'InterRegular', fontSize: 15, lineHeight: 22, textAlign: 'center' },

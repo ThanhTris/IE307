@@ -11,6 +11,8 @@ import { SWIPE_THRESHOLD, swipeVote } from '../services/swipeVote';
 import { useTextScale } from '../../../shared/lib/textScale';
 
 const DOUBLE_TAP_MS = 320;
+/** Under this window height (a rotated phone, a small tablet held sideways) the full card does not fit under the round header. */
+export const SHORT_SCREEN_HEIGHT = 640;
 /** When the last drag started or ended: a tap right after it is the end of that drag, not a tap. */
 const markDrag = (ref: { current: number }) => { ref.current = Date.now(); };
 
@@ -25,13 +27,16 @@ export function DishCardFace({ dish, colors }: { dish: PoolDish; colors: Palette
   const facts = dishCardFacts(dish);
   // The card grows with its words (nothing is clipped); with large text the photo also gives up some height.
   const { huge } = useTextScale();
+  // On a short screen the photo takes a share of the height instead of the width, so the name stays in view.
+  const { height } = useWindowDimensions();
+  const short = height < SHORT_SCREEN_HEIGHT;
   return <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
     <View>
       <DishImage
         uri={dish.artwork?.url}
         contentFit="cover"
         transition={0}
-        style={[styles.image, huge && styles.imageShort]}
+        style={[styles.image, huge && styles.imageShort, short && { aspectRatio: undefined, height: Math.round(height * 0.3) }]}
         iconSize={56}
         fallbackTestID="dish-image-fallback"
         colors={colors}
@@ -41,7 +46,7 @@ export function DishCardFace({ dish, colors }: { dish: PoolDish; colors: Palette
         <Text numberOfLines={1} style={[styles.price, { color: colors.text }]}>{price}</Text>
       </View> : null}
     </View>
-    <View testID="dish-card-info" style={styles.info}>
+    <View testID="dish-card-info" style={[styles.info, short && styles.infoShort]}>
       <Text style={[styles.name, { color: colors.text }]}>{dish.name}</Text>
       {dish.description ? <Text style={[styles.meta, { color: colors.muted }]}>{dish.description}</Text> : null}
       {facts.length ? <View testID="dish-card-facts" style={styles.facts}>
@@ -167,6 +172,7 @@ const styles = StyleSheet.create({
   fallback: { alignItems: 'center', justifyContent: 'center' },
   // A minimum height keeps short dishes looking like a full card; long ones grow so every word stays readable.
   info: { padding: 16, gap: 4, minHeight: 236 },
+  infoShort: { minHeight: 0 },
   name: { fontFamily: 'InterBold', fontSize: 20, lineHeight: 28 },
   meta: { fontFamily: 'InterRegular', fontSize: 13, lineHeight: 18 },
   facts: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 },
