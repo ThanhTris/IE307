@@ -26,7 +26,7 @@
 | Nội dung sự kiện | Không thấy token, email, mã phòng hay phiếu; breadcrumb chỉ có URL RPC và mã HTTP | Đọc trang sự kiện |
 | Vị trí và mã thiết bị | Sentry ghi thành phố suy từ IP và mã cài đặt ngẫu nhiên | Đã khai trong [STORE_PRIVACY_ANSWERS](../../../legal/STORE_PRIVACY_ANSWERS.md) |
 | Không có DSN thì app vẫn chạy | Pass (unit) | `tests/unit/scrubReport.test.ts` |
-| Bản nộp `1.0.0 (4)` có DSN và source map | Pass | Địa chỉ nhận sự kiện có trong bundle của AAB và APK; log build AAB (EAS `production`) tải source map lên cho release `vn.gicungduoc.mobile@1.0.0+4`, dist 4, debug id `073eb815-3c7b-4f1f-9c12-938b288fa42c` |
+| Bản nộp `1.0.0 (4)` có DSN và source map | Pass | Địa chỉ nhận sự kiện có trong bundle của AAB và APK; log build AAB (EAS `production`) tải source map lên cho release `vn.gicungduoc.mobile@1.0.0+4`, dist 4, debug id `073eb815-3c7b-4f1f-9c12-938b288fa42c`; log build APK cùng debug id báo máy chủ đã đủ file |
 | Sự kiện thật từ bản production | `Not run` | Bản production không có nút thử lỗi |
 | Nút thử crash không có ở bản production | Theo mã và unit test: chỉ hiện khi môi trường là `staging`. Chưa xem trên APK bản nộp vì cần đăng nhập production | [GM-59](../GM-59/CHECKS.md) |
 
