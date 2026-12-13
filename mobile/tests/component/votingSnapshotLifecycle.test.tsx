@@ -7,6 +7,7 @@ import { createLiveVoteRepository, mapSnapshotPoolToPoolDishes } from '../../src
 import { isCanonicalRoomSnapshot } from '../../src/data/api/responseGuards';
 import type { RoomSnapshot } from '../../src/data/api';
 import { clearVoteSession } from '../../src/features/voting/services/voteSessionState';
+import { clearLastFailure, peekLastFailure } from '../../src/shared/errors/incident';
 
 const contract = 'dish-session-v4/roadmap-v2/GM-07.B-supplement';
 const policy = 'dish-decision-v4/ADR-019-30PCT-MIN1';
@@ -365,6 +366,23 @@ it.each([1, 2] as const)('reuses the same waiting request id after a transport f
   await act(async () => result.current.handleRetryWaiting());
   expect(repo.enterWaiting).toHaveBeenCalledTimes(2);
   expect(repo.enterWaiting.mock.calls[1][0].requestId).toBe(originalRequestId);
+});
+
+it.each(['rejected', 'thrown'] as const)('keeps the request id of a %s round 2 submit for the error report', async failure => {
+  clearLastFailure();
+  const s = waiting(2);
+  s.state = 'ROUND_2';
+  s.deadline = null;
+  s.waitingStartedAt = null;
+  const repo = repository(s);
+  if (failure === 'thrown') repo.submitBallot.mockRejectedValue(new TypeError('Load failed'));
+  else repo.submitBallot.mockResolvedValue({ ok: false, error: { messageKey: 'UNKNOWN_ERROR' } });
+  const { result } = await renderHook(() => useRoundTwoVoting({ repository: repo, roomId, identityId: `user-report-${failure}` }));
+  await waitFor(() => expect(result.current.candidates.length).toBeGreaterThan(0));
+  await act(async () => result.current.handleSubmit());
+  const { requestId } = repo.submitBallot.mock.calls[0][0];
+  expect(result.current.submitFailureRequestId).toBe(requestId);
+  expect(peekLastFailure()).toMatchObject({ screen: 'room/final-round', action: 'submit_ballot', requestId });
 });
 
 it('restores an unresolved ballot from the same in-memory user/room/pool scope after remount', async () => {

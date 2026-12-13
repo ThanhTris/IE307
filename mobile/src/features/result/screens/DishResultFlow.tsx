@@ -5,7 +5,7 @@ import { ResultReadNotice } from '../components/ResultReadNotice';
 import { WinnerCelebration } from '../components/WinnerCelebration';
 import { useWinnerCelebration } from '../hooks/useWinnerCelebration';
 import { isWinnerResult, noConsensusReason } from '../model';
-import { validScoredResult, type ResultCompanion, type ResultInput, type ResultPresentationActions, type ResultReadState } from '../services/resultPresentation';
+import { matchSummary, validScoredResult, type ResultCompanion, type ResultInput, type ResultPresentationActions, type ResultReadState } from '../services/resultPresentation';
 import { DishResultScreen } from './DishResultScreen';
 import { DishNoConsensusScreen } from './DishNoConsensusScreen';
 import { LegacyDishResultScreen } from './LegacyDishResultScreen';
@@ -37,7 +37,7 @@ export function DishResultFlow({ input, readState = 'ready', errorCode, retryCou
     }
     if (result?.status === 'NO_CONSENSUS') return <DishNoConsensusScreen {...frame} reason={result.reasonCode as 'EMPTY_INTERSECTION' | 'ALL_REMOVED'} />;
     if (result && winner && !photosReady) return <DishResultFrame onHome={actions.onHome}><ResultReadNotice state="loading" onRetry={actions.onRetryResult} /></DishResultFrame>;
-    if (result && winner) return <><DishResultScreen {...frame} result={result} artworkSources={artworkSources} members={members}><ResultLinksSection result={result} actions={actions} />{children}</DishResultScreen>{intro.visible ? <WinnerCelebration key={result.resultId} winner={winner} imageSource={artworkSources?.[winner.dish.dishId]} imageScale={1} onDismiss={intro.dismiss} /> : null}</>;
+    if (result && winner) return <><DishResultScreen {...frame} result={result} artworkSources={artworkSources} members={members}><ResultLinksSection result={result} actions={actions} />{children}</DishResultScreen>{intro.visible ? <WinnerCelebration key={result.resultId} winner={winner} match={matchSummary(result)} imageSource={artworkSources?.[winner.dish.dishId]} imageScale={1} onDismiss={intro.dismiss} /> : null}</>;
   }
   return <DishResultFrame onHome={actions.onHome}><ResultReadNotice state={readState === 'ready' ? 'error' : readState} errorCode={errorCode} retryCount={retryCount} onRetry={actions.onRetryResult} /></DishResultFrame>;
 }

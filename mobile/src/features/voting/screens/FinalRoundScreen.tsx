@@ -115,6 +115,7 @@ export function FinalRoundScreen({
     snapshotError,
     snapshotRetryCount,
     submitFailureCode,
+    submitFailureRequestId,
     submitRetryCount,
     candidates: effectiveCandidates,
     fetchSnapshot,
@@ -213,7 +214,7 @@ export function FinalRoundScreen({
           triggerKey={submitRetryCount}
           actionLabel={showSubmitHelp ? 'Báo lỗi' : undefined}
           actionAccessibilityLabel={showSubmitHelp ? 'Báo lỗi hoặc cần trợ giúp' : undefined}
-          onAction={showSubmitHelp ? () => help!.open({ errorCode: submitFailureCode!, screen: 'room/final-round', action: 'submit_ballot' }) : undefined}
+          onAction={showSubmitHelp ? () => help!.open({ errorCode: submitFailureCode!, screen: 'room/final-round', action: 'submit_ballot', requestId: submitFailureRequestId }) : undefined}
         /> : null}
         {waitingError ? <ToastNotice title={waitingError} tone="error" /> : null}
         {sent ? (

@@ -1,4 +1,5 @@
 import type { RoomResult } from '../../../data/api/contracts';
+import { classifyTier } from '../../../domain/decision';
 
 /** Allowlisted presentation input. GM-27 owns decoding/mapping the received wire contract. */
 export type ResultDish = {
@@ -64,6 +65,36 @@ export function podiumOrder<T extends { score: number; isWinner: boolean }>(entr
   return entries.map((entry, index) => ({ entry, index }))
     .sort((a, b) => b.entry.score - a.entry.score || Number(b.entry.isWinner) - Number(a.entry.isWinner) || a.index - b.index)
     .map(item => item.entry);
+}
+
+export type ResultTier = 'PERFECT' | 'CONSENSUS' | 'COMPROMISE';
+
+/**
+ * The tier the server gave this result, rebuilt from what the result already shows. A dish still in the running has
+ * no NO vote, so each round-1 ballot gave it WANT (2 points) or OK (1): WANT count = score - ballots. Same rule as
+ * `0007_voting.sql`. Nothing when the ballot count is unknown (contract without it).
+ */
+export function matchTierOf(result: ScoredResult): ResultTier | undefined {
+  const ballots = result.round1BallotCount;
+  if (result.status !== 'DECIDED' || !ballots) return undefined;
+  const score = result.topDishes.find(entry => entry.isWinner)?.score;
+  const want = score === undefined ? -1 : score - ballots;
+  if (want < 0 || want > ballots) return undefined;
+  return classifyTier(ballots, want, true) as ResultTier;
+}
+
+const tierCopy: Record<ResultTier, { label: string; reason: string }> = {
+  PERFECT: { label: 'Hợp ý tuyệt đối', reason: 'Mọi phiếu đều chọn Muốn ăn.' },
+  CONSENSUS: { label: 'Đa số đồng thuận', reason: 'Không ai chọn Không ăn, và hơn một nửa số phiếu chọn Muốn ăn.' },
+  COMPROMISE: { label: 'Thỏa hiệp', reason: 'Không ai chọn Không ăn; đây là món cả nhóm đều ăn được.' },
+};
+
+/** The tier name and one sentence that says why this dish won; nothing when the tier cannot be known. */
+export function matchSummary(result: ScoredResult): { label: string; reason: string } | undefined {
+  const tier = matchTierOf(result);
+  if (!tier) return undefined;
+  const { label, reason } = tierCopy[tier];
+  return { label, reason: result.round === 2 ? `${reason} Món này còn lại sau vòng 2 và đứng đầu về điểm.` : reason };
 }
 
 /** Says which dishes share a score and how the server ranked them; nothing when every score differs. */
