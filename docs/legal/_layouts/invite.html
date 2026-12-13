@@ -64,8 +64,14 @@
           document.getElementById('open').href = valid ? main.getAttribute('data-app-link') + code : '#';
           copy.textContent = 'Sao chép mã';
         }
+        // In-app browsers may refuse the clipboard: select the code so it can be copied by holding it.
+        function pick() {
+          window.getSelection().selectAllChildren(document.getElementById('code'));
+          copy.textContent = 'Nhấn giữ mã để sao chép';
+        }
         copy.addEventListener('click', function () {
-          if (navigator.clipboard) navigator.clipboard.writeText(code).then(function () { copy.textContent = 'Đã sao chép'; });
+          if (!navigator.clipboard) return pick();
+          navigator.clipboard.writeText(code).then(function () { copy.textContent = 'Đã sao chép'; }, pick);
         });
         window.addEventListener('hashchange', show);
         show();

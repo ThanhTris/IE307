@@ -8,6 +8,7 @@ import { AppIcon } from '../../../shared/ui/icons/AppIcon';
 import { normalizeRoomCode } from '../services/roomEntry';
 import { useTextScale } from '../../../shared/lib/textScale';
 import { useScaledStyles } from '../../../shared/lib/scaledStyles';
+import { roomCodeInInvite } from '../../../shared/lib/inviteLinks';
 
 /** Native glyphs and carets: no transparent IME input over simulated text. */
 export function RoomCodeField({ value, onChange, disabled, error }: { value: string; onChange: (value: string) => void; disabled?: boolean; error?: string }) {
@@ -39,7 +40,7 @@ export function RoomCodeField({ value, onChange, disabled, error }: { value: str
   };
   const paste = async () => {
     if (disabled) return;
-    try { const text = await Clipboard.getStringAsync(); if (text) edit(0, text); } catch { /* clipboard unavailable */ }
+    try { const text = await Clipboard.getStringAsync(); if (text) edit(0, roomCodeInInvite(text) || text); } catch { /* clipboard unavailable */ }
   };
   const backspace = (index: number) => {
     if (disabled || value[index] || index === 0) return;
