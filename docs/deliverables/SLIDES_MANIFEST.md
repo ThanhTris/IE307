@@ -3,21 +3,23 @@
 - **Task sở hữu:** [GM-70](../../tasks/backlog/GM-70.md)
 - **Người thực hiện:** Minh Tuấn (`@mtuan2491`)
 - **Người duyệt:** Nguyễn Thanh Trí (`@ThanhTris`)
-- **Trạng thái hiện tại:** `Not run` (khởi tạo khung theo [SLIDES_OUTLINE.md](SLIDES_OUTLINE.md); cập nhật thông tin thật khi hoàn tất file `.pptx` trong PR của `GM-70`).
+- **Trạng thái:** Bản nháp đã kiểm trên PowerPoint Windows, chờ nội dung và số liệu cuối theo [HANDOFF](../evidence/roadmap-v2/GM-70/HANDOFF.md).
 
 ## Thông tin tệp trình chiếu bàn giao
 
 | Thuộc tính | Giá trị ghi nhận |
 | --- | --- |
-| Tên tệp chuẩn khi nộp | `IE307_GiCungDuoc_Slides.pptx` |
-| Bản xuất dự phòng trình chiếu | `IE307_GiCungDuoc_Slides.pdf` |
-| Số lượng slide | Theo cấu trúc 18 slide tại [SLIDES_OUTLINE.md](SLIDES_OUTLINE.md) |
-| Liên kết lưu trữ (Google Drive nhóm) | Chờ cập nhật trong `GM-70` (`Not run`) |
-| Mã băm SHA-256 tệp `.pptx` | Chờ cập nhật trong `GM-70` (`Not run`) |
+| Tệp chỉnh sửa | [IE307_GiCungDuoc_Slides.pptx](IE307_GiCungDuoc_Slides.pptx) |
+| Bản dự phòng từ PowerPoint | [IE307_GiCungDuoc_Slides.pdf](IE307_GiCungDuoc_Slides.pdf) |
+| Số lượng slide | 18 |
+| Liên kết lưu trữ (Google Drive nhóm) | Chờ Trí chốt thư mục và bản nộp |
+| SHA-256 của PPTX | `422c433e049c67c008d17b4b6e05462c183cd87d8726d03365d00e997f17abea` |
+| SHA-256 của PDF | `c43d9bebfb8a985c8164eb01e842d609b606d09a5c4884bfe569b3c6dbadd69a` |
 
 ## Checklist tự kiểm trước khi gửi review `GM-70`
 
-- [ ] Đủ 5 phần theo yêu cầu của giảng viên + Phụ lục bảng phân công công việc.
-- [ ] Toàn bộ ảnh giao diện lấy từ bản chạy thật trên Android (không dùng khung placeholder).
-- [ ] Không ghi các tính năng hoãn (`GM-36/37/38`, `GM-60` App Store, FCM nền) thành tính năng đã hoàn thành.
-- [ ] Kiểm tra hiển thị font tiếng Việt không lỗi trên PowerPoint Windows/macOS và bản xuất PDF.
+- [x] Đủ 5 phần, mục demo và phụ lục phân công.
+- [x] Ảnh giao diện lấy từ lượt AVD của GM-53. Ảnh revision cuối chờ GM-69.
+- [x] OCR, AI sở thích, thời tiết, iOS và push nền nằm ở phần hướng phát triển.
+- [x] Kiểm 18 trang của PDF xuất bằng PowerPoint Microsoft 365 trên Windows, gồm dấu tiếng Việt và bảng phân công.
+- [ ] Kiểm hiển thị trên máy dùng để bảo vệ và ghi lại mã băm cho bản nộp.
