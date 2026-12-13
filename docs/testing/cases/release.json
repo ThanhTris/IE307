@@ -148,12 +148,13 @@
     "Mở Hồ sơ."
    ],
    "expected": "Hiện số phiên bản app.",
-   "automation": [],
+   "automation": [
+    "mobile/tests/component/profileVersion.test.tsx::the profile shows the app version"
+   ],
    "env": [
     "ci",
     "avd"
-   ],
-   "gap": "Tính năng của task release v1 chưa merge; test được thêm khi task đó hoàn tất (GM-56/57)."
+   ]
   },
   {
    "id": "TC-REL-008",

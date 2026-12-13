@@ -19,8 +19,8 @@ Tổng cộng 190 test case, 15 module.
 | TC-AUTH-009 | P0 | functional | e2e | Khôi phục mật khẩu bằng mã gửi qua email | REQ-AUTH-03 | 1 | Partial |
 | TC-AUTH-010 | P0 | functional | api | Liên kết khách thành tài khoản giữ nguyên UUID | REQ-AUTH-04 | 1 | Partial |
 | TC-AUTH-011 | P0 | functional | component | Khách bị giới hạn Bạn bè, Lịch sử, Hộp thư | REQ-AUTH-05 | 2 | Partial |
-| TC-AUTH-012 | P0 | resilience | component | Sửa tên hồ sơ: pending, lỗi và thử lại | REQ-AUTH-06 | — | Partial |
-| TC-AUTH-013 | P0 | negative | component | Đổi mật khẩu: chặn gửi lặp và xóa ba ô khi lỗi | REQ-AUTH-06 | — | Partial |
+| TC-AUTH-012 | P0 | resilience | component | Sửa tên hồ sơ: pending, lỗi và thử lại | REQ-AUTH-06 | 1 | Partial |
+| TC-AUTH-013 | P0 | negative | component | Đổi mật khẩu: chặn gửi lặp và xóa ba ô khi lỗi | REQ-AUTH-06 | 1 | Partial |
 | TC-AUTH-014 | P0 | functional | e2e | Xóa tài khoản trong app | REQ-AUTH-08 | 4 | Blocked |
 
 ### TC-AUTH-001 — Khách vào app với tên hợp lệ
@@ -151,7 +151,7 @@ Tổng cộng 190 test case, 15 module.
   2. Quan sát khi đang chờ.
   3. Thử lại khi mạng hồi phục.
 - **Kết quả mong đợi:** Nút khóa trong lúc chờ, lỗi hiện toast và tên còn nguyên, thử lại nhận ACK rồi mới báo thành công.
-- **Tự động hóa:** chưa có — Test của GM-35 nằm ở PR #182; nối vào bộ test case khi PR đó merge (GM-56).
+- **Tự động hóa:** `mobile/tests/component/accountEditScreen.test.tsx::G04 keeps the submitted name after network failure and retries it successfully`
 
 ### TC-AUTH-013 — Đổi mật khẩu: chặn gửi lặp và xóa ba ô khi lỗi
 
@@ -161,7 +161,7 @@ Tổng cộng 190 test case, 15 module.
   1. Nhập ba ô mật khẩu và bấm Lưu hai lần liên tiếp.
   2. Quan sát phản hồi lỗi.
 - **Kết quả mong đợi:** Chỉ một yêu cầu được gửi; lỗi hiện dưới ô mật khẩu hiện tại; cả ba ô bị xóa và nút Lưu mở lại.
-- **Tự động hóa:** chưa có — Test của GM-35 nằm ở PR #182; nối vào bộ test case khi PR đó merge (GM-56).
+- **Tự động hóa:** `mobile/tests/component/accountEditScreen.test.tsx::G05 blocks a second submit while pending and clears every password after provider failure`
 
 ### TC-AUTH-014 — Xóa tài khoản trong app
 
@@ -180,7 +180,7 @@ Tổng cộng 190 test case, 15 module.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | TC-ENTRY-001 | P0 | functional | component | Mở lần đầu: chào, nhập tên, xin quyền rồi hướng dẫn | REQ-ENTRY-01 | 4 | Partial |
 | TC-ENTRY-002 | P0 | negative | component | Xin quyền lần đầu: từ chối vẫn dùng được app | REQ-ENTRY-02 | 3 | Pass |
-| TC-ENTRY-003 | P1 | functional | api | Home tìm phòng đang tham gia | REQ-ENTRY-03 | 2 | Not run |
+| TC-ENTRY-003 | P1 | functional | api | Home tìm phòng đang tham gia | REQ-ENTRY-03 | 3 | Pass |
 | TC-ENTRY-004 | P1 | functional | component | Tiếp tục phiên theo vòng hiện tại | REQ-ENTRY-03 | 3 | Pass |
 | TC-ENTRY-005 | P1 | resilience | component | Lỗi mạng khi mở Home có nút thử lại | REQ-ENTRY-01 | 3 | Pass |
 | TC-ENTRY-006 | P2 | negative | component | Màn không tìm thấy (route sai) | REQ-ENTRY-01 | 1 | Pass |
@@ -216,7 +216,7 @@ Tổng cộng 190 test case, 15 module.
   1. Mở lại app hoặc đăng nhập trên máy khác.
   2. Quan sát Home.
 - **Kết quả mong đợi:** Home hiện thẻ tiếp tục và mở đúng màn theo trạng thái phòng.
-- **Tự động hóa:** `supabase/tests/http/GM-44.http`, `mobile/tests/component/homeScreen.test.tsx::Home offers continuation only for a verified member room`
+- **Tự động hóa:** `supabase/tests/http/GM-44.http`, `mobile/tests/component/homeScreen.test.tsx::Home offers continuation only for a verified member room`, `scripts/gm74_api_check.mjs (tag)`
 
 ### TC-ENTRY-004 — Tiếp tục phiên theo vòng hiện tại
 
@@ -495,7 +495,7 @@ Tổng cộng 190 test case, 15 module.
 | TC-PREF-005 | P1 | functional | component | Tránh món gần đây chỉ hiện khi có lịch sử | REQ-PREF-03 | 1 | Pass |
 | TC-PREF-006 | P1 | boundary | sql | Món gần đây xếp cuối nhưng vẫn được chọn khi thiếu món | REQ-PREF-03 | 2 | Pass |
 | TC-PREF-007 | P0 | resilience | component | Lỗi lưu khẩu vị giữ lựa chọn và cho thử lại | REQ-PREF-01 | 1 | Pass |
-| TC-PREF-008 | P1 | functional | component | Bỏ qua khẩu vị vẫn vào được phòng | REQ-PREF-01 | 2 | Not run |
+| TC-PREF-008 | P1 | functional | component | Bỏ qua khẩu vị vẫn vào được phòng | REQ-PREF-01 | 3 | Pass |
 | TC-PREF-009 | P0 | privacy | api | Khẩu vị người khác không lộ qua polling | REQ-VOTE-09 | 3 | Pass |
 | TC-PREF-010 | P2 | functional | component | Xếp hạng khẩu vị là nâng cao, không chặn luồng chính | REQ-PREF-02 | 1 | Pass |
 
@@ -573,7 +573,7 @@ Tổng cộng 190 test case, 15 module.
 - **Các bước:**
   1. Bấm Bỏ qua ở màn khẩu vị.
 - **Kết quả mong đợi:** Vào lobby, được tính là sẵn sàng theo luật hiện hành.
-- **Tự động hóa:** `mobile/tests/component/dishPreferences.test.tsx::unknown taxonomy is disabled; skip is explicit and does not expose another member`, `supabase/tests/database/ADR-028_lobby_ready.test.sql`
+- **Tự động hóa:** `mobile/tests/component/dishPreferences.test.tsx::unknown taxonomy is disabled; skip is explicit and does not expose another member`, `supabase/tests/database/ADR-028_lobby_ready.test.sql`, `scripts/gm74_api_check.mjs (tag)`
 
 ### TC-PREF-009 — Khẩu vị người khác không lộ qua polling
 
@@ -1263,7 +1263,7 @@ Tổng cộng 190 test case, 15 module.
 | TC-HIS-005 | P0 | functional | api | Thu hồi consent và hết hạn | REQ-HIS-02 | 2 | Pass |
 | TC-HIS-006 | P0 | security | unit | Cache lịch sử không vượt sang tài khoản khác | REQ-HIS-02 | 2 | Pass |
 | TC-HIS-007 | P1 | functional | component | Lịch sử mở lại kết quả đã lưu, không đọc lại thao tác | REQ-HIS-02 | 1 | Pass |
-| TC-HIS-008 | P1 | privacy | api | Danh sách Cùng ăn chỉ gồm người đồng ý | REQ-HIS-03 | 1 | Not run |
+| TC-HIS-008 | P1 | privacy | api | Danh sách Cùng ăn chỉ gồm người đồng ý | REQ-HIS-03 | 2 | Pass |
 | TC-HIS-009 | P1 | resilience | component | Lịch sử trống và lỗi offline | REQ-UI-04 | 1 | Pass |
 | TC-HIS-010 | P1 | negative | unit | Winner kết quả hợp lệ mới được lưu | REQ-HIS-01 | 1 | Pass |
 
@@ -1345,7 +1345,7 @@ Tổng cộng 190 test case, 15 module.
 - **Các bước:**
   1. Mở lịch sử nhóm.
 - **Kết quả mong đợi:** Danh sách Cùng ăn không có người không đồng ý.
-- **Tự động hóa:** `supabase/tests/http/GM-42.http`
+- **Tự động hóa:** `supabase/tests/http/GM-42.http`, `scripts/gm74_api_check.mjs (tag)`
 
 ### TC-HIS-009 — Lịch sử trống và lỗi offline
 
@@ -1518,7 +1518,7 @@ Tổng cộng 190 test case, 15 module.
 | TC-SEC-003 | P0 | security | api | RPC đặc quyền kiểm danh tính và quyền | REQ-SEC-01 | 2 | Pass |
 | TC-SEC-004 | P0 | privacy | sql | Phiếu thô không thể đọc bằng quyền host | REQ-VOTE-09 | 2 | Pass |
 | TC-SEC-005 | P0 | security | unit | Khóa nhạy cảm bị từ chối trong cấu hình client | REQ-SEC-02 | 2 | Pass |
-| TC-SEC-006 | P0 | security | e2e | Không có secret trong repo và bundle | REQ-SEC-02 | — | Pass |
+| TC-SEC-006 | P0 | security | e2e | Không có secret trong repo và bundle | REQ-SEC-02 | 1 | Pass |
 | TC-SEC-007 | P0 | privacy | unit | Không log phiếu bầu, token, email | REQ-SEC-02 | 2 | Pass |
 | TC-SEC-008 | P0 | security | unit | Liên kết chứa token hoặc userinfo bị chặn | REQ-SEC-02 | 2 | Pass |
 | TC-SEC-010 | P0 | security | api | Tài khoản đã xóa không đọc được dữ liệu cũ | REQ-AUTH-08 | 1 | Pass |
@@ -1578,7 +1578,7 @@ Tổng cộng 190 test case, 15 module.
 - **Các bước:**
   1. Quét repo và bundle JS tìm service_role, khóa SMTP, app password.
 - **Kết quả mong đợi:** Không tìm thấy secret; chỉ có publishable key của Supabase.
-- **Tự động hóa:** chưa có — Chưa có script quét secret; bổ sung ở GM-57.
+- **Tự động hóa:** `scripts/gm52_bundle_scan.mjs`
 
 ### TC-SEC-007 — Không log phiếu bầu, token, email
 
@@ -1631,7 +1631,7 @@ Tổng cộng 190 test case, 15 module.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | TC-DATA-001 | P0 | functional | unit | Catalogue có version và hash ghim | REQ-DATA-01 | 2 | Pass |
 | TC-DATA-002 | P0 | security | unit | Importer từ chối database không được phép | REQ-DATA-01 | 2 | Pass |
-| TC-DATA-003 | P0 | functional | unit | Hosted import có cờ xác nhận, dry-run, rollback | REQ-DATA-01 | — | Partial |
+| TC-DATA-003 | P0 | functional | unit | Hosted import có cờ xác nhận, dry-run, rollback | REQ-DATA-01 | 2 | Partial |
 | TC-DATA-004 | P0 | boundary | api | Mỗi bữa tạo được phòng 10 món | REQ-DATA-02 | 2 | Pass |
 | TC-DATA-005 | P0 | negative | unit | Món thiếu mealSlots không vào pool | REQ-DATA-02 | 1 | Pass |
 | TC-DATA-006 | P0 | functional | unit | Mã taxonomy và ID ổn định | REQ-DATA-03 | 2 | Pass |
@@ -1668,7 +1668,7 @@ Tổng cộng 190 test case, 15 module.
   2. Chạy import có cờ xác nhận.
   3. Rollback về bản trước.
 - **Kết quả mong đợi:** Dry-run mặc định không ghi; import cần cờ xác nhận; kích hoạt nguyên tử; rollback được.
-- **Tự động hóa:** chưa có — Chức năng thuộc GM-51 chưa có; test thêm khi GM-51 hoàn tất.
+- **Tự động hóa:** `tests/test_catalogue_hosted.py::test_dry_run_writes_nothing`, `tests/test_catalogue_hosted.py::test_push_refuses_wrong_project`
 
 ### TC-DATA-004 — Mỗi bữa tạo được phòng 10 món
 
@@ -1880,7 +1880,7 @@ Tổng cộng 190 test case, 15 module.
 | TC-REL-004 | P0 | resilience | unit | Không đọc được cấu hình phiên bản thì vẫn dùng được | REQ-REL-02 | 1 | Pass |
 | TC-REL-005 | P0 | resilience | e2e | Backend tạm ngừng khi review store | REQ-REL-03 | — | Pass |
 | TC-REL-006 | P0 | functional | e2e | Liên kết chính sách và điều khoản mở được khi chưa đăng nhập | REQ-REL-04 | — | Pass |
-| TC-REL-007 | P1 | functional | component | Hiển thị phiên bản app | REQ-REL-04 | — | Not run |
+| TC-REL-007 | P1 | functional | component | Hiển thị phiên bản app | REQ-REL-04 | 1 | Partial |
 | TC-REL-008 | P0 | security | unit | Build release không có route dev hay nút QA | REQ-REL-05 | 1 | Pass |
 | TC-REL-009 | P0 | functional | component | Mục thông báo đẩy ẩn khi chưa cấu hình | REQ-REL-05 | 1 | Pass |
 | TC-REL-010 | P1 | functional | e2e | Phiên bản và build ghi nhận đúng | REQ-REL-01 | — | Pass |
@@ -1951,7 +1951,7 @@ Tổng cộng 190 test case, 15 module.
 - **Các bước:**
   1. Mở Hồ sơ.
 - **Kết quả mong đợi:** Hiện số phiên bản app.
-- **Tự động hóa:** chưa có — Tính năng của task release v1 chưa merge; test được thêm khi task đó hoàn tất (GM-56/57).
+- **Tự động hóa:** `mobile/tests/component/profileVersion.test.tsx::the profile shows the app version`
 
 ### TC-REL-008 — Build release không có route dev hay nút QA
 

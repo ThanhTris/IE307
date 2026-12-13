@@ -1,0 +1,48 @@
+{
+  "run": "rc-101-qa-local-20261214",
+  "commit": "c2a96ad6",
+  "build": "owned GM-03 QA stack gm03qa-gcd-test (migrations 0001-0021) and Jest, Windows, Node v24",
+  "date": "2026-12-14",
+  "results": [
+    {
+      "case": "TC-ENTRY-003",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "after a renewed session the member is offered the lobby, then the voting room; a finished room and another account are not",
+      "evidence": "scripts/gm74_api_check.mjs",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-HIS-008",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "listed when all three agreed; not listed when one did not (0 name(s) shown in that room)",
+      "evidence": "scripts/gm74_api_check.mjs",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-PREF-008",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "before skipping the start is refused (MEMBERS_NOT_READY); after \"Bỏ qua\" the member counts as ready and the room starts",
+      "evidence": "scripts/gm74_api_check.mjs",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-ENTRY-003",
+      "env": "ci",
+      "status": "Pass",
+      "actual": "1 automated test(s) pass",
+      "evidence": "Home offers continuation only for a verified member room",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-PREF-008",
+      "env": "ci",
+      "status": "Pass",
+      "actual": "1 automated test(s) pass",
+      "evidence": "unknown taxonomy is disabled; skip is explicit and does not expose another member",
+      "tester": "Claude Code for Trí"
+    }
+  ]
+}

@@ -3,27 +3,27 @@
 Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và `docs/testing/results`; không sửa tay. `Not run` nghĩa là chưa có kết quả được ghi, không phải đạt.
 
 - Tổng số test case: **190** (15 module)
-- Có liên kết test tự động: **158**; chưa có: **32**
-- Trạng thái: Pass 146, Fail 0, Blocked 8, Partial 31, Not run 5
+- Có liên kết test tự động: **163**; chưa có: **27**
+- Trạng thái: Pass 149, Fail 0, Blocked 8, Partial 32, Not run 1
 
 ## Theo module
 
 | Module | Pass | Fail | Blocked | Partial | Not run | Tổng |
 | --- | --- | --- | --- | --- | --- | --- |
 | AUTH — Tài khoản và phiên | 5 | 0 | 1 | 8 | 0 | 14 |
-| ENTRY — Khởi động, hướng dẫn và quyền | 4 | 0 | 0 | 1 | 1 | 6 |
+| ENTRY — Khởi động, hướng dẫn và quyền | 5 | 0 | 0 | 1 | 0 | 6 |
 | ROOM — Phòng, lobby và tham gia | 19 | 0 | 1 | 1 | 0 | 21 |
-| PREF — Khẩu vị và bộ lọc | 9 | 0 | 0 | 0 | 1 | 10 |
+| PREF — Khẩu vị và bộ lọc | 10 | 0 | 0 | 0 | 0 | 10 |
 | VOTE1 — Bình chọn vòng 1 và chờ kết quả | 17 | 0 | 2 | 3 | 0 | 22 |
 | VOTE2 — Bình chọn vòng 2 | 12 | 0 | 0 | 1 | 0 | 13 |
 | RES — Kết quả, Top 3 và liên kết ngoài | 11 | 0 | 1 | 0 | 0 | 12 |
 | SOC — Bạn bè, lời mời và hộp thư | 13 | 0 | 0 | 0 | 0 | 13 |
-| HIS — Lịch sử và đồng ý lưu | 9 | 0 | 0 | 0 | 1 | 10 |
+| HIS — Lịch sử và đồng ý lưu | 10 | 0 | 0 | 0 | 0 | 10 |
 | RT — Realtime, phục hồi và ngoại tuyến | 13 | 0 | 0 | 0 | 0 | 13 |
 | SEC — Bảo mật và quyền riêng tư | 10 | 0 | 0 | 1 | 0 | 11 |
 | DATA — Dữ liệu món ăn | 9 | 0 | 0 | 1 | 0 | 10 |
 | UI — Giao diện và trợ năng | 6 | 0 | 3 | 4 | 0 | 13 |
-| REL — Phát hành và nâng cấp | 9 | 0 | 0 | 2 | 2 | 13 |
+| REL — Phát hành và nâng cấp | 9 | 0 | 0 | 3 | 1 | 13 |
 | IOS — iOS | 0 | 0 | 0 | 9 | 0 | 9 |
 
 ## Theo ưu tiên
@@ -66,6 +66,8 @@ Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và
 | automated-jest-20261120-rerun | 08f3bc3 | 2026-11-20 | rerun of the two result-screen suites on an idle machine, Windows, Node v24.15.0 | 3 |
 | automated-python-20261120 | 08f3bc3 | 2026-11-20 | main 08f3bc3 + GM-55 working tree, Windows, Python 3.14.5 | 7 |
 | qa-local-e2e-20261120 | 028ba6a | 2026-11-20 | owned GM-03 QA stack gm03qa-gm57-e2e (migrations checked in at this commit, contract dish-session-v4/roadmap-v2/GM-07.B-supplement), Windows, Node v24.15.0 | 1 |
+| rc-101-jest-20261214 | c2a96ad6 | 2026-12-14 | main plus the GM-74 tests, Windows, Node v24 | 3 |
+| rc-101-qa-local-20261214 | c2a96ad6 | 2026-12-14 | owned GM-03 QA stack gm03qa-gcd-test (migrations 0001-0021) and Jest, Windows, Node v24 | 5 |
 | rc-android-phone-20261213 | 5031b87f | 2026-12-13 | EAS preview APK 1.0.0 (1), SHA-256 67a258b7dc0bcbf75ff6e98e759d813882e9fb1ba8f106ac9a18a0860e145921, OPPO CPH2797 Android 17 over USB, hosted gcd-staging | 16 |
 | rc-android-phone-20261213b | dfb4357e | 2026-12-13 | EAS preview APK 1.0.0 (2), build 10ad9163, SHA-256 6dc5997d6405dc67369acbbe177e77462916af0e99db056da1001ad3222bcc11 (built from the tree committed as dfb4357e), OPPO CPH2797 Android 17 over USB, hosted gcd-staging | 9 |
 | rc-auto-jest-20261213 | 5031b87f | 2026-12-13 | EAS preview 5031b87f (app code); tests run at HEAD, docs/script commits only | 90 |
@@ -82,9 +84,6 @@ Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và
 
 | ID | Tầng | Lý do |
 | --- | --- | --- |
-| TC-AUTH-012 | component | Test của GM-35 nằm ở PR #182; nối vào bộ test case khi PR đó merge (GM-56). |
-| TC-AUTH-013 | component | Test của GM-35 nằm ở PR #182; nối vào bộ test case khi PR đó merge (GM-56). |
-| TC-DATA-003 | unit | Chức năng thuộc GM-51 chưa có; test thêm khi GM-51 hoàn tất. |
 | TC-DATA-010 | unit | Bundle kế tiếp thuộc GM-41/GM-47 chưa có; kiểm bằng scripts/dish_filter_coverage.py khi bàn giao. |
 | TC-IOS-001 | e2e |  |
 | TC-IOS-002 | e2e |  |
@@ -101,11 +100,9 @@ Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và
 | TC-REL-002 | e2e |  |
 | TC-REL-005 | e2e |  |
 | TC-REL-006 | e2e |  |
-| TC-REL-007 | component | Tính năng của task release v1 chưa merge; test được thêm khi task đó hoàn tất (GM-56/57). |
 | TC-REL-010 | e2e |  |
 | TC-REL-011 | e2e |  |
 | TC-REL-012 | e2e |  |
-| TC-SEC-006 | e2e | Chưa có script quét secret; bổ sung ở GM-57. |
 | TC-SEC-012 | e2e |  |
 | TC-UI-001 | e2e |  |
 | TC-UI-007 | e2e |  |
