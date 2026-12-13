@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react-native';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 import { FlashcardRoundView } from '../../src/features/voting/components/FlashcardRoundView';
+import { SheetDialog } from '../../src/shared/ui/dialogs/SheetDialog';
 import type { PoolDish } from '../../src/data/api';
 import { lightColors } from '../../src/shared/theme/tokens';
 
@@ -28,4 +29,11 @@ test('on an upright phone the card stays in a plain view so a swipe is not share
   await open(360, 800);
   expect(screen.getByTestId('round-one-card-stack').props.overScrollMode).toBeUndefined();
   expect(StyleSheet.flatten(screen.getByTestId('dish-card-info').props.style).minHeight).toBe(236);
+});
+
+test.each([[360, true], [800, false]])('a dialog on a %idp tall screen scrolls to its button: %s', async (height, scrolls) => {
+  mockWindow = { width: 800, height, scale: 2, fontScale: 1 };
+  await render(<SheetDialog visible title="Cách chọn món" closeLabel="Đã hiểu" onClose={jest.fn()} colors={lightColors}><Text>Nội dung</Text></SheetDialog>);
+  expect(screen.queryByTestId('sheet-dialog-scroll') !== null).toBe(scrolls);
+  expect(screen.getByText('Đã hiểu')).toBeOnTheScreen();
 });

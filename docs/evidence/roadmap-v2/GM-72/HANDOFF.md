@@ -5,7 +5,7 @@
 - `resultPresentation.ts`: `matchTierOf` và `matchSummary`. Mức tính trên app từ điểm món thắng và `round1BallotCount`: món thắng không bị ai chọn Không ăn nên số Muốn ăn bằng điểm trừ số phiếu. Phép xếp mức dùng lại `classifyTier` của engine.
 - `MatchTierNote.tsx` ở màn kết quả; `WinnerCelebration.tsx` hiện cùng nhãn (câu giải thích ẩn khi màn hình thấp).
 - `DishNoConsensusScreen.tsx`: lý do theo `reasonCode` và ba gợi ý thử lại.
-- Màn thấp hơn 640dp (điện thoại xoay ngang): thẻ Vòng 1 cuộn được, ảnh cao 30% màn. Màn dọc không đổi.
+- Màn thấp hơn 640dp (điện thoại xoay ngang): thẻ Vòng 1 cuộn được, ảnh cao 30% màn; `SheetDialog` và màn chờ cũng cuộn. Ngưỡng ở `shared/lib/shortScreen.ts`. Màn dọc không đổi.
 - Vòng 2 gửi `requestId` vào báo lỗi; hai vòng đều ghi `requestId` khi mạng ném lỗi.
 
 ## Điều người nhận cần biết

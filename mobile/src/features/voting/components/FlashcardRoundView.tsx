@@ -1,17 +1,18 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import type { PoolDish } from '../../../data/api';
 import { AppButton, AppIcon, HelpLink, IconBadge, SheetDialog, type Palette, type VoteValue } from '../../../shared/ui';
 import type { ErrorCode } from '../../../data/api/contracts';
 import { describeError } from '../../../shared/errors/describeError';
 import { RoundHeader } from './RoundHeader';
-import { SHORT_SCREEN_HEIGHT, SwipeDishCard } from './SwipeDishCard';
+import { SwipeDishCard } from './SwipeDishCard';
 import { ButtonVoteCard } from './ButtonVoteCard';
 import { CardStack } from './CardStack';
 import { CONTAINER_GUTTER, CONTAINER_STYLE } from '../../../shared/ui/layout/ScreenContainer';
 import { useAppPreferences } from '../../../shared/lib/AppPreferences';
 import { useTextScale } from '../../../shared/lib/textScale';
+import { useShortScreen } from '../../../shared/lib/shortScreen';
 import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 /** One explanation for both ways of choosing, in the order the buttons stand. */
@@ -33,9 +34,9 @@ export function FlashcardRoundView({ pool, votes, index, retry, locked, canUndo,
   const styles = useScaledStyles(baseStyles);
   const { buttonVoting } = useAppPreferences();
   const { large } = useTextScale();
-  const { height } = useWindowDimensions();
+  const short = useShortScreen();
   // A card taller than its space is centred over the header and hides Hoàn tác and Hướng dẫn: let it scroll instead.
-  const scrollCard = large || height < SHORT_SCREEN_HEIGHT;
+  const scrollCard = large || short;
   const useButtons = (interactionMode ?? (buttonVoting ? 'buttons' : 'swipe')) === 'buttons';
   const [help, setHelp] = useState(false);
   const [flipNext, setFlipNext] = useState(false);

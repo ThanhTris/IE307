@@ -9,10 +9,9 @@ import { formatDishPrice } from '../services/priceLabel';
 import { dishCardFacts } from '../services/dishCardFacts';
 import { SWIPE_THRESHOLD, swipeVote } from '../services/swipeVote';
 import { useTextScale } from '../../../shared/lib/textScale';
+import { SHORT_SCREEN_HEIGHT } from '../../../shared/lib/shortScreen';
 
 const DOUBLE_TAP_MS = 320;
-/** Under this window height (a rotated phone, a small tablet held sideways) the full card does not fit under the round header. */
-export const SHORT_SCREEN_HEIGHT = 640;
 /** When the last drag started or ended: a tap right after it is the end of that drag, not a tap. */
 const markDrag = (ref: { current: number }) => { ref.current = Date.now(); };
 
