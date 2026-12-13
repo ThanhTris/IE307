@@ -26,3 +26,10 @@
 - Bucket staging trả bốn object công khai khớp SHA-256 với repo. [Kích thước hai cặp ảnh](PERFORMANCE.md#đối-chiếu-ảnh-thu-nhỏ-ngày-08122026).
 - AVD Android 16 nhận kết nối ADB nhưng lần khởi động chưa báo hoàn tất trước khi dừng emulator. Chưa có lượt thao tác app, TalkBack hoặc ảnh đối chiếu. Chưa có phép đo trên APK và điện thoại thật.
 - Hồi quy Python 3.12 toàn repo chạy 763 ca. Lượt đầu có 1 failure, 2 error và 8 skipped. Hai ca Git của field contracts và task readiness đều đạt khi chạy riêng. Ca tạo symlink GM-40 gặp `WinError 1314` trên Windows.
+
+## Trí chấp nhận phần thiếu và yêu cầu chuyển Done (13/12/2026)
+
+Trí viết trong phiên làm việc ngày 13/12: "kệ đi, gỡ rối hết để làm cho tui đi, task suy ra cũng do mình đặt mà". Claude đổi trạng thái trên Project #2 theo yêu cầu đó. Các mục dưới đây được chấp nhận, không đổi thành đạt.
+
+- Tiêu chí đo danh sách 253 món (số lần render, thời gian mở màn) không còn màn để đo (C10): thay bằng số khung hình và bộ nhớ của ván Vòng 1 trong `PERFORMANCE.md`. Không có số "trước", nên không chứng minh được là nhanh hơn.
+- Chưa chạy React DevTools Profiler, AVD và TalkBack. Phần này thay cho dòng "chặn chuyển `Done`" ở trên.

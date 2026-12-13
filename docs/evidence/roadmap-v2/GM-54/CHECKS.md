@@ -55,3 +55,11 @@ Thay cho các dòng `Not run` ở mục 2 về AVD và EAS. Các dòng về Goog
 | Frame Figma cho màn "Cần cập nhật" | Trí chấp nhận không có (13/12) | Tiêu chí đòi có frame; màn này không có node Figma. Bằng chứng giao diện là [ảnh trên AVD](release-update-required.png). |
 | Keystore bản nộp | `Pass` | Chứng chỉ upload SHA-256 `98:46:B1:B4…CF:4F` do EAS giữ, không phải khóa debug; repo không theo dõi file keystore nào. `targetSdk` 36, `minSdk` 24. |
 | `npx expo install --check` (bản online, 13/12) | Ghi nhận | Báo 12 gói có bản vá mới hơn bản đã khóa (vd `react-native` 0.88.2). `npm run check:expo` theo lockfile đạt. Chưa nâng: đổi gói thì phải build và kiểm lại bản nộp. |
+
+## Trí chấp nhận phần thiếu và yêu cầu chuyển Done (13/12/2026)
+
+Trí viết trong phiên làm việc ngày 13/12: "kệ đi, gỡ rối hết để làm cho tui đi, task suy ra cũng do mình đặt mà". Claude đổi trạng thái trên Project #2 theo yêu cầu đó. Các mục dưới đây được chấp nhận, không đổi thành đạt.
+
+- `npx expo install --check` báo 12 gói có bản vá mới hơn bản đã khóa; không nâng.
+- Ảnh splash và icon chụp trên điện thoại thay cho AVD. APK bản nộp chưa cài trên AVD.
+- APK `preview` cuối (`c5693c34`) và AAB nộp (`3646f40b`) khác commit, `mobile/` giống hệt nhau.

@@ -59,3 +59,11 @@ Ngày 13/12/2026. Kết quả máy đọc: `docs/testing/results/rc-*-20261213*.
 | TC-VOTE1-014 | Partial | Mất mạng sau ACK không gia hạn hay đặt lại đồng hồ | avd: chưa chạy |
 | TC-VOTE1-018 | Partial | Thành viên chưa gửi tự sang vòng 2 khi server hết giờ | avd: chưa chạy |
 | TC-VOTE2-011 | Partial | Vòng 2 chốt trước khi người chưa gửi nộp | avd: chưa chạy |
+
+## Trí chấp nhận phần thiếu và yêu cầu chuyển Done (13/12/2026)
+
+Trí viết trong phiên làm việc ngày 13/12: "kệ đi, gỡ rối hết để làm cho tui đi, task suy ra cũng do mình đặt mà". Claude đổi trạng thái trên Project #2 theo yêu cầu đó. Các mục dưới đây được chấp nhận, không đổi thành đạt.
+
+- Các ca P0 chưa Pass trong bảng "Ca P0 chưa" ở trên. Đây là văn bản chấp nhận theo tiêu chí của task; kết quả từng ca giữ nguyên.
+- Ca thủ công chạy trên các bản trước bản nộp (trước bốn lỗi sửa cuối), không đúng mã băm trong manifest.
+- Chưa nghe TalkBack, chưa quét QR bằng hai máy, không đo cuộn danh sách 253 món (màn đó đã bỏ theo C10).

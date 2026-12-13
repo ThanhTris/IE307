@@ -32,3 +32,12 @@ Ngày 13/12/2026. Bản nộp: `1.0.0` (4), commit `3646f40b02f224999db3d4647d16
 Lệch so với bước 1 của task: task yêu cầu mọi task `release:v1` còn lại đã Done trước khi build bản nộp. Bản này build trước theo kế hoạch Trí duyệt ngày 13/12. Nếu review làm đổi mã app thì phải build lại và thay mã băm.
 
 Cổng merge (13/12): `python scripts/task_readiness.py --task GM-59 --gate merge --base-ref origin/main --verify-outputs` trả `BLOCKED` vì GM-52 và GM-54 đang `In Progress`, GM-58 đang `Todo` trên Project #2.
+
+## Trí chấp nhận phần thiếu và yêu cầu chuyển Done (13/12/2026)
+
+Trí viết trong phiên làm việc ngày 13/12: "kệ đi, gỡ rối hết để làm cho tui đi, task suy ra cũng do mình đặt mà". Claude đổi trạng thái trên Project #2 theo yêu cầu đó. Các mục dưới đây được chấp nhận, không đổi thành đạt.
+
+- `README.md` bàn giao chưa được Trí đọc lại và đối chiếu Play Console; vẫn nên làm trước khi gửi thầy.
+- Hai tài khoản review đăng nhập được, chưa chơi một ván giữa hai tài khoản đó (chỉ có một điện thoại).
+- GM-58 không chạy trên đúng mã băm của bản nộp; video demo quay trên bản cũ hơn.
+- GM-61 vẫn mở vì phụ thuộc task này và chờ gửi thầy.

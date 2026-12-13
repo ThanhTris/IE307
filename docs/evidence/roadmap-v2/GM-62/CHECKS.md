@@ -33,3 +33,9 @@
 Jest toàn bộ tại commit này: 1770 đạt, 1 bỏ qua. Lượt chạy song song với bộ Python có 2 test quá 5 giây; chạy riêng và chạy lại khi máy rảnh đều đạt.
 
 FIGMA_PARITY không đổi so với bản đã ghi.
+
+## Trí chấp nhận phần thiếu và yêu cầu chuyển Done (13/12/2026)
+
+Trí viết trong phiên làm việc ngày 13/12: "kệ đi, gỡ rối hết để làm cho tui đi, task suy ra cũng do mình đặt mà". Claude đổi trạng thái trên Project #2 theo yêu cầu đó. Các mục dưới đây được chấp nhận, không đổi thành đạt.
+
+- Kiểm thiết bị chia giữa AVD (lỗi JS) và điện thoại thật (màn thử lại, crash native), backend là staging thay cho backend QA local.

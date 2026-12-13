@@ -53,3 +53,11 @@ Kết quả từng ca ở [rc-android-phone-20261213.json](../../../testing/resu
 | Màn chào và nhập tên mất chữ, đè chữ ở cỡ 200% | Cuộn được, không đè |
 
 Hai lỗi hiển thị nhỏ ở 320 dp và chữ 200% (hàng "Ăn gì cũng được" bẻ giữa từ, biểu tượng sao chép mã lố mép thẻ) đã sửa ở `c5693c34` và kiểm lại trên máy thật.
+
+## Trí chấp nhận phần thiếu và yêu cầu chuyển Done (13/12/2026)
+
+Trí viết trong phiên làm việc ngày 13/12: "kệ đi, gỡ rối hết để làm cho tui đi, task suy ra cũng do mình đặt mà". Claude đổi trạng thái trên Project #2 theo yêu cầu đó. Các mục dưới đây được chấp nhận, không đổi thành đạt.
+
+- Bản cuối chạy 1 lượt 4/4, tiêu chí đòi 3 lượt liên tiếp (các bản trước đã đạt 12/12).
+- Bản cuối chưa chạy trên AVD (lượt AVD đạt là trên `f7632d38`).
+- Maestro chạy trên APK `preview` có `mobile/` giống bản nộp, không chạy trên APK production.

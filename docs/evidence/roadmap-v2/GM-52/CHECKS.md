@@ -117,3 +117,11 @@ Lần đầu so hash, bốn schema lệch. Tách riêng thì ACL và metadata kh
 | Keepalive và backup chạy, backup giải mã được | `workflow_dispatch` một lần, tải artifact, giải mã thử | Một phần: keepalive và backup chạy đạt (13/12); tải và giải mã artifact `Not run` |
 
 Hồ sơ này không ghi khóa, token, chuỗi kết nối hay phiếu thật.
+
+## Trí chấp nhận phần thiếu và yêu cầu chuyển Done (13/12/2026)
+
+Trí viết trong phiên làm việc ngày 13/12: "kệ đi, gỡ rối hết để làm cho tui đi, task suy ra cũng do mình đặt mà". Claude đổi trạng thái trên Project #2 theo yêu cầu đó. Các mục dưới đây được chấp nhận, không đổi thành đạt.
+
+- Tải và giải mã thử bản backup: chưa làm (workflow backup đã chạy đạt). Nếu mật khẩu backup sai thì tới lúc khôi phục mới biết.
+- Khôi phục vào hosted: chưa chạy. Staging chưa bật SMTP riêng (production đã bật).
+- Ba khách thử "E2E", khách "abc" và một phòng thử vẫn còn trên production, chưa xóa.
