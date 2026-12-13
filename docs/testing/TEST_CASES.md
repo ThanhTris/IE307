@@ -10,17 +10,17 @@ Tổng cộng 198 test case, 16 module.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | TC-AUTH-001 | P0 | functional | component | Khách vào app với tên hợp lệ | REQ-AUTH-01 | 2 | Pass |
 | TC-AUTH-002 | P0 | negative | unit | Tên khách không hợp lệ bị từ chối | REQ-AUTH-01 | 2 | Pass |
-| TC-AUTH-003 | P0 | functional | unit | Đóng và mở lại app khôi phục đúng khách | REQ-AUTH-02 | 2 | Partial |
+| TC-AUTH-003 | P0 | functional | unit | Đóng và mở lại app khôi phục đúng khách | REQ-AUTH-02 | 2 | Pass |
 | TC-AUTH-004 | P0 | resilience | unit | Phiên bị thu hồi hoặc hết hạn | REQ-AUTH-02 | 2 | Pass |
 | TC-AUTH-005 | P0 | resilience | unit | Đăng xuất xóa dữ liệu cục bộ kể cả khi offline | REQ-AUTH-07 | 3 | Pass |
 | TC-AUTH-006 | P0 | security | unit | Đổi danh tính chặn thao tác của phiên cũ | REQ-AUTH-07 | 2 | Pass |
-| TC-AUTH-007 | P0 | functional | component | Đăng ký tài khoản email và xác minh mã | REQ-AUTH-03 | 2 | Partial |
-| TC-AUTH-008 | P0 | negative | component | Đăng nhập bằng email, sai mật khẩu và đúng mật khẩu | REQ-AUTH-03 | 2 | Partial |
+| TC-AUTH-007 | P0 | functional | component | Đăng ký tài khoản email và xác minh mã | REQ-AUTH-03 | 2 | Pass |
+| TC-AUTH-008 | P0 | negative | component | Đăng nhập bằng email, sai mật khẩu và đúng mật khẩu | REQ-AUTH-03 | 2 | Pass |
 | TC-AUTH-009 | P0 | functional | e2e | Khôi phục mật khẩu bằng mã gửi qua email | REQ-AUTH-03 | 1 | Partial |
-| TC-AUTH-010 | P0 | functional | api | Liên kết khách thành tài khoản giữ nguyên UUID | REQ-AUTH-04 | 1 | Partial |
-| TC-AUTH-011 | P0 | functional | component | Khách bị giới hạn Bạn bè, Lịch sử, Hộp thư | REQ-AUTH-05 | 2 | Partial |
-| TC-AUTH-012 | P0 | resilience | component | Sửa tên hồ sơ: pending, lỗi và thử lại | REQ-AUTH-06 | 1 | Partial |
-| TC-AUTH-013 | P0 | negative | component | Đổi mật khẩu: chặn gửi lặp và xóa ba ô khi lỗi | REQ-AUTH-06 | 1 | Partial |
+| TC-AUTH-010 | P0 | functional | api | Liên kết khách thành tài khoản giữ nguyên UUID | REQ-AUTH-04 | 1 | Pass |
+| TC-AUTH-011 | P0 | functional | component | Khách bị giới hạn Bạn bè, Lịch sử, Hộp thư | REQ-AUTH-05 | 2 | Pass |
+| TC-AUTH-012 | P0 | resilience | component | Sửa tên hồ sơ: pending, lỗi và thử lại | REQ-AUTH-06 | 1 | Pass |
+| TC-AUTH-013 | P0 | negative | component | Đổi mật khẩu: chặn gửi lặp và xóa ba ô khi lỗi | REQ-AUTH-06 | 2 | Pass |
 | TC-AUTH-014 | P0 | functional | e2e | Xóa tài khoản trong app | REQ-AUTH-08 | 4 | Blocked |
 
 ### TC-AUTH-001 — Khách vào app với tên hợp lệ
@@ -160,8 +160,8 @@ Tổng cộng 198 test case, 16 module.
 - **Các bước:**
   1. Nhập ba ô mật khẩu và bấm Lưu hai lần liên tiếp.
   2. Quan sát phản hồi lỗi.
-- **Kết quả mong đợi:** Chỉ một yêu cầu được gửi; lỗi hiện dưới ô mật khẩu hiện tại; cả ba ô bị xóa và nút Lưu mở lại.
-- **Tự động hóa:** `mobile/tests/component/accountEditScreen.test.tsx::G05 blocks a second submit while pending and clears every password after provider failure`
+- **Kết quả mong đợi:** Chỉ một yêu cầu được gửi; lỗi hiện dưới ô mật khẩu hiện tại, chỉ ô đó bị xóa còn hai ô mật khẩu mới giữ nguyên; lỗi máy chủ khác thì xóa cả ba ô; nút Lưu mở lại.
+- **Tự động hóa:** `mobile/tests/component/accountEditScreen.test.tsx::G05 blocks a second submit while pending and clears every password after provider failure`, `mobile/tests/component/accountEditScreen.test.tsx::password validation identifies each field and provider credential errors target the current password`
 
 ### TC-AUTH-014 — Xóa tài khoản trong app
 
@@ -178,7 +178,7 @@ Tổng cộng 198 test case, 16 module.
 
 | ID | Ưu tiên | Loại | Tầng | Tiêu đề | Yêu cầu | Tự động | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| TC-ENTRY-001 | P0 | functional | component | Mở lần đầu: chào, nhập tên, xin quyền rồi hướng dẫn | REQ-ENTRY-01 | 4 | Partial |
+| TC-ENTRY-001 | P0 | functional | component | Mở lần đầu: chào, nhập tên, xin quyền rồi hướng dẫn | REQ-ENTRY-01 | 4 | Pass |
 | TC-ENTRY-002 | P0 | negative | component | Xin quyền lần đầu: từ chối vẫn dùng được app | REQ-ENTRY-02 | 3 | Pass |
 | TC-ENTRY-003 | P1 | functional | api | Home tìm phòng đang tham gia | REQ-ENTRY-03 | 3 | Pass |
 | TC-ENTRY-004 | P1 | functional | component | Tiếp tục phiên theo vòng hiện tại | REQ-ENTRY-03 | 3 | Pass |
@@ -269,7 +269,7 @@ Tổng cộng 198 test case, 16 module.
 | TC-ROOM-016 | P0 | functional | api | Sửa không đổi hoặc chỉ đổi giờ giữ nguyên pool | REQ-ROOM-05 | 1 | Pass |
 | TC-ROOM-017 | P1 | functional | sql | Vào lại phòng ở vòng 1 | REQ-ROOM-06 | 2 | Pass |
 | TC-ROOM-018 | P0 | functional | api | Pool độc lập quán, GPS và giờ bán | REQ-ROOM-01 | 2 | Pass |
-| TC-ROOM-019 | P0 | functional | component | Lobby tự chuyển thành viên vào vòng 1 khi host bắt đầu | REQ-ROOM-04 | 3 | Partial |
+| TC-ROOM-019 | P0 | functional | component | Lobby tự chuyển thành viên vào vòng 1 khi host bắt đầu | REQ-ROOM-04 | 3 | Pass |
 | TC-ROOM-020 | P1 | functional | component | Mời mã và QR hiển thị trong lobby | REQ-ROOM-02 | 1 | Pass |
 | TC-ROOM-021 | P1 | functional | sql | Hủy phòng | REQ-ROOM-05 | 3 | Pass |
 
@@ -488,7 +488,7 @@ Tổng cộng 198 test case, 16 module.
 
 | ID | Ưu tiên | Loại | Tầng | Tiêu đề | Yêu cầu | Tự động | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| TC-PREF-001 | P0 | functional | component | Lưu khẩu vị mặc định theo tài khoản | REQ-PREF-01 | 2 | Pass |
+| TC-PREF-001 | P0 | functional | component | Lưu khẩu vị mặc định theo tài khoản | REQ-PREF-01 | 2 | Fail |
 | TC-PREF-002 | P0 | privacy | api | Chỉ chính chủ đọc khẩu vị thô | REQ-PREF-01 | 3 | Pass |
 | TC-PREF-003 | P0 | functional | sql | Bộ lọc nhiều nhãn chỉ ưu tiên mềm | REQ-PREF-02 | 3 | Pass |
 | TC-PREF-004 | P1 | boundary | sql | Món thiếu nhãn không bị trừ điểm | REQ-PREF-02 | 2 | Pass |
@@ -605,16 +605,16 @@ Tổng cộng 198 test case, 16 module.
 | TC-VOTE1-006 | P0 | functional | component | Gửi phiếu: pending rồi ACK khóa phiếu | REQ-VOTE-02 | 3 | Pass |
 | TC-VOTE1-007 | P0 | resilience | unit | Gửi lại cùng request id không nhân đôi phiếu | REQ-VOTE-02 | 3 | Pass |
 | TC-VOTE1-008 | P0 | resilience | component | Lỗi gửi phiếu giữ lựa chọn và cho thử lại | REQ-VOTE-02 | 2 | Pass |
-| TC-VOTE1-009 | P0 | resilience | unit | Phiếu đã ACK chặn ghi đè sau khi mở lại app | REQ-RT-03 | 2 | Partial |
+| TC-VOTE1-009 | P0 | resilience | unit | Phiếu đã ACK chặn ghi đè sau khi mở lại app | REQ-RT-03 | 2 | Pass |
 | TC-VOTE1-010 | P0 | functional | api | Có người thắng ở vòng 1 khi mọi người cùng WANT | REQ-VOTE-03 | 3 | Pass |
 | TC-VOTE1-011 | P0 | functional | api | Không có winner thì mở vòng 2 với món sống sót | REQ-VOTE-03 | 2 | Pass |
 | TC-VOTE1-012 | P0 | boundary | api | Mọi món bị NO thì kết thúc ở vòng 1 | REQ-VOTE-03 | 2 | Pass |
 | TC-VOTE1-013 | P0 | functional | api | Đồng hồ 60 giây bắt đầu từ lần vào phòng chờ đầu tiên | REQ-VOTE-04 | 3 | Pass |
-| TC-VOTE1-014 | P0 | resilience | e2e | Mất mạng sau ACK không gia hạn hay đặt lại đồng hồ | REQ-VOTE-04 | — | Partial |
+| TC-VOTE1-014 | P0 | resilience | e2e | Mất mạng sau ACK không gia hạn hay đặt lại đồng hồ | REQ-VOTE-04 | — | Pass |
 | TC-VOTE1-015 | P0 | boundary | unit | Chốt sớm cần hơn một nửa roster đã ACK | REQ-VOTE-05 | 3 | Pass |
 | TC-VOTE1-016 | P0 | security | component | Chỉ host mới có nút chốt sớm | REQ-VOTE-05 | 1 | Pass |
 | TC-VOTE1-017 | P0 | resilience | api | Hết 60 giây với một phiếu hợp lệ vẫn chuyển vòng | REQ-VOTE-06 | 1 | Pass |
-| TC-VOTE1-018 | P0 | resilience | component | Thành viên chưa gửi tự sang vòng 2 khi server hết giờ | REQ-VOTE-06 | 1 | Partial |
+| TC-VOTE1-018 | P0 | resilience | component | Thành viên chưa gửi tự sang vòng 2 khi server hết giờ | REQ-VOTE-06 | 1 | Pass |
 | TC-VOTE1-019 | P0 | resilience | component | Polling nền dừng khi rời màn và có backoff | REQ-RT-04 | 2 | Pass |
 | TC-VOTE1-020 | P0 | privacy | api | Phiếu của người khác không lộ khi chờ | REQ-VOTE-09 | 3 | Pass |
 | TC-VOTE1-021 | P0 | resilience | unit | Snapshot cũ không ghi đè snapshot mới | REQ-RT-04 | 2 | Pass |
@@ -657,8 +657,8 @@ Tổng cộng 198 test case, 16 module.
 - **Các bước:**
   1. Vuốt dọc để cuộn.
   2. Chạm đơn lên thẻ.
-  3. Mở chi tiết bằng nút.
-- **Kết quả mong đợi:** Không phiếu nào thay đổi; chi tiết mở bằng nút, không bằng chạm đơn.
+  3. Mở rồi đóng Hướng dẫn.
+- **Kết quả mong đợi:** Không phiếu nào thay đổi; thẻ đã hiện sẵn mô tả nên chạm đơn không mở gì và không tính phiếu.
 - **Tự động hóa:** chưa có
 
 ### TC-VOTE1-005 — Thay thế cử chỉ bằng thao tác trợ năng TalkBack (quyết định 30/11)
@@ -855,7 +855,7 @@ Tổng cộng 198 test case, 16 module.
 | TC-VOTE2-008 | P0 | boundary | api | Hòa điểm xử lý một lần và ổn định | REQ-RES-02 | 2 | Pass |
 | TC-VOTE2-009 | P1 | functional | component | Gửi vòng 2 đi thẳng tới phòng chờ không hộp xác nhận | REQ-VOTE-07 | 2 | Pass |
 | TC-VOTE2-010 | P1 | functional | component | Cảnh báo khi loại hết mọi món | REQ-VOTE-08 | 1 | Pass |
-| TC-VOTE2-011 | P0 | resilience | component | Vòng 2 chốt trước khi người chưa gửi nộp | REQ-VOTE-06 | 1 | Partial |
+| TC-VOTE2-011 | P0 | resilience | component | Vòng 2 chốt trước khi người chưa gửi nộp | REQ-VOTE-06 | 1 | Pass |
 | TC-VOTE2-012 | P0 | resilience | unit | Reload giữa vòng 2 khôi phục đúng phiếu | REQ-RT-03 | 2 | Pass |
 | TC-VOTE2-013 | P2 | functional | component | Nút Giữ tất cả đặt lại mọi lựa chọn | REQ-VOTE-07 | 2 | Pass |
 
@@ -1896,7 +1896,7 @@ Tổng cộng 198 test case, 16 module.
 
 | ID | Ưu tiên | Loại | Tầng | Tiêu đề | Yêu cầu | Tự động | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| TC-REL-001 | P0 | functional | e2e | Cài mới chạy được | REQ-REL-01 | — | Partial |
+| TC-REL-001 | P0 | functional | e2e | Cài mới chạy được | REQ-REL-01 | — | Pass |
 | TC-REL-002 | P0 | functional | e2e | Nâng cấp từ bản trước giữ phiên | REQ-REL-01 | — | Pass |
 | TC-REL-003 | P0 | functional | unit | Bản app cũ thấy màn Cần cập nhật khi dưới phiên bản tối thiểu | REQ-REL-02 | 2 | Pass |
 | TC-REL-004 | P0 | resilience | unit | Không đọc được cấu hình phiên bản thì vẫn dùng được | REQ-REL-02 | 1 | Pass |

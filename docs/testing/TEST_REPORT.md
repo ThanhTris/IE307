@@ -4,18 +4,18 @@ Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và
 
 - Tổng số test case: **198** (16 module)
 - Có liên kết test tự động: **163**; chưa có: **35**
-- Trạng thái: Pass 149, Fail 0, Blocked 8, Partial 32, Not run 9
+- Trạng thái: Pass 162, Fail 1, Blocked 8, Partial 18, Not run 9
 
 ## Theo module
 
 | Module | Pass | Fail | Blocked | Partial | Not run | Tổng |
 | --- | --- | --- | --- | --- | --- | --- |
-| AUTH — Tài khoản và phiên | 5 | 0 | 1 | 8 | 0 | 14 |
-| ENTRY — Khởi động, hướng dẫn và quyền | 5 | 0 | 0 | 1 | 0 | 6 |
-| ROOM — Phòng, lobby và tham gia | 19 | 0 | 1 | 1 | 0 | 21 |
-| PREF — Khẩu vị và bộ lọc | 10 | 0 | 0 | 0 | 0 | 10 |
-| VOTE1 — Bình chọn vòng 1 và chờ kết quả | 17 | 0 | 2 | 3 | 0 | 22 |
-| VOTE2 — Bình chọn vòng 2 | 12 | 0 | 0 | 1 | 0 | 13 |
+| AUTH — Tài khoản và phiên | 12 | 0 | 1 | 1 | 0 | 14 |
+| ENTRY — Khởi động, hướng dẫn và quyền | 6 | 0 | 0 | 0 | 0 | 6 |
+| ROOM — Phòng, lobby và tham gia | 20 | 0 | 1 | 0 | 0 | 21 |
+| PREF — Khẩu vị và bộ lọc | 9 | 1 | 0 | 0 | 0 | 10 |
+| VOTE1 — Bình chọn vòng 1 và chờ kết quả | 20 | 0 | 2 | 0 | 0 | 22 |
+| VOTE2 — Bình chọn vòng 2 | 13 | 0 | 0 | 0 | 0 | 13 |
 | RES — Kết quả, Top 3 và liên kết ngoài | 11 | 0 | 1 | 0 | 0 | 12 |
 | SOC — Bạn bè, lời mời và hộp thư | 13 | 0 | 0 | 0 | 0 | 13 |
 | HIS — Lịch sử và đồng ý lưu | 10 | 0 | 0 | 0 | 0 | 10 |
@@ -23,7 +23,7 @@ Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và
 | SEC — Bảo mật và quyền riêng tư | 10 | 0 | 0 | 1 | 0 | 11 |
 | DATA — Dữ liệu món ăn | 9 | 0 | 0 | 1 | 0 | 10 |
 | UI — Giao diện và trợ năng | 6 | 0 | 3 | 4 | 2 | 15 |
-| REL — Phát hành và nâng cấp | 9 | 0 | 0 | 3 | 1 | 13 |
+| REL — Phát hành và nâng cấp | 10 | 0 | 0 | 2 | 1 | 13 |
 | IOS — iOS | 0 | 0 | 0 | 9 | 0 | 9 |
 | NOTI — Thông báo đẩy | 0 | 0 | 0 | 0 | 6 | 6 |
 
@@ -67,8 +67,10 @@ Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và
 | automated-jest-20261120-rerun | 08f3bc3 | 2026-11-20 | rerun of the two result-screen suites on an idle machine, Windows, Node v24.15.0 | 3 |
 | automated-python-20261120 | 08f3bc3 | 2026-11-20 | main 08f3bc3 + GM-55 working tree, Windows, Python 3.14.5 | 7 |
 | qa-local-e2e-20261120 | 028ba6a | 2026-11-20 | owned GM-03 QA stack gm03qa-gm57-e2e (migrations checked in at this commit, contract dish-session-v4/roadmap-v2/GM-07.B-supplement), Windows, Node v24.15.0 | 1 |
+| rc-101-avd-20261214 | 16d3a8e2 | 2026-12-14 | local release APK 1.0.1 x86_64 (main + PR #239 + PR #240, branch tmp/gm-101-integration, local debug signing), AVD Medium_Phone_API_37.0, owned QA stack gm03qa-gcd-test | 18 |
 | rc-101-jest-20261214 | 9aea02a9 | 2026-12-14 | main at 9aea02a9 (which adds these tests), Windows, Node v24 | 3 |
 | rc-101-qa-local-20261214 | 21ed0131 | 2026-12-14 | owned GM-03 QA stack gm03qa-gcd-test (migrations 0001-0021) and Jest, Windows, Node v24 | 5 |
+| rc-101-review-20261214 | e38a2c5e | 2026-12-14 | code review of main, checked on the 1.0.1 APK against the owned QA database gm03qa-gcd-test | 1 |
 | rc-android-phone-20261213 | 5031b87f | 2026-12-13 | EAS preview APK 1.0.0 (1), SHA-256 67a258b7dc0bcbf75ff6e98e759d813882e9fb1ba8f106ac9a18a0860e145921, OPPO CPH2797 Android 17 over USB, hosted gcd-staging | 16 |
 | rc-android-phone-20261213b | dfb4357e | 2026-12-13 | EAS preview APK 1.0.0 (2), build 10ad9163, SHA-256 6dc5997d6405dc67369acbbe177e77462916af0e99db056da1001ad3222bcc11 (built from the tree committed as dfb4357e), OPPO CPH2797 Android 17 over USB, hosted gcd-staging | 9 |
 | rc-auto-jest-20261213 | 5031b87f | 2026-12-13 | EAS preview 5031b87f (app code); tests run at HEAD, docs/script commits only | 90 |
@@ -123,4 +125,6 @@ Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và
 
 ## Ca Fail
 
-Không có.
+| ID | Tiêu đề | Kết quả thực tế | Lỗi |
+| --- | --- | --- | --- |
+| TC-PREF-001 | Lưu khẩu vị mặc định theo tài khoản | App chỉ đọc mặc định (getDefaultPreferences), không nơi nào gọi updateDefaultPreferences. Sau khi khách lưu khẩu vị trong phòng: có 1 bản ghi room_preferences, 0 bản ghi default_preferences. Hai test đang liên kết với ca này không kiểm việc ghi mặc định |  |
