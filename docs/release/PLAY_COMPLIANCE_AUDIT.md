@@ -4,6 +4,8 @@
 
 **Cập nhật 08/12/2026 (ADR-033):** app đã gỡ Google Places, expo-location và mọi quyền vị trí. Các dòng bên dưới về vị trí là kết quả của bản 28/11; GM-59 phải kiểm lại manifest của file nộp.
 
+**Cập nhật 14/12/2026 (ADR-035):** bản 1.0.1 bật thông báo đẩy. Các dòng bên dưới nói push tắt hoặc ngoài v1 là của bản 1.0.0. App hỏi `POST_NOTIFICATIONS`, gửi Expo push token lên server khi người dùng cho phép, và Data safety phải khai "Device or other IDs" theo [STORE_PRIVACY_ANSWERS](../legal/STORE_PRIVACY_ANSWERS.md).
+
 Tài liệu này không phải nghiệm thu của task nào và không thay form Data safety hay IARC.
 
 ## Đã đạt

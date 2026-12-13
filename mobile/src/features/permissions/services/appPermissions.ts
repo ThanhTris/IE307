@@ -1,5 +1,6 @@
 import { Linking } from 'react-native';
 import { getActivePushDriver } from '../../inbox/services/expoPushDriver';
+import { announceNotificationsAllowed } from '../../inbox/services/pushRegistrationSignals';
 import { NativeQrScannerAdapter } from '../../rooms/services/joinLinks';
 
 /** The two things the app may ask the phone for. */
@@ -67,6 +68,7 @@ function defaultDrivers(): PermissionDrivers {
         const driver = getActivePushDriver();
         if (driver.availability() !== 'available') return 'unavailable';
         const state = await driver.requestPermission();
+        if (state === 'granted') announceNotificationsAllowed();
         return state === 'granted' || state === 'provisional' ? 'granted' : state === 'denied' ? 'denied' : 'undetermined';
       },
     },

@@ -60,5 +60,9 @@ enabled = false
 [functions.delete-account]
 verify_jwt = false
 
+# Called by the database job with its own secret header (migration 0022), not with a user JWT.
+[functions.push-sender]
+verify_jwt = false
+
 [analytics]
 enabled = false

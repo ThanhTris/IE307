@@ -33,6 +33,7 @@ Các file thêm sau bản gộp (không thuộc phép so baseline):
 | `0019_history_personal_default_on.sql` | Lịch sử cá nhân bật sẵn cho mọi tài khoản, gồm khách (ADR-034) |
 | `0020_profiles_friend_code_8.sql` | Mã bạn bè còn 8 ký tự; cấp lại mã cho mọi hồ sơ |
 | `0021_support_error_report_status.sql` | Người gửi xem trạng thái và phản hồi báo lỗi của mình; Trí cập nhật bằng `gm65_admin_update_error_report` |
+| `0022_notifications_push_dispatch.sql` | Gọi hàm `push-sender` khi có thông báo đẩy chờ gửi; máy mới đăng ký chỉ nhận bù sự kiện 15 phút gần nhất (ADR-035) |
 
 ## Sau khi pull bản gộp (một lần)
 
