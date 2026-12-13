@@ -21,3 +21,19 @@ Chạy lại lệnh sau sau khi GM-64 bàn giao và đủ bằng chứng nghiệ
 ```powershell
 python scripts/task_readiness.py --task GM-70 --gate merge --base-ref origin/main --verify-outputs
 ```
+
+## Rà và gộp PR 235 (14/12/2026)
+
+Trí yêu cầu rà rồi gộp. Kiểm trên nhánh đã gộp `main`: `validate_repository.py` đạt, merge gate `--verify-outputs` trả `READY_FOR_MERGE_REVIEW`, SHA-256 của PPTX và PDF khớp bảng kê, 18 slide hiển thị đúng dấu tiếng Việt.
+
+Đã sửa sau khi gộp: phụ lục bổ sung các task theo Project #2 còn thiếu; Chương 5 cập nhật số test case và trạng thái số đo hiệu năng.
+
+Còn thiếu, task chưa chuyển `Done`:
+
+- Họ tên đầy đủ và MSSV của sáu thành viên trong phụ lục.
+- Biên dịch `report/main.tex` bằng `pdflatex`.
+- Slide 9 ghi lịch sử do người dùng bật, app bật sẵn lịch sử cá nhân (ADR-034).
+- Slide 12 và dòng 12 của dàn ý ghi 18 migration, hiện có 21 (`0001`–`0021`).
+- Slide 14 và 16 còn ghi chờ số đo và kết quả trên APK, các task GM-58, 63, 64 đã `Done`.
+- Ảnh Android ở slide 13 là của lượt AVD ngày 28/11.
+- Câu 3 phần phản biện trong dàn ý ghi server phân biệt yêu cầu theo danh tính, phòng, vòng và phiên bản danh sách món; biên nhận thực tế theo cặp `(user_id, request_id)`.

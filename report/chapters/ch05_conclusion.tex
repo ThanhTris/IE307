@@ -8,14 +8,14 @@ Gì Cũng Được hỗ trợ nhóm chọn món ăn trước khi quyết định
 \begin{itemize}
   \item \textbf{Đồng thuận theo hai vòng.} Vòng 1 kiểm tra món thắng trước. Khi chưa có món thắng, hệ thống loại khỏi danh sách giao các món nhận phiếu \texttt{NO}. Nếu còn món, Vòng 2 cho mỗi người loại tối đa $\max(1,\lceil 0{,}30N\rceil)$ món, với $N$ là số món còn lại. Các món sống sót được xếp theo điểm Vòng 1 $2\times\texttt{WANT}+\texttt{OK}$ và quy tắc phá hòa của máy chủ. Nếu không có ứng viên ở cuối một vòng, ứng dụng hiển thị trạng thái không đồng thuận.
   \item \textbf{Tương tác trên thiết bị.} Người dùng tham gia phòng bằng mã, QR hoặc liên kết. Ứng dụng cung cấp nút thay thế thao tác vuốt, lưu nháp phiếu theo danh tính và xử lý gửi lại qua outbox. Kết quả hiển thị Top 3 theo dữ liệu máy chủ và cung cấp liên kết ngoài tới Google Maps, TikTok và YouTube.
-  \item \textbf{Dữ liệu và khả năng kiểm chứng.} Hồ sơ GM-51 ghi nhận catalogue \texttt{1.5.1} với 253 món trên staging và production. Bản staging đã qua 8 ca tạo và tham gia phòng bằng HTTP. Các kết quả Jest, SQL, HTTP và kiểm thiết bị được ghi theo phạm vi và phiên bản tương ứng.
+  \item \textbf{Dữ liệu và khả năng kiểm chứng.} Hồ sơ GM-51 ghi nhận catalogue \texttt{1.5.1} với 253 món trên staging và production. Bản staging đã qua 8 ca tạo và tham gia phòng bằng HTTP. Báo cáo kiểm thử gồm 190 test case: 146 đạt, 31 đạt một phần, 8 bị chặn, 5 chưa chạy và không có ca trượt.
 \end{itemize}
 
 \section{Hạn chế hiện tại}
 
 Phiên bản v1 ưu tiên Android. Thông báo trong ứng dụng dựa vào Realtime khi app đang mở. Thông báo đẩy từ xa khi ứng dụng đã tắt và bản iOS vẫn nằm trong kế hoạch sau. Chức năng kết quả dùng liên kết ngoài theo ADR-033. Việc quyết định và di chuyển tới địa điểm vẫn do người dùng thực hiện.
 
-Phần tối ưu danh sách và ảnh đã có mã triển khai và kiểm hồi quy, nhưng hồ sơ GM-64 còn thiếu số đo trước và sau trên thiết bị thật. Kết luận về hiệu năng, nghiệm thu toàn bộ trên APK và bộ hồ sơ nộp cần được cập nhật theo kết quả thực tế ở GM-58, GM-59 và GM-64.
+Phần tối ưu danh sách và ảnh đã có mã triển khai, kiểm hồi quy và số đo trên một điện thoại Android thật. Do không có số đo của bản trước khi tối ưu, nhóm chưa kết luận được mức cải thiện. Các ca kiểm thử và số đo chưa chạy được ghi rõ trong hồ sơ kiểm thử.
 
 \section{Hướng phát triển}
 
