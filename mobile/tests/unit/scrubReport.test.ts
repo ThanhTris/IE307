@@ -1,7 +1,6 @@
 import { REDACTED, scrubBreadcrumb, scrubSentryEvent, scrubString } from '../../src/shared/observability/scrubReport';
 import {
   __resetCrashReportingForTests,
-  buildReleaseIdentifier,
   initCrashReporting,
   isCrashReportingEnabled,
   triggerPreviewTestCrash,
@@ -84,10 +83,23 @@ describe('GM-62 scrubReport & crashReporting privacy filter', () => {
   test('crash reporting stays disabled when EXPO_PUBLIC_SENTRY_DSN is absent and test crash is locked outside staging', () => {
     expect(initCrashReporting('')).toBe(false);
     expect(isCrashReportingEnabled()).toBe(false);
-    expect(buildReleaseIdentifier()).toMatch(/^vn\.gicungduoc\.mobile@/);
 
     process.env.EXPO_PUBLIC_APP_ENV = 'production';
     process.env.EXPO_PUBLIC_ALLOW_TEST_CRASH = '1';
     expect(triggerPreviewTestCrash()).toBe(false);
+  });
+});
+
+describe('Sentry init options', () => {
+  test('leaves release to the SDK so it carries the installed versionCode', () => {
+    const init = jest.fn();
+    jest.doMock('@sentry/react-native', () => ({ init, captureException: jest.fn() }));
+    __resetCrashReportingForTests();
+    expect(initCrashReporting('https://key@example.invalid/1')).toBe(true);
+    expect(init).toHaveBeenCalledTimes(1);
+    expect(init.mock.calls[0]?.[0]).not.toHaveProperty('release');
+    expect(init.mock.calls[0]?.[0]).not.toHaveProperty('dist');
+    __resetCrashReportingForTests();
+    jest.dontMock('@sentry/react-native');
   });
 });

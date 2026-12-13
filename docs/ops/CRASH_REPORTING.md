@@ -23,7 +23,7 @@ Mọi sự kiện (`beforeSend`) và `beforeBreadcrumb` đều đi qua `mobile/s
 
 - `mobile/src/app/_layout.tsx` và `mobile/src/app/room/_layout.tsx` xuất `export function ErrorBoundary`.
 - Khi có lỗi render, màn hình hiển thị `ErrorFallback` (tái sử dụng `ErrorRecovery` và `HelpContext` của GM-65), không lộ stack trace và cho phép bấm **Thử lại** hoặc mở **Báo lỗi**.
-- Định danh bản phát hành gửi lên Sentry có dạng `vn.gicungduoc.mobile@<version>+<versionCode>`, tách môi trường qua `EXPO_PUBLIC_APP_ENV`.
+- Định danh bản phát hành gửi lên Sentry có dạng `vn.gicungduoc.mobile@<version>+<versionCode>`, tách môi trường qua `EXPO_PUBLIC_APP_ENV`. App không tự đặt `release`: SDK đọc từ bản đã cài, vì với `appVersionSource: remote` cấu hình JS không có `versionCode`.
 
 ## 4. Kiểm tra upload source map & xoay khóa
 

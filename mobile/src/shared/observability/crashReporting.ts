@@ -1,4 +1,3 @@
-import Constants from 'expo-constants';
 import { getAppEnvironment } from '../lib/appEnv';
 import { scrubBreadcrumb, scrubSentryEvent, scrubString, scrubValue } from './scrubReport';
 
@@ -30,13 +29,6 @@ function loadSentry(): SentryLike | null {
   return cachedSentry;
 }
 
-export function buildReleaseIdentifier(): string {
-  const pkg = Constants.expoConfig?.android?.package ?? 'vn.gicungduoc.mobile';
-  const version = Constants.expoConfig?.version ?? '1.0.0';
-  const versionCode = Constants.expoConfig?.android?.versionCode ?? 0;
-  return `${pkg}@${version}+${versionCode}`;
-}
-
 export function isCrashReportingEnabled(): boolean {
   return enabled;
 }
@@ -62,7 +54,8 @@ export function initCrashReporting(dsnOverride?: string): boolean {
     dsn,
     enabled: true,
     sendDefaultPii: false,
-    release: buildReleaseIdentifier(),
+    // No `release` here: the SDK reads `package@version+build` from the installed app. The JS config has no
+    // versionCode under remote app versioning, so a value built from it would say +0 on every build.
     environment: getAppEnvironment(),
     beforeSend: (event: Record<string, unknown>) => scrubSentryEvent(event),
     beforeBreadcrumb: (breadcrumb: Record<string, unknown>) => scrubBreadcrumb(breadcrumb),
