@@ -1,0 +1,197 @@
+{
+  "run": "rc-ios-na-20261213",
+  "commit": "5031b87f",
+  "build": "no iOS build in release v1",
+  "date": "2026-12-13",
+  "results": [
+    {
+      "case": "TC-AUTH-009",
+      "env": "ios",
+      "status": "N/A",
+      "actual": "Không áp dụng: bản iOS hoãn (GM-60).",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-AUTH-014",
+      "env": "ios",
+      "status": "N/A",
+      "actual": "Không áp dụng: bản iOS hoãn (GM-60).",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-IOS-001",
+      "env": "ios",
+      "status": "N/A",
+      "actual": "Không áp dụng: bản iOS hoãn (GM-60).",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-IOS-002",
+      "env": "ios",
+      "status": "N/A",
+      "actual": "Không áp dụng: bản iOS hoãn (GM-60).",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-IOS-004",
+      "env": "ios",
+      "status": "N/A",
+      "actual": "Không áp dụng: bản iOS hoãn (GM-60).",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-IOS-005",
+      "env": "ios",
+      "status": "N/A",
+      "actual": "Không áp dụng: bản iOS hoãn (GM-60).",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-IOS-006",
+      "env": "ios",
+      "status": "N/A",
+      "actual": "Không áp dụng: bản iOS hoãn (GM-60).",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-IOS-007",
+      "env": "ios",
+      "status": "N/A",
+      "actual": "Không áp dụng: bản iOS hoãn (GM-60).",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-IOS-008",
+      "env": "ios",
+      "status": "N/A",
+      "actual": "Không áp dụng: bản iOS hoãn (GM-60).",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-IOS-009",
+      "env": "ios",
+      "status": "N/A",
+      "actual": "Không áp dụng: bản iOS hoãn (GM-60).",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-IOS-010",
+      "env": "ios",
+      "status": "N/A",
+      "actual": "Không áp dụng: bản iOS hoãn (GM-60).",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-RT-013",
+      "env": "ios",
+      "status": "N/A",
+      "actual": "Không áp dụng: bản iOS hoãn (GM-60).",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-REL-001",
+      "env": "ios",
+      "status": "N/A",
+      "actual": "Không áp dụng: bản iOS hoãn (GM-60).",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-REL-002",
+      "env": "ios",
+      "status": "N/A",
+      "actual": "Không áp dụng: bản iOS hoãn (GM-60).",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-REL-005",
+      "env": "ios",
+      "status": "N/A",
+      "actual": "Không áp dụng: bản iOS hoãn (GM-60).",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-REL-006",
+      "env": "ios",
+      "status": "N/A",
+      "actual": "Không áp dụng: bản iOS hoãn (GM-60).",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-REL-008",
+      "env": "ios",
+      "status": "N/A",
+      "actual": "Không áp dụng: bản iOS hoãn (GM-60).",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-REL-009",
+      "env": "ios",
+      "status": "N/A",
+      "actual": "Không áp dụng: bản iOS hoãn (GM-60).",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-REL-011",
+      "env": "ios",
+      "status": "N/A",
+      "actual": "Không áp dụng: bản iOS hoãn (GM-60).",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-ROOM-009",
+      "env": "ios",
+      "status": "N/A",
+      "actual": "Không áp dụng: bản iOS hoãn (GM-60).",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-SEC-012",
+      "env": "ios",
+      "status": "N/A",
+      "actual": "Không áp dụng: bản iOS hoãn (GM-60).",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-UI-001",
+      "env": "ios",
+      "status": "N/A",
+      "actual": "Không áp dụng: bản iOS hoãn (GM-60).",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-UI-003",
+      "env": "ios",
+      "status": "N/A",
+      "actual": "Không áp dụng: bản iOS hoãn (GM-60).",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-UI-007",
+      "env": "ios",
+      "status": "N/A",
+      "actual": "Không áp dụng: bản iOS hoãn (GM-60).",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-UI-010",
+      "env": "ios",
+      "status": "N/A",
+      "actual": "Không áp dụng: bản iOS hoãn (GM-60).",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-UI-013",
+      "env": "ios",
+      "status": "N/A",
+      "actual": "Không áp dụng: bản iOS hoãn (GM-60).",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-VOTE1-004",
+      "env": "ios",
+      "status": "N/A",
+      "actual": "Không áp dụng: bản iOS hoãn (GM-60).",
+      "tester": "Claude Code for Trí"
+    }
+  ]
+}

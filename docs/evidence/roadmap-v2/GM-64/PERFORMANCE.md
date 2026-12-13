@@ -41,3 +41,18 @@
 | Ảnh AI | `019a510e-2f95-5726-a448-fd3d9d67731d` | 144.230 byte | 25.376 byte |
 
 Thẻ Lịch sử chọn ảnh nhỏ theo đường dẫn bucket GM-51 và thử ảnh gốc khi tải lỗi. Hai mẫu trên chưa cung cấp số liệu cache, thời gian mở màn, số lần render hay FPS trên Android. AC 253 món vẫn cần Trí chốt màn hoặc kịch bản đo sau C10.
+
+## Đo trên điện thoại thật ngày 13/12/2026
+
+OPPO CPH2797, Android 17, qua USB, backend `gcd-staging` (253 món). APK `preview` từ commit `5031b87f` (SHA-256 `67a258b7…5921`). Số đo lấy bằng `dumpsys gfxinfo` (reset trước ván) và `dumpsys meminfo` (cuối ván), trong một ván Vòng 1 do Maestro bình chọn 10 món bằng chạm hai lần rồi tới màn kết quả. Đây không phải React Native DevTools Profiler (bản release không gắn được Profiler), nên không có số lần render mỗi mục.
+
+| Ván | Khung hình | Khung giật | p50 | p90 | p95 | p99 | PSS |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1, giao diện sáng | 1544 | 5,18% | 5 ms | 11 ms | 16 ms | 40 ms | 362 MB |
+| 2, giao diện sáng | 1619 | 4,94% | 5 ms | 10 ms | 16 ms | 34 ms | 308 MB |
+| 3, giao diện sáng | 1542 | 4,67% | 5 ms | 11 ms | 17 ms | 38 ms | 377 MB |
+| Giao diện tối | 1523 | 5,12% | 5 ms | 11 ms | 16 ms | 38 ms | 369 MB |
+
+- Số "trước" (APK baseline `88be7b24`): `Not run`. Không build lại bản cũ, nên bảng này không chứng minh cải thiện so với trước GM-64.
+- Màn Vòng 2 20 món, màn Lịch sử có ảnh, số lần render và thời gian mở màn: `Not run`.
+- Tải ảnh lần 1 so với lần 2 (cache `memory-disk`): `Not run`.

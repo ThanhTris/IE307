@@ -1,0 +1,48 @@
+{
+  "run": "rc-staging-20261213",
+  "commit": "5031b87f",
+  "build": "hosted gcd-staging (cijknqhnmzdsturkzyiz), migrations 0001-0021, catalogue 1.5.1:gm18.2",
+  "date": "2026-12-13",
+  "results": [
+    {
+      "case": "TC-DATA-004",
+      "env": "staging",
+      "status": "Pass",
+      "actual": "breakfast, lunch, dinner and snack each create a room of ten dishes",
+      "tester": "Claude Code for Trí",
+      "evidence": "scripts/gm52_hosted_smoke.mjs"
+    },
+    {
+      "case": "TC-DATA-010",
+      "env": "staging",
+      "status": "Pass",
+      "actual": "active release 1.5.1:gm18.2 (testOnly=false): breakfast 68, lunch 100, dinner 72, snack 114 dishes, all above the floor",
+      "tester": "Claude Code for Trí",
+      "evidence": "read-only readback SQL (supabase/seed hosted readback)"
+    },
+    {
+      "case": "TC-VOTE1-017",
+      "env": "staging",
+      "status": "Pass",
+      "actual": "host ACKs a ballot and waits, the member never votes: pg_cron closes the round, roster stays at two",
+      "tester": "Claude Code for Trí",
+      "evidence": "scripts/gm52_hosted_smoke.mjs"
+    },
+    {
+      "case": "TC-RT-005",
+      "env": "staging",
+      "status": "Pass",
+      "actual": "the waiting round closes by pg_cron with no worker; the original submit replays its ACK",
+      "tester": "Claude Code for Trí",
+      "evidence": "scripts/gm52_hosted_smoke.mjs"
+    },
+    {
+      "case": "TC-REL-003",
+      "env": "staging",
+      "status": "Pass",
+      "actual": "minimum version raised to 1.0.1: the 1.0.0 build shows \"Cần cập nhật\"; back to 1.0.0 the app opens. Seen on an AVD with APK da698f51 (first cold launch after install can fail open after the 4 s timeout)",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-54/release-update-required.png, release-gate-restored.png"
+    }
+  ]
+}

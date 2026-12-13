@@ -36,3 +36,18 @@
 | **Live Google Places API + Maps Embed API v1 with billing key & SHA-1 Android app restriction** | **Not run** | No Google Cloud billing API key or release upload keystore SHA-1 provisioned locally; tested via mocked 200 / 403 / 429 quota + unkeyed/keyed UI suites. |
 | **Figma parity side-by-side capture** (`FIGMA_PARITY.md`) | **Not run (token/component parity audited; visual screenshot pair Pending AVD)** | No Figma node assigned for `"Cần cập nhật"` or Android Splash in `UI_FIGMA_TASK_MAP.json`, no Figma MCP server tool in workspace, and no local AVD screenshots. See [`FIGMA_PARITY.md`](FIGMA_PARITY.md). |
 | `python scripts/task_readiness.py --task GM-54 --gate merge --base-ref origin/main --verify-outputs` | **Blocked (`BLOCKED_ON_BASE`, `BLOCKED_PROJECT_UNVERIFIED`)** | PR modifies `mobile/src/features/result/services/placesRepository.ts` (`GM-30` artifact ownership, triggering `BLOCKED_ON_BASE` awaiting `@ThanhTris` decision per review `#7234386067`), `tasks/task-id-map.json` still lists temporary filename `0067_gm54_app_min_version.sql` on `main`, and local GitHub credential lacks `read:project` scope / Windows SSL trust. |
+
+## 3. Kiểm bản release ngày 13/12/2026
+
+Thay cho các dòng `Not run` ở mục 2 về AVD và EAS. Các dòng về Google Places và Maps hết hiệu lực theo ADR-033: app không còn gọi Places, không có bản đồ nhúng và không xin vị trí.
+
+| Kiểm | Kết quả | Ghi chú |
+| --- | --- | --- |
+| Cổng phiên bản tối thiểu trong bản release | Đã sửa, `Pass` | Cổng từng bị tắt ở bản release; sửa tại `da698f51`. |
+| Màn "Cần cập nhật" trên AVD (APK `da698f51`, staging) | `Pass` | Đặt `minimum_version` = `1.0.1` thì app chặn ([ảnh](release-update-required.png)), trả `1.0.0` thì mở lại ([ảnh](release-gate-restored.png)). Staging đã trả về `1.0.0`. |
+| Khi không đọc được chính sách phiên bản | Cho vào app (fail-open) | Theo mã `evaluateMinimumVersion`: lỗi mạng, máy chủ hoặc dữ liệu sai thì không chặn. Lần mở đầu khi mất mạng vì thế không bị chặn. |
+| Màn khởi động trên điện thoại thật | `Pass` | [Ảnh](release-splash.png): icon giữa nền kem, đã cắt thanh trạng thái. |
+| Icon thích ứng trên điện thoại thật | Ghi nhận | [Ảnh](release-app-icon.png): hệ thống cắt theo khung nên góc lá gấp của logo không hiện ở icon. Trí quyết định có cần chỉnh. |
+| EAS `preview` APK | `Pass` | Commit `5031b87f`, versionCode 1, cài và chạy trên OPPO CPH2797 (Android 17). |
+| EAS `production` AAB và `production-apk` APK | Build được, chưa dùng để nộp | Commit `20451303`, versionCode 2. Hai file này còn lỗi nút YouTube tìm thấy khi kiểm bản `preview` cùng mã (xem [kết quả Android](../../../testing/results/rc-android-phone-20261213.json)), phải build lại. |
+| Quyền khai báo trong APK | `Pass` | `CAMERA`, `INTERNET`, `POST_NOTIFICATIONS` và quyền của thư viện thông báo/badge; không có vị trí, không có ghi âm. |

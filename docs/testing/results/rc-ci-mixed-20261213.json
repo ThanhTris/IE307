@@ -1,0 +1,204 @@
+{
+  "run": "rc-ci-mixed-20261213",
+  "commit": "5031b87f",
+  "build": "Jest at HEAD 20451303 (mobile/ identical to 5031b87f): 138 suites, 1770 passed, 1 skipped",
+  "date": "2026-12-13",
+  "results": [
+    {
+      "case": "TC-HIS-004",
+      "env": "ci",
+      "status": "Pass",
+      "actual": "2 Jest test(s) pass; server side asserted in the qa-local row of this case (linked GM-21.http)",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-RT-001",
+      "env": "ci",
+      "status": "Pass",
+      "actual": "1 Jest test(s) pass; server side asserted in the qa-local row of this case (linked GM-45.http)",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-ROOM-001",
+      "env": "ci",
+      "status": "Pass",
+      "actual": "1 Jest test(s) pass; server side asserted in the qa-local row of this case (linked GM-19.http, GM-20-canonical.http)",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-ROOM-003",
+      "env": "ci",
+      "status": "Pass",
+      "actual": "3 Jest test(s) pass; server side asserted in the qa-local row of this case (linked GM-18.http)",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-ROOM-005",
+      "env": "ci",
+      "status": "Pass",
+      "actual": "1 Jest test(s) pass; server side asserted in the qa-local row of this case (linked GM-22.http)",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-ROOM-007",
+      "env": "ci",
+      "status": "Pass",
+      "actual": "1 Jest test(s) pass; server side asserted in the qa-local row of this case (linked ADR-027_room_rejoin.test.sql, GM-22.http)",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-ROOM-013",
+      "env": "ci",
+      "status": "Pass",
+      "actual": "2 Jest test(s) pass; server side asserted in the qa-local row of this case (linked ADR-028_lobby_ready.test.sql)",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-ROOM-015",
+      "env": "ci",
+      "status": "Pass",
+      "actual": "1 Jest test(s) pass; server side asserted in the qa-local row of this case (linked GM-19-settings-v4.http)",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-ROOM-018",
+      "env": "ci",
+      "status": "Pass",
+      "actual": "1 Jest test(s) pass; server side asserted in the qa-local row of this case (linked GM-40.http)",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-ROOM-021",
+      "env": "ci",
+      "status": "Pass",
+      "actual": "1 Jest test(s) pass; server side asserted in the qa-local row of this case (linked GM-19_room_lifecycle.test.sql)",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-SOC-001",
+      "env": "ci",
+      "status": "Pass",
+      "actual": "1 Jest test(s) pass; server side asserted in the qa-local row of this case (linked GM-22.http, GM-22_social.test.sql)",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-SOC-005",
+      "env": "ci",
+      "status": "Pass",
+      "actual": "1 Jest test(s) pass; server side asserted in the qa-local row of this case (linked GM-22.http)",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-SOC-006",
+      "env": "ci",
+      "status": "Pass",
+      "actual": "1 Jest test(s) pass; server side asserted in the qa-local row of this case (linked GM-22_social.test.sql)",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-SOC-007",
+      "env": "ci",
+      "status": "Pass",
+      "actual": "5 Jest test(s) pass; server side asserted in the qa-local row of this case (linked GM-28_inbox_read_all.test.sql)",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-SOC-008",
+      "env": "ci",
+      "status": "Pass",
+      "actual": "2 Jest test(s) pass; server side asserted in the qa-local row of this case (linked ADR-026_inbox_realtime.test.sql)",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-VOTE1-007",
+      "env": "ci",
+      "status": "Pass",
+      "actual": "2 Jest test(s) pass; server side asserted in the qa-local row of this case (linked GM-20.http)",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-VOTE1-012",
+      "env": "ci",
+      "status": "Pass",
+      "actual": "2 Jest test(s) pass; server side asserted in the qa-local row of this case (linked GM-20-canonical.http)",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-VOTE1-013",
+      "env": "ci",
+      "status": "Pass",
+      "actual": "1 Jest test(s) pass; server side asserted in the qa-local row of this case (linked GM-20-canonical.http)",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-VOTE2-003",
+      "env": "ci",
+      "status": "Pass",
+      "actual": "2 Jest test(s) pass; server side asserted in the qa-local row of this case (linked GM-20-canonical.http)",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-VOTE2-006",
+      "env": "ci",
+      "status": "Pass",
+      "actual": "3 Jest test(s) pass; server side asserted in the qa-local row of this case (linked GM-20-canonical.http)",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-VOTE2-008",
+      "env": "ci",
+      "status": "Pass",
+      "actual": "1 Jest test(s) pass; server side asserted in the qa-local row of this case (linked GM-20-canonical.http)",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-AUTH-012",
+      "env": "ci",
+      "status": "Pass",
+      "actual": "accountEditScreen \"G04 keeps the submitted name after network failure and retries it successfully\" passes: button disabled while pending, name kept, success only after the ACK (the error toast is not asserted by this test)",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-AUTH-013",
+      "env": "ci",
+      "status": "Pass",
+      "actual": "accountEditScreen \"G05 blocks a second submit while pending and clears every password after provider failure\" passes",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-DATA-003",
+      "env": "ci",
+      "status": "Pass",
+      "actual": "tests/test_catalogue_hosted.py and tests/test_catalogue_release.py: 12 tests OK (1 skipped): dry run writes nothing, wrong confirmation never connects, activation readback and rollback",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-DATA-010",
+      "env": "ci",
+      "status": "Pass",
+      "actual": "scripts/release_catalogue_check.py --require-photo-ratio on the built staging and production bundles: PASS, 253 dishes",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-SEC-006",
+      "env": "ci",
+      "status": "Pass",
+      "actual": "tracked files: the only key-shaped strings are fake fixtures in two tests; gm52_bundle_scan on the preview APK 5031b87f: only the staging ref, no findings",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-SOC-003",
+      "env": "ci",
+      "status": "Pass",
+      "actual": "gm32ClientStates \"a typed friend code shows the owner's name\" passes",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-VOTE2-007",
+      "env": "ci",
+      "status": "Pass",
+      "actual": "node --test decision.test.mjs and dishPolicyV4.test.mjs: 213 pass; GM-20 canonical job of CI run on 20451303 passed (archived migrations)",
+      "tester": "Claude Code for Trí"
+    }
+  ]
+}

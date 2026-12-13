@@ -1,0 +1,136 @@
+{
+  "run": "rc-android-phone-20261213",
+  "commit": "5031b87f",
+  "build": "EAS preview APK 1.0.0 (1), SHA-256 67a258b7dc0bcbf75ff6e98e759d813882e9fb1ba8f106ac9a18a0860e145921, OPPO CPH2797 Android 17 over USB, hosted gcd-staging",
+  "date": "2026-12-13",
+  "results": [
+    {
+      "case": "TC-REL-001",
+      "env": "android",
+      "status": "Pass",
+      "actual": "clean installs open without Metro and reach the home screen as a guest (Maestro 12 of 12 runs, and by hand)",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-63/CHECKS.md"
+    },
+    {
+      "case": "TC-REL-002",
+      "env": "android",
+      "status": "Pass",
+      "actual": "f7632d38 upgraded in place to 5031b87f: the guest name typed before the upgrade is still there, first install time unchanged, no crash lines",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-63/CHECKS.md"
+    },
+    {
+      "case": "TC-REL-005",
+      "env": "android",
+      "status": "Pass",
+      "actual": "simulated by turning the phone network off: home says the server is unreachable and offers retry, create and join are disabled, no crash",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-63/CHECKS.md"
+    },
+    {
+      "case": "TC-REL-006",
+      "env": "android",
+      "status": "Pass",
+      "actual": "privacy, terms and support open the browser from the profile while signed in only as a guest; those pages and delete-account return HTTP 200 with the support address",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-63/CHECKS.md"
+    },
+    {
+      "case": "TC-REL-008",
+      "env": "android",
+      "status": "Blocked",
+      "actual": "needs the production build; on the preview APK no developer route exists: /dev, /dev/icons and /dev/qa show the not-found page with a button home instead of redirecting by themselves, so the expected text differs",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-63/CHECKS.md"
+    },
+    {
+      "case": "TC-REL-011",
+      "env": "android",
+      "status": "Pass",
+      "actual": "camera and notifications declared, no location or audio permission, no location in the manifest; permissions are asked once on first run (ADR-026)",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-54/CHECKS.md"
+    },
+    {
+      "case": "TC-AUTH-014",
+      "env": "android",
+      "status": "Blocked",
+      "actual": "guest path passes (deletion returns to welcome, Back leaves the app, relaunch stays on welcome); the email-account path, old-login failure and old-token check need a password and were not run on the phone",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-63/CHECKS.md"
+    },
+    {
+      "case": "TC-RT-013",
+      "env": "android",
+      "status": "Pass",
+      "actual": "app force-stopped right after the last Round 1 vote: the server already held the ballot, no duplicate (two WANT ballots give 4 points), reopening shows the server result",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-63/CHECKS.md"
+    },
+    {
+      "case": "TC-RES-016",
+      "env": "android",
+      "status": "Fail",
+      "actual": "Google Maps and TikTok open and no place list, map or location request appears, but YouTube shows \"Chưa thực hiện được thao tác\" although YouTube is installed",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-63/CHECKS.md"
+    },
+    {
+      "case": "TC-VOTE1-014",
+      "env": "android",
+      "status": "Fail",
+      "actual": "with the network off for 20 s the waiting countdown stayed at 43 (the cached snapshot recalibrates the clock); the server deadline did not change and no ballot was added",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-63/CHECKS.md"
+    },
+    {
+      "case": "TC-UI-002",
+      "env": "android",
+      "status": "Fail",
+      "actual": "at 200% the welcome screen loses the second heading line and the guest-name screen draws the back button over the title (320 dp and 412 dp)",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-63/CHECKS.md"
+    },
+    {
+      "case": "TC-VOTE1-004",
+      "env": "android",
+      "status": "Blocked",
+      "actual": "vertical swipes and a single tap changed no ballot; the step \"open details with a button\" cannot be run because the card shows the full description and has no detail button",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-63/CHECKS.md"
+    },
+    {
+      "case": "TC-RES-003",
+      "env": "android",
+      "status": "Blocked",
+      "actual": "guests have no inbox or history, so reading the result again from the inbox needs an account; the result stayed the same across opening the external links",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-63/CHECKS.md"
+    },
+    {
+      "case": "TC-VOTE1-005",
+      "env": "android",
+      "status": "Blocked",
+      "actual": "card exposes accessibility actions in code; a person has to drive them with TalkBack",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-63/CHECKS.md"
+    },
+    {
+      "case": "TC-UI-003",
+      "env": "android",
+      "status": "Blocked",
+      "actual": "every clickable element on home, create, join, friends, history and profile has a readable label (accessibility dump); focus order and spoken output need a person with TalkBack",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-63/CHECKS.md"
+    },
+    {
+      "case": "TC-ROOM-009",
+      "env": "android",
+      "status": "Blocked",
+      "actual": "scanning needs a person to point the camera at a second screen",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-63/CHECKS.md"
+    }
+  ]
+}

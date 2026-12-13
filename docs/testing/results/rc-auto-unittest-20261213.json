@@ -1,0 +1,50 @@
+{
+  "run": "rc-auto-unittest-20261213",
+  "commit": "5031b87f",
+  "build": "EAS preview 5031b87f (app code); tests run at HEAD, docs/script commits only",
+  "date": "2026-12-13",
+  "results": [
+    {
+      "case": "TC-DATA-001",
+      "env": "ci",
+      "status": "Pass",
+      "actual": "2 automated test(s) pass"
+    },
+    {
+      "case": "TC-DATA-002",
+      "env": "ci",
+      "status": "Pass",
+      "actual": "2 automated test(s) pass"
+    },
+    {
+      "case": "TC-DATA-005",
+      "env": "ci",
+      "status": "Pass",
+      "actual": "1 automated test(s) pass"
+    },
+    {
+      "case": "TC-DATA-006",
+      "env": "ci",
+      "status": "Pass",
+      "actual": "2 automated test(s) pass"
+    },
+    {
+      "case": "TC-DATA-007",
+      "env": "ci",
+      "status": "Pass",
+      "actual": "2 automated test(s) pass"
+    },
+    {
+      "case": "TC-DATA-008",
+      "env": "ci",
+      "status": "Pass",
+      "actual": "2 automated test(s) pass"
+    },
+    {
+      "case": "TC-DATA-009",
+      "env": "ci",
+      "status": "Pass",
+      "actual": "1 automated test(s) pass"
+    }
+  ]
+}

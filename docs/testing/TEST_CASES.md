@@ -14,14 +14,14 @@ Tổng cộng 190 test case, 15 module.
 | TC-AUTH-004 | P0 | resilience | unit | Phiên bị thu hồi hoặc hết hạn | REQ-AUTH-02 | 2 | Pass |
 | TC-AUTH-005 | P0 | resilience | unit | Đăng xuất xóa dữ liệu cục bộ kể cả khi offline | REQ-AUTH-07 | 3 | Pass |
 | TC-AUTH-006 | P0 | security | unit | Đổi danh tính chặn thao tác của phiên cũ | REQ-AUTH-07 | 2 | Pass |
-| TC-AUTH-007 | P0 | functional | component | Đăng ký tài khoản email và xác minh mã | REQ-AUTH-03 | 2 | Not run |
-| TC-AUTH-008 | P0 | negative | component | Đăng nhập bằng email, sai mật khẩu và đúng mật khẩu | REQ-AUTH-03 | 2 | Not run |
-| TC-AUTH-009 | P0 | functional | e2e | Khôi phục mật khẩu bằng mã gửi qua email | REQ-AUTH-03 | 1 | Not run |
-| TC-AUTH-010 | P0 | functional | api | Liên kết khách thành tài khoản giữ nguyên UUID | REQ-AUTH-04 | — | Not run |
-| TC-AUTH-011 | P0 | functional | component | Khách bị giới hạn Bạn bè, Lịch sử, Hộp thư | REQ-AUTH-05 | 2 | Not run |
-| TC-AUTH-012 | P0 | resilience | component | Sửa tên hồ sơ: pending, lỗi và thử lại | REQ-AUTH-06 | — | Not run |
-| TC-AUTH-013 | P0 | negative | component | Đổi mật khẩu: chặn gửi lặp và xóa ba ô khi lỗi | REQ-AUTH-06 | — | Not run |
-| TC-AUTH-014 | P0 | functional | e2e | Xóa tài khoản trong app | REQ-AUTH-08 | 4 | Not run |
+| TC-AUTH-007 | P0 | functional | component | Đăng ký tài khoản email và xác minh mã | REQ-AUTH-03 | 2 | Partial |
+| TC-AUTH-008 | P0 | negative | component | Đăng nhập bằng email, sai mật khẩu và đúng mật khẩu | REQ-AUTH-03 | 2 | Partial |
+| TC-AUTH-009 | P0 | functional | e2e | Khôi phục mật khẩu bằng mã gửi qua email | REQ-AUTH-03 | 1 | Partial |
+| TC-AUTH-010 | P0 | functional | api | Liên kết khách thành tài khoản giữ nguyên UUID | REQ-AUTH-04 | 1 | Partial |
+| TC-AUTH-011 | P0 | functional | component | Khách bị giới hạn Bạn bè, Lịch sử, Hộp thư | REQ-AUTH-05 | 2 | Partial |
+| TC-AUTH-012 | P0 | resilience | component | Sửa tên hồ sơ: pending, lỗi và thử lại | REQ-AUTH-06 | — | Partial |
+| TC-AUTH-013 | P0 | negative | component | Đổi mật khẩu: chặn gửi lặp và xóa ba ô khi lỗi | REQ-AUTH-06 | — | Partial |
+| TC-AUTH-014 | P0 | functional | e2e | Xóa tài khoản trong app | REQ-AUTH-08 | 4 | Blocked |
 
 ### TC-AUTH-001 — Khách vào app với tên hợp lệ
 
@@ -129,7 +129,7 @@ Tổng cộng 190 test case, 15 module.
   1. Chọn liên kết tài khoản và hoàn tất xác minh email.
   2. So sánh UUID người dùng trước và sau.
 - **Kết quả mong đợi:** UUID không đổi, phòng và khẩu vị còn nguyên; lỗi giữa chừng không làm mất phiên khách.
-- **Tự động hóa:** chưa có — Test của GM-35 nằm ở PR #182; nối vào bộ test case khi PR đó merge (GM-56).
+- **Tự động hóa:** `scripts/gm58_release_api_check.mjs (tag)`
 
 ### TC-AUTH-011 — Khách bị giới hạn Bạn bè, Lịch sử, Hộp thư
 
@@ -251,27 +251,27 @@ Tổng cộng 190 test case, 15 module.
 
 | ID | Ưu tiên | Loại | Tầng | Tiêu đề | Yêu cầu | Tự động | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| TC-ROOM-001 | P0 | functional | api | Tạo phòng 10 món cho bữa trưa | REQ-ROOM-01 | 4 | Not run |
-| TC-ROOM-002 | P0 | boundary | api | Tạo phòng 20 món (giới hạn trên) | REQ-ROOM-01 | 2 | Not run |
-| TC-ROOM-003 | P0 | boundary | api | Thiếu món: dùng 5–9 món hoặc báo không đủ | REQ-ROOM-01 | 4 | Not run |
+| TC-ROOM-001 | P0 | functional | api | Tạo phòng 10 món cho bữa trưa | REQ-ROOM-01 | 5 | Pass |
+| TC-ROOM-002 | P0 | boundary | api | Tạo phòng 20 món (giới hạn trên) | REQ-ROOM-01 | 2 | Pass |
+| TC-ROOM-003 | P0 | boundary | api | Thiếu món: dùng 5–9 món hoặc báo không đủ | REQ-ROOM-01 | 4 | Pass |
 | TC-ROOM-004 | P1 | functional | unit | Hẹn giờ và xung đột bữa ăn | REQ-ROOM-01 | 2 | Pass |
-| TC-ROOM-005 | P0 | functional | component | Vào phòng bằng mã: xem trước rồi xác nhận | REQ-ROOM-02 | 3 | Not run |
+| TC-ROOM-005 | P0 | functional | component | Vào phòng bằng mã: xem trước rồi xác nhận | REQ-ROOM-02 | 4 | Pass |
 | TC-ROOM-006 | P0 | negative | component | Mã phòng sai định dạng hoặc không tồn tại | REQ-ROOM-02 | 3 | Pass |
-| TC-ROOM-007 | P0 | negative | api | Phòng hết hạn, đầy hoặc đã bắt đầu | REQ-ROOM-02 | 3 | Not run |
+| TC-ROOM-007 | P0 | negative | api | Phòng hết hạn, đầy hoặc đã bắt đầu | REQ-ROOM-02 | 4 | Pass |
 | TC-ROOM-008 | P0 | security | unit | Liên kết vào phòng an toàn | REQ-ROOM-02 | 3 | Pass |
-| TC-ROOM-009 | P0 | functional | e2e | Quét QR vào phòng và từ chối camera | REQ-ROOM-02 | 1 | Not run |
-| TC-ROOM-010 | P0 | boundary | api | Phòng đủ 20 người, người thứ 21 bị từ chối | REQ-ROOM-03 | 2 | Not run |
+| TC-ROOM-009 | P0 | functional | e2e | Quét QR vào phòng và từ chối camera | REQ-ROOM-02 | 1 | Blocked |
+| TC-ROOM-010 | P0 | boundary | api | Phòng đủ 20 người, người thứ 21 bị từ chối | REQ-ROOM-03 | 2 | Pass |
 | TC-ROOM-011 | P0 | negative | component | Vào trùng hai lần chỉ tính một thành viên | REQ-ROOM-03 | 1 | Pass |
-| TC-ROOM-012 | P1 | functional | sql | Host loại một thành viên | REQ-ROOM-03 | 2 | Not run |
-| TC-ROOM-013 | P0 | functional | sql | Sẵn sàng: thành viên chưa lưu khẩu vị không được bắt đầu | REQ-ROOM-04 | 3 | Not run |
-| TC-ROOM-014 | P0 | boundary | sql | Phòng một người không bắt đầu được | REQ-ROOM-04 | 2 | Not run |
-| TC-ROOM-015 | P0 | security | api | Chỉ host sửa thiết lập phòng | REQ-ROOM-05 | 2 | Not run |
-| TC-ROOM-016 | P0 | functional | api | Sửa không đổi hoặc chỉ đổi giờ giữ nguyên pool | REQ-ROOM-05 | 1 | Not run |
-| TC-ROOM-017 | P1 | functional | sql | Vào lại phòng ở vòng 1 | REQ-ROOM-06 | 1 | Not run |
-| TC-ROOM-018 | P0 | functional | api | Pool độc lập quán, GPS và giờ bán | REQ-ROOM-01 | 2 | Not run |
+| TC-ROOM-012 | P1 | functional | sql | Host loại một thành viên | REQ-ROOM-03 | 3 | Pass |
+| TC-ROOM-013 | P0 | functional | sql | Sẵn sàng: thành viên chưa lưu khẩu vị không được bắt đầu | REQ-ROOM-04 | 3 | Pass |
+| TC-ROOM-014 | P0 | boundary | sql | Phòng một người không bắt đầu được | REQ-ROOM-04 | 3 | Pass |
+| TC-ROOM-015 | P0 | security | api | Chỉ host sửa thiết lập phòng | REQ-ROOM-05 | 2 | Pass |
+| TC-ROOM-016 | P0 | functional | api | Sửa không đổi hoặc chỉ đổi giờ giữ nguyên pool | REQ-ROOM-05 | 1 | Pass |
+| TC-ROOM-017 | P1 | functional | sql | Vào lại phòng ở vòng 1 | REQ-ROOM-06 | 2 | Pass |
+| TC-ROOM-018 | P0 | functional | api | Pool độc lập quán, GPS và giờ bán | REQ-ROOM-01 | 2 | Pass |
 | TC-ROOM-019 | P0 | functional | component | Lobby tự chuyển thành viên vào vòng 1 khi host bắt đầu | REQ-ROOM-04 | 3 | Partial |
 | TC-ROOM-020 | P1 | functional | component | Mời mã và QR hiển thị trong lobby | REQ-ROOM-02 | 1 | Pass |
-| TC-ROOM-021 | P1 | functional | sql | Hủy phòng | REQ-ROOM-05 | 2 | Not run |
+| TC-ROOM-021 | P1 | functional | sql | Hủy phòng | REQ-ROOM-05 | 3 | Pass |
 
 ### TC-ROOM-001 — Tạo phòng 10 món cho bữa trưa
 
@@ -282,7 +282,7 @@ Tổng cộng 190 test case, 15 module.
   2. Xác nhận tạo phòng.
   3. Đọc lại phòng từ server.
 - **Kết quả mong đợi:** Phòng lưu đúng 10 món khác nhau, mã phòng 6 ký tự, không yêu cầu vị trí.
-- **Tự động hóa:** `supabase/tests/http/GM-19.http`, `supabase/tests/http/GM-20-canonical.http`, `mobile/tests/component/gm25FigmaParity.test.tsx::liveDishSetupGateway creates room via canonical dish_session v4 dispatch`, `scripts/e2e/two_client_flow.mjs (tag)`
+- **Tự động hóa:** `supabase/tests/http/GM-19.http`, `supabase/tests/http/GM-20-canonical.http`, `mobile/tests/component/gm25FigmaParity.test.tsx::liveDishSetupGateway creates room via canonical dish_session v4 dispatch`, `scripts/e2e/two_client_flow.mjs (tag)`, `scripts/gm58_release_api_check.mjs (tag)`
 
 ### TC-ROOM-002 — Tạo phòng 20 món (giới hạn trên)
 
@@ -324,7 +324,7 @@ Tổng cộng 190 test case, 15 module.
   2. Xem màn xem trước.
   3. Bấm xác nhận vào phòng.
 - **Kết quả mong đợi:** Xem trước chỉ hiện số người, không đổi số thành viên; chỉ lần xác nhận mới tham gia, một lần duy nhất.
-- **Tự động hóa:** `mobile/tests/component/joinRoomEntry.test.tsx::preview shows count only, ignores supplied private fields, and confirmation is the only join mutation`, `supabase/tests/http/GM-22.http`, `scripts/e2e/two_client_flow.mjs (tag)`
+- **Tự động hóa:** `mobile/tests/component/joinRoomEntry.test.tsx::preview shows count only, ignores supplied private fields, and confirmation is the only join mutation`, `supabase/tests/http/GM-22.http`, `scripts/e2e/two_client_flow.mjs (tag)`, `scripts/gm58_release_api_check.mjs (tag)`
 
 ### TC-ROOM-006 — Mã phòng sai định dạng hoặc không tồn tại
 
@@ -344,7 +344,7 @@ Tổng cộng 190 test case, 15 module.
 - **Các bước:**
   1. Dùng mã của từng phòng để xem trước và vào.
 - **Kết quả mong đợi:** Mỗi trường hợp báo lỗi riêng, rõ ràng; không ai vào được.
-- **Tự động hóa:** `supabase/tests/http/GM-22.http`, `mobile/tests/component/gm25FigmaParity.test.tsx::displays error states for full or expired room preview`, `supabase/tests/database/ADR-027_room_rejoin.test.sql`
+- **Tự động hóa:** `supabase/tests/http/GM-22.http`, `mobile/tests/component/gm25FigmaParity.test.tsx::displays error states for full or expired room preview`, `supabase/tests/database/ADR-027_room_rejoin.test.sql`, `scripts/gm58_release_api_check.mjs (tag)`
 
 ### TC-ROOM-008 — Liên kết vào phòng an toàn
 
@@ -394,7 +394,7 @@ Tổng cộng 190 test case, 15 module.
   1. Host loại thành viên.
   2. Thành viên đọc lại phòng.
 - **Kết quả mong đợi:** Thành viên bị loại không còn đọc được dữ liệu phòng (RLS).
-- **Tự động hóa:** `supabase/tests/database/GM-19_room_lifecycle.test.sql`, `supabase/tests/http/GM-45.http`
+- **Tự động hóa:** `supabase/tests/database/GM-19_room_lifecycle.test.sql`, `supabase/tests/http/GM-45.http`, `scripts/gm58_release_api_check.mjs (tag)`
 
 ### TC-ROOM-013 — Sẵn sàng: thành viên chưa lưu khẩu vị không được bắt đầu
 
@@ -414,7 +414,7 @@ Tổng cộng 190 test case, 15 module.
 - **Các bước:**
   1. Host bấm bắt đầu.
 - **Kết quả mong đợi:** Từ chối NOT_ENOUGH_MEMBERS; phòng vẫn ở LOBBY.
-- **Tự động hóa:** `supabase/tests/database/GM-19_room_lifecycle.test.sql`, `supabase/tests/http/GM-19.http`
+- **Tự động hóa:** `supabase/tests/database/GM-19_room_lifecycle.test.sql`, `supabase/tests/http/GM-19.http`, `scripts/gm58_release_api_check.mjs (tag)`
 
 ### TC-ROOM-015 — Chỉ host sửa thiết lập phòng
 
@@ -443,7 +443,7 @@ Tổng cộng 190 test case, 15 module.
 - **Các bước:**
   1. Mở lại app và vào lại phòng.
 - **Kết quả mong đợi:** Vào lại được và thấy đúng vòng hiện tại; người chưa từng vào thì không vào được khi đã bắt đầu.
-- **Tự động hóa:** `supabase/tests/database/ADR-027_room_rejoin.test.sql`
+- **Tự động hóa:** `supabase/tests/database/ADR-027_room_rejoin.test.sql`, `scripts/gm58_release_api_check.mjs (tag)`
 
 ### TC-ROOM-018 — Pool độc lập quán, GPS và giờ bán
 
@@ -482,21 +482,21 @@ Tổng cộng 190 test case, 15 module.
   1. Host hủy phòng.
   2. Thành viên mở lại phòng.
 - **Kết quả mong đợi:** Phòng ở trạng thái CANCELLED, thành viên thấy phòng đã đóng.
-- **Tự động hóa:** `supabase/tests/database/GM-19_room_lifecycle.test.sql`, `mobile/tests/component/dishSetupRepair.test.tsx::lost cancellation acknowledgement replays the same intent and never cancels twice`
+- **Tự động hóa:** `supabase/tests/database/GM-19_room_lifecycle.test.sql`, `mobile/tests/component/dishSetupRepair.test.tsx::lost cancellation acknowledgement replays the same intent and never cancels twice`, `scripts/gm58_release_api_check.mjs (tag)`
 
 ## PREF — Khẩu vị và bộ lọc (10 ca)
 
 | ID | Ưu tiên | Loại | Tầng | Tiêu đề | Yêu cầu | Tự động | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | TC-PREF-001 | P0 | functional | component | Lưu khẩu vị mặc định theo tài khoản | REQ-PREF-01 | 2 | Pass |
-| TC-PREF-002 | P0 | privacy | api | Chỉ chính chủ đọc khẩu vị thô | REQ-PREF-01 | 2 | Not run |
-| TC-PREF-003 | P0 | functional | sql | Bộ lọc nhiều nhãn chỉ ưu tiên mềm | REQ-PREF-02 | 2 | Not run |
-| TC-PREF-004 | P1 | boundary | sql | Món thiếu nhãn không bị trừ điểm | REQ-PREF-02 | 1 | Not run |
+| TC-PREF-002 | P0 | privacy | api | Chỉ chính chủ đọc khẩu vị thô | REQ-PREF-01 | 3 | Pass |
+| TC-PREF-003 | P0 | functional | sql | Bộ lọc nhiều nhãn chỉ ưu tiên mềm | REQ-PREF-02 | 3 | Pass |
+| TC-PREF-004 | P1 | boundary | sql | Món thiếu nhãn không bị trừ điểm | REQ-PREF-02 | 2 | Pass |
 | TC-PREF-005 | P1 | functional | component | Tránh món gần đây chỉ hiện khi có lịch sử | REQ-PREF-03 | 1 | Pass |
-| TC-PREF-006 | P1 | boundary | sql | Món gần đây xếp cuối nhưng vẫn được chọn khi thiếu món | REQ-PREF-03 | 1 | Not run |
+| TC-PREF-006 | P1 | boundary | sql | Món gần đây xếp cuối nhưng vẫn được chọn khi thiếu món | REQ-PREF-03 | 2 | Pass |
 | TC-PREF-007 | P0 | resilience | component | Lỗi lưu khẩu vị giữ lựa chọn và cho thử lại | REQ-PREF-01 | 1 | Pass |
 | TC-PREF-008 | P1 | functional | component | Bỏ qua khẩu vị vẫn vào được phòng | REQ-PREF-01 | 2 | Not run |
-| TC-PREF-009 | P0 | privacy | api | Khẩu vị người khác không lộ qua polling | REQ-VOTE-09 | 2 | Not run |
+| TC-PREF-009 | P0 | privacy | api | Khẩu vị người khác không lộ qua polling | REQ-VOTE-09 | 3 | Pass |
 | TC-PREF-010 | P2 | functional | component | Xếp hạng khẩu vị là nâng cao, không chặn luồng chính | REQ-PREF-02 | 1 | Pass |
 
 ### TC-PREF-001 — Lưu khẩu vị mặc định theo tài khoản
@@ -517,7 +517,7 @@ Tổng cộng 190 test case, 15 module.
   1. Mỗi người đọc snapshot phòng.
   2. Host đọc snapshot phòng.
 - **Kết quả mong đợi:** Mỗi người chỉ thấy khẩu vị của mình; snapshot chỉ có dữ liệu công khai của thành viên.
-- **Tự động hóa:** `supabase/tests/http/GM-20-canonical.http`, `supabase/tests/database/ADR-024_preference_ranking.test.sql`
+- **Tự động hóa:** `supabase/tests/http/GM-20-canonical.http`, `supabase/tests/database/ADR-024_preference_ranking.test.sql`, `scripts/gm58_release_api_check.mjs (tag)`
 
 ### TC-PREF-003 — Bộ lọc nhiều nhãn chỉ ưu tiên mềm
 
@@ -527,7 +527,7 @@ Tổng cộng 190 test case, 15 module.
   1. Chọn nhóm "Bún / Phở" và vị cay.
   2. Bắt đầu phòng.
 - **Kết quả mong đợi:** Món khớp bất kỳ nhãn nào được xếp trước; không món nào bị loại khỏi pool.
-- **Tự động hóa:** `supabase/tests/database/ADR-025_multi_label_filters.test.sql`, `supabase/tests/database/ADR-024_preference_ranking.test.sql`
+- **Tự động hóa:** `supabase/tests/database/ADR-025_multi_label_filters.test.sql`, `supabase/tests/database/ADR-024_preference_ranking.test.sql`, `scripts/gm58_release_api_check.mjs (tag)`
 
 ### TC-PREF-004 — Món thiếu nhãn không bị trừ điểm
 
@@ -536,7 +536,7 @@ Tổng cộng 190 test case, 15 module.
 - **Các bước:**
   1. Chọn bộ lọc rồi bắt đầu.
 - **Kết quả mong đợi:** Món thiếu nhãn vẫn ở trong pool, chỉ không được cộng điểm.
-- **Tự động hóa:** `supabase/tests/database/ADR-025_multi_label_filters.test.sql`
+- **Tự động hóa:** `supabase/tests/database/ADR-025_multi_label_filters.test.sql`, `scripts/gm58_release_api_check.mjs (tag)`
 
 ### TC-PREF-005 — Tránh món gần đây chỉ hiện khi có lịch sử
 
@@ -554,7 +554,7 @@ Tổng cộng 190 test case, 15 module.
 - **Các bước:**
   1. Bắt đầu phòng với catalogue ít món.
 - **Kết quả mong đợi:** Món gần đây ở cuối bốc thăm; vẫn được dùng khi không đủ món khác.
-- **Tự động hóa:** `supabase/tests/database/ADR-028_lobby_ready.test.sql`
+- **Tự động hóa:** `supabase/tests/database/ADR-028_lobby_ready.test.sql`, `scripts/gm58_release_api_check.mjs (tag)`
 
 ### TC-PREF-007 — Lỗi lưu khẩu vị giữ lựa chọn và cho thử lại
 
@@ -582,7 +582,7 @@ Tổng cộng 190 test case, 15 module.
 - **Các bước:**
   1. Poll snapshot phòng bằng token của người ngoài và thành viên.
 - **Kết quả mong đợi:** Người ngoài bị từ chối; thành viên không thấy khẩu vị người khác.
-- **Tự động hóa:** `supabase/tests/http/GM-17.http`, `supabase/tests/http/GM-45.http`
+- **Tự động hóa:** `supabase/tests/http/GM-17.http`, `supabase/tests/http/GM-45.http`, `scripts/gm58_release_api_check.mjs (tag)`
 
 ### TC-PREF-010 — Xếp hạng khẩu vị là nâng cao, không chặn luồng chính
 
@@ -600,23 +600,23 @@ Tổng cộng 190 test case, 15 module.
 | TC-VOTE1-001 | P0 | functional | component | Ba nút WANT, OK, NO bắt đầu ở UNSET | REQ-VOTE-01 | 2 | Pass |
 | TC-VOTE1-002 | P0 | negative | component | Gửi phiếu chỉ bật khi đã chọn đủ mọi món | REQ-VOTE-01 | 1 | Pass |
 | TC-VOTE1-003 | P0 | functional | component | Chạm đúp luôn đặt WANT, không bật tắt | REQ-VOTE-01 | 1 | Pass |
-| TC-VOTE1-004 | P0 | negative | e2e | Cuộn, vuốt dọc và chạm đơn không tính phiếu | REQ-VOTE-01 | — | Not run |
-| TC-VOTE1-005 | P0 | accessibility | component | Thay thế cử chỉ bằng thao tác trợ năng TalkBack (quyết định 30/11) | REQ-UI-03 | 1 | Partial |
+| TC-VOTE1-004 | P0 | negative | e2e | Cuộn, vuốt dọc và chạm đơn không tính phiếu | REQ-VOTE-01 | — | Blocked |
+| TC-VOTE1-005 | P0 | accessibility | component | Thay thế cử chỉ bằng thao tác trợ năng TalkBack (quyết định 30/11) | REQ-UI-03 | 1 | Blocked |
 | TC-VOTE1-006 | P0 | functional | component | Gửi phiếu: pending rồi ACK khóa phiếu | REQ-VOTE-02 | 3 | Pass |
-| TC-VOTE1-007 | P0 | resilience | unit | Gửi lại cùng request id không nhân đôi phiếu | REQ-VOTE-02 | 3 | Not run |
+| TC-VOTE1-007 | P0 | resilience | unit | Gửi lại cùng request id không nhân đôi phiếu | REQ-VOTE-02 | 3 | Pass |
 | TC-VOTE1-008 | P0 | resilience | component | Lỗi gửi phiếu giữ lựa chọn và cho thử lại | REQ-VOTE-02 | 2 | Pass |
 | TC-VOTE1-009 | P0 | resilience | unit | Phiếu đã ACK chặn ghi đè sau khi mở lại app | REQ-RT-03 | 2 | Partial |
 | TC-VOTE1-010 | P0 | functional | api | Có người thắng ở vòng 1 khi mọi người cùng WANT | REQ-VOTE-03 | 3 | Pass |
-| TC-VOTE1-011 | P0 | functional | api | Không có winner thì mở vòng 2 với món sống sót | REQ-VOTE-03 | 2 | Not run |
-| TC-VOTE1-012 | P0 | boundary | api | Mọi món bị NO thì kết thúc ở vòng 1 | REQ-VOTE-03 | 2 | Not run |
-| TC-VOTE1-013 | P0 | functional | api | Đồng hồ 60 giây bắt đầu từ lần vào phòng chờ đầu tiên | REQ-VOTE-04 | 2 | Not run |
-| TC-VOTE1-014 | P0 | resilience | e2e | Mất mạng sau ACK không gia hạn hay đặt lại đồng hồ | REQ-VOTE-04 | — | Not run |
+| TC-VOTE1-011 | P0 | functional | api | Không có winner thì mở vòng 2 với món sống sót | REQ-VOTE-03 | 2 | Pass |
+| TC-VOTE1-012 | P0 | boundary | api | Mọi món bị NO thì kết thúc ở vòng 1 | REQ-VOTE-03 | 2 | Pass |
+| TC-VOTE1-013 | P0 | functional | api | Đồng hồ 60 giây bắt đầu từ lần vào phòng chờ đầu tiên | REQ-VOTE-04 | 3 | Pass |
+| TC-VOTE1-014 | P0 | resilience | e2e | Mất mạng sau ACK không gia hạn hay đặt lại đồng hồ | REQ-VOTE-04 | — | Fail |
 | TC-VOTE1-015 | P0 | boundary | unit | Chốt sớm cần hơn một nửa roster đã ACK | REQ-VOTE-05 | 3 | Pass |
 | TC-VOTE1-016 | P0 | security | component | Chỉ host mới có nút chốt sớm | REQ-VOTE-05 | 1 | Pass |
-| TC-VOTE1-017 | P0 | resilience | api | Hết 60 giây với một phiếu hợp lệ vẫn chuyển vòng | REQ-VOTE-06 | 1 | Not run |
+| TC-VOTE1-017 | P0 | resilience | api | Hết 60 giây với một phiếu hợp lệ vẫn chuyển vòng | REQ-VOTE-06 | 1 | Pass |
 | TC-VOTE1-018 | P0 | resilience | component | Thành viên chưa gửi tự sang vòng 2 khi server hết giờ | REQ-VOTE-06 | 1 | Partial |
 | TC-VOTE1-019 | P0 | resilience | component | Polling nền dừng khi rời màn và có backoff | REQ-RT-04 | 2 | Pass |
-| TC-VOTE1-020 | P0 | privacy | api | Phiếu của người khác không lộ khi chờ | REQ-VOTE-09 | 2 | Not run |
+| TC-VOTE1-020 | P0 | privacy | api | Phiếu của người khác không lộ khi chờ | REQ-VOTE-09 | 3 | Pass |
 | TC-VOTE1-021 | P0 | resilience | unit | Snapshot cũ không ghi đè snapshot mới | REQ-RT-04 | 2 | Pass |
 | TC-VOTE1-022 | P1 | security | unit | Ban nháp phiếu tách theo danh tính, phòng, vòng | REQ-AUTH-07 | 1 | Pass |
 
@@ -750,7 +750,7 @@ Tổng cộng 190 test case, 15 module.
   1. Thành viên A gửi phiếu và vào phòng chờ.
   2. Đọc waitingStartedAt và deadline.
 - **Kết quả mong đợi:** deadline = waitingStartedAt + 60 giây; lần ACK đầu tiên mới đặt mốc; người thứ hai không đổi mốc.
-- **Tự động hóa:** `supabase/tests/http/GM-20-canonical.http`, `mobile/tests/component/votingSnapshotLifecycle.test.tsx::computes the countdown using server clock offset on a skewed client`
+- **Tự động hóa:** `supabase/tests/http/GM-20-canonical.http`, `mobile/tests/component/votingSnapshotLifecycle.test.tsx::computes the countdown using server clock offset on a skewed client`, `scripts/gm58_release_api_check.mjs (tag)`
 
 ### TC-VOTE1-014 — Mất mạng sau ACK không gia hạn hay đặt lại đồng hồ
 
@@ -819,7 +819,7 @@ Tổng cộng 190 test case, 15 module.
   1. Người còn lại đọc snapshot và danh sách phiếu.
   2. Host đọc.
 - **Kết quả mong đợi:** Chỉ thấy số người đã ACK; không có lựa chọn WANT/OK/NO của ai khác.
-- **Tự động hóa:** `supabase/tests/http/GM-17.http`, `supabase/tests/http/GM-20-canonical.http`
+- **Tự động hóa:** `supabase/tests/http/GM-17.http`, `supabase/tests/http/GM-20-canonical.http`, `scripts/gm58_release_api_check.mjs (tag)`
 
 ### TC-VOTE1-021 — Snapshot cũ không ghi đè snapshot mới
 
@@ -847,12 +847,12 @@ Tổng cộng 190 test case, 15 module.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | TC-VOTE2-001 | P0 | functional | component | Vòng 2 liệt kê món sống sót và giới hạn loại | REQ-VOTE-07 | 2 | Pass |
 | TC-VOTE2-002 | P0 | boundary | unit | Giới hạn loại = max(1, ceil(0.30*N)) theo N | REQ-VOTE-07 | 4 | Pass |
-| TC-VOTE2-003 | P0 | negative | unit | Chọn quá giới hạn bị chặn trước khi gọi server | REQ-VOTE-07 | 3 | Not run |
+| TC-VOTE2-003 | P0 | negative | unit | Chọn quá giới hạn bị chặn trước khi gọi server | REQ-VOTE-07 | 3 | Pass |
 | TC-VOTE2-004 | P0 | boundary | component | N=1: vẫn mở vòng 2 và được phép loại món duy nhất | REQ-VOTE-07 | 3 | Pass |
-| TC-VOTE2-005 | P0 | functional | api | Không tự chốt và không tự ghi KEEP cho người chưa gửi | REQ-VOTE-08 | 2 | Not run |
-| TC-VOTE2-006 | P0 | boundary | api | Loại hết thì NO_CONSENSUS/ALL_REMOVED | REQ-VOTE-08 | 3 | Not run |
-| TC-VOTE2-007 | P0 | functional | unit | Còn món thì chốt theo điểm vòng 1 | REQ-VOTE-08 | 3 | Not run |
-| TC-VOTE2-008 | P0 | boundary | api | Hòa điểm xử lý một lần và ổn định | REQ-RES-02 | 2 | Not run |
+| TC-VOTE2-005 | P0 | functional | api | Không tự chốt và không tự ghi KEEP cho người chưa gửi | REQ-VOTE-08 | 3 | Pass |
+| TC-VOTE2-006 | P0 | boundary | api | Loại hết thì NO_CONSENSUS/ALL_REMOVED | REQ-VOTE-08 | 3 | Pass |
+| TC-VOTE2-007 | P0 | functional | unit | Còn món thì chốt theo điểm vòng 1 | REQ-VOTE-08 | 3 | Pass |
+| TC-VOTE2-008 | P0 | boundary | api | Hòa điểm xử lý một lần và ổn định | REQ-RES-02 | 2 | Pass |
 | TC-VOTE2-009 | P1 | functional | component | Gửi vòng 2 đi thẳng tới phòng chờ không hộp xác nhận | REQ-VOTE-07 | 2 | Pass |
 | TC-VOTE2-010 | P1 | functional | component | Cảnh báo khi loại hết mọi món | REQ-VOTE-08 | 1 | Pass |
 | TC-VOTE2-011 | P0 | resilience | component | Vòng 2 chốt trước khi người chưa gửi nộp | REQ-VOTE-06 | 1 | Partial |
@@ -905,7 +905,7 @@ Tổng cộng 190 test case, 15 module.
   1. Hết 60 giây.
   2. Đọc kết quả.
 - **Kết quả mong đợi:** Phiếu chưa gửi không được ghi KEEP; kết quả chỉ tính các phiếu hợp lệ đã nhận.
-- **Tự động hóa:** `supabase/tests/http/GM-20-canonical.http`, `supabase/tests/http/DISH-POLICY-V3.http`
+- **Tự động hóa:** `supabase/tests/http/GM-20-canonical.http`, `supabase/tests/http/DISH-POLICY-V3.http`, `scripts/gm58_release_api_check.mjs (tag)`
 
 ### TC-VOTE2-006 — Loại hết thì NO_CONSENSUS/ALL_REMOVED
 
@@ -986,9 +986,9 @@ Tổng cộng 190 test case, 15 module.
 
 | ID | Ưu tiên | Loại | Tầng | Tiêu đề | Yêu cầu | Tự động | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| TC-RES-001 | P0 | functional | component | Kết quả winner và Top 3 hiển thị đúng | REQ-RES-02 | 6 | Fail |
+| TC-RES-001 | P0 | functional | component | Kết quả winner và Top 3 hiển thị đúng | REQ-RES-02 | 6 | Pass |
 | TC-RES-002 | P0 | boundary | component | Đồng hạng: cùng hạng, bục riêng theo thứ tự server | REQ-RES-02 | 4 | Pass |
-| TC-RES-003 | P0 | resilience | e2e | Kết quả ổn định khi tải lại và thử lại | REQ-RES-01 | 4 | Not run |
+| TC-RES-003 | P0 | resilience | e2e | Kết quả ổn định khi tải lại và thử lại | REQ-RES-01 | 4 | Blocked |
 | TC-RES-004 | P0 | security | unit | Server từ chối kết quả sai schema | REQ-RES-01 | 3 | Pass |
 | TC-RES-005 | P0 | functional | component | NO_CONSENSUS hiện đúng lý do | REQ-RES-03 | 1 | Pass |
 | TC-RES-010 | P1 | boundary | unit | Giá hiển thị theo observation mới nhất | REQ-RES-05 | 2 | Pass |
@@ -997,7 +997,7 @@ Tổng cộng 190 test case, 15 module.
 | TC-RES-013 | P1 | resilience | component | Màn kết quả có lỗi và thử lại | REQ-UI-04 | 2 | Pass |
 | TC-RES-014 | P0 | security | component | Kết quả khi cache khác tài khoản | REQ-HIS-02 | 1 | Pass |
 | TC-RES-015 | P2 | accessibility | component | Hiệu ứng ăn mừng tôn trọng giảm chuyển động | REQ-UI-03 | 1 | Pass |
-| TC-RES-016 | P0 | functional | component | Kết quả chỉ liên kết ra ngoài, không Places, không vị trí | REQ-RES-04 | 5 | Not run |
+| TC-RES-016 | P0 | functional | component | Kết quả chỉ liên kết ra ngoài, không Places, không vị trí | REQ-RES-04 | 5 | Fail |
 
 ### TC-RES-001 — Kết quả winner và Top 3 hiển thị đúng
 
@@ -1114,18 +1114,18 @@ Tổng cộng 190 test case, 15 module.
 
 | ID | Ưu tiên | Loại | Tầng | Tiêu đề | Yêu cầu | Tự động | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| TC-SOC-001 | P0 | functional | sql | Gửi lời mời kết bạn và chấp nhận | REQ-SOC-01 | 3 | Not run |
-| TC-SOC-002 | P0 | functional | sql | Từ chối và hủy kết bạn | REQ-SOC-01 | 2 | Not run |
-| TC-SOC-003 | P0 | functional | component | Tìm bạn theo mã | REQ-SOC-01 | 1 | Not run |
+| TC-SOC-001 | P0 | functional | sql | Gửi lời mời kết bạn và chấp nhận | REQ-SOC-01 | 4 | Pass |
+| TC-SOC-002 | P0 | functional | sql | Từ chối và hủy kết bạn | REQ-SOC-01 | 3 | Pass |
+| TC-SOC-003 | P0 | functional | component | Tìm bạn theo mã | REQ-SOC-01 | 1 | Pass |
 | TC-SOC-004 | P1 | resilience | component | Danh sách bạn phân biệt lỗi mạng và rỗng | REQ-UI-04 | 1 | Pass |
-| TC-SOC-005 | P0 | functional | api | Mời bạn vào phòng và bạn chấp nhận | REQ-SOC-02 | 2 | Not run |
-| TC-SOC-006 | P1 | negative | sql | Lời mời hết hạn hoặc đã trả lời | REQ-SOC-02 | 2 | Not run |
-| TC-SOC-007 | P0 | functional | component | Hộp thư hiển thị sự kiện và đánh dấu đã đọc | REQ-SOC-03 | 6 | Not run |
-| TC-SOC-008 | P0 | functional | unit | Banner khi có dòng mới qua Realtime | REQ-SOC-03 | 3 | Not run |
+| TC-SOC-005 | P0 | functional | api | Mời bạn vào phòng và bạn chấp nhận | REQ-SOC-02 | 3 | Pass |
+| TC-SOC-006 | P1 | negative | sql | Lời mời hết hạn hoặc đã trả lời | REQ-SOC-02 | 3 | Pass |
+| TC-SOC-007 | P0 | functional | component | Hộp thư hiển thị sự kiện và đánh dấu đã đọc | REQ-SOC-03 | 7 | Pass |
+| TC-SOC-008 | P0 | functional | unit | Banner khi có dòng mới qua Realtime | REQ-SOC-03 | 4 | Pass |
 | TC-SOC-009 | P0 | resilience | component | Mất Realtime thì đọc mỗi 30 giây và đóng khi nền | REQ-SOC-03 | 2 | Pass |
-| TC-SOC-010 | P1 | functional | sql | Sự kiện chấp nhận kết bạn có trong hộp thư | REQ-SOC-03 | 1 | Not run |
+| TC-SOC-010 | P1 | functional | sql | Sự kiện chấp nhận kết bạn có trong hộp thư | REQ-SOC-03 | 1 | Pass |
 | TC-SOC-011 | P1 | boundary | unit | Hộp thư không trùng sự kiện | REQ-SOC-03 | 1 | Pass |
-| TC-SOC-012 | P0 | security | api | Người ngoài không đọc được hộp thư của người khác | REQ-SEC-01 | 2 | Not run |
+| TC-SOC-012 | P0 | security | api | Người ngoài không đọc được hộp thư của người khác | REQ-SEC-01 | 2 | Pass |
 | TC-SOC-013 | P1 | negative | unit | Thông báo hết hạn hoặc tham chiếu bị cấm được xử lý | REQ-SOC-03 | 2 | Pass |
 
 ### TC-SOC-001 — Gửi lời mời kết bạn và chấp nhận
@@ -1136,7 +1136,7 @@ Tổng cộng 190 test case, 15 module.
   1. A gửi lời mời cho B.
   2. B chấp nhận.
 - **Kết quả mong đợi:** Hai người thành bạn hai chiều; chưa chấp nhận thì chưa là bạn.
-- **Tự động hóa:** `supabase/tests/database/GM-22_social.test.sql`, `supabase/tests/http/GM-22.http`, `mobile/tests/unit/socialInboxHistoryRepositories.test.ts::social adapter delegates invite/accept/reject/unfriend to session-aware API methods`
+- **Tự động hóa:** `supabase/tests/database/GM-22_social.test.sql`, `supabase/tests/http/GM-22.http`, `mobile/tests/unit/socialInboxHistoryRepositories.test.ts::social adapter delegates invite/accept/reject/unfriend to session-aware API methods`, `scripts/gm58_release_api_check.mjs (tag)`
 
 ### TC-SOC-002 — Từ chối và hủy kết bạn
 
@@ -1146,7 +1146,7 @@ Tổng cộng 190 test case, 15 module.
   1. B từ chối lời mời.
   2. A hủy kết bạn một người đã là bạn.
 - **Kết quả mong đợi:** Lời mời bị từ chối biến mất; hủy kết bạn gỡ quan hệ ở cả hai phía.
-- **Tự động hóa:** `supabase/tests/database/GM-22_social.test.sql`, `supabase/tests/http/GM-28.http`
+- **Tự động hóa:** `supabase/tests/database/GM-22_social.test.sql`, `supabase/tests/http/GM-28.http`, `scripts/gm58_release_api_check.mjs (tag)`
 
 ### TC-SOC-003 — Tìm bạn theo mã
 
@@ -1175,7 +1175,7 @@ Tổng cộng 190 test case, 15 module.
   1. Host mời bạn.
   2. Bạn mở hộp thư và chấp nhận.
 - **Kết quả mong đợi:** Bạn vào phòng qua cùng kiểm tra như vào bằng mã (đầy, đã bắt đầu vẫn bị từ chối); không tự vào.
-- **Tự động hóa:** `supabase/tests/http/GM-22.http`, `mobile/tests/unit/socialInboxHistoryRepositories.test.ts::resolves an accepted invite to the latest room route and verifies result references against the server`
+- **Tự động hóa:** `supabase/tests/http/GM-22.http`, `mobile/tests/unit/socialInboxHistoryRepositories.test.ts::resolves an accepted invite to the latest room route and verifies result references against the server`, `scripts/gm58_release_api_check.mjs (tag)`
 
 ### TC-SOC-006 — Lời mời hết hạn hoặc đã trả lời
 
@@ -1184,7 +1184,7 @@ Tổng cộng 190 test case, 15 module.
 - **Các bước:**
   1. Chấp nhận lại.
 - **Kết quả mong đợi:** Báo hết hạn hoặc đã xử lý; không vào phòng, không nhân đôi.
-- **Tự động hóa:** `supabase/tests/database/GM-22_social.test.sql`, `mobile/tests/component/socialAndHistoryScreens.test.tsx::tapping a notification marks that one read; an invite shows the sender, with Từ chối left of Đồng ý`
+- **Tự động hóa:** `supabase/tests/database/GM-22_social.test.sql`, `mobile/tests/component/socialAndHistoryScreens.test.tsx::tapping a notification marks that one read; an invite shows the sender, with Từ chối left of Đồng ý`, `scripts/gm58_release_api_check.mjs (tag)`
 
 ### TC-SOC-007 — Hộp thư hiển thị sự kiện và đánh dấu đã đọc
 
@@ -1194,7 +1194,7 @@ Tổng cộng 190 test case, 15 module.
   1. Mở hộp thư.
   2. Chạm một thông báo.
 - **Kết quả mong đợi:** Chỉ thông báo đó được đánh dấu đã đọc; mỗi dòng là một câu có tên người hoặc món in đậm và thời gian ở dòng riêng; màn hẹp thì nút xuống dưới chữ; lời mời hiện người gửi; kết quả mở đúng màn.
-- **Tự động hóa:** `mobile/tests/component/socialAndHistoryScreens.test.tsx::tapping a notification marks that one read; an invite shows the sender, with Từ chối left of Đồng ý`, `supabase/tests/database/GM-28_inbox_read_all.test.sql`, `mobile/tests/unit/inboxRow.test.ts::the five notification kinds read as one sentence with the name or dish in bold`, `mobile/tests/unit/inboxRow.test.ts::time reads as minutes, hours, yesterday with the clock, then the date`, `mobile/tests/component/inboxRowLayout.test.tsx::a phone-width row keeps the buttons under the sentence instead of squeezing it`, `mobile/tests/component/inboxRowLayout.test.tsx::a wide row puts the buttons beside the sentence`
+- **Tự động hóa:** `mobile/tests/component/socialAndHistoryScreens.test.tsx::tapping a notification marks that one read; an invite shows the sender, with Từ chối left of Đồng ý`, `supabase/tests/database/GM-28_inbox_read_all.test.sql`, `mobile/tests/unit/inboxRow.test.ts::the five notification kinds read as one sentence with the name or dish in bold`, `mobile/tests/unit/inboxRow.test.ts::time reads as minutes, hours, yesterday with the clock, then the date`, `mobile/tests/component/inboxRowLayout.test.tsx::a phone-width row keeps the buttons under the sentence instead of squeezing it`, `mobile/tests/component/inboxRowLayout.test.tsx::a wide row puts the buttons beside the sentence`, `scripts/gm58_release_api_check.mjs (tag)`
 
 ### TC-SOC-008 — Banner khi có dòng mới qua Realtime
 
@@ -1203,7 +1203,7 @@ Tổng cộng 190 test case, 15 module.
 - **Các bước:**
   1. Server thêm dòng hộp thư mới.
 - **Kết quả mong đợi:** App nhận dòng mới qua Realtime (không đọc theo chu kỳ), hiện banner; nhiều dòng cùng lúc chỉ một lần đọc.
-- **Tự động hóa:** `mobile/tests/unit/inboxRealtime.test.ts::a new row calls onInsert, and the status turns live once the database subscription is confirmed`, `mobile/tests/component/inboxBadgePolling.test.tsx::several pushes together cause one read`, `supabase/tests/database/ADR-026_inbox_realtime.test.sql`
+- **Tự động hóa:** `mobile/tests/unit/inboxRealtime.test.ts::a new row calls onInsert, and the status turns live once the database subscription is confirmed`, `mobile/tests/component/inboxBadgePolling.test.tsx::several pushes together cause one read`, `supabase/tests/database/ADR-026_inbox_realtime.test.sql`, `scripts/gm58_release_api_check.mjs (tag)`
 
 ### TC-SOC-009 — Mất Realtime thì đọc mỗi 30 giây và đóng khi nền
 
@@ -1257,10 +1257,10 @@ Tổng cộng 190 test case, 15 module.
 | ID | Ưu tiên | Loại | Tầng | Tiêu đề | Yêu cầu | Tự động | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | TC-HIS-001 | P0 | privacy | component | Lưu lịch sử cá nhân bật sẵn, tắt được ngay từ màn chào | REQ-HIS-01 | 3 | Pass |
-| TC-HIS-002 | P0 | privacy | api | Consent cá nhân và nhóm độc lập | REQ-HIS-01 | 3 | Not run |
-| TC-HIS-003 | P0 | negative | api | Không lưu lịch sử khi người dùng đã tắt | REQ-HIS-01 | 2 | Not run |
-| TC-HIS-004 | P0 | functional | api | Xóa lịch sử cá nhân | REQ-HIS-02 | 3 | Not run |
-| TC-HIS-005 | P0 | functional | api | Thu hồi consent và hết hạn | REQ-HIS-02 | 2 | Not run |
+| TC-HIS-002 | P0 | privacy | api | Consent cá nhân và nhóm độc lập | REQ-HIS-01 | 3 | Pass |
+| TC-HIS-003 | P0 | negative | api | Không lưu lịch sử khi người dùng đã tắt | REQ-HIS-01 | 3 | Pass |
+| TC-HIS-004 | P0 | functional | api | Xóa lịch sử cá nhân | REQ-HIS-02 | 4 | Pass |
+| TC-HIS-005 | P0 | functional | api | Thu hồi consent và hết hạn | REQ-HIS-02 | 2 | Pass |
 | TC-HIS-006 | P0 | security | unit | Cache lịch sử không vượt sang tài khoản khác | REQ-HIS-02 | 2 | Pass |
 | TC-HIS-007 | P1 | functional | component | Lịch sử mở lại kết quả đã lưu, không đọc lại thao tác | REQ-HIS-02 | 1 | Pass |
 | TC-HIS-008 | P1 | privacy | api | Danh sách Cùng ăn chỉ gồm người đồng ý | REQ-HIS-03 | 1 | Not run |
@@ -1296,7 +1296,7 @@ Tổng cộng 190 test case, 15 module.
   1. Chốt một phòng.
   2. Đọc lịch sử của từng thành viên.
 - **Kết quả mong đợi:** Không có dòng lịch sử nào trong database cho phòng đó.
-- **Tự động hóa:** `supabase/tests/http/GM-21-canonical.http`, `supabase/tests/history.sql`
+- **Tự động hóa:** `supabase/tests/http/GM-21-canonical.http`, `supabase/tests/history.sql`, `scripts/gm58_release_api_check.mjs (tag)`
 
 ### TC-HIS-004 — Xóa lịch sử cá nhân
 
@@ -1306,7 +1306,7 @@ Tổng cộng 190 test case, 15 module.
   1. Xóa một mục (vuốt hoặc nút), rồi xác nhận trong hộp thoại.
   2. Đọc lại lịch sử.
 - **Kết quả mong đợi:** Đóng hộp thoại thì mục còn nguyên. Sau khi xác nhận, mục không còn ở mọi lần đọc của người xóa; thành viên khác vẫn thấy mục nhóm đó. Vuốt quá nửa hàng chỉ mở hộp thoại một lần.
-- **Tự động hóa:** `supabase/tests/http/GM-21.http`, `mobile/tests/component/historyCard.test.tsx::a swipe deletes once it passes half of the row`, `mobile/tests/component/socialAndHistoryScreens.test.tsx::deleting a history card asks first: closing keeps it, confirming deletes it`
+- **Tự động hóa:** `supabase/tests/http/GM-21.http`, `mobile/tests/component/historyCard.test.tsx::a swipe deletes once it passes half of the row`, `mobile/tests/component/socialAndHistoryScreens.test.tsx::deleting a history card asks first: closing keeps it, confirming deletes it`, `scripts/gm58_release_api_check.mjs (tag)`
 
 ### TC-HIS-005 — Thu hồi consent và hết hạn
 
@@ -1369,11 +1369,11 @@ Tổng cộng 190 test case, 15 module.
 
 | ID | Ưu tiên | Loại | Tầng | Tiêu đề | Yêu cầu | Tự động | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| TC-RT-001 | P0 | functional | api | Thay đổi version phòng đến app qua Realtime | REQ-RT-01 | 2 | Not run |
-| TC-RT-002 | P0 | privacy | api | Tín hiệu Realtime không chứa phiếu bầu | REQ-RT-01 | 1 | Not run |
+| TC-RT-001 | P0 | functional | api | Thay đổi version phòng đến app qua Realtime | REQ-RT-01 | 3 | Pass |
+| TC-RT-002 | P0 | privacy | api | Tín hiệu Realtime không chứa phiếu bầu | REQ-RT-01 | 2 | Pass |
 | TC-RT-003 | P0 | resilience | unit | Mất kết nối thì đọc bù và backoff hữu hạn | REQ-RT-01 | 2 | Pass |
 | TC-RT-004 | P1 | negative | unit | Thiếu capability backend thì báo rõ, không kết nối | REQ-RT-01 | 1 | Pass |
-| TC-RT-005 | P0 | resilience | e2e | Chuyển vòng khi hết giờ không cần worker (hosted) | REQ-RT-02 | — | Not run |
+| TC-RT-005 | P0 | resilience | e2e | Chuyển vòng khi hết giờ không cần worker (hosted) | REQ-RT-02 | — | Pass |
 | TC-RT-006 | P0 | resilience | unit | Outbox lưu trước khi gọi mạng và không phát lại phiếu đã ACK | REQ-RT-03 | 2 | Pass |
 | TC-RT-007 | P0 | security | unit | Outbox hết hạn và xóa theo danh tính | REQ-RT-03 | 2 | Pass |
 | TC-RT-008 | P0 | resilience | component | Một request nền tại một thời điểm, bỏ phản hồi cũ | REQ-RT-04 | 2 | Pass |
@@ -1381,7 +1381,7 @@ Tổng cộng 190 test case, 15 module.
 | TC-RT-010 | P0 | resilience | component | Mở lại app khi backend không thể kết nối | REQ-REL-03 | 2 | Pass |
 | TC-RT-011 | P1 | resilience | unit | Token hết hạn khi nghe Realtime hộp thư | REQ-SOC-03 | 2 | Pass |
 | TC-RT-012 | P1 | boundary | unit | Nhiều tín hiệu liên tiếp chỉ đọc lại một lần | REQ-RT-01 | 1 | Pass |
-| TC-RT-013 | P0 | resilience | e2e | Force-stop khi gửi phiếu và khôi phục ở máy thật | REQ-RT-03 | — | Not run |
+| TC-RT-013 | P0 | resilience | e2e | Force-stop khi gửi phiếu và khôi phục ở máy thật | REQ-RT-03 | — | Pass |
 
 ### TC-RT-001 — Thay đổi version phòng đến app qua Realtime
 
@@ -1391,7 +1391,7 @@ Tổng cộng 190 test case, 15 module.
   1. Client kia vào phòng.
   2. Quan sát lobby.
 - **Kết quả mong đợi:** Lobby nhận tín hiệu room_id/version, đọc lại snapshot theo contract mà không cần polling.
-- **Tự động hóa:** `supabase/tests/http/GM-45.http`, `mobile/tests/unit/roomRealtime.test.ts::validates minimal version signals`
+- **Tự động hóa:** `supabase/tests/http/GM-45.http`, `mobile/tests/unit/roomRealtime.test.ts::validates minimal version signals`, `scripts/gm58_release_api_check.mjs (tag)`
 
 ### TC-RT-002 — Tín hiệu Realtime không chứa phiếu bầu
 
@@ -1400,7 +1400,7 @@ Tổng cộng 190 test case, 15 module.
 - **Các bước:**
   1. Nghe kênh Realtime của phòng bằng thành viên và người ngoài.
 - **Kết quả mong đợi:** Payload chỉ có room_id và version; người ngoài và người bị loại không nhận được.
-- **Tự động hóa:** `supabase/tests/http/GM-45.http`
+- **Tự động hóa:** `supabase/tests/http/GM-45.http`, `scripts/gm58_release_api_check.mjs (tag)`
 
 ### TC-RT-003 — Mất kết nối thì đọc bù và backoff hữu hạn
 
@@ -1513,17 +1513,17 @@ Tổng cộng 190 test case, 15 module.
 
 | ID | Ưu tiên | Loại | Tầng | Tiêu đề | Yêu cầu | Tự động | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| TC-SEC-001 | P0 | security | sql | RLS: người ngoài không đọc được dữ liệu phòng | REQ-SEC-01 | 4 | Not run |
-| TC-SEC-002 | P0 | security | sql | Người bị loại không đọc được nữa | REQ-SEC-01 | 2 | Not run |
-| TC-SEC-003 | P0 | security | api | RPC đặc quyền kiểm danh tính và quyền | REQ-SEC-01 | 2 | Not run |
-| TC-SEC-004 | P0 | privacy | sql | Phiếu thô không thể đọc bằng quyền host | REQ-VOTE-09 | 2 | Not run |
+| TC-SEC-001 | P0 | security | sql | RLS: người ngoài không đọc được dữ liệu phòng | REQ-SEC-01 | 4 | Pass |
+| TC-SEC-002 | P0 | security | sql | Người bị loại không đọc được nữa | REQ-SEC-01 | 3 | Pass |
+| TC-SEC-003 | P0 | security | api | RPC đặc quyền kiểm danh tính và quyền | REQ-SEC-01 | 2 | Pass |
+| TC-SEC-004 | P0 | privacy | sql | Phiếu thô không thể đọc bằng quyền host | REQ-VOTE-09 | 2 | Pass |
 | TC-SEC-005 | P0 | security | unit | Khóa nhạy cảm bị từ chối trong cấu hình client | REQ-SEC-02 | 2 | Pass |
-| TC-SEC-006 | P0 | security | e2e | Không có secret trong repo và bundle | REQ-SEC-02 | — | Not run |
+| TC-SEC-006 | P0 | security | e2e | Không có secret trong repo và bundle | REQ-SEC-02 | — | Pass |
 | TC-SEC-007 | P0 | privacy | unit | Không log phiếu bầu, token, email | REQ-SEC-02 | 2 | Pass |
 | TC-SEC-008 | P0 | security | unit | Liên kết chứa token hoặc userinfo bị chặn | REQ-SEC-02 | 2 | Pass |
-| TC-SEC-010 | P0 | security | api | Tài khoản đã xóa không đọc được dữ liệu cũ | REQ-AUTH-08 | — | Not run |
+| TC-SEC-010 | P0 | security | api | Tài khoản đã xóa không đọc được dữ liệu cũ | REQ-AUTH-08 | 1 | Partial |
 | TC-SEC-011 | P0 | security | unit | Danh tính do server xác minh, không tin metadata | REQ-SEC-01 | 1 | Pass |
-| TC-SEC-012 | P1 | privacy | e2e | Dữ liệu chỉ gửi tới Supabase | REQ-SEC-03 | — | Not run |
+| TC-SEC-012 | P1 | privacy | e2e | Dữ liệu chỉ gửi tới Supabase | REQ-SEC-03 | — | Partial |
 
 ### TC-SEC-001 — RLS: người ngoài không đọc được dữ liệu phòng
 
@@ -1541,7 +1541,7 @@ Tổng cộng 190 test case, 15 module.
 - **Các bước:**
   1. Thành viên đọc phòng và Realtime.
 - **Kết quả mong đợi:** Không đọc được dữ liệu phòng và không nhận tín hiệu.
-- **Tự động hóa:** `supabase/tests/database/GM-19_room_lifecycle.test.sql`, `supabase/tests/http/GM-45.http`
+- **Tự động hóa:** `supabase/tests/database/GM-19_room_lifecycle.test.sql`, `supabase/tests/http/GM-45.http`, `scripts/gm58_release_api_check.mjs (tag)`
 
 ### TC-SEC-003 — RPC đặc quyền kiểm danh tính và quyền
 
@@ -1605,7 +1605,7 @@ Tổng cộng 190 test case, 15 module.
 - **Các bước:**
   1. Dùng token cũ đọc phòng, bạn bè, lịch sử.
 - **Kết quả mong đợi:** Mọi truy cập bị từ chối; dữ liệu người khác nguyên vẹn.
-- **Tự động hóa:** chưa có — Tính năng của task release v1 chưa merge; test được thêm khi task đó hoàn tất (GM-56/57).
+- **Tự động hóa:** `scripts/gm52_hosted_smoke.mjs (tag)`
 
 ### TC-SEC-011 — Danh tính do server xác minh, không tin metadata
 
@@ -1631,14 +1631,14 @@ Tổng cộng 190 test case, 15 module.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | TC-DATA-001 | P0 | functional | unit | Catalogue có version và hash ghim | REQ-DATA-01 | 2 | Pass |
 | TC-DATA-002 | P0 | security | unit | Importer từ chối database không được phép | REQ-DATA-01 | 2 | Pass |
-| TC-DATA-003 | P0 | functional | unit | Hosted import có cờ xác nhận, dry-run, rollback | REQ-DATA-01 | — | Not run |
-| TC-DATA-004 | P0 | boundary | api | Mỗi bữa tạo được phòng 10 món | REQ-DATA-02 | 1 | Not run |
+| TC-DATA-003 | P0 | functional | unit | Hosted import có cờ xác nhận, dry-run, rollback | REQ-DATA-01 | — | Partial |
+| TC-DATA-004 | P0 | boundary | api | Mỗi bữa tạo được phòng 10 món | REQ-DATA-02 | 2 | Pass |
 | TC-DATA-005 | P0 | negative | unit | Món thiếu mealSlots không vào pool | REQ-DATA-02 | 1 | Pass |
 | TC-DATA-006 | P0 | functional | unit | Mã taxonomy và ID ổn định | REQ-DATA-03 | 2 | Pass |
 | TC-DATA-007 | P0 | negative | unit | Thiếu nguồn thì unknown, không bịa | REQ-DATA-03 | 2 | Pass |
 | TC-DATA-008 | P1 | boundary | unit | Giá giữ đủ amount, đơn vị và nguồn | REQ-RES-05 | 2 | Pass |
 | TC-DATA-009 | P1 | functional | unit | Ảnh cần license và ghi công | REQ-DATA-04 | 1 | Pass |
-| TC-DATA-010 | P0 | functional | unit | Độ phủ theo bữa và nhóm sau bổ sung dữ liệu | REQ-DATA-02 | — | Not run |
+| TC-DATA-010 | P0 | functional | unit | Độ phủ theo bữa và nhóm sau bổ sung dữ liệu | REQ-DATA-02 | — | Pass |
 
 ### TC-DATA-001 — Catalogue có version và hash ghim
 
@@ -1677,7 +1677,7 @@ Tổng cộng 190 test case, 15 module.
 - **Các bước:**
   1. Với từng bữa sáng, trưa, tối, ăn vặt tạo phòng 10 món.
 - **Kết quả mong đợi:** Cả bốn bữa tạo được phòng 10 món không bị INSUFFICIENT_DISHES.
-- **Tự động hóa:** `supabase/tests/http/GM-40.http`
+- **Tự động hóa:** `supabase/tests/http/GM-40.http`, `scripts/gm52_hosted_smoke.mjs (tag)`
 
 ### TC-DATA-005 — Món thiếu mealSlots không vào pool
 
@@ -1737,19 +1737,19 @@ Tổng cộng 190 test case, 15 module.
 
 | ID | Ưu tiên | Loại | Tầng | Tiêu đề | Yêu cầu | Tự động | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| TC-UI-001 | P0 | compatibility | e2e | Bố cục dùng được ở 320dp, 360dp và 412dp | REQ-UI-01 | — | Not run |
-| TC-UI-002 | P0 | accessibility | e2e | Chữ phóng 200% không cắt nội dung | REQ-UI-02 | 2 | Partial |
-| TC-UI-003 | P0 | accessibility | e2e | Nhãn và vai trò cho TalkBack/VoiceOver | REQ-UI-03 | 1 | Partial |
+| TC-UI-001 | P0 | compatibility | e2e | Bố cục dùng được ở 320dp, 360dp và 412dp | REQ-UI-01 | — | Partial |
+| TC-UI-002 | P0 | accessibility | e2e | Chữ phóng 200% không cắt nội dung | REQ-UI-02 | 2 | Fail |
+| TC-UI-003 | P0 | accessibility | e2e | Nhãn và vai trò cho TalkBack/VoiceOver | REQ-UI-03 | 1 | Blocked |
 | TC-UI-004 | P0 | accessibility | component | Vùng chạm tối thiểu 48dp | REQ-UI-03 | 1 | Pass |
 | TC-UI-005 | P1 | accessibility | component | Giảm chuyển động được tôn trọng | REQ-UI-03 | 2 | Pass |
 | TC-UI-006 | P0 | functional | component | Bàn phím và nút Back | REQ-UI-01 | 2 | Partial |
-| TC-UI-007 | P1 | compatibility | e2e | Chế độ tối giữ nội dung và độ tương phản | REQ-UI-04 | — | Not run |
+| TC-UI-007 | P1 | compatibility | e2e | Chế độ tối giữ nội dung và độ tương phản | REQ-UI-04 | — | Partial |
 | TC-UI-008 | P0 | functional | component | Mọi màn có loading, rỗng, lỗi, thử lại | REQ-UI-04 | 3 | Pass |
 | TC-UI-009 | P1 | functional | component | Thông báo toast chỉ cho lỗi API và thao tác của chính mình | REQ-UI-04 | 3 | Pass |
-| TC-UI-010 | P1 | compatibility | e2e | Safe area và tai thỏ | REQ-UI-01 | — | Not run |
+| TC-UI-010 | P1 | compatibility | e2e | Safe area và tai thỏ | REQ-UI-01 | — | Partial |
 | TC-UI-011 | P1 | resilience | component | Phông chữ tải và dự phòng | REQ-UI-01 | 2 | Pass |
 | TC-UI-012 | P0 | accessibility | e2e | Màn tài khoản ở 320dp và chữ 200% | REQ-UI-02 | — | Not run |
-| TC-UI-013 | P0 | compatibility | e2e | Đối chiếu Figma cùng state ở 412dp | REQ-UI-01 | — | Not run |
+| TC-UI-013 | P0 | compatibility | e2e | Đối chiếu Figma cùng state ở 412dp | REQ-UI-01 | — | Partial |
 
 ### TC-UI-001 — Bố cục dùng được ở 320dp, 360dp và 412dp
 
@@ -1874,19 +1874,19 @@ Tổng cộng 190 test case, 15 module.
 
 | ID | Ưu tiên | Loại | Tầng | Tiêu đề | Yêu cầu | Tự động | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| TC-REL-001 | P0 | functional | e2e | Cài mới chạy được | REQ-REL-01 | — | Not run |
-| TC-REL-002 | P0 | functional | e2e | Nâng cấp từ bản trước giữ phiên | REQ-REL-01 | — | Not run |
-| TC-REL-003 | P0 | functional | unit | Bản app cũ thấy màn Cần cập nhật khi dưới phiên bản tối thiểu | REQ-REL-02 | 2 | Not run |
-| TC-REL-004 | P0 | resilience | unit | Không đọc được cấu hình phiên bản thì vẫn dùng được | REQ-REL-02 | 1 | Not run |
-| TC-REL-005 | P0 | resilience | e2e | Backend tạm ngừng khi review store | REQ-REL-03 | — | Not run |
-| TC-REL-006 | P0 | functional | e2e | Liên kết chính sách và điều khoản mở được khi chưa đăng nhập | REQ-REL-04 | — | Not run |
+| TC-REL-001 | P0 | functional | e2e | Cài mới chạy được | REQ-REL-01 | — | Partial |
+| TC-REL-002 | P0 | functional | e2e | Nâng cấp từ bản trước giữ phiên | REQ-REL-01 | — | Pass |
+| TC-REL-003 | P0 | functional | unit | Bản app cũ thấy màn Cần cập nhật khi dưới phiên bản tối thiểu | REQ-REL-02 | 2 | Pass |
+| TC-REL-004 | P0 | resilience | unit | Không đọc được cấu hình phiên bản thì vẫn dùng được | REQ-REL-02 | 1 | Pass |
+| TC-REL-005 | P0 | resilience | e2e | Backend tạm ngừng khi review store | REQ-REL-03 | — | Pass |
+| TC-REL-006 | P0 | functional | e2e | Liên kết chính sách và điều khoản mở được khi chưa đăng nhập | REQ-REL-04 | — | Pass |
 | TC-REL-007 | P1 | functional | component | Hiển thị phiên bản app | REQ-REL-04 | — | Not run |
-| TC-REL-008 | P0 | security | unit | Build release không có route dev hay nút QA | REQ-REL-05 | 1 | Not run |
-| TC-REL-009 | P0 | functional | component | Mục thông báo đẩy ẩn khi chưa cấu hình | REQ-REL-05 | 1 | Not run |
+| TC-REL-008 | P0 | security | unit | Build release không có route dev hay nút QA | REQ-REL-05 | 1 | Blocked |
+| TC-REL-009 | P0 | functional | component | Mục thông báo đẩy ẩn khi chưa cấu hình | REQ-REL-05 | 1 | Partial |
 | TC-REL-010 | P1 | functional | e2e | Phiên bản và build ghi nhận đúng | REQ-REL-01 | — | Not run |
-| TC-REL-011 | P0 | privacy | e2e | Chỉ xin camera khi dùng, không có quyền vị trí, không chạy nền | REQ-ENTRY-02 | — | Not run |
+| TC-REL-011 | P0 | privacy | e2e | Chỉ xin camera khi dùng, không có quyền vị trí, không chạy nền | REQ-ENTRY-02 | — | Pass |
 | TC-REL-012 | P0 | functional | e2e | Closed testing và hướng dẫn cho người review | REQ-REL-03 | — | Not run |
-| TC-REL-013 | P0 | functional | component | Báo lỗi và báo cáo người dùng từ Trợ giúp | REQ-REL-04 | 3 | Not run |
+| TC-REL-013 | P0 | functional | component | Báo lỗi và báo cáo người dùng từ Trợ giúp | REQ-REL-04 | 3 | Partial |
 
 ### TC-REL-001 — Cài mới chạy được
 
@@ -2015,15 +2015,15 @@ Tổng cộng 190 test case, 15 module.
 
 | ID | Ưu tiên | Loại | Tầng | Tiêu đề | Yêu cầu | Tự động | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| TC-IOS-001 | P0 | functional | e2e | Quét QR vào phòng trên iPhone | REQ-IOS-01 | — | Not run |
-| TC-IOS-002 | P0 | negative | e2e | Từ chối camera trên iOS vẫn nhập mã tay | REQ-IOS-01 | — | Not run |
-| TC-IOS-004 | P0 | resilience | e2e | Phiên khôi phục sau khi mở lại bằng Keychain | REQ-IOS-02 | — | Not run |
-| TC-IOS-005 | P0 | functional | e2e | Liên kết vào phòng khi lạnh và khi nóng | REQ-IOS-03 | — | Not run |
-| TC-IOS-006 | P0 | compatibility | e2e | Tai thỏ, bàn phím và cử chỉ Back | REQ-IOS-03 | — | Not run |
-| TC-IOS-007 | P0 | functional | e2e | Bình chọn hai vòng trên iPhone | REQ-VOTE-02 | — | Not run |
-| TC-IOS-008 | P0 | functional | e2e | Xóa tài khoản trên iPhone | REQ-AUTH-08 | — | Not run |
-| TC-IOS-009 | P1 | accessibility | e2e | Chế độ tối và chữ lớn trên iPhone | REQ-UI-02 | — | Not run |
-| TC-IOS-010 | P1 | functional | e2e | Quyền thông báo trên iPhone khi chưa có push từ xa | REQ-ENTRY-02 | — | Not run |
+| TC-IOS-001 | P0 | functional | e2e | Quét QR vào phòng trên iPhone | REQ-IOS-01 | — | Partial |
+| TC-IOS-002 | P0 | negative | e2e | Từ chối camera trên iOS vẫn nhập mã tay | REQ-IOS-01 | — | Partial |
+| TC-IOS-004 | P0 | resilience | e2e | Phiên khôi phục sau khi mở lại bằng Keychain | REQ-IOS-02 | — | Partial |
+| TC-IOS-005 | P0 | functional | e2e | Liên kết vào phòng khi lạnh và khi nóng | REQ-IOS-03 | — | Partial |
+| TC-IOS-006 | P0 | compatibility | e2e | Tai thỏ, bàn phím và cử chỉ Back | REQ-IOS-03 | — | Partial |
+| TC-IOS-007 | P0 | functional | e2e | Bình chọn hai vòng trên iPhone | REQ-VOTE-02 | — | Partial |
+| TC-IOS-008 | P0 | functional | e2e | Xóa tài khoản trên iPhone | REQ-AUTH-08 | — | Partial |
+| TC-IOS-009 | P1 | accessibility | e2e | Chế độ tối và chữ lớn trên iPhone | REQ-UI-02 | — | Partial |
+| TC-IOS-010 | P1 | functional | e2e | Quyền thông báo trên iPhone khi chưa có push từ xa | REQ-ENTRY-02 | — | Partial |
 
 ### TC-IOS-001 — Quét QR vào phòng trên iPhone
 

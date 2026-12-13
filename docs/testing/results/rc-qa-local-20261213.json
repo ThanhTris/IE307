@@ -1,0 +1,432 @@
+{
+  "run": "rc-qa-local-20261213",
+  "commit": "5031b87f",
+  "build": "owned GM-03 QA stack gm03qa-gcd-test, migrations 0001-0021 rebuilt on 2026-12-13 (schema 0.40.0), Windows, Node v24",
+  "date": "2026-12-13",
+  "results": [
+    {
+      "case": "TC-AUTH-010",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "wrong code keeps the guest session; after the right code the UUID, room and preferences are unchanged",
+      "evidence": "scripts/gm58_release_api_check.mjs",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-DATA-004",
+      "env": "qa-local",
+      "status": "N/A",
+      "actual": "Not applicable on this stack: its test catalogue has only 7 dinner and 1 snack dishes. Checked on staging with the release catalogue.",
+      "evidence": "scripts/gm58_release_api_check.mjs",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-HIS-002",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "assertions: personal-only consent writes each personal projection | personal-only consent does not write group projection | group-only consent writes shared projection | group-only consent does not write personal projection | group projection requires every roster member consent",
+      "evidence": "scripts/gm_v4_http_check.mjs (npm run qa:test, 175 assertions)",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-HIS-003",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "both switched history off; the decided room appears in neither player's history",
+      "evidence": "scripts/gm58_release_api_check.mjs",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-HIS-004",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "deleted entry is gone for the deleter on re-read; the other member still sees the group entry",
+      "evidence": "scripts/gm58_release_api_check.mjs",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-HIS-005",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "assertions: group revoke purges projection for all participants | expired history is hidden by API; device cache is cleared after consent change or logout; offline cache hides group rows",
+      "evidence": "scripts/gm_v4_http_check.mjs (npm run qa:test, 175 assertions) + mobile/tests/unit/socialInboxHistoryRepositories.test.ts, mobile/tests/component/socialAndHistoryScreens.test.tsx (Jest)",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-PREF-002",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "each member reads only ownPreferences; member rows carry none; outsider: 403 NOT_MEMBER",
+      "evidence": "scripts/gm58_release_api_check.mjs",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-PREF-003",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "ranked_pool draws the matching dish first and still draws the unlabelled and non-matching ones",
+      "evidence": "scripts/gm58_release_api_check.mjs",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-PREF-004",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "ranked_pool draws the matching dish first and still draws the unlabelled and non-matching ones",
+      "evidence": "scripts/gm58_release_api_check.mjs",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-PREF-006",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "a recent dish is drawn last, and still used when the pool would run short",
+      "evidence": "scripts/gm58_release_api_check.mjs",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-PREF-009",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "each member reads only ownPreferences; member rows carry none; outsider: 403 NOT_MEMBER",
+      "evidence": "scripts/gm58_release_api_check.mjs",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-RES-003",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "both players and repeated reads return the same podium",
+      "evidence": "scripts/gm58_release_api_check.mjs + scripts/e2e/two_client_flow.mjs",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-ROOM-001",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "lunch room with 10 different dishes and a six-character code, created without any location",
+      "evidence": "scripts/gm58_release_api_check.mjs",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-ROOM-002",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "assertions: host can request exactly 20 dishes | pool contains exactly 20 after settings change | dish count 21 rejected",
+      "evidence": "scripts/gm_v4_http_check.mjs (npm run qa:test, 175 assertions)",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-ROOM-003",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "assertions: real catalogue shortage dinner | real catalogue reports exact availability dinner | real catalogue shortage snack | real catalogue reports exact availability snack; sessions accept 5 dishes; decision model and stored-result check accept 5-dish pools",
+      "evidence": "scripts/gm_v4_http_check.mjs (npm run qa:test, 175 assertions) + supabase/tests/database/ADR-024_preference_ranking.test.sql",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-ROOM-005",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "preview left the count at 1; join made it 2; joining again kept 2",
+      "evidence": "scripts/gm58_release_api_check.mjs",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-ROOM-007",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "started: preview joinable=false ROOM_LOCKED, join 409 ROOM_LOCKED; expired: 410 ROOM_EXPIRED; full is asserted by gm_v4_http_check (409 ROOM_FULL)",
+      "evidence": "scripts/gm58_release_api_check.mjs",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-ROOM-010",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "assertions: room accepts exactly 20 members | 21st member rejected",
+      "evidence": "scripts/gm_v4_http_check.mjs (npm run qa:test, 175 assertions)",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-ROOM-012",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "member got {room_id, version} signals, outsider none; after removal: 403 NOT_MEMBER and no further signal",
+      "evidence": "scripts/gm58_release_api_check.mjs",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-ROOM-013",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "assertions: baseline B start rejects unready member | baseline host starts after members save preferences",
+      "evidence": "scripts/gm_v4_http_check.mjs (npm run qa:test, 175 assertions)",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-ROOM-014",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "host alone: 409 NOT_ENOUGH_MEMBERS; room stays LOBBY",
+      "evidence": "scripts/gm58_release_api_check.mjs",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-ROOM-015",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "assertions: GM19 member cannot edit host settings | GM19 outsider cannot edit settings | GM19 denied edits preserve entire room/session | GM19 count edit uses exact requested size",
+      "evidence": "scripts/gm_v4_http_check.mjs (npm run qa:test, 175 assertions)",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-ROOM-016",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "assertions: GM19 no-op preserves poolVersion | GM19 no-op preserves complete cards, order and row IDs | GM19 no-op increments room version once | GM19 replay changes no room/session data | GM19 time-only keeps poolVersion null | GM19 time-only keeps cards/IDs null",
+      "evidence": "scripts/gm_v4_http_check.mjs (npm run qa:test, 175 assertions)",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-ROOM-017",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "member rejoined and reads ROUND_1; a newcomer is refused: 409 ROOM_LOCKED",
+      "evidence": "scripts/gm58_release_api_check.mjs",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-ROOM-018",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "assertions: GM19 time-only keeps cards/IDs 2030-01-01T12:00:00Z; a room is created without any location field",
+      "evidence": "scripts/gm_v4_http_check.mjs (npm run qa:test, 175 assertions) + scripts/gm58_release_api_check.mjs",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-ROOM-021",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "after the host cancels, the member reads CANCELLED",
+      "evidence": "scripts/gm58_release_api_check.mjs",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-RT-001",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "member got {room_id, version} signals, outsider none; after removal: 403 NOT_MEMBER and no further signal",
+      "evidence": "scripts/gm58_release_api_check.mjs",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-RT-002",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "member got {room_id, version} signals, outsider none; after removal: 403 NOT_MEMBER and no further signal",
+      "evidence": "scripts/gm58_release_api_check.mjs",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-SEC-001",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "outsider is refused the result and the snapshot; RLS: outsider sees no rooms, roster, results, votes, history, pairs, invites, devices. Run on a disposable database built from the archived migrations 0001-0070 (not from 0015-0021); the deployed security definitions on the QA stack match it",
+      "evidence": "scripts/e2e/two_client_flow.mjs + scripts/gm17_access_check.py (93 assertions)",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-SEC-002",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "member got {room_id, version} signals, outsider none; after removal: 403 NOT_MEMBER and no further signal",
+      "evidence": "scripts/gm58_release_api_check.mjs",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-SEC-003",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "assertions: GM19 member cannot edit host settings | GM19 outsider cannot edit settings | host early end below strict majority",
+      "evidence": "scripts/gm_v4_http_check.mjs (npm run qa:test, 175 assertions)",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-SEC-004",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "RLS: host sees only own submission and own vote (same disposable database as TC-SEC-001); private schema denied, seed private; current ballots never appear in another player's snapshot",
+      "evidence": "scripts/gm17_access_check.py (93 assertions) + supabase/tests/finalize.sql + scripts/gm58_release_api_check.mjs",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-SEC-010",
+      "env": "qa-local",
+      "status": "N/A",
+      "actual": "Not applicable on this stack: it does not serve the delete-account function. Checked on staging with the deployed function.",
+      "evidence": "scripts/gm52_hosted_smoke.mjs",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-SOC-001",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "not friends before accept; both list each other after",
+      "evidence": "scripts/gm58_release_api_check.mjs",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-SOC-002",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "rejected invitation is gone; unfriend removes the pair on both sides",
+      "evidence": "scripts/gm58_release_api_check.mjs",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-SOC-005",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "invite alone does not join; accept joins once; accepting again: 409 INVITE_CANCELLED; accepting after start: 409 ROOM_LOCKED",
+      "evidence": "scripts/gm58_release_api_check.mjs",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-SOC-006",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "invite alone does not join; accept joins once; accepting again: 409 INVITE_CANCELLED; accepting after start: 409 ROOM_LOCKED",
+      "evidence": "scripts/gm58_release_api_check.mjs",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-SOC-007",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "two rows; marking one read leaves the other unread",
+      "evidence": "scripts/gm58_release_api_check.mjs",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-SOC-008",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "the new inbox row is pushed to its owner over Realtime, without reading on a timer",
+      "evidence": "scripts/gm58_release_api_check.mjs",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-SOC-010",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "the sender of the request gets one friend_accepted inbox row",
+      "evidence": "supabase/tests/database/ADR-026_inbox_friend_accepted.test.sql",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-SOC-012",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "the receiver reads exactly its own new row; another account reads none of it",
+      "evidence": "supabase/tests/database/ADR-026_inbox_realtime.test.sql",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-VOTE1-007",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "assertions: same request replay stays accepted | mutated request id rejected | second ballot rejected",
+      "evidence": "scripts/gm_v4_http_check.mjs (npm run qa:test, 175 assertions)",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-VOTE1-010",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "two guests vote WANT on all: DECIDED once, round 1, UNANIMOUS_WANT, both read the same result",
+      "evidence": "scripts/e2e/two_client_flow.mjs (8 steps)",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-VOTE1-011",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "assertions: R1 without winner advances to a real round 2 | R1 open survivor pool is nonempty | N=1 after R1 opens R2 | R2 carries one candidate",
+      "evidence": "scripts/gm_v4_http_check.mjs (npm run qa:test, 175 assertions)",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-VOTE1-012",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "assertions: empty intersection ends in R1 | empty intersection reason | empty R1 does not create R2",
+      "evidence": "scripts/gm_v4_http_check.mjs (npm run qa:test, 175 assertions)",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-VOTE1-013",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "deadline = first ACK + 60 s, the second player does not move it; host and third player see no NO choice of the first",
+      "evidence": "scripts/gm58_release_api_check.mjs",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-VOTE1-017",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "assertions: worker timeout advances state without client finalize",
+      "evidence": "scripts/gm_v4_http_check.mjs (npm run qa:test, 175 assertions)",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-VOTE1-020",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "deadline = first ACK + 60 s, the second player does not move it; host and third player see no NO choice of the first",
+      "evidence": "scripts/gm58_release_api_check.mjs",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-VOTE2-003",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "assertions: R2 cap plus one rejected",
+      "evidence": "scripts/gm_v4_http_check.mjs (npm run qa:test, 175 assertions)",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-VOTE2-005",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "round 2 closed on the timer with only the host ballot; the removed dish left the result; the silent member has no KEEP",
+      "evidence": "scripts/gm58_release_api_check.mjs",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-VOTE2-006",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "assertions: removing all candidates ends without winner | all removed reason | all removed podium empty",
+      "evidence": "scripts/gm_v4_http_check.mjs (npm run qa:test, 175 assertions)",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-VOTE2-007",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "assertions: Top 3 score basis | R2 removed dish absent from podium | winner is on podium",
+      "evidence": "scripts/gm_v4_http_check.mjs (npm run qa:test, 175 assertions)",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-VOTE2-008",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "assertions: Top 3 scores sort/tie with dense ranks | Top 3 tie cutoff stays capped and contains winner; the tied podium is identical on every read by both players",
+      "evidence": "scripts/gm_v4_http_check.mjs (npm run qa:test, 175 assertions) + scripts/gm58_release_api_check.mjs",
+      "tester": "Claude Code for Trí"
+    }
+  ]
+}

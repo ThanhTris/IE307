@@ -3,7 +3,7 @@
 - **Task ID:** `GM-62` ([Issue #211](https://github.com/ThanhTris/IE307/issues/211))
 - **Contract / Version:** `release-v1/2026-11-23/GM-62.1`
 - **Owner:** Trung · **Reviewer:** Trí (`ThanhTris`, ADR-013)
-- **Trạng thái:** Đang triển khai tự động; chưa có approval/Done.
+- **Trạng thái:** Đã kiểm trên APK `preview` và điện thoại thật; chờ Trí review.
 
 ## 1. Kiểm tra tự động đã chạy
 
@@ -14,9 +14,20 @@
 | Component test Error Boundary | `mobile/tests/component/errorFallback.test.tsx` (bắt lỗi render, ẩn stack/email nhạy cảm, mở phiếu báo lỗi GM-65, bấm Thử lại phục hồi màn con) | Pass |
 | TypeScript / ESLint / Kiến trúc | `npm run typecheck`, `npm run lint`, `npm run check:architecture` | Pass |
 
-## 2. Chưa chạy / Chặn bởi hạ tầng ngoài
+## 2. Kiểm trên APK `preview` và Sentry (13/12/2026)
 
-| Hạng mục | Trạng thái | Điều kiện để hoàn tất |
+Điện thoại OPPO Find X9 (CPH2797), Android 17, thay cho AVD theo quyết định của Trí ngày 13/12.
+
+| Hạng mục | Kết quả | Bằng chứng |
 | --- | --- | --- |
-| Gửi sự kiện crash thử từ APK `preview` lên Sentry Dashboard và đối chiếu source map | **Not run** | Chờ Trí tạo project Sentry, cấp `EXPO_PUBLIC_SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` trong EAS Secrets và chạy build APK `preview` (`GM-54`/`GM-59`) |
-| Kiểm tra trên AVD với APK `preview` | **Not run** | Thực hiện sau khi có APK `preview` mang DSN staging |
+| Lỗi render hiện màn thử lại, có đường vào Báo lỗi | Pass | [error-boundary-preview.png](error-boundary-preview.png), APK `preview` commit `ec93c4f2` |
+| Lỗi JS tới Sentry, stack giải mã bằng source map | Pass | Issue `GI-CUNG-DUOC-1`, khung `src/features/account/components/PreviewCrashTest.tsx:14:29` kèm mã nguồn; release `1.0.0 (1)`, môi trường `staging` |
+| Crash native tới Sentry sau khi mở lại app | Pass | Issue `GI-CUNG-DUOC-2`, sự kiện `b65b985d`, `RNSentryModule.crash`, `Unhandled`, release `1.0.0 (1)`, dist 1, APK commit `5031b87f` (SHA-256 `67a258b7…145921`) |
+| Nội dung sự kiện | Không thấy token, email, mã phòng hay phiếu; breadcrumb chỉ có URL RPC và mã HTTP | Đọc trang sự kiện |
+| Vị trí và mã thiết bị | Sentry ghi thành phố suy từ IP và mã cài đặt ngẫu nhiên | Đã khai trong [STORE_PRIVACY_ANSWERS](../../../legal/STORE_PRIVACY_ANSWERS.md) |
+| Không có DSN thì app vẫn chạy | Pass (unit) | `tests/unit/scrubReport.test.ts` |
+| Nút thử crash không có ở bản production | Kiểm ở GM-59 trên APK bản nộp | |
+
+Jest toàn bộ tại commit này: 1770 đạt, 1 bỏ qua. Lượt chạy song song với bộ Python có 2 test quá 5 giây; chạy riêng và chạy lại khi máy rảnh đều đạt.
+
+FIGMA_PARITY không đổi so với bản đã ghi.

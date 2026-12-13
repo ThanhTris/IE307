@@ -10,6 +10,8 @@
 - `mobile/app.config.ts`: gắn plugin `@sentry/react-native/expo` có điều kiện khi có `SENTRY_ORG` và `SENTRY_PROJECT`.
 - Tests: `mobile/tests/unit/scrubReport.test.ts`, `mobile/tests/component/errorFallback.test.tsx`.
 
-## Việc còn lại cho Operator (Trí)
-1. Thiết lập `EXPO_PUBLIC_SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT` (plain) và `SENTRY_AUTH_TOKEN` (Sensitive) trên EAS cho profile `preview` và `production`.
-2. Build APK `preview`, kiểm tra `npx sentry-cli info`, gửi 1 sự kiện thử để xác nhận giải mã source map và đính ảnh đã che PII vào [CHECKS.md](CHECKS.md).
+## Trạng thái bàn giao (13/12/2026)
+
+EAS đã có DSN và token; lỗi JS và crash native đều tới Sentry (xem [CHECKS](CHECKS.md)). Nút "Crash native (bản preview)" chỉ có khi `EXPO_PUBLIC_ALLOW_TEST_CRASH=1` ở profile `preview`.
+
+Còn lại: Trí review và chuyển Done. Cảnh báo Sentry đã ghi lỗi thử của hai lần kiểm này; Trí có thể đánh dấu Resolved.
