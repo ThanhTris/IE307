@@ -173,10 +173,6 @@ export function evaluateMinimumVersion(currentVersion: string, rawPayload: unkno
   };
 }
 
-function defaultEnv(key: 'EXPO_PUBLIC_SUPABASE_URL' | 'EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY'): string {
-  return typeof process !== 'undefined' ? (process.env?.[key]?.trim() ?? '') : '';
-}
-
 function isJwtLike(token: string): boolean {
   return token.split('.').length === 3;
 }
@@ -186,8 +182,10 @@ function isJwtLike(token: string): boolean {
  */
 export async function checkMinimumVersionFromServer(options: CheckMinimumVersionOptions = {}): Promise<MinimumVersionDecision> {
   const currentVersion = options.currentVersion ?? getInstalledAppVersion();
-  const supabaseUrl = (options.supabaseUrl ?? defaultEnv('EXPO_PUBLIC_SUPABASE_URL')).replace(/\/+$/, '');
-  const publicKey = options.publicKey ?? defaultEnv('EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY');
+  // Expo only inlines literal `process.env.EXPO_PUBLIC_*` reads. A computed key
+  // is empty in a release build and silently disables the gate.
+  const supabaseUrl = (options.supabaseUrl ?? process.env.EXPO_PUBLIC_SUPABASE_URL?.trim() ?? '').replace(/\/+$/, '');
+  const publicKey = options.publicKey ?? process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim() ?? '';
   const fetchImpl = options.fetchImpl ?? (typeof fetch === 'function' ? (fetch as FetchLike) : undefined);
 
   if (!supabaseUrl || !publicKey || !fetchImpl) {
