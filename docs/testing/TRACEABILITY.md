@@ -10,7 +10,7 @@ Sinh bằng `python scripts/test_cases.py --write`; không sửa tay. Yêu cầu
 | REQ-AUTH-04 | P0 | Liên kết khách thành tài khoản email giữ nguyên UUID; lỗi không làm mất phiên khách (Active) | TC-AUTH-010 | 1/1 | 0 | 0 |
 | REQ-AUTH-05 | P0 | Khách chỉ dùng được luồng phòng và hồ sơ; Bạn bè, Lịch sử, Kèo nhanh, Hộp thư yêu cầu đăng nhập; khách vẫn chỉnh được giao diện và cỡ chữ (Active) | TC-AUTH-011 | 1/1 | 0 | 0 |
 | REQ-AUTH-06 | P0 | Sửa tên hồ sơ và đổi mật khẩu: nút khóa khi đang gửi, lỗi giữ dữ liệu đã nhập, chỉ báo thành công sau ACK (Active) | TC-AUTH-012, TC-AUTH-013 | 2/2 | 0 | 0 |
-| REQ-AUTH-07 | P0 | Đăng xuất hoặc đổi tài khoản dừng mọi thao tác của phiên cũ trước khi gửi, xóa cache, outbox và dữ liệu riêng của danh tính cũ (Active) | TC-AUTH-005, TC-AUTH-006, TC-RT-009, TC-VOTE1-022 | 4/4 | 4 | 0 |
+| REQ-AUTH-07 | P0 | Đăng xuất hoặc đổi tài khoản dừng mọi thao tác của phiên cũ trước khi gửi, xóa cache, outbox và dữ liệu riêng của danh tính cũ (Active) | TC-AUTH-005, TC-AUTH-006, TC-NOTI-005, TC-RT-009, TC-VOTE1-022 | 4/5 | 4 | 0 |
 | REQ-AUTH-08 | P0 | Xóa tài khoản trong app: xác nhận, xóa dữ liệu cá nhân, thu hồi phiên, về màn chào; dữ liệu người khác nguyên vẹn (Active) | TC-AUTH-014, TC-IOS-008, TC-SEC-010 | 2/3 | 1 | 0 |
 | REQ-ENTRY-01 | P0 | Màn chào, hướng dẫn và nhập tên khách chạy được ở lần mở đầu; mở lại tự vào Home khi phiên còn hợp lệ (Active) | TC-ENTRY-001, TC-ENTRY-005, TC-ENTRY-006 | 3/3 | 2 | 0 |
 | REQ-ENTRY-02 | P0 | Lần đầu sau đăng nhập hỏi quyền Thông báo, Camera một lần; từ chối thì tính năng hỏi lại khi dùng, app vẫn chạy; app không xin quyền vị trí (Active) | TC-ENTRY-002, TC-IOS-010, TC-REL-011 | 1/3 | 2 | 0 |
@@ -72,6 +72,8 @@ Sinh bằng `python scripts/test_cases.py --write`; không sửa tay. Yêu cầu
 | REQ-OLD-03 | P0 | Vòng 2 giới hạn loại `min(3, floor((N-1)/2))` và N=1 bỏ REMOVE (FR-07) (Superseded) | — | 0/0 | 0 | 0 |
 | REQ-OLD-04 | P0 | Không có trạng thái sẵn sàng trong lobby (ADR-019) (Superseded) | — | 0/0 | 0 | 0 |
 | REQ-OLD-05 | P2 | Weather và mood xếp hạng món (FR-21) (Superseded) | — | 0/0 | 0 | 0 |
+| REQ-NOTI-01 | P0 | Khi app đóng hoặc ở nền, điện thoại nhận thông báo lời mời vào phòng và kết quả phòng; chạm mở đúng mục; máy mới không nhận bù thông báo cũ (Active) | TC-NOTI-001, TC-NOTI-002, TC-NOTI-006 | 0/3 | 0 | 0 |
+| REQ-NOTI-02 | P0 | Máy đăng ký theo quyền Thông báo và công tắc "Thông báo"; từ chối quyền, tắt công tắc hoặc đăng xuất thì không nhận; khách không đăng ký (Active) | TC-NOTI-003, TC-NOTI-004, TC-NOTI-005 | 0/3 | 0 | 0 |
 
 ## Test case → test tự động
 

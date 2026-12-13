@@ -2,9 +2,9 @@
 
 Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và `docs/testing/results`; không sửa tay. `Not run` nghĩa là chưa có kết quả được ghi, không phải đạt.
 
-- Tổng số test case: **190** (15 module)
-- Có liên kết test tự động: **163**; chưa có: **27**
-- Trạng thái: Pass 149, Fail 0, Blocked 8, Partial 32, Not run 1
+- Tổng số test case: **196** (16 module)
+- Có liên kết test tự động: **163**; chưa có: **33**
+- Trạng thái: Pass 149, Fail 0, Blocked 8, Partial 32, Not run 7
 
 ## Theo module
 
@@ -25,13 +25,14 @@ Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và
 | UI — Giao diện và trợ năng | 6 | 0 | 3 | 4 | 0 | 13 |
 | REL — Phát hành và nâng cấp | 9 | 0 | 0 | 3 | 1 | 13 |
 | IOS — iOS | 0 | 0 | 0 | 9 | 0 | 9 |
+| NOTI — Thông báo đẩy | 0 | 0 | 0 | 0 | 6 | 6 |
 
 ## Theo ưu tiên
 
 | Giá trị | Số ca |
 | --- | --- |
-| P0 | 143 |
-| P1 | 43 |
+| P0 | 148 |
+| P1 | 44 |
 | P2 | 4 |
 
 ## Theo loại
@@ -39,11 +40,11 @@ Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và
 | Giá trị | Số ca |
 | --- | --- |
 | accessibility | 8 |
-| boundary | 18 |
+| boundary | 19 |
 | compatibility | 5 |
-| functional | 76 |
-| negative | 20 |
-| privacy | 11 |
+| functional | 79 |
+| negative | 21 |
+| privacy | 12 |
 | resilience | 31 |
 | security | 21 |
 
@@ -53,7 +54,7 @@ Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và
 | --- | --- |
 | api | 33 |
 | component | 62 |
-| e2e | 33 |
+| e2e | 39 |
 | sql | 15 |
 | unit | 47 |
 
@@ -94,6 +95,12 @@ Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và
 | TC-IOS-008 | e2e |  |
 | TC-IOS-009 | e2e |  |
 | TC-IOS-010 | e2e |  |
+| TC-NOTI-001 | e2e |  |
+| TC-NOTI-002 | e2e |  |
+| TC-NOTI-003 | e2e | Test Jest (pushLifecycle, notificationsAllowed) nằm ở PR #240; nối và thêm môi trường ci sau khi gộp. |
+| TC-NOTI-004 | e2e |  |
+| TC-NOTI-005 | e2e |  |
+| TC-NOTI-006 | e2e | Kiểm bằng truy vấn trên stack QA khi 0022 đã gộp; bằng chứng đầu tiên ở GM-73 CHECKS. |
 | TC-RT-005 | e2e |  |
 | TC-RT-013 | e2e |  |
 | TC-REL-001 | e2e |  |

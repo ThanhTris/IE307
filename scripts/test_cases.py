@@ -43,6 +43,7 @@ MODULES = {  # code -> (file, title)
     'UI': ('ui_accessibility', 'Giao diện và trợ năng'),
     'REL': ('release', 'Phát hành và nâng cấp'),
     'IOS': ('ios', 'iOS'),
+    'NOTI': ('notification', 'Thông báo đẩy'),
 }
 PRIORITIES = {'P0', 'P1', 'P2'}
 TYPES = {'functional', 'negative', 'boundary', 'security', 'privacy', 'accessibility', 'compatibility', 'resilience'}

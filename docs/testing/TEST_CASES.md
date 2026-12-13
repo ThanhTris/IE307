@@ -2,7 +2,7 @@
 
 Sinh từ `docs/testing/cases/*.json` bằng `python scripts/test_cases.py --write`; không sửa tay. Trạng thái lấy từ `docs/testing/results/*.json` (mặc định `Not run`, không suy từ việc có test tự động). Yêu cầu xem [REQUIREMENTS](REQUIREMENTS.md), truy vết xem [TRACEABILITY](TRACEABILITY.md), thống kê xem [TEST_REPORT](TEST_REPORT.md).
 
-Tổng cộng 190 test case, 15 module.
+Tổng cộng 196 test case, 16 module.
 
 ## AUTH — Tài khoản và phiên (14 ca)
 
@@ -2111,3 +2111,78 @@ Tổng cộng 190 test case, 15 module.
   1. Từ chối rồi cho phép thông báo.
 - **Kết quả mong đợi:** App không crash, banner trong app vẫn hoạt động, không hứa push khi app tắt.
 - **Tự động hóa:** chưa có
+
+## NOTI — Thông báo đẩy (6 ca)
+
+| ID | Ưu tiên | Loại | Tầng | Tiêu đề | Yêu cầu | Tự động | Trạng thái |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| TC-NOTI-001 | P0 | functional | e2e | App đã đóng vẫn nhận thông báo lời mời, chạm mở đúng mục | REQ-NOTI-01 | — | Not run |
+| TC-NOTI-002 | P0 | functional | e2e | Kết quả phòng báo khi app ở nền | REQ-NOTI-01 | — | Not run |
+| TC-NOTI-003 | P0 | functional | e2e | Đã cho quyền thì máy tự đăng ký, tắt công tắc thì hủy, khách không đăng ký | REQ-NOTI-02 | — | Not run |
+| TC-NOTI-004 | P0 | negative | e2e | Từ chối quyền Thông báo thì app vẫn dùng bình thường | REQ-NOTI-02 | — | Not run |
+| TC-NOTI-005 | P0 | privacy | e2e | Đăng xuất thì máy ngừng nhận thông báo của tài khoản đó | REQ-NOTI-02, REQ-AUTH-07 | — | Not run |
+| TC-NOTI-006 | P1 | boundary | e2e | Máy mới đăng ký không nhận bù thông báo cũ | REQ-NOTI-01 | — | Not run |
+
+### TC-NOTI-001 — App đã đóng vẫn nhận thông báo lời mời, chạm mở đúng mục
+
+- **Yêu cầu:** REQ-NOTI-01 · **Ưu tiên:** P0 · **Loại:** functional · **Tầng:** e2e · **Môi trường:** android
+- **Tiền điều kiện:** Bản 1.0.1 trên điện thoại Android, tài khoản email đã cho quyền Thông báo; người mời là bạn bè.
+- **Các bước:**
+  1. Vuốt tắt app.
+  2. Máy kia mời vào phòng.
+  3. Chạm thông báo.
+- **Kết quả mong đợi:** Thông báo hiện trong vài giây; app mở Hộp thư đúng mục lời mời.
+- **Tự động hóa:** chưa có
+
+### TC-NOTI-002 — Kết quả phòng báo khi app ở nền
+
+- **Yêu cầu:** REQ-NOTI-01 · **Ưu tiên:** P0 · **Loại:** functional · **Tầng:** e2e · **Môi trường:** android
+- **Tiền điều kiện:** Hai người trong một phòng đang bỏ phiếu; máy kiểm đã cho quyền Thông báo.
+- **Các bước:**
+  1. Đưa app về nền.
+  2. Người còn lại gửi phiếu cuối để phòng chốt.
+  3. Chạm thông báo.
+- **Kết quả mong đợi:** Có thông báo kết quả; chạm mở đúng mục kết quả của phòng đó.
+- **Tự động hóa:** chưa có
+
+### TC-NOTI-003 — Đã cho quyền thì máy tự đăng ký, tắt công tắc thì hủy, khách không đăng ký
+
+- **Yêu cầu:** REQ-NOTI-02 · **Ưu tiên:** P0 · **Loại:** functional · **Tầng:** e2e · **Môi trường:** android
+- **Tiền điều kiện:** Bản build có bật push; một tài khoản email và một khách.
+- **Các bước:**
+  1. Đăng nhập khi đã cho quyền Thông báo.
+  2. Tắt rồi bật công tắc "Thông báo" ở Hồ sơ.
+  3. Vào bằng khách.
+- **Kết quả mong đợi:** Đăng ký một lần, không hỏi quyền lại; tắt công tắc thì hủy đăng ký; khách không đăng ký.
+- **Tự động hóa:** chưa có — Test Jest (pushLifecycle, notificationsAllowed) nằm ở PR #240; nối và thêm môi trường ci sau khi gộp.
+
+### TC-NOTI-004 — Từ chối quyền Thông báo thì app vẫn dùng bình thường
+
+- **Yêu cầu:** REQ-NOTI-02 · **Ưu tiên:** P0 · **Loại:** negative · **Tầng:** e2e · **Môi trường:** android
+- **Tiền điều kiện:** Cài mới.
+- **Các bước:**
+  1. Từ chối quyền Thông báo khi được hỏi.
+  2. Tạo phòng và chơi một ván.
+  3. Nhờ người khác mời vào phòng.
+- **Kết quả mong đợi:** Không lỗi, không hỏi lại liên tục; không nhận thông báo ngoài app; lời mời vẫn thấy trong Hộp thư.
+- **Tự động hóa:** chưa có
+
+### TC-NOTI-005 — Đăng xuất thì máy ngừng nhận thông báo của tài khoản đó
+
+- **Yêu cầu:** REQ-NOTI-02, REQ-AUTH-07 · **Ưu tiên:** P0 · **Loại:** privacy · **Tầng:** e2e · **Môi trường:** android
+- **Tiền điều kiện:** Máy đã đăng ký thông báo cho tài khoản A.
+- **Các bước:**
+  1. Đăng xuất.
+  2. Gửi lời mời cho tài khoản A.
+- **Kết quả mong đợi:** Máy không hiện thông báo.
+- **Tự động hóa:** chưa có
+
+### TC-NOTI-006 — Máy mới đăng ký không nhận bù thông báo cũ
+
+- **Yêu cầu:** REQ-NOTI-01 · **Ưu tiên:** P1 · **Loại:** boundary · **Tầng:** e2e · **Môi trường:** qa-local
+- **Tiền điều kiện:** Tài khoản có kết quả phòng cũ hơn 15 phút, chưa hết hạn.
+- **Các bước:**
+  1. Đăng ký thiết bị mới.
+  2. Xem hàng đợi gửi.
+- **Kết quả mong đợi:** Không xếp hàng gửi thông báo cũ hơn 15 phút.
+- **Tự động hóa:** chưa có — Kiểm bằng truy vấn trên stack QA khi 0022 đã gộp; bằng chứng đầu tiên ở GM-73 CHECKS.
