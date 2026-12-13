@@ -20,20 +20,11 @@ Task [GM-61](../../tasks/backlog/GM-61.md). Phạm vi ở [RELEASE_V1_SCOPE](../
 
 - Gói nộp đã đủ: Trí đã điền 2 tài khoản review vào `REVIEW_NOTES.md` trong gói (13/12). Còn gửi thầy.
 
-## Rà trước khi chuyển Done (13/12)
+## Trạng thái task release (13/12)
 
-Đối chiếu tiêu chí trong `tasks/` với hồ sơ từng task. Thứ tự theo phụ thuộc trên Project #2: GM-52 và GM-54 trước, rồi GM-62, GM-63, GM-58, sau đó GM-59, cuối cùng GM-61.
+Ngày 13/12 Trí yêu cầu chuyển các task đã bàn giao sang Done và chấp nhận phần còn thiếu. GM-52, GM-54, GM-58, GM-59, GM-62, GM-63 và GM-64 đã ở Done trên Project #2; cổng kiểm phụ thuộc đạt trước mỗi lần chuyển. Phần chấp nhận thiếu ghi cuối `CHECKS.md` của từng task, kết quả test giữ nguyên.
 
-| Task | Kết luận | Còn thiếu |
-| --- | --- | --- |
-| GM-52 | Done được khi Trí xử lý hoặc chấp nhận phần thiếu | Tải và giải mã thử bản backup (cần `BACKUP_PASSPHRASE`); staging chưa bật SMTP riêng; khách thử còn trên production |
-| GM-54 | Done được nếu bạn chấp nhận phần gói chưa nâng | Trí đã chấp nhận thiếu frame Figma và giữ icon (13/12). `expo install --check` báo 12 gói có bản vá mới, theo lockfile vẫn đạt |
-| GM-62 | Đủ tiêu chí (lỗi JS kiểm trên AVD, crash native trên điện thoại) | Chờ GM-54 Done |
-| GM-63 | Thiếu một phần | Chưa chạy AVD trên bản cuối; bản cuối chạy 1 lượt 4/4, tiêu chí yêu cầu 3 lượt. Chờ GM-54 |
-| GM-58 | Chưa | Trí chấp nhận bằng văn bản các ca P0 chưa Pass ([danh sách](../evidence/roadmap-v2/GM-58/CHECKS.md)); TalkBack, quét QR bằng hai máy. Chờ GM-52, GM-54 |
-| GM-59 | Chưa | Chờ GM-52, GM-54, GM-58; Trí đọc lại README và đối chiếu Play Console |
-| GM-61 | Chưa | Sau khi gửi thầy: ngày nộp, ngày nhận, link store; chờ GM-59 |
-| GM-64 | Chưa | Tiêu chí đòi đo danh sách 253 món, màn đó đã bỏ theo C10: Trí chốt lại tiêu chí hoặc chấp nhận số khung hình của ván Vòng 1. Chưa kiểm AVD, TalkBack |
+Còn mở: GM-61. Cần gửi gói cho thầy rồi ghi ngày gửi, ngày thầy nhận, link store nếu có, và cập nhật `AGENTS.md`, `RELEASE_V1_SCOPE.md` sang "đã bàn giao".
 
 ## Đã biết khi nộp
 
