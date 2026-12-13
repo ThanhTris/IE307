@@ -127,7 +127,8 @@ class Suite:
             folder = self.root / base
             if not folder.exists():
                 continue
-            for path in folder.rglob('*'):
+            # Sorted by posix path: the order ends up in the generated files, which CI compares on Linux.
+            for path in sorted(folder.rglob('*'), key=lambda p: p.as_posix()):
                 if not path.is_file() or path.suffix not in {'.ts', '.tsx', '.mjs', '.js', '.py', '.sql', '.http'}:
                     continue
                 if 'node_modules' in path.parts:
