@@ -67,8 +67,8 @@ Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và
 | automated-jest-20261120-rerun | 08f3bc3 | 2026-11-20 | rerun of the two result-screen suites on an idle machine, Windows, Node v24.15.0 | 3 |
 | automated-python-20261120 | 08f3bc3 | 2026-11-20 | main 08f3bc3 + GM-55 working tree, Windows, Python 3.14.5 | 7 |
 | qa-local-e2e-20261120 | 028ba6a | 2026-11-20 | owned GM-03 QA stack gm03qa-gm57-e2e (migrations checked in at this commit, contract dish-session-v4/roadmap-v2/GM-07.B-supplement), Windows, Node v24.15.0 | 1 |
-| rc-101-jest-20261214 | c2a96ad6 | 2026-12-14 | main plus the GM-74 tests, Windows, Node v24 | 3 |
-| rc-101-qa-local-20261214 | c2a96ad6 | 2026-12-14 | owned GM-03 QA stack gm03qa-gcd-test (migrations 0001-0021) and Jest, Windows, Node v24 | 5 |
+| rc-101-jest-20261214 | 9aea02a9 | 2026-12-14 | main at 9aea02a9 (which adds these tests), Windows, Node v24 | 3 |
+| rc-101-qa-local-20261214 | 21ed0131 | 2026-12-14 | owned GM-03 QA stack gm03qa-gcd-test (migrations 0001-0021) and Jest, Windows, Node v24 | 5 |
 | rc-android-phone-20261213 | 5031b87f | 2026-12-13 | EAS preview APK 1.0.0 (1), SHA-256 67a258b7dc0bcbf75ff6e98e759d813882e9fb1ba8f106ac9a18a0860e145921, OPPO CPH2797 Android 17 over USB, hosted gcd-staging | 16 |
 | rc-android-phone-20261213b | dfb4357e | 2026-12-13 | EAS preview APK 1.0.0 (2), build 10ad9163, SHA-256 6dc5997d6405dc67369acbbe177e77462916af0e99db056da1001ad3222bcc11 (built from the tree committed as dfb4357e), OPPO CPH2797 Android 17 over USB, hosted gcd-staging | 9 |
 | rc-auto-jest-20261213 | 5031b87f | 2026-12-13 | EAS preview 5031b87f (app code); tests run at HEAD, docs/script commits only | 90 |

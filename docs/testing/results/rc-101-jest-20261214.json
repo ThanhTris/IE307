@@ -1,7 +1,7 @@
 {
   "run": "rc-101-jest-20261214",
-  "commit": "c2a96ad6",
-  "build": "main plus the GM-74 tests, Windows, Node v24",
+  "commit": "9aea02a9",
+  "build": "main at 9aea02a9 (which adds these tests), Windows, Node v24",
   "date": "2026-12-14",
   "results": [
     {

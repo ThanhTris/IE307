@@ -1,6 +1,6 @@
 {
   "run": "rc-101-qa-local-20261214",
-  "commit": "c2a96ad6",
+  "commit": "21ed0131",
   "build": "owned GM-03 QA stack gm03qa-gcd-test (migrations 0001-0021) and Jest, Windows, Node v24",
   "date": "2026-12-14",
   "results": [
@@ -16,7 +16,7 @@
       "case": "TC-HIS-008",
       "env": "qa-local",
       "status": "Pass",
-      "actual": "listed when all three agreed; not listed when one did not (0 name(s) shown in that room)",
+      "actual": "all three agree: everyone sees a shared entry listing all three; one does not agree: no shared entry for anyone, personal entries remain and name nobody",
       "evidence": "scripts/gm74_api_check.mjs",
       "tester": "Claude Code for Trí"
     },
