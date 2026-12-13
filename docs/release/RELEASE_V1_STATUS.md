@@ -26,14 +26,14 @@ Task [GM-61](../../tasks/backlog/GM-61.md). Phạm vi ở [RELEASE_V1_SCOPE](../
 
 | Task | Kết luận | Còn thiếu |
 | --- | --- | --- |
-| GM-52 | Done được khi Trí xử lý hoặc chấp nhận phần thiếu | Tải và giải mã thử bản backup (cần `BACKUP_PASSPHRASE`); staging chưa bật SMTP riêng |
+| GM-52 | Done được khi Trí xử lý hoặc chấp nhận phần thiếu | Tải và giải mã thử bản backup (cần `BACKUP_PASSPHRASE`); staging chưa bật SMTP riêng; khách thử còn trên production |
 | GM-54 | Chưa | Frame Figma cho màn "Cần cập nhật"; Trí quyết icon thích ứng mất góc lá; cổng kiểm đòi `placesRepository.ts` (GM-30) đã xóa theo ADR-033 |
-| GM-62 | Đủ tiêu chí (kiểm trên điện thoại thay AVD theo quyết định 13/12) | Chờ GM-54 Done |
+| GM-62 | Đủ tiêu chí (lỗi JS kiểm trên AVD, crash native trên điện thoại) | Chờ GM-54 Done |
 | GM-63 | Thiếu một phần | Chưa chạy AVD trên bản cuối; bản cuối chạy 1 lượt 4/4, tiêu chí yêu cầu 3 lượt. Chờ GM-54 |
 | GM-58 | Chưa | Trí chấp nhận bằng văn bản các ca P0 chưa Pass ([danh sách](../evidence/roadmap-v2/GM-58/CHECKS.md)); TalkBack, quét QR bằng hai máy. Chờ GM-52, GM-54 |
 | GM-59 | Chưa | Chờ GM-52, GM-54, GM-58; Trí đọc lại README và đối chiếu Play Console |
 | GM-61 | Chưa | Sau khi gửi thầy: ngày nộp, ngày nhận, link store; chờ GM-59 |
-| GM-64 | Chưa | Số đo trước và sau, số lần render; kiểm AVD và TalkBack |
+| GM-64 | Chưa | Tiêu chí đòi đo danh sách 253 món, màn đó đã bỏ theo C10: Trí chốt lại tiêu chí hoặc chấp nhận số khung hình của ván Vòng 1. Chưa kiểm AVD, TalkBack |
 
 ## Đã biết khi nộp
 

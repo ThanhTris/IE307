@@ -28,6 +28,8 @@ Migration `0021_support_error_report_status.sql` (báo lỗi: cột `reply`, `st
 
 Báo cáo JSON ở `.work/gm52/` (không commit).
 
+**Dữ liệu thử còn trên production (ghi 13/12):** ba khách `E2E host`, `E2E member`, `E2E outsider` và một phòng từ lượt `scripts/e2e/two_client_flow.mjs` ngày 11/12 19:38, chạy không có `--delete-guests` (lượt 12/12 đã xóa đủ). Thêm một khách `abc` ngày 13/12, không rõ nguồn. Chưa xóa: chờ Trí quyết.
+
 ## Cập nhật 11/12/2026 (hiện trạng)
 
 Chạy với `main` `6ae94d35` (migration `0001`–`0020`). Production được áp `0019` và `0020` ngày 11/12 bằng `supabase db push` sau khi Trí đồng ý; trước đó dry-run chỉ liệt kê đúng hai file này.

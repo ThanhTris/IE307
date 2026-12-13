@@ -21,8 +21,8 @@
 | Hạng mục | Kết quả | Bằng chứng |
 | --- | --- | --- |
 | Lỗi render hiện màn thử lại, có đường vào Báo lỗi | Pass | [error-boundary-preview.png](error-boundary-preview.png), APK `preview` commit `ec93c4f2` |
-| Lỗi JS tới Sentry, stack giải mã bằng source map | Pass | Issue `GI-CUNG-DUOC-1`, khung `src/features/account/components/PreviewCrashTest.tsx:14:29` kèm mã nguồn; release `1.0.0 (1)`, môi trường `staging` |
-| Crash native tới Sentry sau khi mở lại app | Pass | Issue `GI-CUNG-DUOC-2`, sự kiện `b65b985d`, `RNSentryModule.crash`, `Unhandled`, release `1.0.0 (1)`, dist 1, APK commit `5031b87f` (SHA-256 `67a258b7…145921`) |
+| Lỗi JS tới Sentry, stack giải mã bằng source map | Pass trên AVD (`sdk_gphone64`, Android 17) | Issue `GI-CUNG-DUOC-1`, khung `PreviewCrashTest.tsx:14:29` kèm mã nguồn ([ảnh](sentry-decoded-stack.png)); release `1.0.0 (1)`, môi trường `staging` ([ảnh](sentry-release-tags.png)) |
+| Crash native tới Sentry sau khi mở lại app | Pass trên OPPO CPH2797 | Issue `GI-CUNG-DUOC-2`, sự kiện `b65b985d`, `RNSentryModule.crash`, `Unhandled`, release `1.0.0 (1)`, dist 1, APK commit `5031b87f` (SHA-256 `67a258b7…145921`) |
 | Nội dung sự kiện | Không thấy token, email, mã phòng hay phiếu; breadcrumb chỉ có URL RPC và mã HTTP | Đọc trang sự kiện |
 | Vị trí và mã thiết bị | Sentry ghi thành phố suy từ IP và mã cài đặt ngẫu nhiên | Đã khai trong [STORE_PRIVACY_ANSWERS](../../../legal/STORE_PRIVACY_ANSWERS.md) |
 | Không có DSN thì app vẫn chạy | Pass (unit) | `tests/unit/scrubReport.test.ts` |
