@@ -3082,7 +3082,7 @@
       ],
       "verification": {
         "mode": "expo-native",
-        "tool": "Bản preview APK trên điện thoại Android, Supabase staging, Expo push receipts.",
+        "tool": "Bản preview APK trên điện thoại Android, API Supabase staging (đăng ký máy, gửi thông báo), Expo push receipts.",
         "entrypoint": "Lời mời vào phòng và kết quả phòng khi app đã đóng.",
         "expected": "Thông báo hiện trong vài giây, chạm mở đúng màn, đăng xuất thì ngừng nhận.",
         "cases": "App đóng, app nền, từ chối quyền, đăng xuất, token cũ, gửi lại, bản 1.0.0 vẫn chạy."
