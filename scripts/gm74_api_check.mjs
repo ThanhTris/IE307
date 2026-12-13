@@ -107,25 +107,28 @@ await check(['TC-ENTRY-003'], async () => {
 });
 
 await check(['TC-HIS-008'], async () => {
-  const names = async (viewer, roomId) => {
-    const items = (await viewer.ds('history')).items.filter(item => item.roomId === roomId);
-    assert.ok(items.length, 'the viewer has no history entry for the room');
-    return items.flatMap(item => (item.participants ?? []).map(participant => participant.displayName));
-  };
-  const room_ = async (everyoneShares) => {
-    const host = await guest('GM74 chu'), friend = await guest('GM74 dong y'), shy = await guest('GM74 khong dong y');
-    for (const user of everyoneShares ? [host, friend, shy] : [host, friend]) await user.rpc('update_history_consent', { requestId: rid('consent'), scope: 'group', consent: true });
+  // Server rule: the shared ("group") entry, the only one that lists companions, exists only when everyone agreed.
+  const play = async everyoneShares => {
+    const host = await guest('GM74 chu'), friend = await guest('GM74 dong y'), third = await guest('GM74 nguoi thu ba');
+    for (const user of everyoneShares ? [host, friend, third] : [host, friend]) await user.rpc('update_history_consent', { requestId: rid('consent'), scope: 'group', consent: true });
     const room = await createRoom(host);
-    for (const user of [friend, shy]) { await join(user, room); await skipPreferences(user, room.roomId); }
+    for (const user of [friend, third]) { await join(user, room); await skipPreferences(user, room.roomId); }
     assert.equal((await start(host, room.roomId)).body.ok, true, 'the room did not start');
-    await playToResult([host, friend, shy], room.roomId);
-    return { seen: await names(host, room.roomId), shy: shy.name };
+    await playToResult([host, friend, third], room.roomId);
+    const views = [];
+    for (const user of [host, friend, third]) views.push((await user.ds('history')).items.filter(item => item.roomId === room.roomId));
+    return { views, names: items => items.flatMap(item => (item.participants ?? []).map(participant => participant.displayName)), third: third.name };
   };
-  const all = await room_(true);
-  assert.ok(all.seen.includes(all.shy), 'with everyone sharing, the third member should be listed');
-  const some = await room_(false);
-  assert.ok(!some.seen.includes(some.shy), 'a member who did not agree is listed');
-  return `listed when all three agreed; not listed when one did not (${some.seen.length} name(s) shown in that room)`;
+  const all = await play(true);
+  for (const items of all.views) assert.ok(items.some(item => item.scope === 'group'), 'with everyone agreeing each member sees the shared entry');
+  const listed = all.names(all.views[0].filter(item => item.scope === 'group'));
+  assert.equal(listed.length, 3, `the shared entry should list three people, lists ${listed.length}`);
+  assert.ok(listed.includes(all.third));
+  const some = await play(false);
+  for (const items of some.views.slice(0, 2)) assert.ok(items.some(item => item.scope === 'personal'), 'the personal entry is still written');
+  for (const items of some.views) assert.equal(items.filter(item => item.scope === 'group').length, 0, 'no shared entry when one member did not agree');
+  for (const items of some.views) assert.ok(!some.names(items).includes(some.third), 'the member who did not agree is listed');
+  return 'all three agree: everyone sees a shared entry listing all three; one does not agree: no shared entry for anyone, personal entries remain and name nobody';
 });
 
 await check(['TC-PREF-008'], async () => {
