@@ -116,6 +116,10 @@ for (let run = 0; run < RUNS; run += 1) {
 }
 subscription.close();
 
+// An account in an open room cannot be deleted, so the host closes the lobby first.
+const last = await api(host, 'snapshot', { roomId: room.roomId });
+await api(host, 'cancel', { requestId: requestId('cancel'), roomId: room.roomId, expectedVersion: last.version });
+
 if (argv.includes('--delete-guests')) {
   for (const user of [host, member]) {
     const gone = await post('/functions/v1/delete-account', user.token, { requestId: randomUUID() });
