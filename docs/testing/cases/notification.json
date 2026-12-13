@@ -1,0 +1,145 @@
+{
+ "module": "NOTI",
+ "title": "Thông báo đẩy",
+ "cases": [
+  {
+   "id": "TC-NOTI-001",
+   "title": "App đã đóng vẫn nhận thông báo lời mời, chạm mở đúng mục",
+   "req": [
+    "REQ-NOTI-01"
+   ],
+   "priority": "P0",
+   "type": "functional",
+   "level": "e2e",
+   "preconditions": "Bản 1.0.1 trên điện thoại Android, tài khoản email đã cho quyền Thông báo; người mời là bạn bè.",
+   "steps": [
+    "Vuốt tắt app.",
+    "Máy kia mời vào phòng.",
+    "Chạm thông báo."
+   ],
+   "expected": "Thông báo hiện trong vài giây; app mở Hộp thư đúng mục lời mời.",
+   "automation": [
+    "manual"
+   ],
+   "env": [
+    "android"
+   ]
+  },
+  {
+   "id": "TC-NOTI-002",
+   "title": "Kết quả phòng báo khi app ở nền",
+   "req": [
+    "REQ-NOTI-01"
+   ],
+   "priority": "P0",
+   "type": "functional",
+   "level": "e2e",
+   "preconditions": "Hai người trong một phòng đang bỏ phiếu; máy kiểm đã cho quyền Thông báo.",
+   "steps": [
+    "Đưa app về nền.",
+    "Người còn lại gửi phiếu cuối để phòng chốt.",
+    "Chạm thông báo."
+   ],
+   "expected": "Có thông báo kết quả; chạm mở đúng mục kết quả của phòng đó.",
+   "automation": [
+    "manual"
+   ],
+   "env": [
+    "android"
+   ]
+  },
+  {
+   "id": "TC-NOTI-003",
+   "title": "Đã cho quyền thì máy tự đăng ký, tắt công tắc thì hủy, khách không đăng ký",
+   "req": [
+    "REQ-NOTI-02"
+   ],
+   "priority": "P0",
+   "type": "functional",
+   "level": "e2e",
+   "preconditions": "Bản build có bật push; một tài khoản email và một khách.",
+   "steps": [
+    "Đăng nhập khi đã cho quyền Thông báo.",
+    "Tắt rồi bật công tắc \"Thông báo\" ở Hồ sơ.",
+    "Vào bằng khách."
+   ],
+   "expected": "Đăng ký một lần, không hỏi quyền lại; tắt công tắc thì hủy đăng ký; khách không đăng ký.",
+   "automation": [
+    "manual"
+   ],
+   "env": [
+    "android"
+   ],
+   "gap": "Test Jest (pushLifecycle, notificationsAllowed) nằm ở PR #240; nối và thêm môi trường ci sau khi gộp."
+  },
+  {
+   "id": "TC-NOTI-004",
+   "title": "Từ chối quyền Thông báo thì app vẫn dùng bình thường",
+   "req": [
+    "REQ-NOTI-02"
+   ],
+   "priority": "P0",
+   "type": "negative",
+   "level": "e2e",
+   "preconditions": "Cài mới.",
+   "steps": [
+    "Từ chối quyền Thông báo khi được hỏi.",
+    "Tạo phòng và chơi một ván.",
+    "Nhờ người khác mời vào phòng."
+   ],
+   "expected": "Không lỗi, không hỏi lại liên tục; không nhận thông báo ngoài app; lời mời vẫn thấy trong Hộp thư.",
+   "automation": [
+    "manual"
+   ],
+   "env": [
+    "android"
+   ]
+  },
+  {
+   "id": "TC-NOTI-005",
+   "title": "Đăng xuất thì máy ngừng nhận thông báo của tài khoản đó",
+   "req": [
+    "REQ-NOTI-02",
+    "REQ-AUTH-07"
+   ],
+   "priority": "P0",
+   "type": "privacy",
+   "level": "e2e",
+   "preconditions": "Máy đã đăng ký thông báo cho tài khoản A.",
+   "steps": [
+    "Đăng xuất.",
+    "Gửi lời mời cho tài khoản A."
+   ],
+   "expected": "Máy không hiện thông báo.",
+   "automation": [
+    "manual"
+   ],
+   "env": [
+    "android"
+   ]
+  },
+  {
+   "id": "TC-NOTI-006",
+   "title": "Máy mới đăng ký không nhận bù thông báo cũ",
+   "req": [
+    "REQ-NOTI-01"
+   ],
+   "priority": "P1",
+   "type": "boundary",
+   "level": "e2e",
+   "preconditions": "Tài khoản có kết quả phòng cũ hơn 15 phút, chưa hết hạn.",
+   "steps": [
+    "Đăng ký thiết bị mới.",
+    "Xem hàng đợi gửi."
+   ],
+   "expected": "Không xếp hàng gửi thông báo cũ hơn 15 phút.",
+   "automation": [
+    "manual"
+   ],
+   "env": [
+    "qa-local"
+   ],
+   "gap": "Kiểm bằng truy vấn trên stack QA khi 0022 đã gộp; bằng chứng đầu tiên ở GM-73 CHECKS."
+  }
+ ]
+}
