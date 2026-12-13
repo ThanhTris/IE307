@@ -63,7 +63,7 @@ Sinh bằng `python scripts/test_cases.py --write`; không sửa tay. Yêu cầu
 | REQ-REL-02 | P0 | Cổng phiên bản tối thiểu: bản thấp hơn thấy màn "Cần cập nhật" kèm liên kết store; không đọc được cấu hình thì vẫn dùng bình thường (Active) | TC-REL-003, TC-REL-004 | 2/2 | 2 | 0 |
 | REQ-REL-03 | P0 | Offline hoặc backend lỗi: app không crash, báo lỗi rõ và cho thử lại; không giả offline nhóm (Active) | TC-RT-010, TC-REL-005, TC-REL-012 | 1/3 | 2 | 0 |
 | REQ-REL-04 | P0 | Liên kết chính sách quyền riêng tư, điều khoản, hỗ trợ và hướng dẫn xóa dữ liệu mở được khi chưa đăng nhập; phiên bản app hiển thị (Active) | TC-REL-006, TC-REL-007, TC-REL-013 | 1/3 | 1 | 0 |
-| REQ-REL-05 | P0 | Build release không chứa route dev, nút QA hay cờ giả lập; mục thông báo đẩy ẩn khi chưa cấu hình (Active) | TC-REL-008, TC-REL-009 | 2/2 | 0 | 0 |
+| REQ-REL-05 | P0 | Build release không chứa route dev, nút QA hay cờ giả lập; mục thông báo đẩy ẩn khi chưa cấu hình (Active) | TC-REL-008, TC-REL-009 | 2/2 | 2 | 0 |
 | REQ-IOS-01 | P0 | iOS: quét QR bằng camera, từ chối quyền thì nhập mã tay; mô tả quyền hiển thị đúng (Active) | TC-IOS-001, TC-IOS-002 | 0/2 | 0 | 0 |
 | REQ-IOS-02 | P0 | iOS: phiên lưu bằng Keychain khôi phục sau khi mở lại (Active) | TC-IOS-004 | 0/1 | 0 | 0 |
 | REQ-IOS-03 | P0 | iOS: liên kết mở app khi lạnh và khi nóng, tai thỏ, bàn phím và cử chỉ Back hoạt động (Active) | TC-IOS-005, TC-IOS-006 | 0/2 | 0 | 0 |

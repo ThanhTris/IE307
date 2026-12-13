@@ -14,7 +14,7 @@ Ngày 13/12/2026. Bản nộp: `1.0.0` (3), commit `90e5363e4b320811410f652e0c0b
 | Quyền trong APK | Không có vị trí, không có ghi âm |
 | Sentry trong bản nộp | Pass: DSN có trong bundle, source map đã tải lên ([GM-62](../GM-62/CHECKS.md)) |
 | Cài APK lên OPPO CPH2797 và mở | Pass: `versionCode` 4, hiện màn chào, không có log crash; mở lạnh trung vị 534 ms |
-| Một ván hai người trên production bằng tài khoản review | `Not run`: Trí tạo tài khoản |
+| Một ván hai người trên production bằng tài khoản review | `Partial`: 13/12 Trí chơi trọn một ván trên APK bản nộp `1.0.0 (4)` với tư cách **khách**, người thứ hai là khách tạm chạy từ máy tính (đã xóa sau ván, trả `200`); kết quả `DECIDED` có món thắng. Chưa đăng nhập thử hai tài khoản review |
 
 ## AC
 

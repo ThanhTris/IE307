@@ -1881,8 +1881,8 @@ Tổng cộng 190 test case, 15 module.
 | TC-REL-005 | P0 | resilience | e2e | Backend tạm ngừng khi review store | REQ-REL-03 | — | Pass |
 | TC-REL-006 | P0 | functional | e2e | Liên kết chính sách và điều khoản mở được khi chưa đăng nhập | REQ-REL-04 | — | Pass |
 | TC-REL-007 | P1 | functional | component | Hiển thị phiên bản app | REQ-REL-04 | — | Not run |
-| TC-REL-008 | P0 | security | unit | Build release không có route dev hay nút QA | REQ-REL-05 | 1 | Blocked |
-| TC-REL-009 | P0 | functional | component | Mục thông báo đẩy ẩn khi chưa cấu hình | REQ-REL-05 | 1 | Partial |
+| TC-REL-008 | P0 | security | unit | Build release không có route dev hay nút QA | REQ-REL-05 | 1 | Pass |
+| TC-REL-009 | P0 | functional | component | Mục thông báo đẩy ẩn khi chưa cấu hình | REQ-REL-05 | 1 | Pass |
 | TC-REL-010 | P1 | functional | e2e | Phiên bản và build ghi nhận đúng | REQ-REL-01 | — | Pass |
 | TC-REL-011 | P0 | privacy | e2e | Chỉ xin camera khi dùng, không có quyền vị trí, không chạy nền | REQ-ENTRY-02 | — | Pass |
 | TC-REL-012 | P0 | functional | e2e | Closed testing và hướng dẫn cho người review | REQ-REL-03 | — | Not run |

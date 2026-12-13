@@ -4,7 +4,7 @@ Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và
 
 - Tổng số test case: **190** (15 module)
 - Có liên kết test tự động: **158**; chưa có: **32**
-- Trạng thái: Pass 144, Fail 0, Blocked 9, Partial 32, Not run 5
+- Trạng thái: Pass 146, Fail 0, Blocked 8, Partial 31, Not run 5
 
 ## Theo module
 
@@ -23,7 +23,7 @@ Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và
 | SEC — Bảo mật và quyền riêng tư | 10 | 0 | 0 | 1 | 0 | 11 |
 | DATA — Dữ liệu món ăn | 9 | 0 | 0 | 1 | 0 | 10 |
 | UI — Giao diện và trợ năng | 6 | 0 | 3 | 4 | 0 | 13 |
-| REL — Phát hành và nâng cấp | 7 | 0 | 1 | 3 | 2 | 13 |
+| REL — Phát hành và nâng cấp | 9 | 0 | 0 | 2 | 2 | 13 |
 | IOS — iOS | 0 | 0 | 0 | 9 | 0 | 9 |
 
 ## Theo ưu tiên
@@ -76,7 +76,7 @@ Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và
 | rc-staging-20261213 | 5031b87f | 2026-12-13 | hosted gcd-staging (cijknqhnmzdsturkzyiz), migrations 0001-0021, catalogue 1.5.1:gm18.2 | 6 |
 | rc-staging-20261213c | 5031b87f | 2026-12-13 | hosted gcd-staging smoke of 2026-12-13 (access part) and gcd-test local QA deletion probe at c5693c34 (history of the other member) | 1 |
 | release-candidate-20261213 | 90e5363e4b320811410f652e0c0b3a78eede3a8e | 2026-12-13 | EAS production-apk 1.0.0 (3), build 628d6576-eeaa-4fdd-8e92-8e3cf2b44364, SHA-256 28dd8cc4e3580652a5493bf4ac22d1eaed23a668b16ba43fb2f1d071aa8358ea; AAB build 6070b43f-57ff-477e-aa50-27756442fefb, SHA-256 88420e8f77f3f9565f2d667bc331c6246553849ec43e793f7ce5480bdd4b5179 | 2 |
-| release-candidate2-20261213 | 3646f40b02f224999db3d4647d165d348f2776c3 | 2026-12-13 | EAS production-apk 1.0.0 (4), build eec83965-996f-493c-96b6-82b5cfe38a29, SHA-256 3cd8c2dc40dc4cd7231b2e30ecdab26eca2e8a312db226dc31601eb22b4782b9; AAB build b04bc5ef-25cd-4db5-b03b-19564b75f8a8, SHA-256 93ba57a1faddcdda66dd86c93b0d20497cf35cebee03bbcc59cb31802c9f2ff6 | 2 |
+| release-candidate2-20261213 | 3646f40b02f224999db3d4647d165d348f2776c3 | 2026-12-13 | EAS production-apk 1.0.0 (4), build eec83965-996f-493c-96b6-82b5cfe38a29, SHA-256 3cd8c2dc40dc4cd7231b2e30ecdab26eca2e8a312db226dc31601eb22b4782b9; AAB build b04bc5ef-25cd-4db5-b03b-19564b75f8a8, SHA-256 93ba57a1faddcdda66dd86c93b0d20497cf35cebee03bbcc59cb31802c9f2ff6 | 3 |
 
 ## Ca chưa có test tự động
 

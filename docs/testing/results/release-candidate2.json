@@ -15,8 +15,16 @@
   {
    "case": "TC-REL-008",
    "env": "android",
-   "status": "Blocked",
-   "actual": "the submitted APK opens to the welcome screen; the profile screen, where the preview-only crash buttons would show, needs an account on production and was not opened. In code both buttons render only when EXPO_PUBLIC_APP_ENV is staging (unit test). On the preview APK developer routes showed the not-found page with a button home instead of redirecting by themselves",
+   "status": "Pass",
+   "actual": "production APK on the phone, signed in as a guest: no dev route exists and the profile screen has no QA or crash button; the push settings link lands on the profile screen. One difference from the expected wording: gi-cung-duoc:///dev/icons and /dev/room show the not-found page with a button back instead of going home by themselves. The crash buttons render only when EXPO_PUBLIC_APP_ENV is staging (unit test)",
+   "tester": "Claude Code for Trí",
+   "evidence": "docs/evidence/roadmap-v2/GM-59/CHECKS.md"
+  },
+  {
+   "case": "TC-REL-009",
+   "env": "android",
+   "status": "Pass",
+   "actual": "production APK: the profile screen has no push notification item and the push settings link lands on the profile screen",
    "tester": "Claude Code for Trí",
    "evidence": "docs/evidence/roadmap-v2/GM-59/CHECKS.md"
   }

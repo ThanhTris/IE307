@@ -19,7 +19,7 @@ Task [GM-61](../../tasks/backlog/GM-61.md). Phạm vi ở [RELEASE_V1_SCOPE](../
 ## Còn phải làm trước khi gửi
 
 - Điền email và mật khẩu 2 tài khoản review (Trí đã tạo) vào bản `REVIEW_NOTES.md` trong gói nộp, không commit.
-- Chạy một ván trên APK production bằng 2 tài khoản đó và xác nhận không có nút thử lỗi.
+- Đăng nhập thử từng tài khoản review trên APK production một lần (ván hai người đã chạy bằng khách ngày 13/12, máy không có nút thử lỗi).
 
 ## Đã biết khi nộp
 

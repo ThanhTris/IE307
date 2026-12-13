@@ -66,6 +66,6 @@
     "versions": "aapt: package, versionName 1.0.0, versionCode 4; no location or audio permission",
     "bundle_scan": "scripts/gm52_bundle_scan.mjs --expect-env production: Pass for AAB and APK, only the production Supabase project (the staging project ref also appears in the dish image address allowlist, with no key)",
     "device": "APK installs on OPPO CPH2797 (Android 17) over the previous build and opens to the welcome screen, no crash log; cold start median 534 ms of 7 runs (561, 534, 543, 539, 519, 524, 501)",
-    "full_round_on_production": "NOT_RUN: needs the two production review accounts"
+    "full_round_on_production": "PARTIAL: one full two-player round between two guests reached a winner on 2026-12-13; the two review accounts have not been signed in yet"
   }
 }
