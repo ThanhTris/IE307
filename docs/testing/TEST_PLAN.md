@@ -5,7 +5,7 @@ Tài liệu mô tả cách kiểm thử ứng dụng "Gì Cũng Được" trư�
 ## 1. Mục tiêu và phạm vi
 
 - Chứng minh các yêu cầu P0 của release v1 hoạt động trên cả hai nền tảng với backend Supabase hosted: tài khoản, phòng, bình chọn hai vòng, kết quả Top 3, liên kết ngoài, bạn bè và hộp thư, lịch sử, xóa tài khoản, bảo mật và quyền riêng tư, trợ năng, nâng cấp.
-- Ngoài phạm vi: OCR menu, AI sở thích, weather/mood, push từ xa FCM, Google Sign-In (hoãn sau khi lên store).
+- Ngoài phạm vi: OCR menu, AI sở thích, weather/mood, Google Sign-In (hoãn sau khi lên store). Thông báo đẩy vào phạm vi từ bản 1.0.1 ([ADR-035](../architecture/decisions/ADR-035-remote-push-v1.md)).
 - Đây là bộ test case cho ứng dụng, không chỉ liệt kê tính năng: mỗi ca có tiền điều kiện, dữ liệu, các bước, kết quả mong đợi, mức ưu tiên, loại ca, tầng kiểm, môi trường và liên kết tới yêu cầu.
 
 ## 2. Cấu trúc bộ test case
@@ -13,11 +13,11 @@ Tài liệu mô tả cách kiểm thử ứng dụng "Gì Cũng Được" trư�
 | Thành phần | Vị trí | Ghi chú |
 | --- | --- | --- |
 | Yêu cầu (REQ) | `REQUIREMENTS.md` | Bảng yêu cầu hiện hành; yêu cầu cũ ghi `Superseded` để không mâu thuẫn |
-| Test case | `cases/*.json` (15 module) | Nguồn dữ liệu duy nhất; ID dạng `TC-<MODULE>-NNN` |
+| Test case | `cases/*.json` (16 module) | Nguồn dữ liệu duy nhất; ID dạng `TC-<MODULE>-NNN` |
 | Kết quả chạy | `results/*.json` | Mỗi lượt chạy một file; không có kết quả thì trạng thái là `Not run` |
 | Bản trình bày | `TEST_CASES.md`, `TRACEABILITY.md`, `TEST_REPORT.md`, Excel | Sinh tự động, không sửa tay |
 
-Module: AUTH, ENTRY, ROOM, PREF, VOTE1, VOTE2, RES, SOC, HIS, RT, SEC, DATA, UI, REL, IOS.
+Module: AUTH, ENTRY, ROOM, PREF, VOTE1, VOTE2, RES, SOC, HIS, RT, SEC, DATA, UI, REL, IOS, NOTI.
 
 Mỗi test case có các trường: `id`, `title`, `req`, `priority` (P0–P2), `type` (functional, negative, boundary, security, privacy, accessibility, compatibility, resilience), `level`, `preconditions`, `data`, `steps`, `expected`, `automation`, `env`, và `gap` khi chưa có test tự động.
 
@@ -77,9 +77,21 @@ Lỗi nghiêm trọng và cao chặn việc nộp store.
 
 - Ca thuộc GM-35 (đăng ký, đăng nhập email, khôi phục, đổi mật khẩu) và các ca của GM-46, GM-48, GM-49, GM-51, GM-53, GM-54 chưa có test tự động vì tính năng chưa merge; được liệt kê trong mục "Ca chưa có test tự động" của [TEST_REPORT](TEST_REPORT.md) và do GM-56/GM-57 lấp.
 - Nhóm UI, REL, IOS chủ yếu chạy tay trên thiết bị (GM-58); không có thiết bị thật thì ghi `Blocked`, không đánh dấu đạt.
-- FCM, push từ xa và Google Sign-In nằm ngoài phạm vi; các ca chỉ kiểm rằng app không hứa tính năng này.
+- Google Sign-In nằm ngoài phạm vi. Thông báo đẩy có ca riêng (nhóm NOTI), chỉ chạy được khi build có `google-services.json`.
 
-## 9. Phụ lục — kế hoạch food-v1 (lịch sử, 2026-10-07)
+## 9. Kiểm thử phi chức năng (bản 1.0.1)
+
+| Nhóm | Cách kiểm | Bằng chứng | Tiêu chí |
+| --- | --- | --- | --- |
+| Tải máy chủ | `scripts/e2e/load_rooms.mjs`: 10 phòng × 20 người gửi cùng lúc (QA local), 1 phòng × 8 khách (staging) | [LOAD_TEST](../evidence/roadmap-v2/GM-74/LOAD_TEST.md) | Mỗi phòng một kết quả, không phiếu trùng, không đọc được phiếu người khác |
+| Độ trễ realtime | `scripts/e2e/realtime_latency.mjs`, 30 lần trên staging | [REALTIME](../evidence/roadmap-v2/GM-74/REALTIME.md) | Không mất tín hiệu; ghi p50 và p95 |
+| Thuật toán đồng thuận | `mobile/scripts/simulate-consensus.mjs`, phiếu giả lập, seed cố định | [consensus-simulation](../evidence/roadmap-v2/GM-74/simulation/consensus-simulation.md) | Món có người Không ăn không bao giờ thắng; ghi tỉ lệ chốt được |
+| Độ phủ mã | Jest `--coverage` | [COVERAGE](../evidence/roadmap-v2/GM-74/COVERAGE.md) | Số mô tả, không đặt ngưỡng chặn |
+| Hiệu năng trên máy | Mở lạnh, mở ấm, khung hình, bộ nhớ, dung lượng trên điện thoại Android thật | `docs/evidence/roadmap-v2/GM-64/PERFORMANCE.md` | Ghi kèm thiết bị, bản build, cách đo |
+| Bí mật và quyền riêng tư | `scripts/gm52_bundle_scan.mjs` trên bản build; đối chiếu host app gọi tới | Bằng chứng ở GM-52 và ca TC-SEC-006, TC-SEC-012 | Không có secret; chỉ gọi Supabase (và Sentry khi bật) |
+| Trợ năng và hiển thị | Chữ 200%, TalkBack, 320dp, chế độ tối, xoay ngang | Ca nhóm UI | Không cắt nội dung, thao tác được bằng trợ năng |
+
+## 10. Phụ lục — kế hoạch food-v1 (lịch sử, 2026-10-07)
 
 Nội dung dưới đây là bản test plan food-v1 có từ trước, giữ nguyên để các task và tài liệu khác còn tham chiếu được mã `T-01`..`T-26`. Bộ test case release v1 ở trên không thay thế các kịch bản đó; ánh xạ giữa chúng nằm trong [TRACEABILITY](TRACEABILITY.md) qua yêu cầu `REQ-*`.
 
