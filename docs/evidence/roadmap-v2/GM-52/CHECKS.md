@@ -103,15 +103,15 @@ Lần đầu so hash, bốn schema lệch. Tách riêng thì ACL và metadata kh
 | AC | Bằng chứng cần có | Kết quả |
 | --- | --- | --- |
 | `db push` lên staging; ledger và định nghĩa hàm khớp `main` | JSON của `gm52_hosted_parity.py` | Pass (staging và production, xem trên) |
-| Cấu hình dashboard: anonymous, email + SMTP, Realtime, rate limit, `allow_new_sessions` | Ảnh chụp dashboard hoặc người xác nhận, kèm bước Realtime của smoke | Not run |
-| Lịch tick GM-48 chạy; catalogue GM-51 đã nạp; Edge xóa tài khoản deploy | Parity (job cron), readback GM-51, bước xóa của smoke | Tick và Edge: Pass; catalogue: Not run (chờ GM-51) |
-| Smoke HTTP: khách, tạo phòng, vào, hai vòng, kết quả, xóa tài khoản | `.work/gm52/smoke-staging-*.json` | Not run |
-| Không có `service_role` hay secret trong repo hoặc app; publishable key qua EAS | `gm52_bundle_scan.mjs` trên APK `preview`; quét repo | Not run (chờ GM-54 có APK) |
-| Production chỉ nhận bản đã qua staging | Cùng commit SHA ở staging và production trong HANDOFF | Not run |
-| Mỗi profile EAS nối đúng một project | Bảng ánh xạ trong [runbook](../../../ops/SUPABASE_HOSTED_RUNBOOK.md) và biến EAS thật | Bảng đã viết; biến EAS Not run |
-| Giải nén APK/AAB: chỉ URL và publishable key | `gm52_bundle_scan.mjs` | Not run (chờ GM-54) |
+| Cấu hình dashboard: anonymous, email + SMTP, Realtime, rate limit, `allow_new_sessions` | Ảnh chụp dashboard hoặc người xác nhận, kèm bước Realtime của smoke | Một phần: anonymous, Realtime, `allow_new_sessions` đạt (smoke, parity). Xem dashboard 13/12: production bật SMTP riêng; giới hạn 30 email/giờ, 30 khách/giờ/IP, 30 lượt đăng nhập hoặc xác minh mỗi 5 phút/IP. Staging **chưa** bật SMTP riêng |
+| Lịch tick GM-48 chạy; catalogue GM-51 đã nạp; Edge xóa tài khoản deploy | Parity (job cron), readback GM-51, bước xóa của smoke | Pass (tick, Edge; catalogue 253 món, [GM-51](../GM-51/CHECKS.md)) |
+| Smoke HTTP: khách, tạo phòng, vào, hai vòng, kết quả, xóa tài khoản | `.work/gm52/smoke-staging-*.json` | Pass 8/8 ở staging và production (12/12) |
+| Không có `service_role` hay secret trong repo hoặc app; publishable key qua EAS | `gm52_bundle_scan.mjs` trên APK `preview`; quét repo | Pass trên AAB và APK bản nộp ([GM-59](../GM-59/CHECKS.md)) |
+| Production chỉ nhận bản đã qua staging | Cùng commit SHA ở staging và production trong HANDOFF | Pass: `0021` áp staging rồi production sau khi Trí đồng ý (12/12) |
+| Mỗi profile EAS nối đúng một project | Bảng ánh xạ trong [runbook](../../../ops/SUPABASE_HOSTED_RUNBOOK.md) và biến EAS thật | Pass (biến EAS kiểm 11/12) |
+| Giải nén APK/AAB: chỉ URL và publishable key | `gm52_bundle_scan.mjs` | Pass (13/12) |
 | Runbook ghi biến EAS của Sentry và cách xoay khóa | [Runbook](../../../ops/SUPABASE_HOSTED_RUNBOOK.md), mục bí mật và đổi khóa | Pass (tài liệu) |
-| Bucket ảnh công khai ở staging và production, quy tắc đặt tên | Bucket + thử upload | Staging: Pass (xem trên). Production: Not run |
-| Keepalive và backup chạy, backup giải mã được | `workflow_dispatch` một lần, tải artifact, giải mã thử | Not run |
+| Bucket ảnh công khai ở staging và production, quy tắc đặt tên | Bucket + thử upload | Pass: staging (xem trên); production 506/506 ảnh khớp SHA qua URL công khai ([GM-51](../GM-51/CHECKS.md), 03/12) |
+| Keepalive và backup chạy, backup giải mã được | `workflow_dispatch` một lần, tải artifact, giải mã thử | Một phần: keepalive và backup chạy đạt (13/12); tải và giải mã artifact `Not run` |
 
 Hồ sơ này không ghi khóa, token, chuỗi kết nối hay phiếu thật.

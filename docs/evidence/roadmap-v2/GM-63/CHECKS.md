@@ -52,4 +52,4 @@ Kết quả từng ca ở [rc-android-phone-20261213.json](../../../testing/resu
 | Đồng hồ chờ đứng yên khi mất mạng | Đếm 48 → 41 → 30 → 25 giây, khớp giờ thật |
 | Màn chào và nhập tên mất chữ, đè chữ ở cỡ 200% | Cuộn được, không đè |
 
-Còn hai lỗi hiển thị nhỏ ở 320 dp và chữ 200%, chưa sửa: hàng "Ăn gì cũng được" ở màn Khẩu vị bẻ giữa từ; biểu tượng sao chép mã ở Phòng chờ chạm lố mép thẻ.
+Hai lỗi hiển thị nhỏ ở 320 dp và chữ 200% (hàng "Ăn gì cũng được" bẻ giữa từ, biểu tượng sao chép mã lố mép thẻ) đã sửa ở `c5693c34` và kiểm lại trên máy thật.

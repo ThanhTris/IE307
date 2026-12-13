@@ -28,7 +28,7 @@
 | Không có DSN thì app vẫn chạy | Pass (unit) | `tests/unit/scrubReport.test.ts` |
 | Bản nộp `1.0.0 (4)` có DSN và source map | Pass | Địa chỉ nhận sự kiện có trong bundle của AAB và APK; log build AAB (EAS `production`) tải source map lên cho release `vn.gicungduoc.mobile@1.0.0+4`, dist 4, debug id `073eb815-3c7b-4f1f-9c12-938b288fa42c`; log build APK cùng debug id báo máy chủ đã đủ file |
 | Sự kiện thật từ bản production | `Not run` | Bản production không có nút thử lỗi |
-| Nút thử crash không có ở bản production | Theo mã và unit test: chỉ hiện khi môi trường là `staging`. Chưa xem trên APK bản nộp vì cần đăng nhập production | [GM-59](../GM-59/CHECKS.md) |
+| Nút thử crash không có ở bản production | Pass: chỉ hiện khi môi trường là `staging` (mã và unit test); trên APK bản nộp `1.0.0 (4)` màn Cá nhân của khách không có nút thử (13/12) | [GM-59](../GM-59/CHECKS.md) |
 
 Jest toàn bộ tại commit này: 1770 đạt, 1 bỏ qua. Lượt chạy song song với bộ Python có 2 test quá 5 giây; chạy riêng và chạy lại khi máy rảnh đều đạt.
 

@@ -4,8 +4,8 @@ Ngày 13/12/2026. Kết quả máy đọc: `docs/testing/results/rc-*-20261213*.
 
 ## Tổng
 
-- Toàn bộ 190 ca: Pass 143, Fail 0, Blocked 10, Partial 32, Not run 5.
-- Riêng 143 ca P0: Pass 104, Fail 0, Blocked 10, Partial 28, Not run 1.
+- Toàn bộ 190 ca: Pass 146, Fail 0, Blocked 8, Partial 31, Not run 5.
+- Riêng 143 ca P0: Pass 107, Fail 0, Blocked 8, Partial 27, Not run 1.
 
 ## AC
 
@@ -42,14 +42,11 @@ Ngày 13/12/2026. Kết quả máy đọc: `docs/testing/results/rc-*-20261213*.
 | TC-IOS-007 | Partial | Bình chọn hai vòng trên iPhone | chỉ có N/A |
 | TC-IOS-008 | Partial | Xóa tài khoản trên iPhone | chỉ có N/A |
 | TC-REL-001 | Partial | Cài mới chạy được | avd: chưa chạy |
-| TC-REL-008 | Blocked | Build release không có route dev hay nút QA | android: Blocked |
-| TC-REL-009 | Partial | Mục thông báo đẩy ẩn khi chưa cấu hình | android: chưa chạy |
 | TC-REL-012 | Not run | Closed testing và hướng dẫn cho người review | staging: chưa chạy |
 | TC-REL-013 | Partial | Báo lỗi và báo cáo người dùng từ Trợ giúp | avd: chưa chạy |
 | TC-RES-003 | Blocked | Kết quả ổn định khi tải lại và thử lại | avd: chưa chạy; android: Blocked |
 | TC-ROOM-009 | Blocked | Quét QR vào phòng và từ chối camera | android: Blocked |
 | TC-ROOM-019 | Partial | Lobby tự chuyển thành viên vào vòng 1 khi host bắt đầu | avd: chưa chạy |
-| TC-SEC-010 | Blocked | Tài khoản đã xóa không đọc được dữ liệu cũ | staging: Blocked |
 | TC-UI-001 | Partial | Bố cục dùng được ở 320dp, 360dp và 412dp | avd: chưa chạy |
 | TC-UI-002 | Blocked | Chữ phóng 200% không cắt nội dung | avd: chưa chạy; android: Blocked |
 | TC-UI-003 | Blocked | Nhãn và vai trò cho TalkBack/VoiceOver | android: Blocked |

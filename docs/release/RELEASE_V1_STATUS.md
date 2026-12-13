@@ -20,6 +20,21 @@ Task [GM-61](../../tasks/backlog/GM-61.md). Phạm vi ở [RELEASE_V1_SCOPE](../
 
 - Điền email và mật khẩu 2 tài khoản review (Trí đã tạo) vào bản `REVIEW_NOTES.md` trong gói nộp, không commit.
 
+## Rà trước khi chuyển Done (13/12)
+
+Đối chiếu tiêu chí trong `tasks/` với hồ sơ từng task. Thứ tự theo phụ thuộc trên Project #2: GM-52 và GM-54 trước, rồi GM-62, GM-63, GM-58, sau đó GM-59, cuối cùng GM-61.
+
+| Task | Kết luận | Còn thiếu |
+| --- | --- | --- |
+| GM-52 | Done được khi Trí xử lý hoặc chấp nhận phần thiếu | Tải và giải mã thử bản backup (cần `BACKUP_PASSPHRASE`); staging chưa bật SMTP riêng |
+| GM-54 | Chưa | Frame Figma cho màn "Cần cập nhật"; Trí quyết icon thích ứng mất góc lá; cổng kiểm đòi `placesRepository.ts` (GM-30) đã xóa theo ADR-033 |
+| GM-62 | Đủ tiêu chí (kiểm trên điện thoại thay AVD theo quyết định 13/12) | Chờ GM-54 Done |
+| GM-63 | Thiếu một phần | Chưa chạy AVD trên bản cuối; bản cuối chạy 1 lượt 4/4, tiêu chí yêu cầu 3 lượt. Chờ GM-54 |
+| GM-58 | Chưa | Trí chấp nhận bằng văn bản các ca P0 chưa Pass ([danh sách](../evidence/roadmap-v2/GM-58/CHECKS.md)); TalkBack, quét QR bằng hai máy. Chờ GM-52, GM-54 |
+| GM-59 | Chưa | Chờ GM-52, GM-54, GM-58; Trí đọc lại README và đối chiếu Play Console |
+| GM-61 | Chưa | Sau khi gửi thầy: ngày nộp, ngày nhận, link store; chờ GM-59 |
+| GM-64 | Chưa | Số đo trước và sau, số lần render; kiểm AVD và TalkBack |
+
 ## Đã biết khi nộp
 
 | Vấn đề | Ảnh hưởng |
