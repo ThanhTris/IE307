@@ -6,7 +6,7 @@ permalink: /privacy/
 
 # Chính sách quyền riêng tư
 
-**Nhà phát hành:** Nguyễn Thanh Trí. **Ngày hiệu lực / cập nhật lần cuối:** 2026-12-09.
+**Nhà phát hành:** Nguyễn Thanh Trí. **Ngày hiệu lực / cập nhật lần cuối:** 2026-12-13.
 
 Gì Cũng Được giúp một nhóm chọn món ăn. Ứng dụng không phải dịch vụ đặt bàn, đặt món, giao hàng hay thanh toán. Chính sách này mô tả dữ liệu theo phạm vi phát hành Android v1 hiện đã chốt trong repo; cần đối chiếu lại với bản build và cấu hình dịch vụ trước khi công bố.
 
@@ -30,7 +30,7 @@ Gì Cũng Được giúp một nhóm chọn món ăn. Ứng dụng không phải
 | Camera/QR | Camera chỉ được bật sau khi người dùng chọn quét QR; ứng dụng đọc mã mời trên thiết bị | Ứng dụng không tải ảnh/video camera lên máy chủ. Mã mời chỉ được gửi tới Supabase khi người dùng chủ động xem trước/gửi yêu cầu tham gia |
 | Dữ liệu cần thiết lưu trên thiết bị | Session bảo mật, cache/nháp/outbox phiên và dữ liệu giao diện để tiếp tục hoạt động | Lưu cục bộ; dữ liệu riêng tư được dọn khi đăng xuất, đổi tài khoản hoặc xóa tài khoản theo khả năng của phiên bản ứng dụng |
 | Báo lỗi sự cố do người dùng gửi (`report_app_error`) | Khi người dùng bấm "Báo lỗi", ứng dụng gửi danh sách trường kỹ thuật cố định: mã lỗi (`errorCode`), mã HTTP (`httpStatus` nếu có), màn hình, thao tác, `requestId`, phiên bản app, nền tảng (`platform`), phiên bản hệ điều hành (`osVersion`), mã cài đặt ngẫu nhiên (`installId`, dùng giới hạn chống spam, không định danh cá nhân), thời điểm và ghi chú người dùng tự nhập | Supabase (bảng riêng tư, chỉ quản trị viên đọc được sau khi ẩn `installId`/`reporterId`, tự xóa sau 30 ngày). Không gửi token, email, mật khẩu, OTP, phiếu bầu, mã phòng hay tọa độ |
-| Chẩn đoán crash (Sentry, khi bản build có cấu hình DSN) | Ghi nhận lỗi sập ứng dụng/lỗi render kèm stack trace, phiên bản app và màn hình đang mở để sửa lỗi | Sentry (khi bật `EXPO_PUBLIC_SENTRY_DSN`); bộ lọc phía app xóa token, header `Authorization`, email, mã phòng, OTP, tọa độ và phiếu bầu trước khi gửi |
+| Chẩn đoán crash (Sentry, khi bản build có cấu hình DSN) | Ghi nhận lỗi sập ứng dụng/lỗi render kèm stack trace, phiên bản app và màn hình đang mở để sửa lỗi | Sentry (khi bật `EXPO_PUBLIC_SENTRY_DSN`); bộ lọc phía app xóa token, header `Authorization`, email, mã phòng, OTP, tọa độ và phiếu bầu trước khi gửi. Sentry còn tự ghi kèm thành phố suy ra từ địa chỉ IP và một mã cài đặt ngẫu nhiên; app không xin quyền vị trí |
 
 **Không thu thập trong phạm vi v1 đã chốt:** danh bạ, SMS, dữ liệu thanh toán, dữ liệu quảng cáo, vị trí thiết bị (ứng dụng không xin quyền vị trí) hoặc ảnh/video camera. Push từ xa bị hoãn và mục cài đặt push được ẩn trong bản v1 theo phạm vi release.
 
