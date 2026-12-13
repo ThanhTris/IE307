@@ -31,6 +31,12 @@ name: "GM-63 delete guest account, back to welcome"
       id: "permissions-welcome-screen"
     timeout: 15000
 
+# At large text sizes the button sits below the first screenful.
+- scrollUntilVisible:
+    element:
+      id: "permissions-skip-btn"
+    direction: DOWN
+
 - tapOn:
     id: "permissions-skip-btn"
 

@@ -119,16 +119,25 @@ describe('GM-30 externalLinks — Results Maps & External Action Integration', (
       expect(res).toEqual({ ok: false, error: 'ActivityNotFoundException' });
     });
 
-    test('default opener delegates to Linking.openURL', async () => {
-      const canOpenSpy = jest.spyOn(Linking, 'canOpenURL').mockResolvedValue(true);
+    test.each(['maps', 'youtube'] as const)('%s opens even when canOpenURL says no (Android package visibility)', async action => {
+      const canOpenSpy = jest.spyOn(Linking, 'canOpenURL').mockResolvedValue(false);
       const openSpy = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined as any);
 
-      const res = await openExternalAction('maps', { resultId: 'r1', dishId: 'd1', dishName: 'Chả Giò' });
+      const res = await openExternalAction(action, { resultId: 'r1', dishId: 'd1', dishName: 'Cơm đậu hủ sốt cà' });
       expect(res.ok).toBe(true);
-      expect(canOpenSpy).toHaveBeenCalled();
-      expect(openSpy).toHaveBeenCalled();
+      expect(canOpenSpy).not.toHaveBeenCalled();
+      expect(openSpy).toHaveBeenCalledWith(res.url);
 
       canOpenSpy.mockRestore();
+      openSpy.mockRestore();
+    });
+
+    test('a link nothing can open reports the failure', async () => {
+      const openSpy = jest.spyOn(Linking, 'openURL').mockRejectedValue(new Error('ActivityNotFoundException'));
+
+      const res = await openExternalAction('youtube', { resultId: 'r1', dishId: 'd1', dishName: 'Bún bò' });
+      expect(res).toEqual({ ok: false, error: 'ActivityNotFoundException' });
+
       openSpy.mockRestore();
     });
 

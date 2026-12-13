@@ -24,3 +24,13 @@ export function isHostEarlyFinishAllowed(acknowledgedCount: number, totalRosterC
  * Default countdown duration in seconds from the first valid entry into waiting state.
  */
 export const WAITING_DEADLINE_SECONDS = 60;
+
+/**
+ * Offset between the server clock and this device, used by the waiting countdown. A snapshot read from the offline cache
+ * carries an old server time: calibrating from it would freeze the countdown, so the last offset is kept.
+ */
+export function serverClockSkew(current: number, serverTime: string | null | undefined, fromCache: boolean, now = Date.now()): number {
+  if (fromCache || !serverTime) return current;
+  const parsed = new Date(serverTime).getTime();
+  return Number.isNaN(parsed) ? current : parsed - now;
+}

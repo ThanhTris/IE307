@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { BackHandler, KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { BackHandler, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppFonts } from '../../../bootstrap/AppFontProvider';
@@ -178,7 +178,7 @@ export function GuestEntryScreen({ onContinue, onComplete, session, onSignIn, on
       <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" accessibilityState={{ disabled }} disabled={disabled} onPress={back} style={styles.back}>
         <Text style={[styles.backLabel, { color: colors.onHero }, textStyle(500)]}>‹ Quay lại</Text>
       </Pressable>
-      <View style={styles.center}>
+      <ScrollView style={styles.body} contentContainerStyle={styles.center} keyboardShouldPersistTaps="handled" bounces={false}>
         <Text accessibilityRole="header" style={[styles.question, { color: colors.onHero }, textStyle(700)]}>Bạn tên gì?</Text>
         <Text style={[styles.description, { color: colors.onHero }, textStyle(400)]}>Tên của bạn sẽ hiện trong phòng ăn.</Text>
         <View style={[styles.card, { backgroundColor: colors.background }]}>
@@ -190,7 +190,7 @@ export function GuestEntryScreen({ onContinue, onComplete, session, onSignIn, on
             <Text style={[styles.signInLabel, { color: dark ? colors.text : '#08765F' }, textStyle(700)]}>Đã có tài khoản? Đăng nhập</Text>
           </Pressable>
         </View>
-      </View>
+      </ScrollView>
     </KeyboardAvoidingView>
     {accountDialog}
     {reportSheet}
@@ -202,7 +202,8 @@ const baseStyles = StyleSheet.create({
   content: { flex: 1, ...FOCUSED_STYLE, paddingHorizontal: 30 },
   back: { minHeight: 48, minWidth: 48, justifyContent: 'center', alignSelf: 'flex-start' },
   backLabel: { fontSize: 15, lineHeight: 22 },
-  center: { flex: 1, justifyContent: 'center', paddingBottom: 48 },
+  body: { flex: 1 },
+  center: { flexGrow: 1, justifyContent: 'center', paddingBottom: 48 },
   question: { fontSize: 40, lineHeight: 48 },
   description: { marginTop: 8, marginBottom: 24, fontSize: 17, lineHeight: 24 },
   card: { borderRadius: 28, padding: spacing.xl, gap: spacing.md },

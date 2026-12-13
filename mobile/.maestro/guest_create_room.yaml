@@ -32,6 +32,12 @@ name: "GM-63 guest entry, create room, preferences, lobby"
       id: "permissions-welcome-screen"
     timeout: 15000
 
+# At large text sizes the button sits below the first screenful.
+- scrollUntilVisible:
+    element:
+      id: "permissions-skip-btn"
+    direction: DOWN
+
 - tapOn:
     id: "permissions-skip-btn"
 

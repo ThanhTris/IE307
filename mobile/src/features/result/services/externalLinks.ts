@@ -115,9 +115,9 @@ export async function openExternalAction(
     }
   }
 
+  // No `canOpenURL` for web links either: when an installed app claims the site (YouTube does) and Android hides that
+  // app from us, it answers "no" although opening works. `openURL` rejects when nothing can open the link.
   const open = opener ?? (async (u: string) => {
-    const can = await Linking.canOpenURL(u);
-    if (!can) return false;
     await Linking.openURL(u);
     return true;
   });

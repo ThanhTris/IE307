@@ -18,7 +18,7 @@ import {
   simulateDeferredRequest,
   type VoteScreenScenario,
 } from '../fixtures';
-import { WAITING_DEADLINE_SECONDS, isHostEarlyFinishAllowed } from '../services/votingRules';
+import { WAITING_DEADLINE_SECONDS, isHostEarlyFinishAllowed, serverClockSkew } from '../services/votingRules';
 import { useRoomUpdates } from '../../rooms/hooks/useRoomUpdates';
 import {
   createDurableRequestId,
@@ -364,7 +364,7 @@ export function useRoundOneVoting({
   }, []);
 
   // Central snapshot applicator (R1, R2, R4, R6)
-  const applySnapshot = useCallback((snap: any) => {
+  const applySnapshot = useCallback((snap: any, fromCache = false) => {
     const snapshotScope: VoteScope = { identityId, roomId, round: 1, poolVersion: snap.poolVersion };
     const scopeKey = JSON.stringify([identityId, roomId, 1, snap.poolVersion]);
     const scopeChanged = lastAppliedScopeRef.current !== null && lastAppliedScopeRef.current !== scopeKey;
@@ -390,12 +390,7 @@ export function useRoundOneVoting({
     setIsHost(snap.hostUserId === identityId);
 
     // R6: Calibrate server clock skew
-    if (snap.serverTime) {
-      const sTime = new Date(snap.serverTime).getTime();
-      if (!isNaN(sTime)) {
-        clockSkewRef.current = sTime - Date.now();
-      }
-    }
+    clockSkewRef.current = serverClockSkew(clockSkewRef.current, snap.serverTime, fromCache);
 
     // R6: Synchronize waiting deadline
     setActiveDeadline(snap.deadline ?? null);
@@ -550,7 +545,7 @@ export function useRoundOneVoting({
     if (!isCurrentContext(requestedContext) || shouldApply?.() === false) return null;
     if (res.ok) {
       if (!snapshotOrderRef.current.accepts(ticket, res.data)) return null;
-      applySnapshot(res.data);
+      applySnapshot(res.data, 'stale' in res && res.stale === true);
       setIsLoadingSnapshot(false);
       setSnapshotError(null);
       setSnapshotRetryCount(0);
