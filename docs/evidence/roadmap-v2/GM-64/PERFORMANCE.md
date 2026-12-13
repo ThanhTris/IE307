@@ -52,7 +52,9 @@ OPPO CPH2797, Android 17, qua USB, backend `gcd-staging` (253 món). APK `previe
 | 2, giao diện sáng | 1619 | 4,94% | 5 ms | 10 ms | 16 ms | 34 ms | 308 MB |
 | 3, giao diện sáng | 1542 | 4,67% | 5 ms | 11 ms | 17 ms | 38 ms | 377 MB |
 | Giao diện tối | 1523 | 5,12% | 5 ms | 11 ms | 16 ms | 38 ms | 369 MB |
+| Preview `c5693c34` (`cd825831…1a26`, `mobile/` giống bản nộp), sáng | 1510 | 5,36% | 5 ms | 11 ms | 18 ms | 38 ms | 359 MB |
 
+- APK bản nộp `1.0.0 (4)`: mở lạnh trung vị 534 ms (7 lần: 561, 534, 543, 539, 519, 524, 501); APK 149,2 MB, AAB 99,4 MB.
 - Số "trước" (APK baseline `88be7b24`): `Not run`. Không build lại bản cũ, nên bảng này không chứng minh cải thiện so với trước GM-64.
 - Màn Vòng 2 20 món, màn Lịch sử có ảnh, số lần render và thời gian mở màn: `Not run`.
 - Tải ảnh lần 1 so với lần 2 (cache `memory-disk`): `Not run`.
