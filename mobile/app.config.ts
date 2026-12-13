@@ -20,7 +20,7 @@ const config: ExpoConfig = {
   name: 'Gì Cũng Được',
   slug: 'gi-cung-duoc',
   owner: 'rosy179',
-  version: '1.0.0',
+  version: '1.0.1',
   icon: './assets/brand/gi-cung-duoc-icon.png',
   scheme: 'gi-cung-duoc',
   orientation: 'default',
