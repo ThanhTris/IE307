@@ -22,7 +22,7 @@
 \toprule
 \textbf{ Nhóm ứng dụng} & \textbf{Cơ chế chính} & \textbf{Hạn chế khi áp dụng thực tế} & \textbf{Cải tiến trong \textit{Gì Cũng Được}} \\
 \midrule
-\textit{Tonight's Bite, Tenderloin, QuickBite, PlateMatch} & Quẹt trái/phải trực tiếp trên danh sách nhà hàng quanh vị trí GPS cho tới khi tất cả cùng quẹt phải một quán. & Phụ thuộc chặt vào dữ liệu quán ngay từ đầu; nhóm đông (5--15 người) rất dễ rơi vào trạng thái không có giao điểm (\textit{zero match}) vì bất đồng vị trí/giá quán trước khi thống nhất món ăn. & Tách rõ \textbf{chọn món trước -- chọn quán sau}; chỉ gọi Google Places sau khi đã chốt món thắng. \\
+\textit{Tonight's Bite, Tenderloin, QuickBite, PlateMatch} & Quẹt trái/phải trực tiếp trên danh sách nhà hàng quanh vị trí GPS cho tới khi tất cả cùng quẹt phải một quán. & Phụ thuộc chặt vào dữ liệu quán ngay từ đầu; nhóm đông (5--15 người) rất dễ rơi vào trạng thái không có giao điểm (\textit{zero match}) vì bất đồng vị trí/giá quán trước khi thống nhất món ăn. & Tách rõ \textbf{chọn món trước -- chọn quán sau}; người dùng tìm quán trong Google Maps sau khi đã chốt món. \\
 \midrule
 \textit{Vote to Eat, Chowy} & Tạo danh sách bầu chọn thủ công hoặc vòng quay ngẫu nhiên giữa các lựa chọn do chủ phòng nhập. & Chủ phòng vẫn phải tự nghĩ danh sách món; thiếu dữ liệu món Việt có cấu trúc và không lọc theo khẩu vị ẩn của từng người. & Danh mục 253 món Việt đa nhãn; tự động xếp ưu tiên mềm theo khẩu vị cả nhóm và khung bữa ăn. \\
 \midrule
@@ -49,13 +49,13 @@ React Native PanResponder \& Animated & Thao tác bình chọn một tay nhanh k
 \midrule
 \texttt{expo-sqlite} + \texttt{expo-secure-store} & Giữ an toàn phiên đăng nhập, nháp thẻ đang quẹt và phiếu chờ gửi khi mạng yếu hoặc ứng dụng bị \texttt{force-stop}. & Triển khai \texttt{DurableOutbox} lưu chỉ mục trong SQLite và dữ liệu nhạy cảm theo từng định danh trong SecureStore; tự động khôi phục thẻ đang quẹt dở (\texttt{V09}) và phát lại có khóa chống trùng (\texttt{intentId}/\texttt{requestId}). \\
 \midrule
-\texttt{expo-image} + \texttt{FlatList} Virtualization & Hiển thị mượt danh mục 253 món kèm ảnh WebP và ghi công bản quyền mà không tràn bộ nhớ. & Bọc thành phần \texttt{DishImage} với bộ nhớ đệm đĩa/RAM và ảo hóa danh sách ở màn Vòng 2 cùng màn Nguồn ảnh (\texttt{GM-64}). \\
+\texttt{expo-image} + \texttt{FlatList} Virtualization & Hiển thị mượt danh mục 253 món kèm ảnh WebP và ghi công bản quyền mà không tràn bộ nhớ. & Bọc thành phần \texttt{DishImage} với bộ nhớ đệm đĩa/RAM và ảo hóa danh sách ở màn Vòng 2; ghi công ảnh nằm sau một nút ở màn kết quả (\texttt{GM-64}). \\
 \midrule
 Supabase PostgreSQL, RPC \& RLS \cite{supabase_docs} & Đảm bảo tính toàn vẹn giao dịch khi nhiều thành viên gửi phiếu đồng thời và bảo mật lựa chọn cá nhân. & Đóng gói toàn bộ máy trạng thái phòng v4 trong các hàm RPC \texttt{SECURITY DEFINER} có khóa phiên bản lạc quan (\texttt{expectedVersion}); bật RLS chặn thành viên xem phiếu thô của nhau. \\
 \midrule
 Supabase Realtime \& \texttt{pg\_cron} & Cập nhật tức thì tiến độ nộp phiếu ($k/M$ người) và tự động chốt vòng khi hết 60 giây chờ mà không cần máy khách mở màn hình. & Kênh Realtime đẩy tín hiệu phiên bản phòng và hộp thư mới (\texttt{GM-45}, \texttt{ADR-026}); tác vụ \texttt{pg\_cron} chạy định kỳ trên máy chủ (\texttt{GM-48}) để chuyển vòng/kết thúc phiên quá hạn. \\
 \midrule
-Google Places API (New) + Native Maps \cite{google_places_new} & Chuyển từ kết quả món ăn sang địa điểm ăn uống thực tế gần vị trí nhóm. & Chỉ truy vấn trực tiếp từ thiết bị sau khi phòng đạt trạng thái \texttt{DECIDED}, áp dụng giới hạn khóa API, hiển thị ghi công Google và mở chỉ đường ngoài khi cần (\texttt{GM-30}). \\
+\texttt{Linking} của React Native (liên kết ngoài) & Chuyển từ kết quả món ăn sang bước tìm quán và xem thêm về món. & Màn kết quả mở Google Maps, TikTok, YouTube theo tên món; chỉ mở địa chỉ \texttt{https} trong danh sách cho trước, không dùng khóa API, không xin quyền vị trí (\texttt{GM-30}, \texttt{ADR-033}). \\
 \midrule
 Sentry, Jest/RNTL \& Maestro \cite{maestro_docs} & Kiểm soát lỗi sản phẩm và tự động hóa kiểm thử đa tầng. & Bọc \texttt{ErrorBoundary} có lọc thông tin nhạy cảm trước khi gửi Sentry (\texttt{GM-62}); kiểm thử đơn vị/giao diện bằng Jest và luồng người dùng thật trên APK bằng Maestro (\texttt{GM-63}). \\
 \bottomrule

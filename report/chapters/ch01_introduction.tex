@@ -23,7 +23,7 @@ Từ thực tế đó, nhóm xây dựng ứng dụng di động \textbf{Gì Cũ
 Đề tài hướng tới bốn mục tiêu cụ thể:
 \begin{enumerate}
   \item \textbf{Giải quyết bài toán đồng thuận nhóm nhiều mức:} Thiết kế quy trình bình chọn 2 vòng kết hợp lọc cứng lựa chọn loại trừ (\texttt{NO}), xếp hạng điểm yêu thích ($2 \times \texttt{WANT} + 1 \times \texttt{OK}$) và quyền loại có trần $\max(1, \lceil 0.30 \times N \rceil)$ ở Vòng 2 để tìm ra món thắng cùng bục \textbf{Top 3} thay vì chỉ lấy giao đơn thuần.
-  \item \textbf{Tận dụng đặc trưng thiết bị di động (\textit{mobile-first}):} Tích hợp quét mã QR bằng camera, liên kết sâu (\textit{deep link}), cử chỉ quẹt thẻ (\textit{swipe gesture}) kèm lựa chọn trợ năng, đồng bộ thời gian thực qua Supabase Realtime, lưu trữ cục bộ bền vững khi mất mạng hoặc bị buộc dừng ứng dụng (\texttt{force-stop}), và định vị GPS để gợi ý quán ăn gần nhóm sau khi chốt món.
+  \item \textbf{Tận dụng đặc trưng thiết bị di động (\textit{mobile-first}):} Tích hợp quét mã QR bằng camera, liên kết sâu (\textit{deep link}), cử chỉ quẹt thẻ (\textit{swipe gesture}) kèm lựa chọn trợ năng, đồng bộ thời gian thực qua Supabase Realtime, lưu trữ cục bộ bền vững khi mất mạng hoặc bị buộc dừng ứng dụng (\texttt{force-stop}), và liên kết sang Google Maps, TikTok, YouTube để tìm hiểu món đã chốt.
   \item \textbf{Chuẩn hóa bộ dữ liệu món ăn Việt Nam có bản quyền rõ ràng:} Xây dựng danh mục 253 món ăn đa nhãn (bữa ăn, nhóm món, vùng miền, hương vị, nhiệt độ, giá tham khảo, mô tả và hình ảnh có giấy phép minh bạch).
   \item \textbf{Đảm bảo độ hoàn thiện kỹ thuật cấp phát hành thực tế:} Áp dụng kiểm soát truy cập mức dòng (RLS), tự động hóa chuyển vòng trên máy chủ bằng \texttt{pg\_cron}, giám sát lỗi (Sentry), kiểm thử đơn vị/thành phần (Jest, React Native Testing Library) và kiểm thử đầu-cuối (Maestro, kịch bản hai thiết bị).
 \end{enumerate}
@@ -38,13 +38,14 @@ Từ thực tế đó, nhóm xây dựng ứng dụng di động \textbf{Gì Cũ
 \subsection{Phạm vi thực hiện trong phiên bản phát hành v1}
 \begin{itemize}
   \item \textbf{Nền tảng mục tiêu:} Kiến trúc đa nền tảng React Native (Expo SDK) theo định hướng \textit{Android-first}, đóng gói hoàn chỉnh APK/AAB sẵn sàng bàn giao đăng tải Google Play, giao diện thích ứng nhiều kích thước màn hình (từ 320dp) và cỡ chữ hệ thống lên tới 200\%.
-  \item \textbf{Luồng nghiệp vụ chính:} Xác thực khách và tài khoản email; quản lý bạn bè và hộp thư thời gian thực; tạo phòng theo ngữ cảnh bữa ăn (\textit{Sáng, Trưa, Tối, Ăn vặt}) và khẩu vị nhóm; mời thành viên qua mã phòng, QR code, deep link hoặc danh sách bạn bè; bình chọn 2 vòng thời gian thực; công bố kết quả Top 3 kèm tìm quán gần vị trí hiện tại qua Google Places API (New) và bản đồ; lưu lịch sử có xin phép (\textit{opt-in}) để tránh lặp món gần đây; xóa tài khoản và dữ liệu cá nhân đúng chuẩn cửa hàng ứng dụng.
+  \item \textbf{Luồng nghiệp vụ chính:} Xác thực khách và tài khoản email; quản lý bạn bè và hộp thư thời gian thực; tạo phòng theo ngữ cảnh bữa ăn (\textit{Sáng, Trưa, Tối, Ăn vặt}) và khẩu vị nhóm; mời thành viên qua mã phòng, QR code, deep link hoặc danh sách bạn bè; bình chọn 2 vòng thời gian thực; công bố kết quả Top 3 kèm liên kết mở Google Maps, TikTok và YouTube theo tên món; lưu lịch sử bữa ăn cá nhân (bật sẵn, tắt được trong ứng dụng; lịch sử nhóm phải tự bật) để tránh lặp món gần đây; xóa tài khoản và dữ liệu cá nhân đúng chuẩn cửa hàng ứng dụng.
 \end{itemize}
 
 \subsection{Giới hạn phạm vi có chủ đích (hoãn sang giai đoạn sau)}
 Để tập trung đảm bảo chất lượng kiểm thử và độ ổn định của luồng cốt lõi trong học kỳ, các hạng mục sau được ghi nhận rõ trong lộ trình mở rộng (Chương~\ref{chap:conclusion}):
 \begin{itemize}
   \item Đóng gói phát hành lên Apple App Store (\texttt{GM-60}) do yêu cầu tài khoản Apple Developer trả phí.
+  \item Gợi ý quán cụ thể và bản đồ trong ứng dụng: nhóm đã bỏ Google Places cùng quyền vị trí (\texttt{ADR-033}), người dùng tìm quán trong Google Maps.
   \item Thông báo đẩy từ xa qua FCM khi ứng dụng bị đóng hoàn toàn ở cấp hệ điều hành (phiên bản v1 sử dụng thông báo đẩy thời gian thực trong ứng dụng qua Supabase Realtime kết hợp đọc bù khi mất kết nối).
   \item Các tính năng mở rộng P2 dùng dịch vụ ngoài: quét thực đơn bằng OCR (\texttt{GM-36}), gợi ý khẩu vị bằng AI sinh (\texttt{GM-37}) và tích hợp API thời tiết trực tiếp (\texttt{GM-38}).
 \end{itemize}
