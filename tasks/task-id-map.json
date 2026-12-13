@@ -1197,8 +1197,7 @@
         "mobile/src/features/rooms/services/joinLinks.ts",
         "mobile/src/features/result/services/externalLinks.ts",
         "docs/evidence/roadmap-v2/GM-30/CHECKS.md",
-        "docs/evidence/roadmap-v2/GM-30/FIGMA_PARITY.md",
-        "mobile/src/features/result/services/placesRepository.ts"
+        "docs/evidence/roadmap-v2/GM-30/FIGMA_PARITY.md"
       ],
       "inputs": [
         {
@@ -2857,7 +2856,7 @@
         },
         {
           "task": "GM-30",
-          "artifact": "mobile/src/features/result/services/placesRepository.ts",
+          "artifact": "mobile/src/features/result/services/externalLinks.ts",
           "gate": "start"
         },
         {

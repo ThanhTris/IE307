@@ -34,3 +34,7 @@ Khi có môi trường Android SDK/AVD + APK `preview`:
 3. `avd-update-required-412.png` & `avd-update-required-320-200.png`: Màn `"Cần cập nhật"` nối DB QA có `0069` với `minimum_version = '1.2.0'` ở viewport chuẩn `412dp` (Light & Dark) và `320dp` với cỡ chữ `200%` + TalkBack.
 4. `avd-places-unkeyed-412.png`, `avd-places-keyed-412.png`, `avd-places-error-412.png`: Màn kết quả `LiveDishResultScreen` với Places không key, có key + SHA-1 restriction, và lỗi 403 / quota 429 (xác nhận winner & Top 3 không đổi).
 5. Nếu Trí bổ sung node Figma riêng cho `"Cần cập nhật"` và Splash trong file `3Ysh0mOAEkAgA5DgZPSC1j`, ghép ảnh render Figma bên cạnh các ảnh AVD ở trên và cập nhật bảng mục 2.
+
+## 4. Quyết định ngày 13/12/2026
+
+Trí chấp nhận màn "Cần cập nhật" không có frame Figma và giữ icon thích ứng như hiện tại. Ảnh bản release: [Cần cập nhật trên AVD](release-update-required.png), [mở lại sau khi hạ phiên bản](release-gate-restored.png), [màn khởi động](release-splash.png), [icon](release-app-icon.png). Các mục Places ở trên hết hiệu lực theo ADR-033.

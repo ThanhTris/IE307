@@ -47,8 +47,11 @@ Thay cho các dòng `Not run` ở mục 2 về AVD và EAS. Các dòng về Goog
 | Màn "Cần cập nhật" trên AVD (APK `da698f51`, staging) | `Pass` | Đặt `minimum_version` = `1.0.1` thì app chặn ([ảnh](release-update-required.png)), trả `1.0.0` thì mở lại ([ảnh](release-gate-restored.png)). Staging đã trả về `1.0.0`. |
 | Khi không đọc được chính sách phiên bản | Cho vào app (fail-open) | Theo mã `evaluateMinimumVersion`: lỗi mạng, máy chủ hoặc dữ liệu sai thì không chặn. Lần mở đầu khi mất mạng vì thế không bị chặn. |
 | Màn khởi động trên điện thoại thật | `Pass` | [Ảnh](release-splash.png): icon giữa nền kem, đã cắt thanh trạng thái. |
-| Icon thích ứng trên điện thoại thật | Ghi nhận | [Ảnh](release-app-icon.png): hệ thống cắt theo khung nên góc lá gấp của logo không hiện ở icon. Trí quyết định có cần chỉnh. |
+| Icon thích ứng trên điện thoại thật | Trí chấp nhận giữ nguyên (13/12) | [Ảnh](release-app-icon.png): hệ thống cắt theo khung nên góc lá gấp của logo không hiện ở icon. |
 | EAS `preview` APK | `Pass` | Commit `5031b87f`, versionCode 1, cài và chạy trên OPPO CPH2797 (Android 17). |
 | EAS `preview` APK đã chạy Maestro lượt cuối | `Pass` | Commit `c5693c34`, `mobile/` giống hệt bản nộp; SHA-256 `cd825831fcd52aa6425d6ae954103bc9f7f544cffbff473bdf28cbcaae9d1a26`; 4 luồng đạt trên OPPO CPH2797 ([GM-63](../GM-63/CHECKS.md)). |
 | EAS `production` AAB và `production-apk` APK | `Pass` | Bản nộp: commit `3646f40b`, versionCode 4; AAB SHA-256 `93ba57a1…`, APK `3cd8c2dc…` ([manifest](../../../release/handoff/BUILD_MANIFEST.json)). |
 | Quyền khai báo trong APK | `Pass` | `CAMERA`, `INTERNET`, `POST_NOTIFICATIONS` và quyền của thư viện thông báo/badge; không có vị trí, không có ghi âm. |
+| Frame Figma cho màn "Cần cập nhật" | Trí chấp nhận không có (13/12) | Tiêu chí đòi có frame; màn này không có node Figma. Bằng chứng giao diện là [ảnh trên AVD](release-update-required.png). |
+| Keystore bản nộp | `Pass` | Chứng chỉ upload SHA-256 `98:46:B1:B4…CF:4F` do EAS giữ, không phải khóa debug; repo không theo dõi file keystore nào. `targetSdk` 36, `minSdk` 24. |
+| `npx expo install --check` (bản online, 13/12) | Ghi nhận | Báo 12 gói có bản vá mới hơn bản đã khóa (vd `react-native` 0.88.2). `npm run check:expo` theo lockfile đạt. Chưa nâng: đổi gói thì phải build và kiểm lại bản nộp. |
