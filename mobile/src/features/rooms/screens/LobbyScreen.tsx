@@ -390,7 +390,7 @@ const baseStyles = StyleSheet.create({
   iconButton: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   content: { paddingHorizontal: CONTAINER_GUTTER, paddingTop: 8, paddingBottom: 24, gap: 14, ...CONTAINER_STYLE },
   codeCard: { borderWidth: 1, borderRadius: 20, padding: 16, gap: 8 },
-  codeRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  codeRow: { flexDirection: 'row', alignItems: 'center', gap: 4, flexWrap: 'wrap' },
   code: { fontSize: 36, lineHeight: 44, letterSpacing: 1 },
   codeActions: { flexDirection: 'row', gap: 10, marginTop: 4 },
   codeActionsLarge: { flexDirection: 'column' },

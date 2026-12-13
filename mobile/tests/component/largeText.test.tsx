@@ -31,6 +31,7 @@ import { ProfileSettings } from '../../src/features/account/components/ProfileSe
 import { JoinRoomScreen } from '../../src/features/rooms/screens/JoinRoomScreen';
 import type { AccountService } from '../../src/data/auth';
 import { NameWithAction } from '../../src/shared/ui/layout/NameWithAction';
+import { SetupCheckboxRow } from '../../src/features/context/components/SetupCheckboxRow';
 
 const base = getThemeColors('light');
 const palette = { ...base, background: base.bg, border: base.line };
@@ -357,6 +358,13 @@ describe('large text layout rules', () => {
   test('a short centred label never leaves its last word alone on a line', () => {
     expect(keepLastWordsTogether('Không giới hạn')).toBe('Không giới hạn');
     expect(keepLastWordsTogether('Ăn trưa')).toBe('Ăn trưa');
+  });
+
+  // At double size on a narrow phone two glued words can be wider than the row and break in the middle of a word.
+  test.each([[1, 'Ăn gì cũng\u00a0được'], [2, 'Ăn gì cũng được']])('at font scale %p a checkbox row glues its last words only while they fit', async (fontScale, shown) => {
+    setFontScale(fontScale);
+    await render(<SetupCheckboxRow label="Ăn gì cũng được" checked onPress={jest.fn()} />);
+    expect(screen.getByText(shown, { normalizer: text => text })).toBeTruthy();
   });
 
   const meals = ['Ăn sáng', 'Ăn trưa', 'Ăn tối', 'Ăn vặt'];
