@@ -26,7 +26,7 @@ trên máy thật).
 | 6 | Dùng ngữ cảnh và giải thích được vì sao gợi ý | Gợi ý bữa theo giờ, khẩu vị, ngân sách, tránh món gần đây; câu lý do ở màn kết quả | Một phần: không dùng vị trí, khoảng cách, thời tiết | ROOM-004, PREF-003..006 |
 | 7 | Chọn món trước, quán sau | Phòng chọn món; quán chỉ mở bằng liên kết sau khi chốt | Đủ | ROOM-018, RES-011 |
 | 8 | Lưu vote, thử lại, trạng thái chờ, đồng bộ, không gửi trùng | Lưu trước khi gọi mạng, ACK, gửi lại cùng `requestId`, máy chủ từ chối phiếu thứ hai khác nội dung | Đủ | VOTE1-006..009, RT-006..008, RT-013; [kiểm thử tải](../evidence/roadmap-v2/GM-74/LOAD_TEST.md) |
-| 9 | Lưu lịch sử và sở thích nhóm để tránh lặp | Lịch sử cá nhân và nhóm, khẩu vị mặc định theo tài khoản, "Tránh món gần đây" | Một phần: chưa học sở thích nhóm qua nhiều bữa (GM-37 hoãn) | HIS-001..010, PREF-001, PREF-005, PREF-006 |
+| 9 | Lưu lịch sử và sở thích nhóm để tránh lặp | Lịch sử cá nhân và nhóm, khẩu vị theo từng phòng, "Tránh món gần đây" | Một phần: app chưa lưu khẩu vị mặc định theo tài khoản; chưa học sở thích nhóm qua nhiều bữa (GM-37 hoãn) | HIS-001..010, PREF-005, PREF-006; PREF-001 không đạt |
 
 ## 2. Bảy tiêu chí điểm cao
 
@@ -75,6 +75,7 @@ Số đo hiệu năng và dung lượng của bản 1.0.1 **chưa có**; phải 
 
 ## 5. Giới hạn cần nêu trong báo cáo
 
+- App không lưu khẩu vị mặc định theo tài khoản (REQ-PREF-01): mỗi phòng chọn lại từ đầu. Máy chủ đã có lệnh ghi, app chưa gọi (TC-PREF-001, phát hiện khi kiểm ngày 14/12).
 - Ở nhóm đông, Vòng 2 dễ loại hết món (xem mục 3). Đổi luật cần phiên bản luật mới và migration; bản 1.0.1 giữ nguyên.
 - Chưa có bản iOS; chưa thử nghiệm với người dùng ngoài nhóm.
 - Kiểm thử tải chạy trên máy tính của nhóm, không phải năng lực của máy chủ thật.

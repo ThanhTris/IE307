@@ -44,6 +44,7 @@ Mô phỏng, trung bình mọi cấu hình (nhóm 2–20 người, 10 và 20 mó
 | `chapters/ch04_results_discussion.tex` | Chỉ nói Android | Thêm mục iOS theo đề bài, ghi đúng là chưa có bản iOS |
 | `chapters/ch04_results_discussion.tex` | Lý do đề xuất bằng "nhãn khớp ngữ cảnh bữa ăn" | 1.0.1 hiện mức đồng thuận ("Hợp ý tuyệt đối", "Đa số đồng thuận", "Thỏa hiệp") kèm một câu lý do |
 | `chapters/ch04_results_discussion.tex` | Chưa có ảnh chụp | Ảnh chụp bản 1.0.1 |
+| Mọi chương nói về khẩu vị | (nếu có) "khẩu vị lưu mặc định theo tài khoản" | Chỉ viết "khẩu vị theo từng phòng": app chưa lưu mặc định (TC-PREF-001 không đạt) |
 | `main.tex` / phụ lục | Chưa có link Drive; tên thành viên "Chờ xác nhận" | Thêm phụ lục link Drive (chia sẻ cho `duypn@uit.edu.vn`); điền họ tên, MSSV |
 
 ## 3. Slide ([SLIDES_OUTLINE](SLIDES_OUTLINE.md))
