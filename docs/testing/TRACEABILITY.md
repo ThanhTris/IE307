@@ -55,7 +55,7 @@ Sinh bằng `python scripts/test_cases.py --write`; không sửa tay. Yêu cầu
 | REQ-DATA-02 | P0 | Mỗi bữa sáng, trưa, tối và ăn vặt tạo được phòng 10 món; món thiếu `mealSlots` không vào pool (Active) | TC-DATA-004, TC-DATA-005, TC-DATA-010 | 2/3 | 3 | 0 |
 | REQ-DATA-03 | P0 | Mọi trường lọc đa nhãn, có nguồn; thiếu nguồn là unknown/null, không bịa món, nhãn, giá, ảnh; không tuyên bố an toàn dị ứng (Active) | TC-DATA-006, TC-DATA-007 | 2/2 | 2 | 0 |
 | REQ-DATA-04 | P1 | Ảnh và mô tả có tác giả, license, ghi công; thiếu căn cứ giữ null (Active) | TC-DATA-009 | 1/1 | 1 | 0 |
-| REQ-UI-01 | P0 | Màn hình dùng được ở 320, 360, 412dp và màn rộng, safe area, bàn phím không che nút chính, nút Back đúng (Active) | TC-UI-001, TC-UI-006, TC-UI-010, TC-UI-011, TC-UI-013 | 2/5 | 2 | 0 |
+| REQ-UI-01 | P0 | Màn hình dùng được ở 320, 360, 412dp và màn rộng, safe area, bàn phím không che nút chính, nút Back đúng (Active) | TC-UI-001, TC-UI-006, TC-UI-010, TC-UI-011, TC-UI-013, TC-UI-014, TC-UI-015 | 2/7 | 2 | 0 |
 | REQ-UI-02 | P0 | Chữ phóng 200% không cắt nội dung hay nút; nhãn không bẻ giữa từ (Active) | TC-IOS-009, TC-UI-002, TC-UI-012 | 1/3 | 0 | 0 |
 | REQ-UI-03 | P0 | TalkBack/VoiceOver đọc đúng nhãn và vai trò, vùng chạm tối thiểu 48dp, có nút thay cử chỉ vuốt, giảm chuyển động được tôn trọng (Active) | TC-RES-015, TC-UI-003, TC-UI-004, TC-UI-005, TC-VOTE1-005 | 5/5 | 3 | 0 |
 | REQ-UI-04 | P0 | Mọi màn có trạng thái loading, rỗng, lỗi, thử lại; chế độ tối không làm mất nội dung hay độ tương phản (Active) | TC-HIS-009, TC-RES-013, TC-SOC-004, TC-UI-007, TC-UI-008, TC-UI-009 | 5/6 | 5 | 0 |

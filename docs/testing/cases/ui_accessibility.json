@@ -297,6 +297,50 @@
     "android",
     "ios"
    ]
+  },
+  {
+   "id": "TC-UI-014",
+   "title": "Xoay ngang điện thoại",
+   "req": [
+    "REQ-UI-01"
+   ],
+   "priority": "P1",
+   "type": "compatibility",
+   "level": "e2e",
+   "automation": [
+    "manual"
+   ],
+   "env": [
+    "avd"
+   ],
+   "preconditions": "Máy hoặc AVD cho phép xoay.",
+   "steps": [
+    "Xoay ngang ở Home, Tạo phòng, Bình chọn và Kết quả.",
+    "Cuộn tới nút hành động chính.",
+    "Xoay dọc lại."
+   ],
+   "expected": "App không lỗi, không mất lựa chọn đang chọn; nội dung cuộn được và nút chính tới được. Nếu app khóa hướng dọc thì giữ nguyên bố cục dọc."
+  },
+  {
+   "id": "TC-UI-015",
+   "title": "Màn lớn (máy tính bảng)",
+   "req": [
+    "REQ-UI-01"
+   ],
+   "priority": "P1",
+   "type": "compatibility",
+   "level": "e2e",
+   "automation": [
+    "manual"
+   ],
+   "env": [
+    "avd"
+   ],
+   "preconditions": "AVD đặt kích thước 800x1280dp.",
+   "steps": [
+    "Mở Home, Tạo phòng, Lobby, Bình chọn, Kết quả, Hồ sơ."
+   ],
+   "expected": "Nội dung không bị kéo giãn vỡ hay cắt; mọi nút tới được."
   }
  ]
 }

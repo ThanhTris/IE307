@@ -2,7 +2,7 @@
 
 Sinh từ `docs/testing/cases/*.json` bằng `python scripts/test_cases.py --write`; không sửa tay. Trạng thái lấy từ `docs/testing/results/*.json` (mặc định `Not run`, không suy từ việc có test tự động). Yêu cầu xem [REQUIREMENTS](REQUIREMENTS.md), truy vết xem [TRACEABILITY](TRACEABILITY.md), thống kê xem [TEST_REPORT](TEST_REPORT.md).
 
-Tổng cộng 196 test case, 16 module.
+Tổng cộng 198 test case, 16 module.
 
 ## AUTH — Tài khoản và phiên (14 ca)
 
@@ -1733,7 +1733,7 @@ Tổng cộng 196 test case, 16 module.
 - **Kết quả mong đợi:** Mỗi bữa đạt ngưỡng; mỗi nhóm có đủ món; ghi rõ món chưa có nguồn.
 - **Tự động hóa:** chưa có — Bundle kế tiếp thuộc GM-41/GM-47 chưa có; kiểm bằng scripts/dish_filter_coverage.py khi bàn giao.
 
-## UI — Giao diện và trợ năng (13 ca)
+## UI — Giao diện và trợ năng (15 ca)
 
 | ID | Ưu tiên | Loại | Tầng | Tiêu đề | Yêu cầu | Tự động | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -1750,6 +1750,8 @@ Tổng cộng 196 test case, 16 module.
 | TC-UI-011 | P1 | resilience | component | Phông chữ tải và dự phòng | REQ-UI-01 | 2 | Pass |
 | TC-UI-012 | P0 | accessibility | e2e | Màn tài khoản ở 320dp và chữ 200% | REQ-UI-02 | — | Partial |
 | TC-UI-013 | P0 | compatibility | e2e | Đối chiếu Figma cùng state ở 412dp | REQ-UI-01 | — | Partial |
+| TC-UI-014 | P1 | compatibility | e2e | Xoay ngang điện thoại | REQ-UI-01 | — | Not run |
+| TC-UI-015 | P1 | compatibility | e2e | Màn lớn (máy tính bảng) | REQ-UI-01 | — | Not run |
 
 ### TC-UI-001 — Bố cục dùng được ở 320dp, 360dp và 412dp
 
@@ -1868,6 +1870,26 @@ Tổng cộng 196 test case, 16 module.
   1. Chụp app ở 412dp, chữ chuẩn.
   2. So với frame Figma tương ứng.
 - **Kết quả mong đợi:** Khác biệt nằm trong phần đã được Trí chấp nhận bằng văn bản.
+- **Tự động hóa:** chưa có
+
+### TC-UI-014 — Xoay ngang điện thoại
+
+- **Yêu cầu:** REQ-UI-01 · **Ưu tiên:** P1 · **Loại:** compatibility · **Tầng:** e2e · **Môi trường:** avd
+- **Tiền điều kiện:** Máy hoặc AVD cho phép xoay.
+- **Các bước:**
+  1. Xoay ngang ở Home, Tạo phòng, Bình chọn và Kết quả.
+  2. Cuộn tới nút hành động chính.
+  3. Xoay dọc lại.
+- **Kết quả mong đợi:** App không lỗi, không mất lựa chọn đang chọn; nội dung cuộn được và nút chính tới được. Nếu app khóa hướng dọc thì giữ nguyên bố cục dọc.
+- **Tự động hóa:** chưa có
+
+### TC-UI-015 — Màn lớn (máy tính bảng)
+
+- **Yêu cầu:** REQ-UI-01 · **Ưu tiên:** P1 · **Loại:** compatibility · **Tầng:** e2e · **Môi trường:** avd
+- **Tiền điều kiện:** AVD đặt kích thước 800x1280dp.
+- **Các bước:**
+  1. Mở Home, Tạo phòng, Lobby, Bình chọn, Kết quả, Hồ sơ.
+- **Kết quả mong đợi:** Nội dung không bị kéo giãn vỡ hay cắt; mọi nút tới được.
 - **Tự động hóa:** chưa có
 
 ## REL — Phát hành và nâng cấp (13 ca)

@@ -2,9 +2,9 @@
 
 Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và `docs/testing/results`; không sửa tay. `Not run` nghĩa là chưa có kết quả được ghi, không phải đạt.
 
-- Tổng số test case: **196** (16 module)
-- Có liên kết test tự động: **163**; chưa có: **33**
-- Trạng thái: Pass 149, Fail 0, Blocked 8, Partial 32, Not run 7
+- Tổng số test case: **198** (16 module)
+- Có liên kết test tự động: **163**; chưa có: **35**
+- Trạng thái: Pass 149, Fail 0, Blocked 8, Partial 32, Not run 9
 
 ## Theo module
 
@@ -22,7 +22,7 @@ Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và
 | RT — Realtime, phục hồi và ngoại tuyến | 13 | 0 | 0 | 0 | 0 | 13 |
 | SEC — Bảo mật và quyền riêng tư | 10 | 0 | 0 | 1 | 0 | 11 |
 | DATA — Dữ liệu món ăn | 9 | 0 | 0 | 1 | 0 | 10 |
-| UI — Giao diện và trợ năng | 6 | 0 | 3 | 4 | 0 | 13 |
+| UI — Giao diện và trợ năng | 6 | 0 | 3 | 4 | 2 | 15 |
 | REL — Phát hành và nâng cấp | 9 | 0 | 0 | 3 | 1 | 13 |
 | IOS — iOS | 0 | 0 | 0 | 9 | 0 | 9 |
 | NOTI — Thông báo đẩy | 0 | 0 | 0 | 0 | 6 | 6 |
@@ -32,7 +32,7 @@ Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và
 | Giá trị | Số ca |
 | --- | --- |
 | P0 | 148 |
-| P1 | 44 |
+| P1 | 46 |
 | P2 | 4 |
 
 ## Theo loại
@@ -41,7 +41,7 @@ Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và
 | --- | --- |
 | accessibility | 8 |
 | boundary | 19 |
-| compatibility | 5 |
+| compatibility | 7 |
 | functional | 79 |
 | negative | 21 |
 | privacy | 12 |
@@ -54,7 +54,7 @@ Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và
 | --- | --- |
 | api | 33 |
 | component | 62 |
-| e2e | 39 |
+| e2e | 41 |
 | sql | 15 |
 | unit | 47 |
 
@@ -116,6 +116,8 @@ Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và
 | TC-UI-010 | e2e |  |
 | TC-UI-012 | e2e |  |
 | TC-UI-013 | e2e |  |
+| TC-UI-014 | e2e |  |
+| TC-UI-015 | e2e |  |
 | TC-VOTE1-004 | e2e |  |
 | TC-VOTE1-014 | e2e |  |
 
