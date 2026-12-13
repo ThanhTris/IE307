@@ -3015,6 +3015,125 @@
         "expected": "Đủ 4 thành phần nộp cuối kỳ (`PDF`, `PPTX`, `CODE+LATEX`, `DEMO`) đồng nhất số liệu và có mã băm đối chiếu.",
         "cases": "Biên dịch PDF sạch, khớp bảng phân công, không chứa secret, đủ manifest nộp cho giảng viên."
       }
+    },
+    {
+      "new_id": "GM-72",
+      "previous_ids": [],
+      "title": "App 1.0.1 — mức đồng thuận, màn không chốt được, lỗi gửi phiếu iOS",
+      "track": "INTEGRATION",
+      "stage": "integration",
+      "outputs": [
+        "mobile/src/features/result/services/resultPresentation.ts",
+        "mobile/src/features/result/screens/DishNoConsensusScreen.tsx",
+        "mobile/tests/component/resultMatchTier.test.tsx",
+        "docs/evidence/roadmap-v2/GM-72/CHECKS.md",
+        "docs/evidence/roadmap-v2/GM-72/HANDOFF.md"
+      ],
+      "inputs": [
+        {
+          "task": "GM-27",
+          "artifact": "mobile/src/features/result/services/resultRepository.ts",
+          "gate": "start"
+        },
+        {
+          "task": "GM-31",
+          "artifact": "mobile/src/data/local/outbox.ts",
+          "gate": "start"
+        }
+      ],
+      "verification": {
+        "mode": "expo-api",
+        "tool": "Jest component/unit, typecheck, lint, check:architecture, điện thoại Android và iPad (Expo Go).",
+        "entrypoint": "Màn kết quả, màn không chốt được và luồng gửi phiếu trên iOS.",
+        "expected": "Người dùng thấy mức đồng thuận và lý do; gửi phiếu trên iOS không còn lỗi chưa rõ.",
+        "cases": "Perfect, đa số, thỏa hiệp, thiếu số phiếu, hai lý do không chốt, iPad qua Expo Go, chữ 200%, dark mode."
+      }
+    },
+    {
+      "new_id": "GM-73",
+      "previous_ids": [],
+      "title": "Thông báo đẩy khi app đóng (FCM)",
+      "track": "INTEGRATION",
+      "stage": "native",
+      "outputs": [
+        "mobile/app.config.ts",
+        "mobile/eas.json",
+        "supabase/migrations/0022_notifications_push_dispatch.sql",
+        "docs/architecture/decisions/ADR-035-remote-push-v1.md",
+        "docs/evidence/roadmap-v2/GM-73/CHECKS.md",
+        "docs/evidence/roadmap-v2/GM-73/HANDOFF.md"
+      ],
+      "inputs": [
+        {
+          "task": "GM-23",
+          "artifact": "supabase/functions/push-sender/index.ts",
+          "gate": "start"
+        },
+        {
+          "task": "GM-29",
+          "artifact": "mobile/src/features/inbox/services/nativePush.ts",
+          "gate": "start"
+        },
+        {
+          "task": "GM-52",
+          "artifact": "docs/ops/SUPABASE_HOSTED_RUNBOOK.md",
+          "gate": "start"
+        }
+      ],
+      "verification": {
+        "mode": "expo-native",
+        "tool": "Bản preview APK trên điện thoại Android, Supabase staging, Expo push receipts.",
+        "entrypoint": "Lời mời vào phòng và kết quả phòng khi app đã đóng.",
+        "expected": "Thông báo hiện trong vài giây, chạm mở đúng màn, đăng xuất thì ngừng nhận.",
+        "cases": "App đóng, app nền, từ chối quyền, đăng xuất, token cũ, gửi lại, bản 1.0.0 vẫn chạy."
+      }
+    },
+    {
+      "new_id": "GM-74",
+      "previous_ids": [],
+      "title": "Kiểm thử bổ sung, đo đạc và nghiệm thu 1.0.1",
+      "track": "QA",
+      "stage": "qa",
+      "outputs": [
+        "docs/testing/ACCEPTANCE.md",
+        "mobile/scripts/simulate-consensus.mjs",
+        "scripts/e2e/load_rooms.mjs",
+        "scripts/e2e/realtime_latency.mjs",
+        "docs/testing/TEST_PLAN.md",
+        "docs/testing/TEST_REPORT.md",
+        "docs/deliverables/REPORT_INPUTS_2026-12.md",
+        "docs/evidence/roadmap-v2/GM-74/CHECKS.md",
+        "docs/evidence/roadmap-v2/GM-74/HANDOFF.md"
+      ],
+      "inputs": [
+        {
+          "task": "GM-55",
+          "artifact": "docs/testing/TEST_PLAN.md",
+          "gate": "start"
+        },
+        {
+          "task": "GM-63",
+          "artifact": "mobile/.maestro/README.md",
+          "gate": "start"
+        },
+        {
+          "task": "GM-72",
+          "artifact": "docs/evidence/roadmap-v2/GM-72/CHECKS.md",
+          "gate": "merge"
+        },
+        {
+          "task": "GM-73",
+          "artifact": "docs/evidence/roadmap-v2/GM-73/CHECKS.md",
+          "gate": "merge"
+        }
+      ],
+      "verification": {
+        "mode": "qa",
+        "tool": "Jest, Maestro, script tải và đo trễ, `python scripts/test_cases.py --check`.",
+        "entrypoint": "`docs/testing/TEST_REPORT.md` và `docs/testing/ACCEPTANCE.md`.",
+        "expected": "Kết quả kiểm thử và số đo có bằng chứng, nối được với góp ý của thầy.",
+        "cases": "Ca còn thiếu, tải 10 phòng 20 người, độ trễ realtime, offline, mô phỏng đồng thuận."
+      }
     }
   ]
 }

@@ -55,7 +55,7 @@ Các mục sau được đóng tạm trên GitHub (nhãn `priority:later`) và m
 
 - [GM-36](../../tasks/backlog/GM-36.md) OCR menu, [GM-37](../../tasks/backlog/GM-37.md) AI hiểu sở thích, [GM-38](../../tasks/backlog/GM-38.md) weather và mood. Nhánh và PR của GM-36, GM-38 giữ ở trạng thái draft.
 - [GM-60](../../tasks/backlog/GM-60.md) bản iOS và App Store (hạ P2, gỡ `release:v1`): thầy chỉ đăng Google Play. Cấu hình iOS (bundle ID, privacy manifest, `production-ios`) làm lại khi có yêu cầu.
-- Thông báo đẩy từ xa (FCM, EAS project, `push-sender`): bản đầu ẩn mục cài đặt thông báo đẩy; hộp thư và banner trong app vẫn chạy. Thiết kế tham chiếu cho đợt sau: đề tài Seminar-IE307 (FCM data-only + WorkManager trên Android; `expo-background-task` phía Expo), tách bạch ba việc: kích hoạt, hệ điều hành cho chạy, ghi kết quả.
+- Thông báo đẩy từ xa: **đã mở lại cho bản 1.0.1** theo [ADR-035](../architecture/decisions/ADR-035-remote-push-v1.md) (2026-12-14, task GM-73). Bản 1.0.0 ẩn mục cài đặt này; hộp thư và banner trong app vẫn chạy. Phần dưới là ghi chú cho đợt tác vụ nền. Thiết kế tham chiếu cho đợt sau: đề tài Seminar-IE307 (FCM data-only + WorkManager trên Android; `expo-background-task` phía Expo), tách bạch ba việc: kích hoạt, hệ điều hành cho chạy, ghi kết quả.
 - Google Sign-In (frame có trong Figma, GoTrue local chưa cấu hình): bản đầu chỉ có đăng nhập email và khách.
 - Cập nhật OTA bằng EAS Update (cần Trí duyệt dependency `expo-updates`), nâng gói Supabase trả phí.
 - Không đưa vào v1 (đã cân nhắc): i18n (app chỉ tiếng Việt), Redux/Zustand/TanStack Query (đã có repository và store riêng), NativeWind, certificate pinning. Chi tiết trong [COURSE_SKILLS_MAP](COURSE_SKILLS_MAP.md).
