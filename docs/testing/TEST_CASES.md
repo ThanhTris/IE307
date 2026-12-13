@@ -1883,7 +1883,7 @@ Tổng cộng 190 test case, 15 module.
 | TC-REL-007 | P1 | functional | component | Hiển thị phiên bản app | REQ-REL-04 | — | Not run |
 | TC-REL-008 | P0 | security | unit | Build release không có route dev hay nút QA | REQ-REL-05 | 1 | Blocked |
 | TC-REL-009 | P0 | functional | component | Mục thông báo đẩy ẩn khi chưa cấu hình | REQ-REL-05 | 1 | Partial |
-| TC-REL-010 | P1 | functional | e2e | Phiên bản và build ghi nhận đúng | REQ-REL-01 | — | Not run |
+| TC-REL-010 | P1 | functional | e2e | Phiên bản và build ghi nhận đúng | REQ-REL-01 | — | Pass |
 | TC-REL-011 | P0 | privacy | e2e | Chỉ xin camera khi dùng, không có quyền vị trí, không chạy nền | REQ-ENTRY-02 | — | Pass |
 | TC-REL-012 | P0 | functional | e2e | Closed testing và hướng dẫn cho người review | REQ-REL-03 | — | Not run |
 | TC-REL-013 | P0 | functional | component | Báo lỗi và báo cáo người dùng từ Trợ giúp | REQ-REL-04 | 3 | Partial |

@@ -1,0 +1,33 @@
+# GM-59 — Bàn giao bản build Android
+
+Ngày 13/12/2026. Bản nộp: `1.0.0` (3), commit `90e5363e4b320811410f652e0c0b3a78eede3a8e`. Mã băm và chứng chỉ ở [BUILD_MANIFEST](../../../release/handoff/BUILD_MANIFEST.json).
+
+## Build và kiểm
+
+| Bước | Kết quả |
+| --- | --- |
+| `npm run check:expo` trước build | Pass |
+| `eas build -p android --profile production` (AAB) rồi `--profile production-apk` | Pass, cùng commit và `versionCode` |
+| SHA-256 file tải về khớp manifest | Pass (`sha256sum`) |
+| Chứng chỉ ký AAB và APK trùng nhau, khớp `upload_certificate.pem` | Pass (`keytool`, `apksigner`) |
+| Quét secret trong AAB và APK | Pass, chỉ có project Supabase production |
+| Quyền trong APK | Không có vị trí, không có ghi âm |
+| Cài APK lên OPPO CPH2797 và mở | Pass: hiện màn chào, không có dòng lỗi nghiêm trọng trong logcat |
+| Một ván hai người trên production bằng tài khoản review | `Not run`: Trí tạo tài khoản |
+
+## AC
+
+| AC | Kết quả |
+| --- | --- |
+| AAB, APK đúng commit; hash khớp; `versionCode` tăng | Đạt |
+| Manifest đủ trường, không chứa keystore, mật khẩu, token | Đạt |
+| README đủ để thầy làm; Trí đối chiếu Play Console | Đã viết; **Trí chưa đọc lại** |
+| LISTING đủ mục; Data safety khớp; URL mở được | Đã viết, 6 ảnh chụp (từ bản `preview` cùng mã, backend staging), icon, feature graphic. Trí đối chiếu trên Play Console |
+| REVIEW_NOTES có hai tài khoản đăng nhập được, video | Video có; **tài khoản chưa tạo** |
+| APK `preview` và AAB `production` được GM-58 chạy đúng hash | **Chưa đạt đủ**: ca chạy trên build `preview` cùng mã nguồn; APK bản nộp mới kiểm cài và mở |
+| Không có secret hay quyền vị trí | Đạt |
+| Mọi issue `release:v1` khác đã Done; GM-65 Done | **Chưa**: Trí review và chuyển trạng thái |
+
+Lệch so với bước 1 của task: task yêu cầu mọi task `release:v1` còn lại đã Done trước khi build bản nộp. Bản này build trước theo kế hoạch Trí duyệt ngày 13/12. Nếu review làm đổi mã app thì phải build lại và thay mã băm.
+
+Cổng merge (13/12): `python scripts/task_readiness.py --task GM-59 --gate merge --base-ref origin/main --verify-outputs` trả `BLOCKED` vì GM-52 và GM-54 đang `In Progress`, GM-58 đang `Todo` trên Project #2.

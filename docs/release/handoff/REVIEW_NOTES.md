@@ -11,7 +11,7 @@ App giúp một nhóm chọn món. Dùng được ngay với tư cách khách; t
 
 ## Cần hai người cho một ván
 
-Một ván chỉ bắt đầu khi phòng có **ít nhất 2 người**. Với một máy, người review vẫn xem được: chế độ khách, tạo phòng, chọn món, mã mời, bạn bè, hộp thư, lịch sử, cài đặt và xóa tài khoản. Phần bình chọn và kết quả có trong video demo: `<link video trong gói nộp>`.
+Một ván chỉ bắt đầu khi phòng có **ít nhất 2 người**. Với một máy, người review vẫn xem được: chế độ khách, tạo phòng, chọn món, mã mời, bạn bè, hộp thư, lịch sử, cài đặt và xóa tài khoản. Phần bình chọn và kết quả có trong video demo `demo-hai-nguoi.mp4` của gói nộp (khoảng 2 phút, người chơi thứ hai là máy tự động).
 
 ## Thử một máy (chế độ khách)
 
@@ -26,6 +26,10 @@ Một ván chỉ bắt đầu khi phòng có **ít nhất 2 người**. Với m�
 3. Máy B chọn khẩu vị; máy A bắt đầu khi mọi người sẵn sàng.
 4. Cả hai chọn **Muốn ăn / Ăn được / Không ăn** cho từng món. Kết quả hiện trên cả hai máy.
 
+## Giới hạn khi thử nhiều khách
+
+Máy chủ cho tối đa 30 lượt vào bằng khách mỗi giờ từ một địa chỉ mạng. Nếu app báo không vào được sau nhiều lần thử liên tiếp, đợi ít phút hoặc đăng nhập bằng tài khoản thử ở trên.
+
 ## Xóa tài khoản
 
-Trong app: **Cá nhân → Xóa tài khoản**. Trên web: `https://thanhtris.github.io/IE307/delete-account/`.
+Trong app: **Cá nhân** → chạm thẻ tên (Sửa hồ sơ) → **Xóa tài khoản** ở cuối trang. Với khách: **Cá nhân → Xóa dữ liệu khách**. Trên web: `https://thanhtris.github.io/IE307/delete-account/`.

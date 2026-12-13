@@ -59,7 +59,7 @@ Sinh bằng `python scripts/test_cases.py --write`; không sửa tay. Yêu cầu
 | REQ-UI-02 | P0 | Chữ phóng 200% không cắt nội dung hay nút; nhãn không bẻ giữa từ (Active) | TC-IOS-009, TC-UI-002, TC-UI-012 | 1/3 | 0 | 0 |
 | REQ-UI-03 | P0 | TalkBack/VoiceOver đọc đúng nhãn và vai trò, vùng chạm tối thiểu 48dp, có nút thay cử chỉ vuốt, giảm chuyển động được tôn trọng (Active) | TC-RES-015, TC-UI-003, TC-UI-004, TC-UI-005, TC-VOTE1-005 | 5/5 | 3 | 0 |
 | REQ-UI-04 | P0 | Mọi màn có trạng thái loading, rỗng, lỗi, thử lại; chế độ tối không làm mất nội dung hay độ tương phản (Active) | TC-HIS-009, TC-RES-013, TC-SOC-004, TC-UI-007, TC-UI-008, TC-UI-009 | 5/6 | 5 | 0 |
-| REQ-REL-01 | P0 | Cài mới chạy được; nâng cấp từ bản trước giữ phiên và dữ liệu cục bộ hợp lệ (Active) | TC-REL-001, TC-REL-002, TC-REL-010 | 0/3 | 1 | 0 |
+| REQ-REL-01 | P0 | Cài mới chạy được; nâng cấp từ bản trước giữ phiên và dữ liệu cục bộ hợp lệ (Active) | TC-REL-001, TC-REL-002, TC-REL-010 | 0/3 | 2 | 0 |
 | REQ-REL-02 | P0 | Cổng phiên bản tối thiểu: bản thấp hơn thấy màn "Cần cập nhật" kèm liên kết store; không đọc được cấu hình thì vẫn dùng bình thường (Active) | TC-REL-003, TC-REL-004 | 2/2 | 2 | 0 |
 | REQ-REL-03 | P0 | Offline hoặc backend lỗi: app không crash, báo lỗi rõ và cho thử lại; không giả offline nhóm (Active) | TC-RT-010, TC-REL-005, TC-REL-012 | 1/3 | 2 | 0 |
 | REQ-REL-04 | P0 | Liên kết chính sách quyền riêng tư, điều khoản, hỗ trợ và hướng dẫn xóa dữ liệu mở được khi chưa đăng nhập; phiên bản app hiển thị (Active) | TC-REL-006, TC-REL-007, TC-REL-013 | 1/3 | 1 | 0 |

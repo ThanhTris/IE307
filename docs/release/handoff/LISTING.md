@@ -51,7 +51,9 @@ Cần có mạng để tạo phòng và bình chọn.
 | --- | --- | --- |
 | Icon | `assets/play-icon-512.png` | PNG 512×512 |
 | Feature graphic | `assets/play-feature-1024x500.png` | 1024×500, không trong suốt |
-| Ảnh điện thoại | `assets/phone-*.png` | 2–8 ảnh |
+| Ảnh điện thoại | `assets/phone-*.png` (6 ảnh, 1080×2160) | 2–8 ảnh, cạnh dài không quá 2 lần cạnh ngắn |
+
+Ảnh chụp trên OPPO CPH2797 từ bản `preview` (cùng mã nguồn với bản nộp, khác ở backend staging), đã cắt thanh trạng thái. Tên người chơi trong ảnh là tên thử.
 
 ## Data safety
 

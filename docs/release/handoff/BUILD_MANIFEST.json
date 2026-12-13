@@ -1,0 +1,71 @@
+{
+  "manifest_version": "1.0.0",
+  "status": "BUILT_NOT_SUBMITTED",
+  "package_name": "vn.gicungduoc.mobile",
+  "version_name": "1.0.0",
+  "version_code": 3,
+  "source_commit": "90e5363e4b320811410f652e0c0b3a78eede3a8e",
+  "built_date": "2026-12-13",
+  "backend": "https://ijkuoizconywuddokdhh.supabase.co",
+  "target_sdk": 36,
+  "min_sdk": 24,
+  "artifacts": {
+    "app-release.aab": {
+      "sha256": "88420e8f77f3f9565f2d667bc331c6246553849ec43e793f7ce5480bdd4b5179",
+      "bytes": 99349280,
+      "eas_profile": "production",
+      "eas_build_id": "6070b43f-57ff-477e-aa50-27756442fefb"
+    },
+    "app-release.apk": {
+      "sha256": "28dd8cc4e3580652a5493bf4ac22d1eaed23a668b16ba43fb2f1d071aa8358ea",
+      "bytes": 149044434,
+      "eas_profile": "production-apk",
+      "eas_build_id": "628d6576-eeaa-4fdd-8e92-8e3cf2b44364"
+    },
+    "upload_certificate.pem": {
+      "sha256": "6dbe6f844148be44ae8781a5a719b0f792ed744d410ff299c2843d4b4cd4d8f2",
+      "bytes": 1178
+    }
+  },
+  "upload_certificate": {
+    "sha1": "10:5A:61:2C:2E:84:A0:76:4F:E0:4D:B7:32:59:C9:EC:77:F1:7E:00",
+    "sha256": "98:46:B1:B4:49:6A:0A:8D:8C:6A:28:35:44:5C:09:19:FD:21:C7:67:40:AF:90:BC:38:EE:63:F3:8D:C8:CF:4F"
+  },
+  "permissions": [
+    "android.permission.ACCESS_NETWORK_STATE",
+    "android.permission.CAMERA",
+    "android.permission.INTERNET",
+    "android.permission.POST_NOTIFICATIONS",
+    "android.permission.READ_APP_BADGE",
+    "android.permission.RECEIVE_BOOT_COMPLETED",
+    "android.permission.USE_BIOMETRIC",
+    "android.permission.USE_FINGERPRINT",
+    "android.permission.VIBRATE",
+    "android.permission.WAKE_LOCK",
+    "com.anddoes.launcher.permission.UPDATE_COUNT",
+    "com.google.android.c2dm.permission.RECEIVE",
+    "com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE",
+    "com.htc.launcher.permission.READ_SETTINGS",
+    "com.htc.launcher.permission.UPDATE_SHORTCUT",
+    "com.huawei.android.launcher.permission.CHANGE_BADGE",
+    "com.huawei.android.launcher.permission.READ_SETTINGS",
+    "com.huawei.android.launcher.permission.WRITE_SETTINGS",
+    "com.majeur.launcher.permission.UPDATE_BADGE",
+    "com.oppo.launcher.permission.READ_SETTINGS",
+    "com.oppo.launcher.permission.WRITE_SETTINGS",
+    "com.sec.android.provider.badge.permission.READ",
+    "com.sec.android.provider.badge.permission.WRITE",
+    "com.sonyericsson.home.permission.BROADCAST_BADGE",
+    "com.sonymobile.home.permission.PROVIDER_INSERT_BADGE",
+    "me.everything.badger.permission.BADGE_COUNT_READ",
+    "me.everything.badger.permission.BADGE_COUNT_WRITE",
+    "vn.gicungduoc.mobile.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+  ],
+  "signing": "Signed with the upload key kept by EAS; APK and AAB carry the same certificate",
+  "verification": {
+    "versions": "aapt: package, versionName 1.0.0, versionCode 3; no location or audio permission",
+    "bundle_scan": "scripts/gm52_bundle_scan.mjs --expect-env production: Pass for AAB and APK, only the production Supabase project",
+    "device": "APK installs on OPPO CPH2797 (Android 17) and opens to the welcome screen, no fatal log line; cold start median 453 ms of 7 runs",
+    "full_round_on_production": "NOT_RUN: needs the two production review accounts"
+  }
+}

@@ -12,6 +12,7 @@ Nhóm gửi thầy để đăng lên Google Play. File build để trên Google 
 | `BUILD_MANIFEST.json` | Package, phiên bản, commit, SHA-256 từng file, vân tay chứng chỉ |
 | `LISTING.md`, `assets/` | Nội dung trang cửa hàng, Data safety, phân loại nội dung, hình ảnh |
 | `REVIEW_NOTES.md` | Tài khoản thử và các bước cho người review |
+| `demo-hai-nguoi.mp4` | Video một ván hai người, để đính kèm cho người review |
 
 Kiểm file sau khi tải (PowerShell), so với `BUILD_MANIFEST.json`:
 

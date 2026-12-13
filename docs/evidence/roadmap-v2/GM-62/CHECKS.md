@@ -26,7 +26,7 @@
 | Nội dung sự kiện | Không thấy token, email, mã phòng hay phiếu; breadcrumb chỉ có URL RPC và mã HTTP | Đọc trang sự kiện |
 | Vị trí và mã thiết bị | Sentry ghi thành phố suy từ IP và mã cài đặt ngẫu nhiên | Đã khai trong [STORE_PRIVACY_ANSWERS](../../../legal/STORE_PRIVACY_ANSWERS.md) |
 | Không có DSN thì app vẫn chạy | Pass (unit) | `tests/unit/scrubReport.test.ts` |
-| Nút thử crash không có ở bản production | Kiểm ở GM-59 trên APK bản nộp | |
+| Nút thử crash không có ở bản production | Theo mã và unit test: chỉ hiện khi môi trường là `staging`. Chưa xem trên APK bản nộp vì cần đăng nhập production | [GM-59](../GM-59/CHECKS.md) |
 
 Jest toàn bộ tại commit này: 1770 đạt, 1 bỏ qua. Lượt chạy song song với bộ Python có 2 test quá 5 giây; chạy riêng và chạy lại khi máy rảnh đều đạt.
 

@@ -1,0 +1,24 @@
+{
+  "run": "release-candidate-20261213",
+  "commit": "90e5363e4b320811410f652e0c0b3a78eede3a8e",
+  "build": "EAS production-apk 1.0.0 (3), build 628d6576-eeaa-4fdd-8e92-8e3cf2b44364, SHA-256 28dd8cc4e3580652a5493bf4ac22d1eaed23a668b16ba43fb2f1d071aa8358ea; AAB build 6070b43f-57ff-477e-aa50-27756442fefb, SHA-256 88420e8f77f3f9565f2d667bc331c6246553849ec43e793f7ce5480bdd4b5179",
+  "date": "2026-12-13",
+  "results": [
+    {
+      "case": "TC-REL-010",
+      "env": "ci",
+      "status": "Pass",
+      "actual": "aapt on the submitted APK reads versionName 1.0.0 and versionCode 3 (EAS raised it from 2); AAB and APK report the same build version and commit on EAS; matches BUILD_MANIFEST.json",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/release/handoff/BUILD_MANIFEST.json"
+    },
+    {
+      "case": "TC-REL-008",
+      "env": "android",
+      "status": "Blocked",
+      "actual": "the submitted APK opens to the welcome screen; the profile screen, where the preview-only crash buttons would show, needs an account on production and was not opened. In code both buttons render only when EXPO_PUBLIC_APP_ENV is staging (unit test). On the preview APK developer routes showed the not-found page with a button home instead of redirecting by themselves",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-59/CHECKS.md"
+    }
+  ]
+}
