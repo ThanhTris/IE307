@@ -27,7 +27,7 @@ Sinh bằng `python scripts/test_cases.py --write`; không sửa tay. Yêu cầu
 | REQ-VOTE-01 | P0 | Mỗi món WANT, OK hoặc NO; chưa chọn hết thì không gửi được; thiếu phiếu không phải OK; chạm đơn, cuộn, vuốt dọc không tính phiếu (Active) | TC-VOTE1-001, TC-VOTE1-002, TC-VOTE1-003, TC-VOTE1-004 | 3/4 | 3 | 0 |
 | REQ-VOTE-02 | P0 | Gửi phiếu có ACK, thử lại cùng request id không nhân đôi; pending khác ACK; mất mạng sau ACK không gửi lại phiếu (Active) | TC-IOS-007, TC-VOTE1-006, TC-VOTE1-007, TC-VOTE1-008 | 3/4 | 3 | 0 |
 | REQ-VOTE-03 | P0 | Vòng 1 kiểm winner trước (cùng WANT); chưa có thì lấy món sống sót sau khi trừ hợp NO của mọi phiếu đã ACK; N=0 kết thúc `EMPTY_INTERSECTION` (Active) | TC-VOTE1-010, TC-VOTE1-011, TC-VOTE1-012 | 3/3 | 3 | 0 |
-| REQ-VOTE-04 | P0 | Đồng hồ chờ 60 giây của mỗi vòng bắt đầu khi người đầu tiên vào phòng chờ sau ACK; mất mạng hay kết nối lại không gia hạn hoặc giảm số thành viên (Active) | TC-VOTE1-013, TC-VOTE1-014 | 1/2 | 1 | 1 |
+| REQ-VOTE-04 | P0 | Đồng hồ chờ 60 giây của mỗi vòng bắt đầu khi người đầu tiên vào phòng chờ sau ACK; mất mạng hay kết nối lại không gia hạn hoặc giảm số thành viên (Active) | TC-VOTE1-013, TC-VOTE1-014 | 1/2 | 1 | 0 |
 | REQ-VOTE-05 | P0 | Host chỉ chốt sớm khi số người đã ACK lớn hơn một nửa roster khóa (A > M/2); host không chọn hay ép món thắng (Active) | TC-VOTE1-015, TC-VOTE1-016 | 2/2 | 2 | 0 |
 | REQ-VOTE-06 | P0 | Hết 60 giây server xử lý các phiếu hợp lệ đã nhận với quorum tối thiểu 1; thành viên chưa gửi vẫn được chuyển sang vòng sau hoặc kết quả mà không bị kẹt (Active) | TC-VOTE1-017, TC-VOTE1-018, TC-VOTE2-011 | 3/3 | 1 | 0 |
 | REQ-VOTE-07 | P0 | Vòng 2 có N món (N≥1) luôn mở thật; người chơi chọn REMOVE hoặc không; tối đa `max(1, ceil(0.30*N))` món được loại cho mọi N (Active) | TC-VOTE2-001, TC-VOTE2-002, TC-VOTE2-003, TC-VOTE2-004, TC-VOTE2-009, TC-VOTE2-013 | 6/6 | 6 | 0 |
@@ -36,7 +36,7 @@ Sinh bằng `python scripts/test_cases.py --write`; không sửa tay. Yêu cầu
 | REQ-RES-01 | P0 | Kết quả do server chọn một lần, ổn định qua tải lại, thử lại và kết nối lại; app không tự tính winner hay điểm (Active) | TC-RES-003, TC-RES-004, TC-RES-012 | 3/3 | 2 | 0 |
 | REQ-RES-02 | P0 | Top 3 theo thứ hạng dày, tối đa ba món kèm winner; đồng hạng xử lý bằng quy tắc tie-break đã chốt, kết quả giữ nguyên khi tải lại (Active) | TC-RES-001, TC-RES-002, TC-VOTE2-008 | 3/3 | 3 | 0 |
 | REQ-RES-03 | P0 | Không đồng thuận hiển thị đúng lý do (`EMPTY_INTERSECTION`, `ALL_REMOVED`) và cho tạo phòng mới (Active) | TC-RES-005 | 1/1 | 1 | 0 |
-| REQ-RES-04 | P0 | Màn kết quả chỉ liên kết ra Google Maps, TikTok, YouTube cho winner; không gọi dịch vụ địa điểm, không dùng vị trí; lỗi mở liên kết không đổi kết quả (Active) | TC-RES-011, TC-RES-016 | 2/2 | 1 | 1 |
+| REQ-RES-04 | P0 | Màn kết quả chỉ liên kết ra Google Maps, TikTok, YouTube cho winner; không gọi dịch vụ địa điểm, không dùng vị trí; lỗi mở liên kết không đổi kết quả (Active) | TC-RES-011, TC-RES-016 | 2/2 | 2 | 0 |
 | REQ-RES-05 | P1 | Giá hiển thị lấy observation mới nhất theo timestamp hợp lệ; amount null hoặc timestamp trùng thì ẩn giá, không dùng giá cũ (Active) | TC-DATA-008, TC-RES-010 | 2/2 | 2 | 0 |
 | REQ-SOC-01 | P0 | Kết bạn hai chiều: gửi, chấp nhận, từ chối, hủy kết bạn; tìm bạn theo mã; không tự thành bạn (Active) | TC-SOC-001, TC-SOC-002, TC-SOC-003 | 3/3 | 3 | 0 |
 | REQ-SOC-02 | P0 | Mời bạn vào phòng từ danh sách bạn; người nhận chấp nhận thì vào qua kiểm tra như vào bằng mã; lời mời hết hạn hoặc đã trả lời được xử lý đúng (Active) | TC-SOC-005, TC-SOC-006 | 2/2 | 2 | 0 |
@@ -55,8 +55,8 @@ Sinh bằng `python scripts/test_cases.py --write`; không sửa tay. Yêu cầu
 | REQ-DATA-02 | P0 | Mỗi bữa sáng, trưa, tối và ăn vặt tạo được phòng 10 món; món thiếu `mealSlots` không vào pool (Active) | TC-DATA-004, TC-DATA-005, TC-DATA-010 | 2/3 | 3 | 0 |
 | REQ-DATA-03 | P0 | Mọi trường lọc đa nhãn, có nguồn; thiếu nguồn là unknown/null, không bịa món, nhãn, giá, ảnh; không tuyên bố an toàn dị ứng (Active) | TC-DATA-006, TC-DATA-007 | 2/2 | 2 | 0 |
 | REQ-DATA-04 | P1 | Ảnh và mô tả có tác giả, license, ghi công; thiếu căn cứ giữ null (Active) | TC-DATA-009 | 1/1 | 1 | 0 |
-| REQ-UI-01 | P0 | Màn hình dùng được ở 320, 360, 412dp và màn rộng, safe area, bàn phím không che nút chính, nút Back đúng (Active) | TC-UI-001, TC-UI-006, TC-UI-010, TC-UI-011, TC-UI-013 | 2/5 | 1 | 0 |
-| REQ-UI-02 | P0 | Chữ phóng 200% không cắt nội dung hay nút; nhãn không bẻ giữa từ (Active) | TC-IOS-009, TC-UI-002, TC-UI-012 | 1/3 | 0 | 1 |
+| REQ-UI-01 | P0 | Màn hình dùng được ở 320, 360, 412dp và màn rộng, safe area, bàn phím không che nút chính, nút Back đúng (Active) | TC-UI-001, TC-UI-006, TC-UI-010, TC-UI-011, TC-UI-013 | 2/5 | 2 | 0 |
+| REQ-UI-02 | P0 | Chữ phóng 200% không cắt nội dung hay nút; nhãn không bẻ giữa từ (Active) | TC-IOS-009, TC-UI-002, TC-UI-012 | 1/3 | 0 | 0 |
 | REQ-UI-03 | P0 | TalkBack/VoiceOver đọc đúng nhãn và vai trò, vùng chạm tối thiểu 48dp, có nút thay cử chỉ vuốt, giảm chuyển động được tôn trọng (Active) | TC-RES-015, TC-UI-003, TC-UI-004, TC-UI-005, TC-VOTE1-005 | 5/5 | 3 | 0 |
 | REQ-UI-04 | P0 | Mọi màn có trạng thái loading, rỗng, lỗi, thử lại; chế độ tối không làm mất nội dung hay độ tương phản (Active) | TC-HIS-009, TC-RES-013, TC-SOC-004, TC-UI-007, TC-UI-008, TC-UI-009 | 5/6 | 5 | 0 |
 | REQ-REL-01 | P0 | Cài mới chạy được; nâng cấp từ bản trước giữ phiên và dữ liệu cục bộ hợp lệ (Active) | TC-REL-001, TC-REL-002, TC-REL-010 | 0/3 | 1 | 0 |

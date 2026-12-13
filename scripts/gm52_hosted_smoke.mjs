@@ -4,7 +4,7 @@
 // delete-account removes both guests. It also runs the two-client flow (scripts/e2e/two_client_flow.mjs) first.
 //
 //   node scripts/gm52_hosted_smoke.mjs --base-url https://<ref>.supabase.co --project-ref <ref> \
-//        --publishable-key <key> --allow-remote [--skip-timeout] [--target-env staging|production]
+//        --publishable-key <key> --allow-remote [--skip-timeout] [--from-meals] [--target-env staging|production]
 //
 // Never prints tokens, ballots or keys. Creates anonymous guests only and deletes every one of them at the end.
 // A production run needs --target-env production and creates the same few guests; do it once per release.
@@ -82,63 +82,114 @@ async function main() {
     assert.equal(health.status, 200, 'Auth health');
     step('project reachable', { env, ref });
 
-    // 1. Full two-client flow from the existing script (own guests; it never touches another project).
-    const e2e = spawnSync(process.execPath, [resolve(root, 'scripts/e2e/two_client_flow.mjs'), '--base-url', base, '--publishable-key', key, '--allow-remote', '--delete-guests'], { encoding: 'utf8', timeout: 180_000 });
-    assert.equal(e2e.status, 0, `two-client flow failed:\n${(e2e.stdout + e2e.stderr).split('\n').filter(l => !l.includes(key)).slice(-8).join('\n')}`);
-    step('two-client flow: create, join, both ballots, result, outsider refused');
+    // --from-meals skips steps 1-3, which already passed, to stay within the anonymous sign-in limit (30 an hour per IP).
+    if (!flag('--from-meals')) {
+      // 1. Full two-client flow from the existing script (own guests; it never touches another project).
+      const e2e = spawnSync(process.execPath, [resolve(root, 'scripts/e2e/two_client_flow.mjs'), '--base-url', base, '--publishable-key', key, '--allow-remote', '--delete-guests'], { encoding: 'utf8', timeout: 180_000 });
+      assert.equal(e2e.status, 0, `two-client flow failed:\n${(e2e.stdout + e2e.stderr).split('\n').filter(l => !l.includes(key)).slice(-8).join('\n')}`);
+      step('two-client flow: create, join, both ballots, result, outsider refused');
 
-    // 2. Realtime accepts the inbox subscription for a guest.
-    const watcher = await guest('GM52 realtime');
-    await new Promise((resolveJoin, rejectJoin) => {
-      const url = `${base.replace(/^http/, 'ws')}/realtime/v1/websocket?apikey=${encodeURIComponent(key)}&vsn=1.0.0`;
-      const socket = new WebSocket(url);
-      const timer = setTimeout(() => { socket.close(); rejectJoin(new Error('Realtime join timed out: enable Realtime for the project')); }, 15_000);
-      socket.onopen = () => socket.send(JSON.stringify({
-        topic: `realtime:inbox:${watcher.id}`, event: 'phx_join', ref: '1', join_ref: '1',
-        payload: { config: { broadcast: { self: false }, presence: { key: '' }, private: false,
-          postgres_changes: [{ event: 'INSERT', schema: 'public', table: 'inbox', filter: `owner_user_id=eq.${watcher.id}` }] }, access_token: watcher.token },
-      }));
-      socket.onmessage = event => {
-        const message = JSON.parse(String(event.data));
-        if (message.event !== 'phx_reply') return;
-        clearTimeout(timer); socket.close();
-        if (message.payload?.status === 'ok') resolveJoin(); else rejectJoin(new Error('Realtime refused the inbox subscription'));
-      };
-      socket.onerror = () => { clearTimeout(timer); rejectJoin(new Error('Realtime socket error')); };
-    });
-    step('Realtime accepts the inbox subscription');
+      // 2. Realtime accepts the inbox subscription for a guest.
+      const watcher = await guest('GM52 realtime');
+      await new Promise((resolveJoin, rejectJoin) => {
+        const url = `${base.replace(/^http/, 'ws')}/realtime/v1/websocket?apikey=${encodeURIComponent(key)}&vsn=1.0.0`;
+        const socket = new WebSocket(url);
+        const timer = setTimeout(() => { socket.close(); rejectJoin(new Error('Realtime join timed out: enable Realtime for the project')); }, 15_000);
+        socket.onopen = () => socket.send(JSON.stringify({
+          topic: `realtime:inbox:${watcher.id}`, event: 'phx_join', ref: '1', join_ref: '1',
+          payload: { config: { broadcast: { self: false }, presence: { key: '' }, private: false,
+            postgres_changes: [{ event: 'INSERT', schema: 'public', table: 'inbox', filter: `owner_user_id=eq.${watcher.id}` }] }, access_token: watcher.token },
+        }));
+        socket.onmessage = event => {
+          const message = JSON.parse(String(event.data));
+          if (message.event !== 'phx_reply') return;
+          clearTimeout(timer); socket.close();
+          if (message.payload?.status === 'ok') resolveJoin(); else rejectJoin(new Error('Realtime refused the inbox subscription'));
+        };
+        socket.onerror = () => { clearTimeout(timer); rejectJoin(new Error('Realtime socket error')); };
+      });
+      step('Realtime accepts the inbox subscription');
 
-    // 3. pg_cron closes a waiting round after 60 seconds with no worker (room of two, one ballot in).
-    if (!flag('--skip-timeout')) {
-      const host = await guest('GM52 host');
-      const member = await guest('GM52 member');
-      const made = await api(host, 'create', { requestId: requestId('create'), displayName: 'GM52 host', settings: { dishCount: 10, mealSlot: 'lunch', desiredAt: null }, preferences });
-      await api(member, 'join', { requestId: requestId('join'), code: made.code, displayName: 'GM52 member' });
-      const own = await snapshot(member, made.roomId);
-      await api(member, 'updatePreferences', { requestId: requestId('prefs'), roomId: made.roomId, expectedVersion: own.version, preferences: own.ownPreferences });
-      const lobby = await snapshot(host, made.roomId);
-      await api(host, 'start', { requestId: requestId('start'), roomId: made.roomId, expectedVersion: lobby.version });
-      const s = await snapshot(host, made.roomId);
-      const submitId = requestId('submit');
-      const submit = { ...versionArgs(made.roomId, s), requestId: submitId, votes: s.pool.map(d => ({ roundDishId: d.roundDishId, choice: 'WANT' })) };
-      await api(host, 'submit', submit);
-      const afterSubmit = await snapshot(host, made.roomId);
-      await api(host, 'waiting', { ...versionArgs(made.roomId, afterSubmit), requestId: requestId('waiting') });
-      step('host ACKs a ballot and enters waiting; the member has not voted');
+      // 3. pg_cron closes a waiting round after 60 seconds with no worker (room of two, one ballot in).
+      if (!flag('--skip-timeout')) {
+        const host = await guest('GM52 host');
+        const member = await guest('GM52 member');
+        const made = await api(host, 'create', { requestId: requestId('create'), displayName: 'GM52 host', settings: { dishCount: 10, mealSlot: 'lunch', desiredAt: null }, preferences });
+        await api(member, 'join', { requestId: requestId('join'), code: made.code, displayName: 'GM52 member' });
+        const own = await snapshot(member, made.roomId);
+        await api(member, 'updatePreferences', { requestId: requestId('prefs'), roomId: made.roomId, expectedVersion: own.version, preferences: own.ownPreferences });
+        const lobby = await snapshot(host, made.roomId);
+        await api(host, 'start', { requestId: requestId('start'), roomId: made.roomId, expectedVersion: lobby.version });
+        const s = await snapshot(host, made.roomId);
+        const submitId = requestId('submit');
+        const submit = { ...versionArgs(made.roomId, s), requestId: submitId, votes: s.pool.map(d => ({ roundDishId: d.roundDishId, choice: 'WANT' })) };
+        await api(host, 'submit', submit);
+        const afterSubmit = await snapshot(host, made.roomId);
+        await api(host, 'waiting', { ...versionArgs(made.roomId, afterSubmit), requestId: requestId('waiting') });
+        step('host ACKs a ballot and enters waiting; the member has not voted');
 
-      const deadline = Date.now() + 150_000;
-      let closed;
-      while (Date.now() < deadline) {
-        await new Promise(r => setTimeout(r, 5_000));
-        const now = await snapshot(host, made.roomId);
-        if (now.result || now.round === 2) { closed = now; break; }
+        const deadline = Date.now() + 150_000;
+        let closed;
+        while (Date.now() < deadline) {
+          await new Promise(r => setTimeout(r, 5_000));
+          const now = await snapshot(host, made.roomId);
+          if (now.result || now.round === 2) { closed = now; break; }
+        }
+        assert.ok(closed, 'the round did not close within 150 seconds: check the ie307-gm48-tick job and Supabase Cron');
+        assert.equal(closed.members.length, 2, 'the roster keeps both members after a timeout');
+        step('the cron tick closed the round with the member missing; roster still has two');
+        const replay = await call(host, 'submit', submit);
+        assert.equal(replay.status, 200, 'the original ballot ACK replays after the round moved on');
+        step('the original submit request replays its ACK');
       }
-      assert.ok(closed, 'the round did not close within 150 seconds: check the ie307-gm48-tick job and Supabase Cron');
-      assert.equal(closed.members.length, 2, 'the roster keeps both members after a timeout');
-      step('the cron tick closed the round with the member missing; roster still has two');
-      const replay = await call(host, 'submit', submit);
-      assert.equal(replay.status, 200, 'the original ballot ACK replays after the round moved on');
-      step('the original submit request replays its ACK');
+    }
+
+    // 3b. Every meal has at least ten dishes in the deployed catalogue (TC-DATA-004).
+    for (const mealSlot of ['breakfast', 'lunch', 'dinner', 'snack']) {
+      const host = await guest(`GM52 ${mealSlot}`);
+      const made = await api(host, 'create', { requestId: requestId('meal'), displayName: 'GM52 meal', settings: { dishCount: 10, mealSlot, desiredAt: null }, preferences });
+      const lobby = await snapshot(host, made.roomId);
+      assert.equal(lobby.pool.length, 10, `${mealSlot} did not give ten dishes`);
+      // An open room blocks the account clean-up at the end (409 ACTIVE_ROOM).
+      await api(host, 'cancel', { requestId: requestId('meal-cancel'), roomId: made.roomId, expectedVersion: lobby.version });
+    }
+    step('each of the four meals creates a room of ten dishes');
+
+    // 3c. A deleted account's still-unexpired token reads nothing, and the other member keeps their data (TC-SEC-010).
+    {
+      const leaver = await guest('GM52 leaver');
+      const stayer = await guest('GM52 stayer');
+      const made = await api(stayer, 'create', { requestId: requestId('sec'), displayName: 'GM52 stayer', settings: { dishCount: 10, mealSlot: 'lunch', desiredAt: null }, preferences });
+      await api(leaver, 'join', { requestId: requestId('sec-join'), code: made.code, displayName: 'GM52 leaver' });
+      // An account in an open room must leave it first (409 ACTIVE_ROOM), so the room is closed before deleting.
+      const early = await deleteAccount(leaver, randomUUID());
+      assert.equal(early.body?.error?.messageKey ?? early.body?.messageKey, 'ACTIVE_ROOM', `delete in an open room: http ${early.status}`);
+      const lobby = await snapshot(stayer, made.roomId);
+      await api(stayer, 'cancel', { requestId: requestId('sec-cancel'), roomId: made.roomId, expectedVersion: lobby.version });
+      const gone = await deleteAccount(leaver, randomUUID());
+      assert.equal(gone.status, 200, `delete-account after the room closed: http ${gone.status} ${gone.body?.error?.messageKey ?? ''}`);
+      created.splice(created.indexOf(leaver), 1);
+      const rest = async (name, body) => {
+        const r = await fetch(`${base}/rest/v1/rpc/${name}`, { method: 'POST', headers: { apikey: key, authorization: `Bearer ${leaver.token}`, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+        return { status: r.status, body: await r.json().catch(() => null) };
+      };
+      const room = await call(leaver, 'snapshot', { roomId: made.roomId });
+      assert.ok(room.status >= 400 || room.body.ok === false, `the deleted account still reads the room (${room.status})`);
+      const history = await call(leaver, 'history');
+      assert.ok(history.status >= 400 || history.body.ok === false || (history.body.data?.items ?? []).length === 0, 'the deleted account still reads history');
+      const list = await rest('list_friends', {});
+      assert.ok(list.status >= 400 || list.body?.ok === false || (Array.isArray(list.body) ? list.body : list.body?.data ?? []).length === 0, 'the deleted account still reads friends');
+      // Finished rooms are purged with the account (PRIVACY_POLICY), so the shared room goes for the other member too.
+      // Their own account must keep working: history still reads and a new room can be made.
+      const shared = await call(stayer, 'snapshot', { roomId: made.roomId });
+      const own = await call(stayer, 'history');
+      assert.equal(own.status, 200, 'the other member can no longer read their own history');
+      const next = await api(stayer, 'create', { requestId: requestId('sec-next'), displayName: 'GM52 stayer', settings: { dishCount: 10, mealSlot: 'lunch', desiredAt: null }, preferences });
+      const open = await snapshot(stayer, next.roomId);
+      await api(stayer, 'cancel', { requestId: requestId('sec-next-cancel'), roomId: next.roomId, expectedVersion: open.version });
+      step('the deleted account\'s old token reads no room, history or friends; the other member keeps their account',
+        { room: `${room.status} ${room.body.error?.messageKey ?? ''}`.trim(), history: history.status, friends: list.status,
+          sharedRoomForOther: `${shared.status} ${shared.body.error?.messageKey ?? ''}`.trim() });
     }
 
     // 4. delete-account removes every guest this run created; replay of the same request is an ACK; the token is then dead.

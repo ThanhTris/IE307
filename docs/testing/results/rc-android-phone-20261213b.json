@@ -1,0 +1,80 @@
+{
+  "run": "rc-android-phone-20261213b",
+  "commit": "dfb4357e",
+  "build": "EAS preview APK 1.0.0 (2), build 10ad9163, SHA-256 6dc5997d6405dc67369acbbe177e77462916af0e99db056da1001ad3222bcc11 (built from the tree committed as dfb4357e), OPPO CPH2797 Android 17 over USB, hosted gcd-staging",
+  "date": "2026-12-13",
+  "results": [
+    {
+      "case": "TC-REL-001",
+      "env": "android",
+      "status": "Pass",
+      "actual": "fixed build: clean installs open without Metro and reach home as a guest; the four Maestro flows passed once at normal text and the vote flow once at 200% text",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-63/CHECKS.md"
+    },
+    {
+      "case": "TC-RES-016",
+      "env": "android",
+      "status": "Pass",
+      "actual": "Google Maps, TikTok and YouTube open their installed apps, winner and Top 3 unchanged, no place list, map or location permission; the TikTok web fallback cannot be reached with TikTok installed and is covered by the unit test",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-63/CHECKS.md"
+    },
+    {
+      "case": "TC-VOTE1-014",
+      "env": "android",
+      "status": "Pass",
+      "actual": "Wi-Fi and data off for about 15 s on the waiting screen: the countdown kept matching wall time (48, 41, 30, 25 s), the ballot count stayed 1/2, no other ballot was shown, and the round closed on the server result after the second ballot",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-63/CHECKS.md"
+    },
+    {
+      "case": "TC-UI-001",
+      "env": "android",
+      "status": "Pass",
+      "actual": "welcome, home, create, lobby, vote, result and profile checked at 320, 360 and 412 dp: nothing cut, main actions reachable",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-63/CHECKS.md"
+    },
+    {
+      "case": "TC-UI-002",
+      "env": "android",
+      "status": "Blocked",
+      "actual": "at 320 dp and 200% profile, appearance choices, lobby and result read fully and scroll; history, notifications and friends with a request need an email account and were not run. Minor, outside the listed labels: the preferences row \"Ăn gì cũng được\" breaks mid-word and the copy-code icon sits slightly past the lobby card edge",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-63/CHECKS.md"
+    },
+    {
+      "case": "TC-UI-006",
+      "env": "android",
+      "status": "Blocked",
+      "actual": "keyboard does not cover the main button, Back closes it first, and Back while voting or waiting asks before leaving; Back during a pending request is too short to hit by hand (covered by the component test)",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-63/CHECKS.md"
+    },
+    {
+      "case": "TC-UI-007",
+      "env": "android",
+      "status": "Pass",
+      "actual": "dark mode on home, create, lobby, vote, result and profile: text readable, icons and selected states visible",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-63/CHECKS.md"
+    },
+    {
+      "case": "TC-UI-010",
+      "env": "android",
+      "status": "Pass",
+      "actual": "portrait and landscape on a phone with a punch-hole camera and gesture bar: content stays clear of the system areas and bottom controls are not covered (landscape checked on home, profile and create)",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-63/CHECKS.md"
+    },
+    {
+      "case": "TC-UI-012",
+      "env": "android",
+      "status": "Pass",
+      "actual": "at 320 dp and 200% the appearance and text-size labels read fully and the profile scrolls; sign-in, email link and register forms show every field while scrolling (these screens block screenshots, so they were read from the accessibility tree)",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-63/CHECKS.md"
+    }
+  ]
+}

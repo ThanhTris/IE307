@@ -2,6 +2,19 @@
 
 Owner Trí, reviewer Trí. Contract `release-v1/2026-11-20/GM-52.1`. Ngày 2026-11-23 `python scripts/task_readiness.py --task GM-52` trả `BLOCKED`: GM-03, GM-48 và GM-49 đã Done, GM-51 đang In Progress trên Project #2. Phần độc lập (script, workflow, runbook, test) làm trước; phần chạy trên project hosted chờ GM-51 Done và hai project Supabase do Trí tạo. Hồ sơ này chưa có kết quả hosted nào. Ô `Not run` chặn Done cho tới khi có kết quả thật.
 
+## Cập nhật 13/12/2026 (kiểm trước khi nộp)
+
+| Mục | Kết quả |
+| --- | --- |
+| Gọi `gm65_admin_update_error_report` trên staging (SQL editor) cho báo lỗi `GCD-4EA70A33C5` gửi từ điện thoại | Pass: trả `{"ok":true}`; app hiện "Đã sửa, bước 3 trên 3" và phản hồi ([ảnh](report-history-staging.png)). Đóng mục `Not run` của ngày 12/12 |
+| Smoke staging, script đã sửa (đóng phòng sau bước 4 bữa ăn; bước tài khoản đã xóa theo đúng chính sách; thêm `--from-meals`) | Pass qua hai lượt: lượt đầu đạt 6 bước đầu (kết nối, hai client, Realtime, chờ sau ACK, cron đóng vòng, replay) rồi dừng ở giới hạn đăng nhập khách; lượt `--from-meals` đạt 5/5 |
+| Giới hạn đăng nhập ẩn danh | Gặp HTTP 429 sau nhiều lượt liên tiếp: 30 lượt mỗi giờ cho một địa chỉ IP. Người chấm thử nhiều khách từ một mạng có thể chạm giới hạn này |
+| Workflow `Supabase backup` chạy tay trên GitHub (13/12) | Pass (run thành công). Tải và giải mã artifact: Not run |
+| Keepalive theo lịch | Run gần nhất thành công |
+| Smoke và parity production trong ngày 13/12 | Not run: kết quả ngày 12/12 ở mục dưới còn đúng vì không áp migration mới |
+
+Xóa tài khoản xóa luôn các phòng đã đóng mà người đó tham gia, nên thành viên còn lại không đọc lại được phòng đó (đúng [chính sách riêng tư](../../../legal/PRIVACY_POLICY.md)). Nếu app đang mở đúng phòng ấy, app báo "Bản app này không còn khớp máy chủ" thay vì "phòng không còn"; chưa sửa vì cần migration mới.
+
 ## Cập nhật 12/12/2026 (migration 0021)
 
 Migration `0021_support_error_report_status.sql` (báo lỗi: cột `reply`, `status_updated_at`, RPC `error_report_status`, `gm65_admin_update_error_report`) được áp bằng `supabase db push` lên staging rồi production sau khi Trí đồng ý từng môi trường; trước mỗi lần, ledger khớp `0001`–`0020` và dry-run chỉ liệt kê `0021`. Chạy trên checkout có `0021` chưa commit (nền `df993cd0`).

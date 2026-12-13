@@ -43,6 +43,14 @@
       "actual": "minimum version raised to 1.0.1: the 1.0.0 build shows \"Cần cập nhật\"; back to 1.0.0 the app opens. Seen on an AVD with APK da698f51 (first cold launch after install can fail open after the 4 s timeout)",
       "tester": "Claude Code for Trí",
       "evidence": "docs/evidence/roadmap-v2/GM-54/release-update-required.png, release-gate-restored.png"
+    },
+    {
+      "case": "TC-SEC-010",
+      "env": "staging",
+      "status": "Blocked",
+      "actual": "access part passes: the deleted account's old token reads no room, history or friends and the other member keeps their own account and can create a room. Needs the reviewer's decision: closed rooms shared with the deleted account are purged for the other member too (documented in PRIVACY_POLICY), while the case expects their data to stay intact",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-52/CHECKS.md"
     }
   ]
 }

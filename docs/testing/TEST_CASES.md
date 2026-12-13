@@ -610,7 +610,7 @@ Tổng cộng 190 test case, 15 module.
 | TC-VOTE1-011 | P0 | functional | api | Không có winner thì mở vòng 2 với món sống sót | REQ-VOTE-03 | 2 | Pass |
 | TC-VOTE1-012 | P0 | boundary | api | Mọi món bị NO thì kết thúc ở vòng 1 | REQ-VOTE-03 | 2 | Pass |
 | TC-VOTE1-013 | P0 | functional | api | Đồng hồ 60 giây bắt đầu từ lần vào phòng chờ đầu tiên | REQ-VOTE-04 | 3 | Pass |
-| TC-VOTE1-014 | P0 | resilience | e2e | Mất mạng sau ACK không gia hạn hay đặt lại đồng hồ | REQ-VOTE-04 | — | Fail |
+| TC-VOTE1-014 | P0 | resilience | e2e | Mất mạng sau ACK không gia hạn hay đặt lại đồng hồ | REQ-VOTE-04 | — | Partial |
 | TC-VOTE1-015 | P0 | boundary | unit | Chốt sớm cần hơn một nửa roster đã ACK | REQ-VOTE-05 | 3 | Pass |
 | TC-VOTE1-016 | P0 | security | component | Chỉ host mới có nút chốt sớm | REQ-VOTE-05 | 1 | Pass |
 | TC-VOTE1-017 | P0 | resilience | api | Hết 60 giây với một phiếu hợp lệ vẫn chuyển vòng | REQ-VOTE-06 | 1 | Pass |
@@ -997,7 +997,7 @@ Tổng cộng 190 test case, 15 module.
 | TC-RES-013 | P1 | resilience | component | Màn kết quả có lỗi và thử lại | REQ-UI-04 | 2 | Pass |
 | TC-RES-014 | P0 | security | component | Kết quả khi cache khác tài khoản | REQ-HIS-02 | 1 | Pass |
 | TC-RES-015 | P2 | accessibility | component | Hiệu ứng ăn mừng tôn trọng giảm chuyển động | REQ-UI-03 | 1 | Pass |
-| TC-RES-016 | P0 | functional | component | Kết quả chỉ liên kết ra ngoài, không Places, không vị trí | REQ-RES-04 | 5 | Fail |
+| TC-RES-016 | P0 | functional | component | Kết quả chỉ liên kết ra ngoài, không Places, không vị trí | REQ-RES-04 | 5 | Pass |
 
 ### TC-RES-001 — Kết quả winner và Top 3 hiển thị đúng
 
@@ -1521,7 +1521,7 @@ Tổng cộng 190 test case, 15 module.
 | TC-SEC-006 | P0 | security | e2e | Không có secret trong repo và bundle | REQ-SEC-02 | — | Pass |
 | TC-SEC-007 | P0 | privacy | unit | Không log phiếu bầu, token, email | REQ-SEC-02 | 2 | Pass |
 | TC-SEC-008 | P0 | security | unit | Liên kết chứa token hoặc userinfo bị chặn | REQ-SEC-02 | 2 | Pass |
-| TC-SEC-010 | P0 | security | api | Tài khoản đã xóa không đọc được dữ liệu cũ | REQ-AUTH-08 | 1 | Partial |
+| TC-SEC-010 | P0 | security | api | Tài khoản đã xóa không đọc được dữ liệu cũ | REQ-AUTH-08 | 1 | Blocked |
 | TC-SEC-011 | P0 | security | unit | Danh tính do server xác minh, không tin metadata | REQ-SEC-01 | 1 | Pass |
 | TC-SEC-012 | P1 | privacy | e2e | Dữ liệu chỉ gửi tới Supabase | REQ-SEC-03 | — | Partial |
 
@@ -1738,17 +1738,17 @@ Tổng cộng 190 test case, 15 module.
 | ID | Ưu tiên | Loại | Tầng | Tiêu đề | Yêu cầu | Tự động | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | TC-UI-001 | P0 | compatibility | e2e | Bố cục dùng được ở 320dp, 360dp và 412dp | REQ-UI-01 | — | Partial |
-| TC-UI-002 | P0 | accessibility | e2e | Chữ phóng 200% không cắt nội dung | REQ-UI-02 | 2 | Fail |
+| TC-UI-002 | P0 | accessibility | e2e | Chữ phóng 200% không cắt nội dung | REQ-UI-02 | 2 | Blocked |
 | TC-UI-003 | P0 | accessibility | e2e | Nhãn và vai trò cho TalkBack/VoiceOver | REQ-UI-03 | 1 | Blocked |
 | TC-UI-004 | P0 | accessibility | component | Vùng chạm tối thiểu 48dp | REQ-UI-03 | 1 | Pass |
 | TC-UI-005 | P1 | accessibility | component | Giảm chuyển động được tôn trọng | REQ-UI-03 | 2 | Pass |
-| TC-UI-006 | P0 | functional | component | Bàn phím và nút Back | REQ-UI-01 | 2 | Partial |
+| TC-UI-006 | P0 | functional | component | Bàn phím và nút Back | REQ-UI-01 | 2 | Blocked |
 | TC-UI-007 | P1 | compatibility | e2e | Chế độ tối giữ nội dung và độ tương phản | REQ-UI-04 | — | Partial |
 | TC-UI-008 | P0 | functional | component | Mọi màn có loading, rỗng, lỗi, thử lại | REQ-UI-04 | 3 | Pass |
 | TC-UI-009 | P1 | functional | component | Thông báo toast chỉ cho lỗi API và thao tác của chính mình | REQ-UI-04 | 3 | Pass |
-| TC-UI-010 | P1 | compatibility | e2e | Safe area và tai thỏ | REQ-UI-01 | — | Partial |
+| TC-UI-010 | P1 | compatibility | e2e | Safe area và tai thỏ | REQ-UI-01 | — | Pass |
 | TC-UI-011 | P1 | resilience | component | Phông chữ tải và dự phòng | REQ-UI-01 | 2 | Pass |
-| TC-UI-012 | P0 | accessibility | e2e | Màn tài khoản ở 320dp và chữ 200% | REQ-UI-02 | — | Not run |
+| TC-UI-012 | P0 | accessibility | e2e | Màn tài khoản ở 320dp và chữ 200% | REQ-UI-02 | — | Partial |
 | TC-UI-013 | P0 | compatibility | e2e | Đối chiếu Figma cùng state ở 412dp | REQ-UI-01 | — | Partial |
 
 ### TC-UI-001 — Bố cục dùng được ở 320dp, 360dp và 412dp

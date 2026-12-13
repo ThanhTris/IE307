@@ -4,7 +4,7 @@ Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và
 
 - Tổng số test case: **190** (15 module)
 - Có liên kết test tự động: **158**; chưa có: **32**
-- Trạng thái: Pass 140, Fail 3, Blocked 7, Partial 33, Not run 7
+- Trạng thái: Pass 142, Fail 0, Blocked 10, Partial 32, Not run 6
 
 ## Theo module
 
@@ -14,15 +14,15 @@ Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và
 | ENTRY — Khởi động, hướng dẫn và quyền | 4 | 0 | 0 | 1 | 1 | 6 |
 | ROOM — Phòng, lobby và tham gia | 19 | 0 | 1 | 1 | 0 | 21 |
 | PREF — Khẩu vị và bộ lọc | 9 | 0 | 0 | 0 | 1 | 10 |
-| VOTE1 — Bình chọn vòng 1 và chờ kết quả | 17 | 1 | 2 | 2 | 0 | 22 |
+| VOTE1 — Bình chọn vòng 1 và chờ kết quả | 17 | 0 | 2 | 3 | 0 | 22 |
 | VOTE2 — Bình chọn vòng 2 | 12 | 0 | 0 | 1 | 0 | 13 |
-| RES — Kết quả, Top 3 và liên kết ngoài | 10 | 1 | 1 | 0 | 0 | 12 |
+| RES — Kết quả, Top 3 và liên kết ngoài | 11 | 0 | 1 | 0 | 0 | 12 |
 | SOC — Bạn bè, lời mời và hộp thư | 13 | 0 | 0 | 0 | 0 | 13 |
 | HIS — Lịch sử và đồng ý lưu | 9 | 0 | 0 | 0 | 1 | 10 |
 | RT — Realtime, phục hồi và ngoại tuyến | 13 | 0 | 0 | 0 | 0 | 13 |
-| SEC — Bảo mật và quyền riêng tư | 9 | 0 | 0 | 2 | 0 | 11 |
+| SEC — Bảo mật và quyền riêng tư | 9 | 0 | 1 | 1 | 0 | 11 |
 | DATA — Dữ liệu món ăn | 9 | 0 | 0 | 1 | 0 | 10 |
-| UI — Giao diện và trợ năng | 5 | 1 | 1 | 5 | 1 | 13 |
+| UI — Giao diện và trợ năng | 6 | 0 | 3 | 4 | 0 | 13 |
 | REL — Phát hành và nâng cấp | 6 | 0 | 1 | 3 | 3 | 13 |
 | IOS — iOS | 0 | 0 | 0 | 9 | 0 | 9 |
 
@@ -67,12 +67,13 @@ Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và
 | automated-python-20261120 | 08f3bc3 | 2026-11-20 | main 08f3bc3 + GM-55 working tree, Windows, Python 3.14.5 | 7 |
 | qa-local-e2e-20261120 | 028ba6a | 2026-11-20 | owned GM-03 QA stack gm03qa-gm57-e2e (migrations checked in at this commit, contract dish-session-v4/roadmap-v2/GM-07.B-supplement), Windows, Node v24.15.0 | 1 |
 | rc-android-phone-20261213 | 5031b87f | 2026-12-13 | EAS preview APK 1.0.0 (1), SHA-256 67a258b7dc0bcbf75ff6e98e759d813882e9fb1ba8f106ac9a18a0860e145921, OPPO CPH2797 Android 17 over USB, hosted gcd-staging | 16 |
+| rc-android-phone-20261213b | dfb4357e | 2026-12-13 | EAS preview APK 1.0.0 (2), build 10ad9163, SHA-256 6dc5997d6405dc67369acbbe177e77462916af0e99db056da1001ad3222bcc11 (built from the tree committed as dfb4357e), OPPO CPH2797 Android 17 over USB, hosted gcd-staging | 9 |
 | rc-auto-jest-20261213 | 5031b87f | 2026-12-13 | EAS preview 5031b87f (app code); tests run at HEAD, docs/script commits only | 90 |
 | rc-auto-unittest-20261213 | 5031b87f | 2026-12-13 | EAS preview 5031b87f (app code); tests run at HEAD, docs/script commits only | 7 |
 | rc-ci-mixed-20261213 | 5031b87f | 2026-12-13 | Jest at HEAD 20451303 (mobile/ identical to 5031b87f): 138 suites, 1770 passed, 1 skipped | 28 |
 | rc-ios-na-20261213 | 5031b87f | 2026-12-13 | no iOS build in release v1 | 27 |
 | rc-qa-local-20261213 | 5031b87f | 2026-12-13 | owned GM-03 QA stack gm03qa-gcd-test, migrations 0001-0021 rebuilt on 2026-12-13 (schema 0.40.0), Windows, Node v24 | 53 |
-| rc-staging-20261213 | 5031b87f | 2026-12-13 | hosted gcd-staging (cijknqhnmzdsturkzyiz), migrations 0001-0021, catalogue 1.5.1:gm18.2 | 5 |
+| rc-staging-20261213 | 5031b87f | 2026-12-13 | hosted gcd-staging (cijknqhnmzdsturkzyiz), migrations 0001-0021, catalogue 1.5.1:gm18.2 | 6 |
 
 ## Ca chưa có test tự động
 
@@ -113,8 +114,4 @@ Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và
 
 ## Ca Fail
 
-| ID | Tiêu đề | Kết quả thực tế | Lỗi |
-| --- | --- | --- | --- |
-| TC-RES-016 | Kết quả chỉ liên kết ra ngoài, không Places, không vị trí | Google Maps and TikTok open and no place list, map or location request appears, but YouTube shows "Chưa thực hiện được thao tác" although YouTube is installed |  |
-| TC-UI-002 | Chữ phóng 200% không cắt nội dung | at 200% the welcome screen loses the second heading line and the guest-name screen draws the back button over the title (320 dp and 412 dp) |  |
-| TC-VOTE1-014 | Mất mạng sau ACK không gia hạn hay đặt lại đồng hồ | with the network off for 20 s the waiting countdown stayed at 43 (the cached snapshot recalibrates the clock); the server deadline did not change and no ballot was added |  |
+Không có.

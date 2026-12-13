@@ -21,3 +21,34 @@
 | `permissions_denied.yaml` (3 lần liên tiếp) | Chưa cài trên máy local | Android AVD + Điện thoại thật | Chờ APK `preview` (`GM-54`) | `Not run` |
 | `delete_account.yaml` (3 lần liên tiếp) | Chưa cài trên máy local | Android AVD + Điện thoại thật | Chờ APK `preview` (`GM-54`) | `Not run` |
 | Lưu log JUnit và video quay màn hình | — | — | — | `Not run` |
+
+## 3. Kết quả ngày 13/12/2026 (thay cho các dòng `Not run` ở mục 2)
+
+Maestro 2.13.0. Người chơi thứ hai là script khách trên `gcd-staging`. Thiết bị không phải AVD là OPPO CPH2797, Android 17, qua USB. `clearState` được thay bằng gỡ rồi cài lại APK trước mỗi luồng (bản luồng chạy tay ở `.work/`, không commit).
+
+| Thiết bị | APK `preview` (SHA-256) | Luồng | Kết quả |
+| --- | --- | --- | --- |
+| AVD | `f7632d38` (`de1b16fd…2bcd`) | 4 luồng × 3 lần | `Pass` 12/12 |
+| AVD | `da698f51` (`2c542411…4c3f`) | 2 luồng đầu | `Fail`: máy ảo quá tải (load 16), khởi động lại thì lỗi; chuyển sang điện thoại |
+| OPPO | `da698f51` | 4 luồng × 3 lần | `Pass` 12/12 |
+| OPPO | `5031b87f` (`67a258b7…5921`) | 4 luồng × 3 lần | `Pass` 12/12 |
+| OPPO | `5031b87f` | Luồng bình chọn, giao diện tối | `Pass` |
+| OPPO | `5031b87f` | Luồng bình chọn, chữ 200% | `Fail`: nút "Để sau" nằm dưới màn đầu, luồng không cuộn tới (lỗi của luồng test) |
+| OPPO | bản sửa, từ `dfb4357e` (`6dc5997d…cc11`) | 4 luồng × 1 lần, luồng đã thêm `scrollUntilVisible` | `Pass` 4/4 |
+| OPPO | bản sửa | Luồng bình chọn, chữ 200% | `Pass` |
+
+- Log JUnit, debug và video ván bình chọn nằm ở `.work/release/maestro/` (không commit).
+- Bộ 4 luồng đã sửa mới chạy một vòng trên bản sửa, chưa chạy 3 lần liên tiếp.
+- APK bản nộp (production) không chạy Maestro: luồng tạo khách và phòng sẽ ghi dữ liệu vào production.
+
+### Ca kiểm tay trên cùng máy
+
+Kết quả từng ca ở [rc-android-phone-20261213.json](../../../testing/results/rc-android-phone-20261213.json) (bản `5031b87f`) và [rc-android-phone-20261213b.json](../../../testing/results/rc-android-phone-20261213b.json) (bản sửa, ghi đè). Ba lỗi của `5031b87f` đã sửa và kiểm lại:
+
+| Lỗi | Sau khi sửa |
+| --- | --- |
+| Nút YouTube chỉ báo lỗi dù máy có YouTube | YouTube, TikTok, Google Maps đều mở ứng dụng |
+| Đồng hồ chờ đứng yên khi mất mạng | Đếm 48 → 41 → 30 → 25 giây, khớp giờ thật |
+| Màn chào và nhập tên mất chữ, đè chữ ở cỡ 200% | Cuộn được, không đè |
+
+Còn hai lỗi hiển thị nhỏ ở 320 dp và chữ 200%, chưa sửa: hàng "Ăn gì cũng được" ở màn Khẩu vị bẻ giữa từ; biểu tượng sao chép mã ở Phòng chờ chạm lố mép thẻ.
