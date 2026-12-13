@@ -18,7 +18,7 @@ Task [GM-61](../../tasks/backlog/GM-61.md). Phạm vi ở [RELEASE_V1_SCOPE](../
 
 ## Còn phải làm trước khi gửi
 
-- Điền email và mật khẩu 2 tài khoản review (Trí đã tạo) vào bản `REVIEW_NOTES.md` trong gói nộp, không commit.
+- Gói nộp đã đủ: Trí đã điền 2 tài khoản review vào `REVIEW_NOTES.md` trong gói (13/12). Còn gửi thầy.
 
 ## Rà trước khi chuyển Done (13/12)
 
