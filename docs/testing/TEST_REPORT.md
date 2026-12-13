@@ -4,7 +4,7 @@ Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và
 
 - Tổng số test case: **190** (15 module)
 - Có liên kết test tự động: **158**; chưa có: **32**
-- Trạng thái: Pass 143, Fail 0, Blocked 10, Partial 32, Not run 5
+- Trạng thái: Pass 144, Fail 0, Blocked 9, Partial 32, Not run 5
 
 ## Theo module
 
@@ -20,7 +20,7 @@ Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và
 | SOC — Bạn bè, lời mời và hộp thư | 13 | 0 | 0 | 0 | 0 | 13 |
 | HIS — Lịch sử và đồng ý lưu | 9 | 0 | 0 | 0 | 1 | 10 |
 | RT — Realtime, phục hồi và ngoại tuyến | 13 | 0 | 0 | 0 | 0 | 13 |
-| SEC — Bảo mật và quyền riêng tư | 9 | 0 | 1 | 1 | 0 | 11 |
+| SEC — Bảo mật và quyền riêng tư | 10 | 0 | 0 | 1 | 0 | 11 |
 | DATA — Dữ liệu món ăn | 9 | 0 | 0 | 1 | 0 | 10 |
 | UI — Giao diện và trợ năng | 6 | 0 | 3 | 4 | 0 | 13 |
 | REL — Phát hành và nâng cấp | 7 | 0 | 1 | 3 | 2 | 13 |
@@ -75,6 +75,7 @@ Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và
 | rc-qa-local-20261213 | 5031b87f | 2026-12-13 | owned GM-03 QA stack gm03qa-gcd-test, migrations 0001-0021 rebuilt on 2026-12-13 (schema 0.40.0), Windows, Node v24 | 53 |
 | rc-staging-20261213 | 5031b87f | 2026-12-13 | hosted gcd-staging (cijknqhnmzdsturkzyiz), migrations 0001-0021, catalogue 1.5.1:gm18.2 | 6 |
 | release-candidate-20261213 | 90e5363e4b320811410f652e0c0b3a78eede3a8e | 2026-12-13 | EAS production-apk 1.0.0 (3), build 628d6576-eeaa-4fdd-8e92-8e3cf2b44364, SHA-256 28dd8cc4e3580652a5493bf4ac22d1eaed23a668b16ba43fb2f1d071aa8358ea; AAB build 6070b43f-57ff-477e-aa50-27756442fefb, SHA-256 88420e8f77f3f9565f2d667bc331c6246553849ec43e793f7ce5480bdd4b5179 | 2 |
+| release-candidate2-20261213 | c5693c34bec9c1c647a6ebf2757ee1f29ad151c0 | 2026-12-13 | gcd-test local QA (deletion probe) and hosted gcd-staging smoke of release-candidate-20261213 | 1 |
 
 ## Ca chưa có test tự động
 

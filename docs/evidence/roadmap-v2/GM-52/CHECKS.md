@@ -13,7 +13,7 @@ Owner Trí, reviewer Trí. Contract `release-v1/2026-11-20/GM-52.1`. Ngày 2026-
 | Keepalive theo lịch | Run gần nhất thành công |
 | Smoke và parity production trong ngày 13/12 | Not run: kết quả ngày 12/12 ở mục dưới còn đúng vì không áp migration mới |
 
-Xóa tài khoản xóa luôn các phòng đã đóng mà người đó tham gia, nên thành viên còn lại không đọc lại được phòng đó (đúng [chính sách riêng tư](../../../legal/PRIVACY_POLICY.md)). Nếu app đang mở đúng phòng ấy, app báo "Bản app này không còn khớp máy chủ" thay vì "phòng không còn"; chưa sửa vì cần migration mới.
+Xóa tài khoản xóa luôn các phòng đã đóng mà người đó tham gia, nên thành viên còn lại không đọc lại được phòng đó (đúng [chính sách riêng tư](../../../legal/PRIVACY_POLICY.md)). Lịch sử của họ về bữa ăn chung vẫn còn tối đa 30 ngày, tên người xóa đọc là "Thành viên đã xóa" (thử trên QA local với lịch sử nhóm bật). Trí chọn giữ cách này ngày 13/12, không giữ lại màn phòng, không thêm migration. Bấm thông báo kết quả của phòng đã đóng giờ báo "Phòng này đã đóng" (`c5693c34`); người đang mở sẵn màn phòng đúng lúc đó vẫn thấy "Bản app này không còn khớp máy chủ".
 
 ## Cập nhật 12/12/2026 (migration 0021)
 

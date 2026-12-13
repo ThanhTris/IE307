@@ -11,7 +11,7 @@ Sinh bằng `python scripts/test_cases.py --write`; không sửa tay. Yêu cầu
 | REQ-AUTH-05 | P0 | Khách chỉ dùng được luồng phòng và hồ sơ; Bạn bè, Lịch sử, Kèo nhanh, Hộp thư yêu cầu đăng nhập; khách vẫn chỉnh được giao diện và cỡ chữ (Active) | TC-AUTH-011 | 1/1 | 0 | 0 |
 | REQ-AUTH-06 | P0 | Sửa tên hồ sơ và đổi mật khẩu: nút khóa khi đang gửi, lỗi giữ dữ liệu đã nhập, chỉ báo thành công sau ACK (Active) | TC-AUTH-012, TC-AUTH-013 | 0/2 | 0 | 0 |
 | REQ-AUTH-07 | P0 | Đăng xuất hoặc đổi tài khoản dừng mọi thao tác của phiên cũ trước khi gửi, xóa cache, outbox và dữ liệu riêng của danh tính cũ (Active) | TC-AUTH-005, TC-AUTH-006, TC-RT-009, TC-VOTE1-022 | 4/4 | 4 | 0 |
-| REQ-AUTH-08 | P0 | Xóa tài khoản trong app: xác nhận, xóa dữ liệu cá nhân, thu hồi phiên, về màn chào; dữ liệu người khác nguyên vẹn (Active) | TC-AUTH-014, TC-IOS-008, TC-SEC-010 | 2/3 | 0 | 0 |
+| REQ-AUTH-08 | P0 | Xóa tài khoản trong app: xác nhận, xóa dữ liệu cá nhân, thu hồi phiên, về màn chào; dữ liệu người khác nguyên vẹn (Active) | TC-AUTH-014, TC-IOS-008, TC-SEC-010 | 2/3 | 1 | 0 |
 | REQ-ENTRY-01 | P0 | Màn chào, hướng dẫn và nhập tên khách chạy được ở lần mở đầu; mở lại tự vào Home khi phiên còn hợp lệ (Active) | TC-ENTRY-001, TC-ENTRY-005, TC-ENTRY-006 | 3/3 | 2 | 0 |
 | REQ-ENTRY-02 | P0 | Lần đầu sau đăng nhập hỏi quyền Thông báo, Camera một lần; từ chối thì tính năng hỏi lại khi dùng, app vẫn chạy; app không xin quyền vị trí (Active) | TC-ENTRY-002, TC-IOS-010, TC-REL-011 | 1/3 | 2 | 0 |
 | REQ-ENTRY-03 | P0 | Home tự tìm phòng đang tham gia (kể cả đổi máy) và cho tiếp tục đúng màn theo trạng thái phòng (Active) | TC-ENTRY-003, TC-ENTRY-004 | 2/2 | 1 | 0 |

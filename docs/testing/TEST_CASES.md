@@ -1521,7 +1521,7 @@ Tổng cộng 190 test case, 15 module.
 | TC-SEC-006 | P0 | security | e2e | Không có secret trong repo và bundle | REQ-SEC-02 | — | Pass |
 | TC-SEC-007 | P0 | privacy | unit | Không log phiếu bầu, token, email | REQ-SEC-02 | 2 | Pass |
 | TC-SEC-008 | P0 | security | unit | Liên kết chứa token hoặc userinfo bị chặn | REQ-SEC-02 | 2 | Pass |
-| TC-SEC-010 | P0 | security | api | Tài khoản đã xóa không đọc được dữ liệu cũ | REQ-AUTH-08 | 1 | Blocked |
+| TC-SEC-010 | P0 | security | api | Tài khoản đã xóa không đọc được dữ liệu cũ | REQ-AUTH-08 | 1 | Pass |
 | TC-SEC-011 | P0 | security | unit | Danh tính do server xác minh, không tin metadata | REQ-SEC-01 | 1 | Pass |
 | TC-SEC-012 | P1 | privacy | e2e | Dữ liệu chỉ gửi tới Supabase | REQ-SEC-03 | — | Partial |
 

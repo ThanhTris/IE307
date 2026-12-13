@@ -1,0 +1,16 @@
+{
+ "run": "release-candidate2-20261213",
+ "commit": "c5693c34bec9c1c647a6ebf2757ee1f29ad151c0",
+ "build": "gcd-test local QA (deletion probe) and hosted gcd-staging smoke of release-candidate-20261213",
+ "date": "2026-12-13",
+ "results": [
+  {
+   "case": "TC-SEC-010",
+   "env": "staging",
+   "status": "Pass",
+   "actual": "the deleted account's old token reads no room, history or friends; the other member keeps their account and their history of the shared meal (the deleted name reads 'Thành viên đã xóa', local QA probe with group history on). The shared finished room closes early for them, as every room does after 24 h: Trí accepted this on 2026-12-13",
+   "tester": "Claude Code for Trí",
+   "evidence": "docs/evidence/roadmap-v2/GM-52/CHECKS.md"
+  }
+ ]
+}
