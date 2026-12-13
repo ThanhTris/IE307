@@ -3,24 +3,24 @@
   "status": "BUILT_NOT_SUBMITTED",
   "package_name": "vn.gicungduoc.mobile",
   "version_name": "1.0.0",
-  "version_code": 3,
-  "source_commit": "90e5363e4b320811410f652e0c0b3a78eede3a8e",
+  "version_code": 4,
+  "source_commit": "3646f40b02f224999db3d4647d165d348f2776c3",
   "built_date": "2026-12-13",
   "backend": "https://ijkuoizconywuddokdhh.supabase.co",
   "target_sdk": 36,
   "min_sdk": 24,
   "artifacts": {
     "app-release.aab": {
-      "sha256": "88420e8f77f3f9565f2d667bc331c6246553849ec43e793f7ce5480bdd4b5179",
-      "bytes": 99349280,
+      "sha256": "93ba57a1faddcdda66dd86c93b0d20497cf35cebee03bbcc59cb31802c9f2ff6",
+      "bytes": 99354263,
       "eas_profile": "production",
-      "eas_build_id": "6070b43f-57ff-477e-aa50-27756442fefb"
+      "eas_build_id": "b04bc5ef-25cd-4db5-b03b-19564b75f8a8"
     },
     "app-release.apk": {
-      "sha256": "28dd8cc4e3580652a5493bf4ac22d1eaed23a668b16ba43fb2f1d071aa8358ea",
-      "bytes": 149044434,
+      "sha256": "3cd8c2dc40dc4cd7231b2e30ecdab26eca2e8a312db226dc31601eb22b4782b9",
+      "bytes": 149180254,
       "eas_profile": "production-apk",
-      "eas_build_id": "628d6576-eeaa-4fdd-8e92-8e3cf2b44364"
+      "eas_build_id": "eec83965-996f-493c-96b6-82b5cfe38a29"
     },
     "upload_certificate.pem": {
       "sha256": "6dbe6f844148be44ae8781a5a719b0f792ed744d410ff299c2843d4b4cd4d8f2",
@@ -63,9 +63,9 @@
   ],
   "signing": "Signed with the upload key kept by EAS; APK and AAB carry the same certificate",
   "verification": {
-    "versions": "aapt: package, versionName 1.0.0, versionCode 3; no location or audio permission",
-    "bundle_scan": "scripts/gm52_bundle_scan.mjs --expect-env production: Pass for AAB and APK, only the production Supabase project",
-    "device": "APK installs on OPPO CPH2797 (Android 17) and opens to the welcome screen, no fatal log line; cold start median 453 ms of 7 runs",
+    "versions": "aapt: package, versionName 1.0.0, versionCode 4; no location or audio permission",
+    "bundle_scan": "scripts/gm52_bundle_scan.mjs --expect-env production: Pass for AAB and APK, only the production Supabase project (the staging project ref also appears in the dish image address allowlist, with no key)",
+    "device": "APK installs on OPPO CPH2797 (Android 17) over the previous build and opens to the welcome screen, no crash log; cold start median 534 ms of 7 runs (561, 534, 543, 539, 519, 524, 501)",
     "full_round_on_production": "NOT_RUN: needs the two production review accounts"
   }
 }

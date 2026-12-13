@@ -1,7 +1,7 @@
 {
  "run": "release-candidate2-20261213",
- "commit": "c5693c34bec9c1c647a6ebf2757ee1f29ad151c0",
- "build": "gcd-test local QA (deletion probe) and hosted gcd-staging smoke of release-candidate-20261213",
+ "commit": "3646f40b02f224999db3d4647d165d348f2776c3",
+ "build": "EAS production-apk 1.0.0 (4), build eec83965-996f-493c-96b6-82b5cfe38a29, SHA-256 3cd8c2dc40dc4cd7231b2e30ecdab26eca2e8a312db226dc31601eb22b4782b9; AAB build b04bc5ef-25cd-4db5-b03b-19564b75f8a8, SHA-256 93ba57a1faddcdda66dd86c93b0d20497cf35cebee03bbcc59cb31802c9f2ff6",
  "date": "2026-12-13",
  "results": [
   {
@@ -11,6 +11,22 @@
    "actual": "the deleted account's old token reads no room, history or friends; the other member keeps their account and their history of the shared meal (the deleted name reads 'Thành viên đã xóa', local QA probe with group history on). The shared finished room closes early for them, as every room does after 24 h: Trí accepted this on 2026-12-13",
    "tester": "Claude Code for Trí",
    "evidence": "docs/evidence/roadmap-v2/GM-52/CHECKS.md"
+  },
+  {
+   "case": "TC-REL-010",
+   "env": "ci",
+   "status": "Pass",
+   "actual": "aapt on the submitted APK reads versionName 1.0.0 and versionCode 4 (EAS raised it from 3); AAB and APK report the same build version and commit on EAS; matches BUILD_MANIFEST.json",
+   "tester": "Claude Code for Trí",
+   "evidence": "docs/release/handoff/BUILD_MANIFEST.json"
+  },
+  {
+   "case": "TC-REL-008",
+   "env": "android",
+   "status": "Blocked",
+   "actual": "the submitted APK opens to the welcome screen; the profile screen, where the preview-only crash buttons would show, needs an account on production and was not opened. In code both buttons render only when EXPO_PUBLIC_APP_ENV is staging (unit test). On the preview APK developer routes showed the not-found page with a button home instead of redirecting by themselves",
+   "tester": "Claude Code for Trí",
+   "evidence": "docs/evidence/roadmap-v2/GM-59/CHECKS.md"
   }
  ]
 }

@@ -8,8 +8,8 @@ Task [GM-61](../../tasks/backlog/GM-61.md). Phạm vi ở [RELEASE_V1_SCOPE](../
 | --- | --- |
 | Trạng thái | **Chưa nộp** |
 | Package | `vn.gicungduoc.mobile` |
-| versionName / versionCode | `1.0.0` / `3` |
-| Commit | `90e5363e4b320811410f652e0c0b3a78eede3a8e` |
+| versionName / versionCode | `1.0.0` / `4` |
+| Commit | `3646f40b02f224999db3d4647d165d348f2776c3` |
 | Mã băm từng file | [BUILD_MANIFEST.json](handoff/BUILD_MANIFEST.json) |
 | Ngày gửi thầy | `<Trí điền>` |
 | Ngày thầy nhận | `<Trí điền>` |
@@ -18,17 +18,18 @@ Task [GM-61](../../tasks/backlog/GM-61.md). Phạm vi ở [RELEASE_V1_SCOPE](../
 
 ## Còn phải làm trước khi gửi
 
-- Tạo 2 tài khoản review trên `gcd-production`, điền vào bản `REVIEW_NOTES.md` trong gói nộp (không commit mật khẩu).
+- Điền email và mật khẩu 2 tài khoản review (Trí đã tạo) vào bản `REVIEW_NOTES.md` trong gói nộp, không commit.
 - Chạy một ván trên APK production bằng 2 tài khoản đó và xác nhận không có nút thử lỗi.
 
 ## Đã biết khi nộp
 
 | Vấn đề | Ảnh hưởng |
 | --- | --- |
-| Ở 320 dp và chữ 200%: hàng "Ăn gì cũng được" (màn Khẩu vị) bẻ giữa từ; biểu tượng sao chép mã ở Phòng chờ chạm lố mép thẻ | Chỉ về hiển thị |
-| Khi một người xóa tài khoản, người chơi cùng đang mở đúng phòng đã đóng đó thấy "Bản app này không còn khớp máy chủ" | Thông báo sai nội dung; sửa cần migration mới |
+| Khi một người xóa tài khoản, phòng đã kết thúc đóng luôn với người chơi cùng; bữa ăn vẫn còn trong Lịch sử của họ tối đa 30 ngày. Ai đang mở sẵn màn phòng đúng lúc đó thấy "Bản app này không còn khớp máy chủ" | Trí chọn giữ cách này; thông báo sai chỉ ở trường hợp đang mở sẵn |
 | Tối đa 30 lượt vào bằng khách mỗi giờ cho một địa chỉ IP | Người thử đông từ một mạng có thể bị chặn tạm |
 | Chưa nghe kiểm TalkBack; chưa quét QR bằng hai máy | Ca trợ năng và quét QR còn `Blocked` |
+| Nút "Mở trong app" trên trang mời chưa thử trong trình duyệt của Zalo và Messenger | Nếu không mở được thì người nhận nhập mã bằng tay (trang có hướng dẫn) |
+| Các ca thủ công và Maestro chạy trước bốn sửa nhỏ cuối (hai lỗi chữ lớn, link mời, dán link, thông báo phòng đã đóng) | Phần sửa được kiểm bằng Jest (CI) và trên máy thật; chưa chạy lại toàn bộ trên bản nộp. Riêng thông báo phòng đã đóng mới kiểm bằng test tự động |
 | Các ca chỉ định máy ảo (`avd`) và các ca cần tài khoản email chưa chạy trên thiết bị | Đang `Partial`, có test tự động |
 
 Số ca theo trạng thái: [TEST_REPORT](../testing/TEST_REPORT.md).

@@ -49,5 +49,5 @@ Thay cho các dòng `Not run` ở mục 2 về AVD và EAS. Các dòng về Goog
 | Màn khởi động trên điện thoại thật | `Pass` | [Ảnh](release-splash.png): icon giữa nền kem, đã cắt thanh trạng thái. |
 | Icon thích ứng trên điện thoại thật | Ghi nhận | [Ảnh](release-app-icon.png): hệ thống cắt theo khung nên góc lá gấp của logo không hiện ở icon. Trí quyết định có cần chỉnh. |
 | EAS `preview` APK | `Pass` | Commit `5031b87f`, versionCode 1, cài và chạy trên OPPO CPH2797 (Android 17). |
-| EAS `production` AAB và `production-apk` APK | `Pass` | Bản nộp: commit `90e5363e`, versionCode 3; AAB SHA-256 `88420e8f…`, APK `28dd8cc4…` ([manifest](../../../release/handoff/BUILD_MANIFEST.json)). Hai file versionCode 2 từ `20451303` đã bỏ vì còn lỗi. |
+| EAS `production` AAB và `production-apk` APK | `Pass` | Bản nộp: commit `3646f40b`, versionCode 4; AAB SHA-256 `93ba57a1…`, APK `3cd8c2dc…` ([manifest](../../../release/handoff/BUILD_MANIFEST.json)). |
 | Quyền khai báo trong APK | `Pass` | `CAMERA`, `INTERNET`, `POST_NOTIFICATIONS` và quyền của thư viện thông báo/badge; không có vị trí, không có ghi âm. |

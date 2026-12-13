@@ -10,10 +10,10 @@ Ngày 13/12/2026. Bản nộp: `1.0.0` (3), commit `90e5363e4b320811410f652e0c0b
 | `eas build -p android --profile production` (AAB) rồi `--profile production-apk` | Pass, cùng commit và `versionCode` |
 | SHA-256 file tải về khớp manifest | Pass (`sha256sum`) |
 | Chứng chỉ ký AAB và APK trùng nhau, khớp `upload_certificate.pem` | Pass (`keytool`, `apksigner`) |
-| Quét secret trong AAB và APK | Pass, chỉ có project Supabase production |
+| Quét secret trong AAB và APK | Pass, app chỉ nối project Supabase production (mã project staging còn trong mẫu lọc địa chỉ ảnh món, không kèm khóa) |
 | Quyền trong APK | Không có vị trí, không có ghi âm |
 | Sentry trong bản nộp | Pass: DSN có trong bundle, source map đã tải lên ([GM-62](../GM-62/CHECKS.md)) |
-| Cài APK lên OPPO CPH2797 và mở | Pass: hiện màn chào, không có dòng lỗi nghiêm trọng trong logcat |
+| Cài APK lên OPPO CPH2797 và mở | Pass: `versionCode` 4, hiện màn chào, không có log crash; mở lạnh trung vị 534 ms |
 | Một ván hai người trên production bằng tài khoản review | `Not run`: Trí tạo tài khoản |
 
 ## AC
@@ -24,8 +24,8 @@ Ngày 13/12/2026. Bản nộp: `1.0.0` (3), commit `90e5363e4b320811410f652e0c0b
 | Manifest đủ trường, không chứa keystore, mật khẩu, token | Đạt |
 | README đủ để thầy làm; Trí đối chiếu Play Console | Đã viết; **Trí chưa đọc lại** |
 | LISTING đủ mục; Data safety khớp; URL mở được | Đã viết, 6 ảnh chụp (từ bản `preview` cùng mã, backend staging), icon, feature graphic. Trí đối chiếu trên Play Console |
-| REVIEW_NOTES có hai tài khoản đăng nhập được, video | Video có; **tài khoản chưa tạo** |
-| APK `preview` và AAB `production` được GM-58 chạy đúng hash | **Chưa đạt đủ**: ca chạy trên build `preview` cùng mã nguồn; APK bản nộp mới kiểm cài và mở |
+| REVIEW_NOTES có hai tài khoản đăng nhập được, video | Video có; Trí đã tạo 2 tài khoản, **chưa điền và chưa đăng nhập thử** |
+| APK `preview` và AAB `production` được GM-58 chạy đúng hash | **Chưa đạt đủ**: ca thủ công chạy trên build `preview` trước các sửa cuối ([GM-58](../GM-58/CHECKS.md)); APK bản nộp mới kiểm cài và mở |
 | Không có secret hay quyền vị trí | Đạt |
 | Mọi issue `release:v1` khác đã Done; GM-65 Done | **Chưa**: Trí review và chuyển trạng thái |
 
