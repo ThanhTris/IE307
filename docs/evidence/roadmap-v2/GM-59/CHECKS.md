@@ -12,6 +12,7 @@ Ngày 13/12/2026. Bản nộp: `1.0.0` (3), commit `90e5363e4b320811410f652e0c0b
 | Chứng chỉ ký AAB và APK trùng nhau, khớp `upload_certificate.pem` | Pass (`keytool`, `apksigner`) |
 | Quét secret trong AAB và APK | Pass, chỉ có project Supabase production |
 | Quyền trong APK | Không có vị trí, không có ghi âm |
+| Sentry trong bản nộp | Pass: DSN có trong bundle, source map đã tải lên ([GM-62](../GM-62/CHECKS.md)) |
 | Cài APK lên OPPO CPH2797 và mở | Pass: hiện màn chào, không có dòng lỗi nghiêm trọng trong logcat |
 | Một ván hai người trên production bằng tài khoản review | `Not run`: Trí tạo tài khoản |
 
