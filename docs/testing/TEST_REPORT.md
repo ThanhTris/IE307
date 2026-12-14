@@ -4,7 +4,7 @@ Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và
 
 - Tổng số test case: **198** (16 module)
 - Có liên kết test tự động: **163**; chưa có: **35**
-- Trạng thái: Pass 165, Fail 1, Blocked 8, Partial 15, Not run 9
+- Trạng thái: Pass 168, Fail 1, Blocked 8, Partial 14, Not run 7
 
 ## Theo module
 
@@ -22,7 +22,7 @@ Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và
 | RT — Realtime, phục hồi và ngoại tuyến | 13 | 0 | 0 | 0 | 0 | 13 |
 | SEC — Bảo mật và quyền riêng tư | 10 | 0 | 0 | 1 | 0 | 11 |
 | DATA — Dữ liệu món ăn | 9 | 0 | 0 | 1 | 0 | 10 |
-| UI — Giao diện và trợ năng | 8 | 0 | 3 | 2 | 2 | 15 |
+| UI — Giao diện và trợ năng | 11 | 0 | 3 | 1 | 0 | 15 |
 | REL — Phát hành và nâng cấp | 11 | 0 | 0 | 1 | 1 | 13 |
 | IOS — iOS | 0 | 0 | 0 | 9 | 0 | 9 |
 | NOTI — Thông báo đẩy | 0 | 0 | 0 | 0 | 6 | 6 |
@@ -71,6 +71,7 @@ Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và
 | rc-101-jest-20261214 | 9aea02a9 | 2026-12-14 | main at 9aea02a9 (which adds these tests), Windows, Node v24 | 3 |
 | rc-101-qa-local-20261214 | 21ed0131 | 2026-12-14 | owned GM-03 QA stack gm03qa-gcd-test (migrations 0001-0021) and Jest, Windows, Node v24 | 5 |
 | rc-101-review-20261214 | e38a2c5e | 2026-12-14 | code review of main, checked on the 1.0.1 APK against the owned QA database gm03qa-gcd-test | 1 |
+| rc-101b-avd-20261214 | e795f2e8 | 2026-12-14 | local release APK 1.0.1 x86_64 (main + PR #239 + PR #240, branch tmp/gm-101-integration-b, local debug signing), AVD Medium_Phone_API_37.0, owned QA stack gm03qa-gcd-test | 4 |
 | rc-android-phone-20261213 | 5031b87f | 2026-12-13 | EAS preview APK 1.0.0 (1), SHA-256 67a258b7dc0bcbf75ff6e98e759d813882e9fb1ba8f106ac9a18a0860e145921, OPPO CPH2797 Android 17 over USB, hosted gcd-staging | 16 |
 | rc-android-phone-20261213b | dfb4357e | 2026-12-13 | EAS preview APK 1.0.0 (2), build 10ad9163, SHA-256 6dc5997d6405dc67369acbbe177e77462916af0e99db056da1001ad3222bcc11 (built from the tree committed as dfb4357e), OPPO CPH2797 Android 17 over USB, hosted gcd-staging | 9 |
 | rc-auto-jest-20261213 | 5031b87f | 2026-12-13 | EAS preview 5031b87f (app code); tests run at HEAD, docs/script commits only | 90 |

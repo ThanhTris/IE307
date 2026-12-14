@@ -1737,7 +1737,7 @@ Tổng cộng 198 test case, 16 module.
 
 | ID | Ưu tiên | Loại | Tầng | Tiêu đề | Yêu cầu | Tự động | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| TC-UI-001 | P0 | compatibility | e2e | Bố cục dùng được ở 320dp, 360dp và 412dp | REQ-UI-01 | — | Partial |
+| TC-UI-001 | P0 | compatibility | e2e | Bố cục dùng được ở 320dp, 360dp và 412dp | REQ-UI-01 | — | Pass |
 | TC-UI-002 | P0 | accessibility | e2e | Chữ phóng 200% không cắt nội dung | REQ-UI-02 | 2 | Blocked |
 | TC-UI-003 | P0 | accessibility | e2e | Nhãn và vai trò cho TalkBack/VoiceOver | REQ-UI-03 | 1 | Blocked |
 | TC-UI-004 | P0 | accessibility | component | Vùng chạm tối thiểu 48dp | REQ-UI-03 | 1 | Pass |
@@ -1750,8 +1750,8 @@ Tổng cộng 198 test case, 16 module.
 | TC-UI-011 | P1 | resilience | component | Phông chữ tải và dự phòng | REQ-UI-01 | 2 | Pass |
 | TC-UI-012 | P0 | accessibility | e2e | Màn tài khoản ở 320dp và chữ 200% | REQ-UI-02 | — | Pass |
 | TC-UI-013 | P0 | compatibility | e2e | Đối chiếu Figma cùng state ở 412dp | REQ-UI-01 | — | Partial |
-| TC-UI-014 | P1 | compatibility | e2e | Xoay ngang điện thoại | REQ-UI-01 | — | Not run |
-| TC-UI-015 | P1 | compatibility | e2e | Màn lớn (máy tính bảng) | REQ-UI-01 | — | Not run |
+| TC-UI-014 | P1 | compatibility | e2e | Xoay ngang điện thoại | REQ-UI-01 | — | Pass |
+| TC-UI-015 | P1 | compatibility | e2e | Màn lớn (máy tính bảng) | REQ-UI-01 | — | Pass |
 
 ### TC-UI-001 — Bố cục dùng được ở 320dp, 360dp và 412dp
 
