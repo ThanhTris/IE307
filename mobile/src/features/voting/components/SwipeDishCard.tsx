@@ -32,7 +32,9 @@ export function DishCardFace({ dish, colors }: { dish: PoolDish; colors: Palette
   const short = height < SHORT_SCREEN_HEIGHT;
   return <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
     <View>
+      {/* React Native keeps the old aspectRatio when a style drops it, so a rotated card needs a new image view. */}
       <DishImage
+        key={short ? 'short' : 'full'}
         uri={dish.artwork?.url}
         contentFit="cover"
         transition={0}
