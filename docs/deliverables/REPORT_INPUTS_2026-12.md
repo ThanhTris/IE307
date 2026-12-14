@@ -12,6 +12,7 @@ Cho người viết Chương 4–5, làm slide và quay demo. Lập ngày 14/12/
 | Luật quyết định (`node --test`) | 288/288 test đạt | Chạy riêng, không tính trong độ phủ Jest |
 | Độ phủ mã | Câu lệnh 75,9%, nhánh 70,7%, hàm 74,3%, dòng 80,6% (mọi tệp trong `mobile/src`) | [COVERAGE](../evidence/roadmap-v2/GM-74/COVERAGE.md) |
 | Maestro | 4 luồng × 3 lần đạt 12/12 trên AVD và điện thoại OPPO | APK `preview` 1.0.0, chưa chạy lại trên 1.0.1 |
+| Maestro, 3 luồng mới (vào phòng bằng mã, gửi lại sau mất mạng, Vòng 2) | Mỗi luồng đạt 1 lần | Máy ảo, stack QA local; mất mạng được giả bằng proxy, chưa chạy trên điện thoại |
 | Kiểm thử tải | 10 phòng × 20 người: 10/10 phòng một kết quả, 0 phiếu trùng trên 266, không đọc được phiếu người khác | Có 24 lần HTTP 504 do hết kết nối, gửi lại thì đạt; đo trên Supabase local |
 | Thời gian gửi phiếu | Vòng 1: p50 329 ms, p95 564 ms | Staging, 1 phòng 8 người |
 | Realtime | 30/30 tín hiệu; p50 438 ms, p95 867 ms | Staging, đo từ máy tính, chưa gồm thời gian vẽ màn |

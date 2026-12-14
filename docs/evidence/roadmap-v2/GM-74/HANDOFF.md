@@ -23,7 +23,7 @@
 | IOS-001, 002, 004..010 (Partial) | Chưa kiểm trên iPad | Trí cầm iPad |
 | AUTH-014, ROOM-009, VOTE1-004, VOTE1-005, RES-003, UI-002, UI-003, UI-006 (Blocked) | Thiếu lượt trên điện thoại thật hoặc cần người cầm máy | Trí và agent |
 | AUTH-009, SEC-012 (Partial) | Thiếu lượt trên điện thoại Android | Trí cắm máy, agent chạy |
-| DATA-003 (Partial) | Đã chạy thử (dry-run) trên staging; nạp thật rồi rollback sẽ ghi dữ liệu staging | Trí cho phép |
+| DATA-003 (Partial) | Nạp và đọc lại trên staging đã đạt ngày 03/12 (GM-51), chưa thử rollback. Nạp lại rồi rollback sẽ đổi bản món đang dùng trên staging; lệnh chạy thử (dry-run) không kết nối tới đâu | Trí cho phép |
 | UI-013 (Partial) | Cần đối chiếu Figma | agent, Trí xác nhận |
 
 ## Chưa làm

@@ -48,6 +48,7 @@ trên máy thật).
 | Jest | 144 bộ, 1.811 test đạt; 1 bộ và 1 test bỏ qua | Bản gộp 1.0.1, máy Windows | [COVERAGE](../evidence/roadmap-v2/GM-74/COVERAGE.md) |
 | Độ phủ mã | Câu lệnh 75,9%, nhánh 70,7% (mọi tệp trong `mobile/src`) | Bản gộp 1.0.1 | [COVERAGE](../evidence/roadmap-v2/GM-74/COVERAGE.md) |
 | Maestro | 4 luồng × 3 lần đạt 12/12 trên AVD và trên OPPO | APK `preview` 1.0.0 | [GM-63 CHECKS](../evidence/roadmap-v2/GM-63/CHECKS.md) |
+| Maestro, 3 luồng mới | Mỗi luồng đạt 1 lần; mất mạng giả bằng proxy | APK 1.0.1 build trên máy, AVD | [GM-74 CHECKS](../evidence/roadmap-v2/GM-74/CHECKS.md) |
 | Tải | 10 phòng × 20 người: mỗi phòng một kết quả, 0 phiếu trùng; 24 lần HTTP 504 gửi lại thì đạt | Supabase local | [LOAD_TEST](../evidence/roadmap-v2/GM-74/LOAD_TEST.md) |
 | Độ trễ gửi phiếu | p50 329 ms, p95 564 ms (1 phòng 8 người) | `gcd-staging` | [LOAD_TEST](../evidence/roadmap-v2/GM-74/LOAD_TEST.md) |
 | Realtime | 30/30 tín hiệu; p50 438 ms, p95 867 ms | `gcd-staging` | [REALTIME](../evidence/roadmap-v2/GM-74/REALTIME.md) |
