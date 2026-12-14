@@ -2,7 +2,7 @@
 
 Bảng này là nguồn yêu cầu mà `scripts/test_cases.py` đọc (các dòng bắt đầu bằng `REQ-`). Mỗi test case trong `docs/testing/cases/` phải tham chiếu ít nhất một yêu cầu `Active`; mỗi yêu cầu P0 `Active` phải có ít nhất một test case. Không thay thế đặc tả: khi mâu thuẫn, theo thứ tự chỉ dẫn hiện tại của chủ dự án → task/AC → spec/ADR → PRD/plan (xem `AGENTS.md`).
 
-Phạm vi là bản release v1 ([RELEASE_V1_SCOPE](../project/RELEASE_V1_SCOPE.md)): Android và iOS, backend Supabase hosted. Ngoài phạm vi: OCR menu, AI sở thích, weather/mood, Google Sign-In. Thông báo đẩy vào phạm vi từ bản 1.0.1 ([ADR-035](../architecture/decisions/ADR-035-remote-push-v1.md)).
+Phạm vi là bản release v1 ([RELEASE_V1_SCOPE](../project/RELEASE_V1_SCOPE.md)): Android và iOS, backend Supabase hosted. Ngoài phạm vi: OCR menu, AI sở thích, weather/mood, push từ xa, Google Sign-In.
 
 ## Yêu cầu hiện hành
 
@@ -83,5 +83,3 @@ Các yêu cầu trong `docs/product/FUNCTIONAL_REQUIREMENTS.md` ghi nhận ở b
 | REQ-OLD-03 | P0 | Vòng 2 giới hạn loại `min(3, floor((N-1)/2))` và N=1 bỏ REMOVE (FR-07) | REQ-VOTE-07: cap `max(1, ceil(0.30*N))` (ADR-023) | Superseded |
 | REQ-OLD-04 | P0 | Không có trạng thái sẵn sàng trong lobby (ADR-019) | REQ-ROOM-04: lobby có sẵn sàng (ADR-028) | Superseded |
 | REQ-OLD-05 | P2 | Weather và mood xếp hạng món (FR-21) | Hoãn sau release v1 (GM-38) | Superseded |
-| REQ-NOTI-01 | P0 | Khi app đóng hoặc ở nền, điện thoại nhận thông báo lời mời vào phòng và kết quả phòng; chạm mở đúng mục; máy mới không nhận bù thông báo cũ | ADR-035, GM-73 | Active |
-| REQ-NOTI-02 | P0 | Máy đăng ký theo quyền Thông báo và công tắc "Thông báo"; từ chối quyền, tắt công tắc hoặc đăng xuất thì không nhận; khách không đăng ký | ADR-035, GM-73 | Active |

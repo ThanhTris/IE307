@@ -127,12 +127,11 @@
     "Quét repo và bundle JS tìm service_role, khóa SMTP, app password."
    ],
    "expected": "Không tìm thấy secret; chỉ có publishable key của Supabase.",
-   "automation": [
-    "scripts/gm52_bundle_scan.mjs"
-   ],
+   "automation": [],
    "env": [
     "ci"
-   ]
+   ],
+   "gap": "Chưa có script quét secret; bổ sung ở GM-57."
   },
   {
    "id": "TC-SEC-007",

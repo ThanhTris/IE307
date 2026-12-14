@@ -198,15 +198,6 @@ class StatusTests(unittest.TestCase):
         self.assertEqual(suite.case_status(suite.cases[0]), 'Pass')
 
 
-    def test_newer_date_wins_even_when_the_file_name_sorts_first(self):
-        fx = Fixture([case()])
-        self.addCleanup(fx.cleanup)
-        for run, date, status in (('a-newer', '2026-12-14', 'Fail'), ('b-older', '2026-12-13', 'Pass')):
-            fx.result(run, [{'case': 'TC-AUTH-001', 'env': 'ci', 'status': status, 'date': date}])
-        suite = tc.Suite(fx.root)
-        self.assertEqual(suite.case_status(suite.cases[0]), 'Fail')
-
-
 class ImportTests(unittest.TestCase):
     def test_title_matching_handles_jest_placeholders(self):
         self.assertTrue(tc.title_matches('plain title', 'describe plain title'))

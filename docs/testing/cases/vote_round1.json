@@ -82,9 +82,9 @@
    "steps": [
     "Vuốt dọc để cuộn.",
     "Chạm đơn lên thẻ.",
-    "Mở rồi đóng Hướng dẫn."
+    "Mở chi tiết bằng nút."
    ],
-   "expected": "Không phiếu nào thay đổi; thẻ đã hiện sẵn mô tả nên chạm đơn không mở gì và không tính phiếu.",
+   "expected": "Không phiếu nào thay đổi; chi tiết mở bằng nút, không bằng chạm đơn.",
    "automation": [
     "manual"
    ],

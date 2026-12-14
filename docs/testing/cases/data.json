@@ -63,15 +63,12 @@
     "Rollback về bản trước."
    ],
    "expected": "Dry-run mặc định không ghi; import cần cờ xác nhận; kích hoạt nguyên tử; rollback được.",
-   "automation": [
-    "tests/test_catalogue_hosted.py::test_dry_run_writes_nothing",
-    "tests/test_catalogue_hosted.py::test_push_refuses_wrong_project"
-   ],
+   "automation": [],
    "env": [
     "ci",
     "staging"
    ],
-   "gap": "Rollback trên project hosted chưa diễn tập; chỉ kiểm dry-run, cờ xác nhận và khóa đúng project."
+   "gap": "Chức năng thuộc GM-51 chưa có; test thêm khi GM-51 hoàn tất."
   },
   {
    "id": "TC-DATA-004",
