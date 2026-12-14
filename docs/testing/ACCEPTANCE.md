@@ -34,10 +34,10 @@ trên máy thật).
 | --- | --- | --- |
 | 1. Tính thực tế | Nhóm chọn món khi đi ăn chung: tạo phòng, bỏ phiếu kín, ra một món | — |
 | 2. Mobile-first | Camera quét QR, deep link, cử chỉ, chia sẻ hệ thống, lưu máy, thông báo đẩy | Thông báo đẩy chưa kiểm trên máy; không dùng vị trí |
-| 3. Đa nền tảng | Một mã nguồn Expo; bố cục thích ứng 320–412dp và chữ 200% (UI-001, UI-002, UI-012) | Chỉ build và kiểm Android. iOS chưa chạy (ca IOS-* ghi N/A); xoay ngang và màn lớn chưa kiểm |
+| 3. Đa nền tảng | Một mã nguồn Expo; bố cục thích ứng 320–412dp, chữ 200%, xoay ngang, máy tính bảng (UI-001, UI-002, UI-012, UI-014, UI-015) | Chỉ build và kiểm Android; xoay ngang và màn lớn mới kiểm trên máy ảo. iOS chưa chạy (ca IOS-* ghi N/A) |
 | 4. Kỹ thuật | API RPC, Postgres và RLS, Auth, Realtime, `pg_cron`, Edge Function, thông báo trong app và đẩy, quy trình dữ liệu 253 món | — |
 | 5. Sáng tạo | Hai vòng có trần loại, phiếu kín, Top 3, mức đồng thuận, "rủ ăn" nhanh | — |
-| 6. Trải nghiệm | Skeleton, banner lỗi, hàng đợi ngoại tuyến, giao diện tối, cỡ chữ (UI-001..013) | Chưa thử nghiệm với người dùng ngoài nhóm |
+| 6. Trải nghiệm | Skeleton, banner lỗi, hàng đợi ngoại tuyến, giao diện tối, cỡ chữ (UI-001..015) | Chưa thử nghiệm với người dùng ngoài nhóm |
 | 7. Hoàn thiện | Jest, React Native Testing Library, Maestro, SQL, HTTP, E2E hai người, kiểm thử tải | Các ca cần máy ảo hoặc người cầm máy còn dở, xem TEST_REPORT |
 
 ## 3. Số đo
@@ -45,8 +45,8 @@ trên máy thật).
 | Nội dung | Kết quả | Đo trên | Nguồn |
 | --- | --- | --- | --- |
 | Test case | 198 ca, 70 yêu cầu | — | [TEST_REPORT](TEST_REPORT.md) |
-| Jest | 142 bộ, 1.804 test đạt; 1 bộ và 1 test bỏ qua | Bản gộp 1.0.1, máy Windows | [COVERAGE](../evidence/roadmap-v2/GM-74/COVERAGE.md) |
-| Độ phủ mã | Câu lệnh 78,4%, nhánh 73,4% | Bản gộp 1.0.1 | [COVERAGE](../evidence/roadmap-v2/GM-74/COVERAGE.md) |
+| Jest | 144 bộ, 1.811 test đạt; 1 bộ và 1 test bỏ qua | Bản gộp 1.0.1, máy Windows | [COVERAGE](../evidence/roadmap-v2/GM-74/COVERAGE.md) |
+| Độ phủ mã | Câu lệnh 75,9%, nhánh 70,7% (mọi tệp trong `mobile/src`) | Bản gộp 1.0.1 | [COVERAGE](../evidence/roadmap-v2/GM-74/COVERAGE.md) |
 | Maestro | 4 luồng × 3 lần đạt 12/12 trên AVD và trên OPPO | APK `preview` 1.0.0 | [GM-63 CHECKS](../evidence/roadmap-v2/GM-63/CHECKS.md) |
 | Tải | 10 phòng × 20 người: mỗi phòng một kết quả, 0 phiếu trùng; 24 lần HTTP 504 gửi lại thì đạt | Supabase local | [LOAD_TEST](../evidence/roadmap-v2/GM-74/LOAD_TEST.md) |
 | Độ trễ gửi phiếu | p50 329 ms, p95 564 ms (1 phòng 8 người) | `gcd-staging` | [LOAD_TEST](../evidence/roadmap-v2/GM-74/LOAD_TEST.md) |

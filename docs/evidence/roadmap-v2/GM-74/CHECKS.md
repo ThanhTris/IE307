@@ -6,6 +6,14 @@ APK release 1.0.1 x86_64 build trên máy (main + PR #239 + PR #240, nhánh cụ
 
 Môi trường máy bị quá tải: worker QA dừng hai lần và `adb` hết giờ một lần; tui khởi động lại rồi chạy lại ca đang dở. Ở TC-VOTE1-014 server QA chốt muộn 15 giây vì lý do này.
 
+## Lượt máy ảo thứ hai ngày 14/12/2026 (bàn phím, màn lớn, xoay ngang)
+
+Kết quả: `docs/testing/results/rc-101b-avd-20261214.json` (UI-001, UI-006, UI-014, UI-015). Bản APK đổi nhiều lần trong lượt này vì vừa kiểm vừa sửa; mỗi ca ghi commit đã chạy.
+
+UI-014 lượt đầu **không đạt**. Năm lỗi bố cục khi xoay ngang đã sửa trong PR #239: thẻ Vòng 1 đè nút, hộp hướng dẫn mất nút đóng, khuất tên món ở chế độ nút bấm, ảnh thẻ co hẹp sau khi xoay, hộp chúc mừng bị cắt. Sau bản sửa cuối: Jest 1.811 đạt, 1 bỏ qua.
+
+Quan sát khi làm chậm mạng (không phải lỗi của UI-006): lưu tên quá hạn thì app báo "Mất kết nối" nhưng server vẫn lưu khi yêu cầu tới muộn; app hiện tên cũ cho tới khi mở lại.
+
 ## Sửa mô tả test case (cần Trí duyệt)
 
 | Ca | Sửa | Lý do |

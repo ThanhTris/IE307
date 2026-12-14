@@ -8,8 +8,9 @@ Cho người viết Chương 4–5, làm slide và quay demo. Lập ngày 14/12/
 | Nội dung | Số để viết | Ghi chú bắt buộc kèm theo |
 | --- | --- | --- |
 | Bộ test case | 198 ca, 70 yêu cầu, 16 nhóm | Số đạt/chưa đạt lấy từ [TEST_REPORT](../testing/TEST_REPORT.md) tại ngày nộp |
-| Jest + React Native Testing Library | 142 bộ, 1.804 test đạt (1 bộ, 1 test bỏ qua) | Bản gộp 1.0.1 |
-| Độ phủ mã | Câu lệnh 78,4%, nhánh 73,4%, hàm 79,1%, dòng 83,0% | [COVERAGE](../evidence/roadmap-v2/GM-74/COVERAGE.md) |
+| Jest + React Native Testing Library | 144 bộ, 1.811 test đạt (1 bộ, 1 test bỏ qua) | Bản gộp 1.0.1 |
+| Luật quyết định (`node --test`) | 288/288 test đạt | Chạy riêng, không tính trong độ phủ Jest |
+| Độ phủ mã | Câu lệnh 75,9%, nhánh 70,7%, hàm 74,3%, dòng 80,6% (mọi tệp trong `mobile/src`) | [COVERAGE](../evidence/roadmap-v2/GM-74/COVERAGE.md) |
 | Maestro | 4 luồng × 3 lần đạt 12/12 trên AVD và điện thoại OPPO | APK `preview` 1.0.0, chưa chạy lại trên 1.0.1 |
 | Kiểm thử tải | 10 phòng × 20 người: 10/10 phòng một kết quả, 0 phiếu trùng trên 266, không đọc được phiếu người khác | Có 24 lần HTTP 504 do hết kết nối, gửi lại thì đạt; đo trên Supabase local |
 | Thời gian gửi phiếu | Vòng 1: p50 329 ms, p95 564 ms | Staging, 1 phòng 8 người |
@@ -18,6 +19,7 @@ Cho người viết Chương 4–5, làm slide và quay demo. Lập ngày 14/12/
 | Mở lạnh / dung lượng | 534 ms; APK 149,2 MB, AAB 99,4 MB | Số của 1.0.0. Số của 1.0.1: **chưa có** |
 | iOS | **Chưa có** | Chưa có bản iOS; kiểm trên iPad qua Expo Go còn chờ |
 | Thông báo đẩy trên điện thoại | **Chưa có** | Máy chủ gửi đã chạy trên staging; chưa nhận thử trên máy |
+| Lỗi tìm ra khi kiểm xoay ngang | 5 lỗi bố cục: thẻ món đè nút, hộp hướng dẫn mất nút đóng, khuất tên món ở chế độ nút bấm, ảnh co hẹp sau khi xoay, hộp chúc mừng bị cắt | Đã sửa trong PR #239 và kiểm lại trên máy ảo; TC-UI-014 lượt đầu không đạt |
 
 Mô phỏng, trung bình mọi cấu hình (nhóm 2–20 người, 10 và 20 món):
 
