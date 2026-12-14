@@ -11,6 +11,8 @@ export function WinnerCelebration({ winner, match, imageSource, imageScale, onDi
   const { colors } = useShellTheme(), { textStyle } = useAppFonts(), { height } = useWindowDimensions();
   // On a short screen the photo and spacing shrink, so "Chạm để bỏ qua" stays inside the dialog.
   const short = height < 760;
+  // A rotated phone has no room for the photo: without it the score, the tier and the hint fit without scrolling.
+  const flat = height < 480;
   const photo = Math.round(Math.max(112, Math.min(180, height * 0.2)));
   return <SheetDialog scrollable={false} visible title="Món chiến thắng" showTitle={false} presentation="dialog" colors={colors} showClose={false} showHandle={false} onClose={onDismiss} backdropColor="rgba(8,20,10,0.72)">
     <ScrollView style={{ maxHeight: height * 0.84 }} contentContainerStyle={{ alignItems: 'center' }}><Pressable accessible={false} onPress={onDismiss} style={[styles.content, short && styles.contentShort]}>
@@ -20,7 +22,7 @@ export function WinnerCelebration({ winner, match, imageSource, imageScale, onDi
         <Image source={require('../../../../assets/brand/result/laurel.png')} resizeMode="contain" style={[styles.leaf, { transform: [{ scaleX: -1 }] }]} />
       </View>
       <Text accessibilityRole="header" style={[styles.name, { color: colors.text }, textStyle(700)]}>Món chiến thắng</Text>
-      <ResultDishArtwork source={imageSource} imageScale={imageScale} uri={winner.dish.artwork?.uri} label={winner.dish.name} winner size={photo} colors={colors} />
+      {flat ? null : <ResultDishArtwork source={imageSource} imageScale={imageScale} uri={winner.dish.artwork?.uri} label={winner.dish.name} winner size={photo} colors={colors} />}
       <Text style={[styles.name, { color: colors.text }, textStyle(700)]}>{winner.dish.name}</Text>
       <Text style={[styles.points, { color: colors.text, backgroundColor: colors.warm }, textStyle(700)]}>{winner.score} điểm</Text>
       {match ? <View style={styles.match}>
