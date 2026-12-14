@@ -26,7 +26,8 @@ export function DishCardFace({ dish, colors }: { dish: PoolDish; colors: Palette
   const facts = dishCardFacts(dish);
   // The card grows with its words (nothing is clipped); with large text the photo also gives up some height.
   const { huge } = useTextScale();
-  // On a short screen the photo takes a share of the height instead of the width, so the name stays in view.
+  // On a short screen the photo takes a small share of the height instead of the width: with the vote buttons below, the
+  // card has about 110dp left and the name must show without scrolling.
   const { height } = useWindowDimensions();
   const short = height < SHORT_SCREEN_HEIGHT;
   return <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
@@ -35,7 +36,7 @@ export function DishCardFace({ dish, colors }: { dish: PoolDish; colors: Palette
         uri={dish.artwork?.url}
         contentFit="cover"
         transition={0}
-        style={[styles.image, huge && styles.imageShort, short && { aspectRatio: undefined, height: Math.round(height * 0.3) }]}
+        style={[styles.image, huge && styles.imageShort, short && { aspectRatio: undefined, height: Math.round(height * 0.16) }]}
         iconSize={56}
         fallbackTestID="dish-image-fallback"
         colors={colors}
