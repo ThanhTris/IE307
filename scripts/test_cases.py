@@ -43,6 +43,7 @@ MODULES = {  # code -> (file, title)
     'UI': ('ui_accessibility', 'Giao diện và trợ năng'),
     'REL': ('release', 'Phát hành và nâng cấp'),
     'IOS': ('ios', 'iOS'),
+    'NOTI': ('notification', 'Thông báo đẩy'),
 }
 PRIORITIES = {'P0', 'P1', 'P2'}
 TYPES = {'functional', 'negative', 'boundary', 'security', 'privacy', 'accessibility', 'compatibility', 'resilience'}
@@ -97,12 +98,13 @@ class Suite:
                 row.setdefault('commit', data.get('commit'))
                 row.setdefault('date', data.get('date'))
                 out.append(row)
-        return out
+        # A newer run wins whatever its file is called; runs of the same day keep file name order.
+        return sorted(out, key=lambda row: str(row.get('date') or ''))
 
     # ---- results -------------------------------------------------------------------------
     def case_status(self, case: dict) -> str:
         latest = {}
-        for row in self.results:  # later files override earlier ones per (case, env)
+        for row in self.results:  # later runs override earlier ones per (case, env)
             if row['case'] == case['id']:
                 latest[row.get('env') or '*'] = row
         if not latest:
