@@ -157,6 +157,13 @@
       "status": "Pass",
       "actual": "Chế độ tối của hệ điều hành: Trang chủ, Tạo phòng, Phòng chờ, Vòng 1, Kết quả, Cá nhân, Bạn bè, Lịch sử, Thông báo đọc được, không mất biểu tượng hay trạng thái chọn",
       "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-REL-007",
+      "env": "avd",
+      "status": "Pass",
+      "actual": "Hồ sơ hiện \"Phiên bản 1.0.1\" dưới nhóm Thông tin (APK 16d3a8e2, chụp ở khổ máy tính bảng).",
+      "tester": "Claude Code for Trí"
     }
   ]
 }

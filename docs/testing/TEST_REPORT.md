@@ -4,7 +4,7 @@ Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và
 
 - Tổng số test case: **198** (16 module)
 - Có liên kết test tự động: **163**; chưa có: **35**
-- Trạng thái: Pass 168, Fail 1, Blocked 8, Partial 14, Not run 7
+- Trạng thái: Pass 169, Fail 1, Blocked 8, Partial 13, Not run 7
 
 ## Theo module
 
@@ -23,7 +23,7 @@ Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và
 | SEC — Bảo mật và quyền riêng tư | 10 | 0 | 0 | 1 | 0 | 11 |
 | DATA — Dữ liệu món ăn | 9 | 0 | 0 | 1 | 0 | 10 |
 | UI — Giao diện và trợ năng | 11 | 0 | 3 | 1 | 0 | 15 |
-| REL — Phát hành và nâng cấp | 11 | 0 | 0 | 1 | 1 | 13 |
+| REL — Phát hành và nâng cấp | 12 | 0 | 0 | 0 | 1 | 13 |
 | IOS — iOS | 0 | 0 | 0 | 9 | 0 | 9 |
 | NOTI — Thông báo đẩy | 0 | 0 | 0 | 0 | 6 | 6 |
 
@@ -67,7 +67,7 @@ Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và
 | automated-jest-20261120-rerun | 08f3bc3 | 2026-11-20 | rerun of the two result-screen suites on an idle machine, Windows, Node v24.15.0 | 3 |
 | automated-python-20261120 | 08f3bc3 | 2026-11-20 | main 08f3bc3 + GM-55 working tree, Windows, Python 3.14.5 | 7 |
 | qa-local-e2e-20261120 | 028ba6a | 2026-11-20 | owned GM-03 QA stack gm03qa-gm57-e2e (migrations checked in at this commit, contract dish-session-v4/roadmap-v2/GM-07.B-supplement), Windows, Node v24.15.0 | 1 |
-| rc-101-avd-20261214 | 16d3a8e2 | 2026-12-14 | local release APK 1.0.1 x86_64 (main + PR #239 + PR #240, branch tmp/gm-101-integration, local debug signing), AVD Medium_Phone_API_37.0, owned QA stack gm03qa-gcd-test | 22 |
+| rc-101-avd-20261214 | 16d3a8e2 | 2026-12-14 | local release APK 1.0.1 x86_64 (main + PR #239 + PR #240, branch tmp/gm-101-integration, local debug signing), AVD Medium_Phone_API_37.0, owned QA stack gm03qa-gcd-test | 23 |
 | rc-101-jest-20261214 | 9aea02a9 | 2026-12-14 | main at 9aea02a9 (which adds these tests), Windows, Node v24 | 3 |
 | rc-101-qa-local-20261214 | 21ed0131 | 2026-12-14 | owned GM-03 QA stack gm03qa-gcd-test (migrations 0001-0021) and Jest, Windows, Node v24 | 5 |
 | rc-101-review-20261214 | e38a2c5e | 2026-12-14 | code review of main, checked on the 1.0.1 APK against the owned QA database gm03qa-gcd-test | 1 |

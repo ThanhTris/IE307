@@ -6,7 +6,7 @@
 
 | Đầu ra | Ở đâu |
 | --- | --- |
-| Báo cáo kiểm thử, 198 ca | [TEST_REPORT](../../../testing/TEST_REPORT.md): 168 Pass, 1 Fail, 8 Blocked, 14 Partial, 7 Not run |
+| Báo cáo kiểm thử, 198 ca | [TEST_REPORT](../../../testing/TEST_REPORT.md): 169 Pass, 1 Fail, 8 Blocked, 13 Partial, 7 Not run |
 | Bảng nối góp ý của thầy và 7 tiêu chí | [ACCEPTANCE](../../../testing/ACCEPTANCE.md) |
 | Số liệu cho báo cáo, slide, demo | [REPORT_INPUTS_2026-12](../../../deliverables/REPORT_INPUTS_2026-12.md) |
 | Độ phủ mã | [COVERAGE](COVERAGE.md) |
@@ -22,11 +22,13 @@
 | REL-012 (Not run) | Thay bằng một ván 2 người trên production | Trí cho phép |
 | IOS-001, 002, 004..010 (Partial) | Chưa kiểm trên iPad | Trí cầm iPad |
 | AUTH-014, ROOM-009, VOTE1-004, VOTE1-005, RES-003, UI-002, UI-003, UI-006 (Blocked) | Thiếu lượt trên điện thoại thật hoặc cần người cầm máy | Trí và agent |
-| AUTH-009, SEC-012, DATA-003, UI-013, REL-007 (Partial) | Thiếu một môi trường trong ca | agent; UI-013 cần đối chiếu Figma |
+| AUTH-009, SEC-012 (Partial) | Thiếu lượt trên điện thoại Android | Trí cắm máy, agent chạy |
+| DATA-003 (Partial) | Đã chạy thử (dry-run) trên staging; nạp thật rồi rollback sẽ ghi dữ liệu staging | Trí cho phép |
+| UI-013 (Partial) | Cần đối chiếu Figma | agent, Trí xác nhận |
 
 ## Chưa làm
 
-- Ba luồng Maestro mới (`join_by_code`, `offline_vote_resync`, `round2_result`).
+- Chạy 7 luồng Maestro × 3 lần trên điện thoại. Ba luồng mới đã viết và đạt trên máy ảo, riêng phần mất mạng thật của `offline_vote_resync` chưa kiểm được ở đó ([CHECKS](CHECKS.md)).
 - Đo hiệu năng và dung lượng của bản 1.0.1; đo đồng bộ lại sau khi mất mạng trên điện thoại.
 
 ## Giới hạn cần nhớ khi đọc kết quả

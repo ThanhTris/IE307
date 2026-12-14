@@ -14,6 +14,22 @@ UI-014 lượt đầu **không đạt**. Năm lỗi bố cục khi xoay ngang đ
 
 Quan sát khi làm chậm mạng (không phải lỗi của UI-006): lưu tên quá hạn thì app báo "Mất kết nối" nhưng server vẫn lưu khi yêu cầu tới muộn; app hiện tên cũ cho tới khi mở lại.
 
+## Ba luồng Maestro mới (14/12/2026)
+
+Maestro 2.13.0, cùng AVD và stack `gcd-test`, APK 1.0.1 x86_64 build trên máy (commit gộp cục bộ `e795f2e8`). Chủ phòng là `scripts/e2e/maestro_host.mjs`. Mỗi luồng chạy đạt trên bản script cuối.
+
+| Luồng | Kết quả | Ghi chú |
+|---|---|---|
+| `join_by_code.yaml` | Đạt | |
+| `round2_result.yaml` | Đạt | Vòng 2, chốt ở vòng 2, thấy `match-tier-note` và nút Google Maps. Lượt đầu không đạt vì script chủ phòng chờ sai trường |
+| `offline_vote_resync.yaml` | Đạt một phần | Proxy bỏ hai yêu cầu `submit`, lần thứ ba server nhận. Chế độ máy bay không cắt được đường `adb reverse`, nên chưa kiểm được phần mất mạng thật |
+
+Chưa chạy trên điện thoại (kế hoạch: 7 luồng × 3 lần, thêm lượt giao diện tối và chữ 200%).
+
+## Quan sát cần xem lại
+
+Khi hết 60 giây mà chỉ một trong hai người gửi phiếu và người đó chọn Muốn ăn hết, màn kết quả ghi "Hợp ý tuyệt đối — Mọi phiếu đều chọn Muốn ăn". Đúng theo số phiếu đã nhận (cách server xếp mức), nhưng người xem có thể hiểu là cả nhóm đã đồng ý.
+
 ## Sửa mô tả test case (cần Trí duyệt)
 
 | Ca | Sửa | Lý do |
