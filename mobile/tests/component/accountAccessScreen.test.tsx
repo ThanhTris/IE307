@@ -216,7 +216,7 @@ test('signup with an email that already has an account stays on the form and say
   await fireEvent.press(screen.getByRole('button', { name: 'Tạo tài khoản' }));
 
   expect(signUp).toHaveBeenCalledTimes(1);
-  expect(await screen.findByText('Email này đã được dùng.')).toBeOnTheScreen();
+  expect(await screen.findByText('Email đã tồn tại.')).toBeOnTheScreen();
   expect(screen.queryByLabelText('Mã xác minh')).toBeNull();
   expect(verifyCode).not.toHaveBeenCalled();
 });

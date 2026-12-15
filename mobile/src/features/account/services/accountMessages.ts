@@ -9,7 +9,7 @@ export function newPasswordError(value: string): string | undefined {
 export function accountErrorMessage(error: ApiError): string {
   switch (error.details?.reason) {
     case 'email_exists':
-    case 'user_already_exists': return 'Email này đã được dùng.';
+    case 'user_already_exists': return 'Email đã tồn tại.';
     case 'email_not_confirmed': return 'Email chưa được xác minh.';
     case 'otp_expired': return 'Mã sai hoặc đã hết hạn.';
     case 'email_provider_disabled':

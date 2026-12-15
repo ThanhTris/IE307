@@ -182,7 +182,7 @@ Tổng cộng 199 test case, 16 module.
 - **Các bước:**
   1. Nhập tên, email đã có tài khoản, mật khẩu hợp lệ, nhập lại mật khẩu.
   2. Bấm Tạo tài khoản.
-- **Kết quả mong đợi:** Ở lại màn nhập thông tin, hiện "Email này đã được dùng." và lối sang Đăng nhập; không chuyển sang bước nhập mã vì không có mã nào được gửi. Email chưa xác nhận vẫn sang bước nhập mã.
+- **Kết quả mong đợi:** Ở lại màn nhập thông tin, hiện "Email đã tồn tại." và lối sang Đăng nhập; không chuyển sang bước nhập mã vì không có mã nào được gửi. Email chưa xác nhận vẫn sang bước nhập mã.
 - **Tự động hóa:** `mobile/tests/unit/authTransport.test.ts::signup of an already registered email (empty identities) is reported as a conflict, not as a sent code`, `mobile/tests/component/accountAccessScreen.test.tsx::signup with an email that already has an account stays on the form and says so`
 
 ## ENTRY — Khởi động, hướng dẫn và quyền (6 ca)
