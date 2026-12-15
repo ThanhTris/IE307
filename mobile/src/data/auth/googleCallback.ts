@@ -1,4 +1,4 @@
-/** Where Supabase sends the browser back to once Google sign-in is over. Must be on the Supabase redirect allow-list. */
+/** Where Supabase sends the browser back to in the installed app. Expo Go uses its own exp:// address instead; every one must be on the Supabase redirect allow-list. */
 export const GOOGLE_REDIRECT = 'gi-cung-duoc://auth-callback';
 
 export type GoogleCallback =
@@ -23,9 +23,9 @@ function parameters(url: string): Map<string, string> {
  * Reads the link the browser came back with. Only our own redirect is trusted; the authorization code is
  * useless without the verifier that never left this device.
  */
-export function parseGoogleCallback(url: string): GoogleCallback {
+export function parseGoogleCallback(url: string, redirectTo: string = GOOGLE_REDIRECT): GoogleCallback {
   const base = url.split(/[?#]/)[0]!;
-  if (base !== GOOGLE_REDIRECT) return { kind: 'failed' };
+  if (base !== redirectTo) return { kind: 'failed' };
   const params = parameters(url);
   const error = params.get('error') ?? params.get('error_code');
   if (error === 'access_denied') return { kind: 'cancelled' };

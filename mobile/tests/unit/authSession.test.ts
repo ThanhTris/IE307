@@ -451,8 +451,8 @@ test('a storage cleanup block still refuses account sign-in', async () => {
 test('Google sign-in builds the address from the browser challenge, trades the code and adopts the account session', async () => {
   const s = accountSetup();
   await s.session.restoreSession();
-  const browser = jest.fn(async (authorizeUrlFor: (challenge: string) => string) => {
-    expect(authorizeUrlFor('abc')).toContain('c=abc');
+  const browser = jest.fn(async (authorizeUrlFor: (challenge: string, redirectTo: string) => string) => {
+    expect(authorizeUrlFor('abc', 'exp://localhost/--/auth-callback')).toContain('c=abc');
     return { code: 'code-from-browser', verifier: 'v'.repeat(64) };
   });
   expect(await s.account.signInWithGoogle(browser)).toEqual({ ok: true, data: 'signed-in' });

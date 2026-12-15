@@ -3,7 +3,6 @@ import { AuthFailure, type AccountCodeType, type AccountCredentials, type Stored
 import type { AuthHttpTransport } from './transport';
 import type { SessionManager } from './session';
 import type { GoogleBrowser } from './googleBrowser';
-import { GOOGLE_REDIRECT } from './googleCallback';
 
 type AccountTransport = Pick<AuthHttpTransport, 'signIn' | 'signInWithGoogleCode' | 'googleAuthorizeUrl' | 'signUp' | 'sendCode' | 'verifyCode'
   | 'linkEmail' | 'accountProfile' | 'saveProfile' | 'updatePassword' | 'logout'>;
@@ -22,7 +21,7 @@ export function createAccountService(auth: AccountTransport, session: SessionMan
     }),
     /** Google sign-in: the browser step is passed in so this service never touches native modules. */
     signInWithGoogle: (browser: GoogleBrowser) => run(async ({ adopt }) => {
-      const grant = await browser(challenge => auth.googleAuthorizeUrl(challenge, GOOGLE_REDIRECT));
+      const grant = await browser((challenge, redirectTo) => auth.googleAuthorizeUrl(challenge, redirectTo));
       if (!grant) return 'cancelled' as const;
       await adopt(await auth.signInWithGoogleCode(grant.code, grant.verifier), 'sign-in');
       return 'signed-in' as const;

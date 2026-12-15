@@ -26,6 +26,12 @@ test('the authorize address asks Supabase for Google with a PKCE challenge and o
   expect(url.searchParams.get('code_challenge_method')).toBe('s256');
 });
 
+test('inside Expo Go the callback is read against the exp:// address that was asked for', () => {
+  const expo = 'exp://localhost:8083/--/auth-callback';
+  expect(parseGoogleCallback(`${expo}?code=abcdef12345`, expo)).toEqual({ kind: 'code', code: 'abcdef12345' });
+  expect(parseGoogleCallback(`${GOOGLE_REDIRECT}?code=abcdef12345`, expo)).toEqual({ kind: 'failed' });
+});
+
 test.each([
   [`${GOOGLE_REDIRECT}?code=abcdef12345`, { kind: 'code', code: 'abcdef12345' }],
   [`${GOOGLE_REDIRECT}?error=access_denied&error_description=x`, { kind: 'cancelled' }],
