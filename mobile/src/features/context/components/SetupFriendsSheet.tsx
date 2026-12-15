@@ -6,6 +6,7 @@ import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { useAppFonts } from '../../../bootstrap/AppFontProvider';
 import type { SetupFriend } from '../services/dishSetup';
 import { useTextScale } from '../../../shared/lib/textScale';
+import { useShortScreen } from '../../../shared/lib/shortScreen';
 import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 /** A room holds 20 people, the host included. */
@@ -18,7 +19,7 @@ export function SetupFriendsSheet({ friends, initial, onConfirm, onClose, initia
   friends: SetupFriend[]; initial: string[]; onConfirm: (ids: string[]) => void; onClose: () => void; initialQuery?: string;
 }) {
   const styles = useScaledStyles(baseStyles);
-  const { box, v, border, large, huge } = useTextScale();
+  const { box, v, border, large, huge } = useTextScale(), short = useShortScreen();
   // A chosen friend gets a thicker outline; the padding gives back the difference so the row never shifts when ticked.
   const ring = (on: boolean) => border(on ? 2 : 1);
   const { colors, dark } = useShellTheme(), { textStyle } = useAppFonts(), { height } = useWindowDimensions();
@@ -53,7 +54,7 @@ export function SetupFriendsSheet({ friends, initial, onConfirm, onClose, initia
     <IconBadge size={56} iconSize={28} name={emptyIcon} color={colors.muted} backgroundColor={colors.surface} />
     <Text style={[styles.emptyText, { color: colors.muted }, textStyle(500)]}>{emptyText}</Text>
   </View>;
-  return <SheetDialog visible title="Rủ bạn ăn cùng" onClose={onClose} colors={colors} showHandle={false} showClose={false} scrollable={large} backdropColor={dark ? undefined : 'rgba(70,195,79,0.22)'}>
+  return <SheetDialog visible title="Rủ bạn ăn cùng" onClose={onClose} colors={colors} showHandle={false} showClose={false} scrollable={large || short} backdropColor={dark ? undefined : 'rgba(70,195,79,0.22)'}>
     <Text style={[styles.description, { color: colors.muted }, textStyle(400)]}>Chỉ gửi lời mời sau khi tạo phòng.</Text>
     <View style={[styles.search, box(48), { borderColor: colors.line, backgroundColor: colors.surface, opacity: reviewing ? 0.5 : 1 }]}>
       <AppIcon name="search" size={20} color={colors.muted} />

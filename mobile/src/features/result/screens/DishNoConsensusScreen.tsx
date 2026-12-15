@@ -22,7 +22,7 @@ const noConsensusCopy = {
 export function DishNoConsensusScreen({ reason, onHome, onNewSession }: { reason: 'EMPTY_INTERSECTION' | 'ALL_REMOVED'; onHome: () => void; onNewSession: () => void }) {
   const styles = useScaledStyles(baseStyles);
   const { colors, dark } = useShellTheme(), { textStyle } = useAppFonts(), first = reason === 'EMPTY_INTERSECTION';
-  const copy = noConsensusCopy[reason];
+  const copy = noConsensusCopy[reason] ?? noConsensusCopy.ALL_REMOVED;
   return <DishResultFrame onHome={onHome} onNewSession={onNewSession}>
     <View style={styles.body}>
       <Image source={require('../../../../assets/brand/result/empty-bowl.png')} accessible={false} resizeMode="contain" style={styles.image} />

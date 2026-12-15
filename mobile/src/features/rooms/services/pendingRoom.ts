@@ -36,11 +36,11 @@ export async function takeClosedRoom(
   const read = await repository.getRoomSnapshot(roomId).catch(() => undefined);
   if (!read) return undefined;
   if (!read.ok) {
-    if (GONE.has(read.error.messageKey)) await forgetPendingRoom();
+    if (GONE.has(read.error.messageKey)) await forgetPendingRoom(roomId);
     return undefined;
   }
   const { state } = read.data;
   if (state === 'DECIDED' || state === 'NO_CONSENSUS') return read.data;
-  if (state === 'CANCELLED' || state === 'EXPIRED') await forgetPendingRoom();
+  if (state === 'CANCELLED' || state === 'EXPIRED') await forgetPendingRoom(roomId);
   return undefined;
 }

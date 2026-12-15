@@ -20,8 +20,13 @@ export default function IndexRoute() {
   // A room that closed while this person was away announces its result as soon as Home is in front.
   useFocusEffect(useCallback(() => {
     if (!userId) return;
-    let active = true;
-    const check = () => void takeClosedRoom(live.repository, userId).then(room => { if (active && room) router.push(resumeHref(room)); });
+    let active = true, reading = false;
+    // One read at a time: a focus and an AppState event close together must not push the result twice.
+    const check = () => {
+      if (reading) return;
+      reading = true;
+      void takeClosedRoom(live.repository, userId).then(room => { if (active && room) router.push(resumeHref(room)); }).finally(() => { reading = false; });
+    };
     check();
     const subscription = AppState.addEventListener('change', state => { if (state === 'active') check(); });
     return () => { active = false; subscription.remove(); };
