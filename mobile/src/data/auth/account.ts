@@ -2,8 +2,10 @@ import { normalizeEmail } from './validation';
 import { AuthFailure, type AccountCodeType, type AccountCredentials, type StoredSession } from './types';
 import type { AuthHttpTransport } from './transport';
 import type { SessionManager } from './session';
+import type { GoogleBrowser } from './googleBrowser';
+import { GOOGLE_REDIRECT } from './googleCallback';
 
-type AccountTransport = Pick<AuthHttpTransport, 'signIn' | 'signUp' | 'sendCode' | 'verifyCode'
+type AccountTransport = Pick<AuthHttpTransport, 'signIn' | 'signInWithGoogleCode' | 'googleAuthorizeUrl' | 'signUp' | 'sendCode' | 'verifyCode'
   | 'linkEmail' | 'accountProfile' | 'saveProfile' | 'updatePassword' | 'logout'>;
 
 function requireIdentity(expected: string, received: string): void {
@@ -17,6 +19,13 @@ export function createAccountService(auth: AccountTransport, session: SessionMan
   return {
     signIn: (credentials: AccountCredentials) => run(async ({ adopt }) => {
       await adopt(await auth.signIn(credentials), 'sign-in');
+    }),
+    /** Google sign-in: the browser step is passed in so this service never touches native modules. */
+    signInWithGoogle: (browser: GoogleBrowser) => run(async ({ adopt }) => {
+      const grant = await browser(challenge => auth.googleAuthorizeUrl(challenge, GOOGLE_REDIRECT));
+      if (!grant) return 'cancelled' as const;
+      await adopt(await auth.signInWithGoogleCode(grant.code, grant.verifier), 'sign-in');
+      return 'signed-in' as const;
     }),
     signUp: (input: AccountCredentials & { displayName: string }) => run(() => auth.signUp(input)),
     sendCode: (email: string, type: 'signup' | 'recovery') => run(() => auth.sendCode(email, type)),

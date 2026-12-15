@@ -19,6 +19,7 @@ export function accountErrorMessage(error: ApiError): string {
     case 'weak_password': return 'Mật khẩu chưa đủ mạnh.';
     case 'same_password': return 'Hãy chọn mật khẩu khác với mật khẩu hiện tại.';
     case 'reauthentication_needed': return 'Hãy đăng nhập lại trước khi đổi mật khẩu.';
+    case 'google_failed': return 'Chưa đăng nhập được bằng Google. Hãy thử lại.';
   }
   switch (error.messageKey) {
     case 'RATE_LIMITED': return 'Bạn thử quá nhiều lần. Hãy chờ một lát.';

@@ -15,6 +15,7 @@ import { PasswordField } from '../components/PasswordField';
 import { useAccountAction } from '../hooks/useAccountAction';
 import { accountErrorMessage, accountFieldReason, newPasswordError, type AccountFieldReason } from '../services/accountMessages';
 import { maskContact } from '../services/maskContact';
+import { openGoogleBrowser } from '../../../data/auth/googleBrowser';
 import { clearHandedOverEmail, handedOverEmail, handOverEmail } from '../services/emailHandoff';
 import { useTextScale } from '../../../shared/lib/textScale';
 import { useScaledStyles } from '../../../shared/lib/scaledStyles';
@@ -176,6 +177,13 @@ export function AccountAccessScreen({ flow, account, isGuest, recoveryForCurrent
     void run('Đang gửi mã…', request, () => goTo('code'), showRequestError);
   }
 
+  function continueWithGoogle() {
+    clearError();
+    setValidation('');
+    setFieldErrors({});
+    void run('Đang mở Google…', () => account.signInWithGoogle(openGoogleBrowser), result => { if (result === 'signed-in') onComplete(); });
+  }
+
   function resend() {
     setValidation('');
     setNotice('');
@@ -243,6 +251,11 @@ export function AccountAccessScreen({ flow, account, isGuest, recoveryForCurrent
         error={fieldErrors.confirmation} disabled={busy} isNew /> : null}
       {signingIn ? <AppButton variant="text" align="end" label="Quên mật khẩu?" disabled={busy} colors={colors} onPress={() => navigate('recovery')} /> : null}
       <AppButton label={pending ?? detailLabel} loading={busy} onPress={submitDetails} colors={colors} style={[styles.primary, box(56)]} />
+      {signingIn || signingUp ? <>
+        <Text style={[typography.caption, styles.center, { color: colors.muted }]}>hoặc</Text>
+        <AppButton variant="secondary" label="Tiếp tục với Google" disabled={busy} colors={colors} onPress={continueWithGoogle}
+          style={box(56)} accessibilityHint="Mở trình duyệt để đăng nhập bằng tài khoản Google" />
+      </> : null}
       {signingIn && error?.details?.reason === 'email_not_confirmed' ?
         <AppButton label="Gửi lại mã xác minh" variant="text" disabled={busy} onPress={resend} colors={colors} /> : null}
       {showExistingAccount ? <AppButton variant="text" disabled={busy} colors={colors}

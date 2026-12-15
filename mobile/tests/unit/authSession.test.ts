@@ -41,6 +41,8 @@ function accountSetup(onAccountSessionChange?: (user: StoredSession['user'] | nu
   const s = setup(initial, onAccountSessionChange);
   const transport = {
     signIn: jest.fn(async () => accountSession),
+    signInWithGoogleCode: jest.fn(async () => accountSession),
+    googleAuthorizeUrl: jest.fn((challenge: string, redirect: string) => `https://auth.example.test/authorize?c=${challenge}&r=${redirect}`),
     signUp: jest.fn(async () => undefined),
     sendCode: jest.fn(async () => undefined),
     verifyCode: jest.fn(async () => accountSession),
@@ -444,4 +446,24 @@ test('a storage cleanup block still refuses account sign-in', async () => {
   expect(await s.account.signIn({ email: 'tester@example.test', password: 'Fixture!123' }))
     .toMatchObject({ ok: false, error: { messageKey: 'UNKNOWN_ERROR' } });
   expect(s.transport.signIn).not.toHaveBeenCalled();
+});
+
+test('Google sign-in builds the address from the browser challenge, trades the code and adopts the account session', async () => {
+  const s = accountSetup();
+  await s.session.restoreSession();
+  const browser = jest.fn(async (authorizeUrlFor: (challenge: string) => string) => {
+    expect(authorizeUrlFor('abc')).toContain('c=abc');
+    return { code: 'code-from-browser', verifier: 'v'.repeat(64) };
+  });
+  expect(await s.account.signInWithGoogle(browser)).toEqual({ ok: true, data: 'signed-in' });
+  expect(s.transport.signInWithGoogleCode).toHaveBeenCalledWith('code-from-browser', 'v'.repeat(64));
+  expect(await s.storage.load()).toMatchObject({ user: { id: accountSession.user.id, isGuest: false } });
+});
+
+test('closing the Google browser changes nothing and keeps the current session', async () => {
+  const s = accountSetup();
+  await s.session.restoreSession();
+  expect(await s.account.signInWithGoogle(async () => null)).toEqual({ ok: true, data: 'cancelled' });
+  expect(s.transport.signInWithGoogleCode).not.toHaveBeenCalled();
+  expect(await s.storage.load()).toMatchObject({ user: { id: initial.user.id } });
 });

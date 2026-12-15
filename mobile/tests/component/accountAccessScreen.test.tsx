@@ -205,3 +205,31 @@ test('recovery from change password keeps a different email on the details scree
   expect(sendAccountRecoveryCode.mock.calls).toEqual([['another@example.test'], ['tester@example.test']]);
   expect(sendCode).not.toHaveBeenCalled();
 });
+
+jest.mock('../../src/data/auth/googleBrowser', () => ({ openGoogleBrowser: jest.fn() }));
+
+async function renderSignIn(signInWithGoogle: jest.Mock, onComplete = jest.fn()) {
+  const account = { signInWithGoogle } as unknown as AccountService;
+  await render(<AccountAccessScreen flow="sign-in" account={account} isGuest={false}
+    onBack={jest.fn()} onNavigate={jest.fn()} onComplete={onComplete} />);
+  return onComplete;
+}
+
+test('the Google button signs in and finishes the screen, and a closed browser does nothing', async () => {
+  const signInWithGoogle = jest.fn().mockResolvedValueOnce({ ok: true, data: 'cancelled' }).mockResolvedValueOnce({ ok: true, data: 'signed-in' });
+  const onComplete = await renderSignIn(signInWithGoogle);
+  await fireEvent.press(screen.getByRole('button', { name: 'Tiếp tục với Google' }));
+  expect(signInWithGoogle).toHaveBeenCalledTimes(1);
+  expect(onComplete).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByRole('button', { name: 'Tiếp tục với Google' }));
+  expect(onComplete).toHaveBeenCalledTimes(1);
+});
+
+test('a failed Google sign-in says so and leaves the form usable', async () => {
+  const signInWithGoogle = jest.fn().mockResolvedValue({ ok: false, error: { messageKey: 'INVALID_INPUT', details: { reason: 'google_failed' } } });
+  const onComplete = await renderSignIn(signInWithGoogle);
+  await fireEvent.press(screen.getByRole('button', { name: 'Tiếp tục với Google' }));
+  expect(await screen.findByText('Chưa đăng nhập được bằng Google. Hãy thử lại.')).toBeOnTheScreen();
+  expect(onComplete).not.toHaveBeenCalled();
+  expect(screen.getByRole('button', { name: 'Tiếp tục với Google' })).toBeOnTheScreen();
+});
