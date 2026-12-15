@@ -155,7 +155,8 @@ test.each(['EXPIRED', 'CANCELLED', 'DECIDED', 'NO_CONSENSUS', 'FINALIZED', 'COMP
   jest.spyOn(repository, 'getRoomSnapshot').mockResolvedValue({ ok: true, data: { ...result.data, state } });
   await render(<ContinueSessionScreen repository={repository} receipt={receipt} userId={user.id} onHome={jest.fn()} onContinue={jest.fn()} />);
   await screen.findByText(state === 'EXPIRED' ? 'Phòng đã hết hạn' : 'Phòng đã kết thúc');
-  expect(screen.getByRole('button', { name: 'Quay lại phòng' })).toBeDisabled();
+  if (state === 'DECIDED' || state === 'NO_CONSENSUS') expect(screen.getByRole('button', { name: 'Xem kết quả' })).toBeEnabled();
+  else expect(screen.getByRole('button', { name: 'Quay lại phòng' })).toBeDisabled();
 });
 
 test('continue never reads a private snapshot before identity is available', async () => {

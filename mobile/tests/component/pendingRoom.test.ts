@@ -39,6 +39,14 @@ test('a network error keeps the room for the next try', async () => {
   expect(store.size).toBe(1);
 });
 
+test('opening another room\'s result keeps the room still in progress', async () => {
+  await rememberPendingRoom('u1', 'room-1');
+  await forgetPendingRoom('room-older');
+  expect(store.size).toBe(1);
+  await forgetPendingRoom('room-1');
+  expect(store.size).toBe(0);
+});
+
 test('another account never sees the remembered room', async () => {
   await rememberPendingRoom('u1', 'room-1');
   const repository = inState('DECIDED');

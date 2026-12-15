@@ -14,22 +14,24 @@ export async function rememberPendingRoom(userId: string, roomId: string): Promi
   try { await SecureStore.setItemAsync(KEY, JSON.stringify({ userId, roomId })); } catch { /* the inbox still has the result */ }
 }
 
-export async function forgetPendingRoom(): Promise<void> {
-  try { await SecureStore.deleteItemAsync(KEY); } catch { /* it is checked again, and dropped, next time */ }
+/** With a room id, forgets only that room: opening an older result must not drop the room still in progress. */
+export async function forgetPendingRoom(roomId?: string): Promise<void> {
+  try {
+    if (roomId && (await storedRoom())?.roomId !== roomId) return;
+    await SecureStore.deleteItemAsync(KEY);
+  } catch { /* it is checked again, and dropped, next time */ }
 }
 
-async function pendingRoomId(userId: string): Promise<string | undefined> {
-  try {
-    const value = JSON.parse(await SecureStore.getItemAsync(KEY) ?? 'null') as { userId?: unknown; roomId?: unknown } | null;
-    return value?.userId === userId && typeof value.roomId === 'string' ? value.roomId : undefined;
-  } catch { return undefined; }
+async function storedRoom(): Promise<{ userId?: unknown; roomId?: unknown } | null> {
+  try { return JSON.parse(await SecureStore.getItemAsync(KEY) ?? 'null') as { userId?: unknown; roomId?: unknown } | null; } catch { return null; }
 }
 
 /** The remembered room once it has closed with a result to announce. Its result screen forgets it, so it opens once. */
 export async function takeClosedRoom(
   repository: { getRoomSnapshot(roomId: string): Promise<ReadResult<RoomSnapshot>> }, userId: string,
 ): Promise<RoomSnapshot | undefined> {
-  const roomId = await pendingRoomId(userId);
+  const stored = await storedRoom();
+  const roomId = stored?.userId === userId && typeof stored.roomId === 'string' ? stored.roomId : undefined;
   if (!roomId) return undefined;
   const read = await repository.getRoomSnapshot(roomId).catch(() => undefined);
   if (!read) return undefined;
