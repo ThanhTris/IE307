@@ -20,12 +20,7 @@ quyền Thông báo lần mở đầu, nhưng không gửi gì khi app đóng: m
    mới gọi hàm bằng `pg_net` (migration `0022`). Bí mật chung nằm trong Vault của database và secret của hàm, không ở repo.
 4. Khóa FCM v1 và `google-services.json` do chủ dự án tạo và tải lên EAS; không commit. Khóa trong `google-services.json`
    là khóa client của Firebase, được phép nằm trong app.
-5. Áp dụng trên staging trước; production chỉ sau khi chủ dự án đồng ý. Migration không đổi dữ liệu hay hợp đồng gọi,
-   bản 1.0.0 không đổi hành vi.
-6. Cho quyền Thông báo là đồng ý nhận: app tự đăng ký máy của tài khoản đã đăng nhập (khách không có hộp thư nên không
-   đăng ký). Công tắc "Thông báo" trong Cá nhân tắt cả banner trong app và thông báo đẩy, đồng thời hủy đăng ký máy.
-7. Máy mới đăng ký chỉ nhận bù sự kiện tạo trong 15 phút gần nhất (trước đó là 7 ngày), vì mỗi lần đăng nhập lại là
-   một mã máy mới.
+5. Áp dụng trên staging trước; production chỉ sau khi chủ dự án đồng ý. Migration chỉ thêm, bản 1.0.0 không đổi hành vi.
 
 ## Dữ liệu và quyền riêng tư
 

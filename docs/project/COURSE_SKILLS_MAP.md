@@ -53,7 +53,7 @@ Trạng thái đọc trực tiếp trên [Project #2](https://github.com/users/T
 | Reanimated, Gesture Handler, Lottie, Skia, bottom sheet thư viện | slide ch08 | Đang dùng `Animated` và `PanResponder` với native driver, đã có thay thế bằng nút; thêm thư viện làm tăng rủi ro build |
 | Reactotron, Firebase, RN CLI, Stallion OTA, Google Sign-In | khóa học phần 11, 15–17, 20 | Dự án dùng Expo, Supabase và EAS; OTA và Google Sign-In đã hoãn |
 | Certificate pinning, Play Integrity | slide ch06 | Cần hạ tầng và rủi ro khóa người dùng; để sau khi có bản trên store |
-| Push từ xa và tác vụ nền (`expo-background-task`) | slide ch07; Seminar-IE307 | Đã hoãn (xem RELEASE_V1_SCOPE); Seminar là bản Kotlin native, dùng làm thiết kế tham chiếu cho đợt sau |
+| Tác vụ nền (`expo-background-task`) | slide ch07; Seminar-IE307 | Đã hoãn (xem RELEASE_V1_SCOPE); push từ xa thì mở lại cho 1.0.1 theo ADR-035 (`expo-notifications`, qua Expo và FCM) |
 | iOS và App Store | khóa học bài 192–193 | Thầy chỉ đăng Google Play (GM-60 hoãn) |
 
 ## Đề tài seminar áp dụng vào đồ án
@@ -64,7 +64,7 @@ Seminar-IE307 (chủ đề 12: tìm nạp nền và thông báo đẩy im lặng
 
 1. **Đưa vào ngay:** mẫu `BUILD_MANIFEST` và quy tắc đóng gói (một gói, file lớn để Drive, không secret) cho gói bàn giao GM-59; nguyên tắc "kích hoạt ≠ chạy ≠ ghi kết quả" thành các ca kiểm ở GM-58 (force-stop rồi mở lại, đưa app xuống nền rồi quay lại thì hộp thư và trạng thái phòng phải bắt kịp). Guard phiên bản đơn điệu của seminar tương ứng guard version phòng đã có.
 2. **Không đưa vào v1:** mã Kotlin (WorkManager, `FirebaseMessagingService`) vì đồ án là Expo; push từ xa đang hoãn và đề tài này đúng là phần bị hoãn.
-3. **Đợt sau:** khi mở lại push, dùng FCM data-only ưu tiên thường, `expo-notifications` và `expo-background-task` (phía Expo), kiểm trên máy thật có tối ưu pin (OPPO), không hứa thời gian giao chính xác.
+3. **Push mở lại cho 1.0.1 (ADR-035):** thông báo thường qua `expo-notifications`, kiểm trên máy thật có tối ưu pin (OPPO), không hứa thời gian giao chính xác. Tác vụ nền (`expo-background-task`, FCM data-only) vẫn để đợt sau.
 
 ## Việc cần Trí duyệt
 
