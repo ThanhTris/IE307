@@ -267,7 +267,7 @@ describe('GM-25 Review Feedback Regression Suite', () => {
     expect(await screen.findByText('Chưa kết nối được máy chủ')).toBeOnTheScreen();
     expect(fixture.storage.clear).not.toHaveBeenCalled();
     expect(fixture.auth.createGuest).not.toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: 'Tạo phòng' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Tạo phòng' })).toBeEnabled();
 
     fixture.auth.verify.mockImplementation(async () => sampleUser);
     await user.press(screen.getByRole('button', { name: 'Thử lại' }));
@@ -291,9 +291,8 @@ describe('GM-25 Review Feedback Regression Suite', () => {
     await render(<HomeScreen repository={createMockApiClient()} liveSession={liveSession} onCreate={jest.fn()} onJoin={jest.fn()} onResume={jest.fn()} />);
 
     expect(screen.getByText('Cần mở lại phiên làm việc')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Thử kết nối lại' })).toBeEnabled();
-    expect(screen.getByRole('button', { name: 'Tạo phòng' })).toBeDisabled();
-    await user.press(screen.getByRole('button', { name: 'Thử kết nối lại' }));
+    expect(screen.getByRole('button', { name: 'Tạo phòng' })).toBeEnabled();
+    await user.press(screen.getByRole('button', { name: 'Thử lại' }));
     expect(restoreSession).toHaveBeenCalledTimes(1);
   });
 

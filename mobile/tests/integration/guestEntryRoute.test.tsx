@@ -48,7 +48,10 @@ test('confirmed no-session entry creates a guest through the existing seam only 
 test.each(['restore-unavailable', 'signup-uncertain'] as const)('root preserves the existing recovery path for %s', async issue => {
   mockSession = { ...mockSession, status: issue === 'signup-uncertain' ? 'blocked' : 'lost', issue };
   await renderRouter(routes, { initialUrl: '/' });
-  expect(await screen.findByRole('button', { name: 'Tạo phòng' })).toBeDisabled();
+  const create = await screen.findByRole('button', { name: 'Tạo phòng' });
+  // Without a connection the button stays tappable (it retries); it never starts a replacement guest.
+  if (issue === 'restore-unavailable') expect(create).toBeEnabled();
+  else expect(create).toBeDisabled();
   expect(screen).toHavePathname('/');
   expect(screen.queryByRole('button', { name: 'Tham gia với tư cách khách' })).toBeNull();
   expect(mockSession.ensureSession).not.toHaveBeenCalled();
