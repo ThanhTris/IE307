@@ -13,15 +13,15 @@ import { matchSummary, podiumOrder, tieNote, type ResultCompanion, type ScoredRe
 import { MatchTierNote } from '../components/MatchTierNote';
 import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
-export type DishResultScreenProps = { result: ScoredResult; onHome: () => void; onNewSession: () => void; members?: readonly ResultCompanion[]; artworkSources?: Readonly<Record<string, ImageSourcePropType>>; children?: ReactNode };
-export function DishResultScreen({ result, members = [], artworkSources, children, ...frame }: DishResultScreenProps) {
+export type DishResultScreenProps = { result: ScoredResult; onHome: () => void; onNewSession: () => void; members?: readonly ResultCompanion[]; memberCount?: number; artworkSources?: Readonly<Record<string, ImageSourcePropType>>; children?: ReactNode };
+export function DishResultScreen({ result, members = [], memberCount, artworkSources, children, ...frame }: DishResultScreenProps) {
   const styles = useScaledStyles(baseStyles);
   const { colors, dark } = useShellTheme(), { textStyle } = useAppFonts();
   const panel = resultPanel(colors, dark);
   // The server orders equal scores by WANT votes, then decision speed; the position on the podium follows that order.
   const ordered = podiumOrder(result.topDishes);
   const note = tieNote(ordered);
-  const match = matchSummary(result);
+  const match = matchSummary(result, memberCount);
   const credits = ordered.flatMap(entry => entry.dish.artwork?.attribution ? [{ name: entry.dish.name, attribution: entry.dish.artwork.attribution }] : []);
   return <DishResultFrame {...frame}>
     <ResultPodium presentation="podium" colors={colors} dishes={ordered.map((entry, index) => ({ id: entry.dish.roundDishId, name: entry.dish.name, rank: (index + 1) as 1 | 2 | 3, winner: entry.isWinner, scoreLabel: `${entry.score} điểm`, imageSource: artworkSources?.[entry.dish.dishId], imageScale: 1, imageUri: entry.dish.artwork?.uri }))} />

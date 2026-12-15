@@ -67,6 +67,7 @@ export function LiveDishResultScreen({
   const [errorCode, setErrorCode] = useState<ErrorCode>();
   const [retryCount, setRetryCount] = useState(0);
   const [members, setMembers] = useState<readonly ResultCompanion[]>([]);
+  const [roster, setRoster] = useState<{ roomId: string; count: number }>();
   const [refreshIndex, setRefreshIndex] = useState(0);
 
   const isContextChanged = roomId !== currentRoomId || (resultId !== undefined && resultId !== currentResultId);
@@ -103,6 +104,8 @@ export function LiveDishResultScreen({
       void repository.getSnapshot(roomId).then(snapRes => {
         if (!cancelled && activeRoomIdRef.current === roomId && currentSeq === fetchSeqRef.current && snapRes.ok && snapRes.data?.members) {
           setMembers(mapSnapshotMembersToCompanions(snapRes.data.members));
+          const count = snapRes.data.memberCount;
+          setRoster(typeof count === 'number' ? { roomId, count } : undefined);
         }
       }).catch(() => {
         // Non-blocking companion fetch
@@ -197,6 +200,7 @@ export function LiveDishResultScreen({
       errorCode={effectiveErrorCode}
       retryCount={effectiveRetryCount}
       members={effectiveMembers}
+      memberCount={roster?.roomId === roomId ? roster.count : undefined}
       artworkSources={artworkSources}
       onHome={onHome}
       onNewSession={onNewSession}

@@ -89,10 +89,16 @@ const tierCopy: Record<ResultTier, { label: string; reason: string }> = {
   COMPROMISE: { label: 'Thỏa hiệp', reason: 'Không ai chọn Không ăn; đây là món cả nhóm đều ăn được.' },
 };
 
-/** The tier name and one sentence that says why this dish won; nothing when the tier cannot be known. */
-export function matchSummary(result: ScoredResult): { label: string; reason: string } | undefined {
-  const tier = matchTierOf(result);
-  if (!tier) return undefined;
+/**
+ * The tier name and one sentence that says why this dish won; nothing when the tier cannot be known. A tier describes
+ * the whole group, so it needs the room's locked member count: a missing ballot is not a WANT or an OK.
+ */
+export function matchSummary(result: ScoredResult, memberCount?: number): { label: string; reason: string } | undefined {
+  const tier = matchTierOf(result), ballots = result.round1BallotCount;
+  if (!tier || !ballots || !memberCount || ballots > memberCount) return undefined;
+  if (ballots < memberCount) {
+    return { label: 'Chưa đủ phiếu cả nhóm', reason: `Chỉ ${ballots}/${memberCount} người gửi phiếu vòng 1, nên không xếp mức đồng thuận.` };
+  }
   const { label, reason } = tierCopy[tier];
   return { label, reason: result.round === 2 ? `${reason} Món này còn lại sau vòng 2 và đứng đầu về điểm.` : reason };
 }

@@ -58,20 +58,20 @@ test.each([
 test('no tier without a ballot count, without a winner or with a score that cannot happen', () => {
   const without = { ...scoredResultFixture('one') };
   delete without.round1BallotCount;
-  expect(matchSummary(without)).toBeUndefined();
-  expect(matchSummary(scoredResultFixture('empty-r1'))).toBeUndefined();
+  expect(matchSummary(without, 2)).toBeUndefined();
+  expect(matchSummary(scoredResultFixture('empty-r1'), 2)).toBeUndefined();
   expect(matchTierOf({ ...scoredResultFixture('one'), round1BallotCount: 5 })).toBeUndefined();
 });
 
 test('the result screen names the tier and why the dish won', async () => {
-  await render(<DishResultScreen result={scoredResultFixture('tie-first')} onHome={jest.fn()} onNewSession={jest.fn()} />);
+  await render(<DishResultScreen memberCount={scoredResultFixture('tie-first').round1BallotCount} result={scoredResultFixture('tie-first')} onHome={jest.fn()} onNewSession={jest.fn()} />);
   expect(screen.getByText('Đa số đồng thuận')).toBeOnTheScreen();
   expect(screen.getByText('Không ai chọn Không ăn, và hơn một nửa số phiếu chọn Muốn ăn. Món này còn lại sau vòng 2 và đứng đầu về điểm.')).toBeOnTheScreen();
   expect(screen.getByLabelText(/^Mức đồng thuận: Đa số đồng thuận/)).toBeOnTheScreen();
 });
 
 test('a unanimous first round is named as a perfect match', async () => {
-  await render(<DishResultScreen result={scoredResultFixture('top3')} onHome={jest.fn()} onNewSession={jest.fn()} />);
+  await render(<DishResultScreen memberCount={scoredResultFixture('top3').round1BallotCount} result={scoredResultFixture('top3')} onHome={jest.fn()} onNewSession={jest.fn()} />);
   expect(screen.getByText('Hợp ý tuyệt đối')).toBeOnTheScreen();
   expect(screen.getByText('Mọi phiếu đều chọn Muốn ăn.')).toBeOnTheScreen();
 });
@@ -79,13 +79,23 @@ test('a unanimous first round is named as a perfect match', async () => {
 test('the result screen stays without a tier when the server did not send the ballot count', async () => {
   const result = { ...scoredResultFixture('top3'), contractVersion: 'dish-session-v4/roadmap-v2/GM-07.B' as const };
   delete result.round1BallotCount;
-  await render(<DishResultScreen result={result} onHome={jest.fn()} onNewSession={jest.fn()} />);
+  await render(<DishResultScreen memberCount={3} result={result} onHome={jest.fn()} onNewSession={jest.fn()} />);
   expect(screen.queryByTestId('match-tier-note')).toBeNull();
+});
+
+test('a missing ballot is never reported as the whole group agreeing', async () => {
+  const result = scoredResultFixture('top3'), ballots = result.round1BallotCount!;
+  expect(matchSummary(result, ballots)?.label).toBe('Hợp ý tuyệt đối');
+  expect(matchSummary(result)).toBeUndefined();
+  await render(<DishResultScreen memberCount={ballots + 1} result={result} onHome={jest.fn()} onNewSession={jest.fn()} />);
+  expect(screen.queryByText('Hợp ý tuyệt đối')).toBeNull();
+  expect(screen.getByText('Chưa đủ phiếu cả nhóm')).toBeOnTheScreen();
+  expect(screen.getByText(`Chỉ ${ballots}/${ballots + 1} người gửi phiếu vòng 1, nên không xếp mức đồng thuận.`)).toBeOnTheScreen();
 });
 
 test('the winner popup shows the tier', async () => {
   const result = scoredResultFixture('one');
-  await render(<WinnerCelebration winner={result.topDishes[0]!} match={matchSummary(result)} onDismiss={jest.fn()} />);
+  await render(<WinnerCelebration winner={result.topDishes[0]!} match={matchSummary(result, result.round1BallotCount)} onDismiss={jest.fn()} />);
   expect(screen.getByTestId('winner-match-tier')).toHaveTextContent('Thỏa hiệp');
 });
 

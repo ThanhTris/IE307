@@ -25,6 +25,16 @@ test('on a rotated phone the swipe card scrolls under the header and its photo s
   expect(screen.getByRole('button', { name: 'Hướng dẫn' })).toBeOnTheScreen();
 });
 
+test('on a rotated phone the photo stands beside the words instead of becoming a thin strip', async () => {
+  await open(800, 360);
+  expect(StyleSheet.flatten(screen.getByTestId('dish-card-face').props.style)).toMatchObject({ flexDirection: 'row', minHeight: 160 });
+});
+
+test('a small upright screen keeps the photo above the words', async () => {
+  await open(360, 600);
+  expect(StyleSheet.flatten(screen.getByTestId('dish-card-face').props.style).flexDirection).toBeUndefined();
+});
+
 test('on an upright phone the card stays in a plain view so a swipe is not shared with a scroll view', async () => {
   await open(360, 800);
   expect(screen.getByTestId('round-one-card-stack').props.overScrollMode).toBeUndefined();
