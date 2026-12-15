@@ -25,7 +25,7 @@ owner Tuấn, reviewer Trí. Không đổi Project/status/approval.
 
 Các cửa sổ giờ được hiểu bao gồm toàn bộ giờ kết thúc đã nêu (ví dụ
 08:59 vẫn là sáng); không suy giờ ăn tối mặc định thành giờ hẹn tối:
-khung tự chọn buổi là 19–21h, còn gợi ý hẹn tối là 18:00 theo yêu cầu.
+khung tự chọn buổi tối là 19–21h (lịch sử; từ 15/12/2026 tối là 16h–4h59, xem FINAL_HANDOFF), còn gợi ý hẹn tối là 18:00 theo yêu cầu.
 
 ## Ranh giới bàn giao
 

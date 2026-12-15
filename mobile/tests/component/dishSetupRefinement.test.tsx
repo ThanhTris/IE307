@@ -25,9 +25,7 @@ test('opening schedule starts fifteen minutes ahead and displays a separate edit
   await fireEvent.press(screen.getByRole('button', { name: 'Hẹn giờ' }));
   expect(await screen.findByText('Xác nhận · 22:00')).toBeOnTheScreen();
   await fireEvent.press(screen.getByText('Xác nhận · 22:00'));
-  // 22:00 is outside the dinner window: the user picks which side to fix.
-  expect(await screen.findByText('Giờ và buổi ăn chưa khớp')).toBeOnTheScreen();
-  await fireEvent.press(screen.getByRole('button', { name: 'Đổi thành Ăn vặt' }));
+  // Dinner runs 16:00-04:59, so 22:00 fits the meal and is applied without asking.
   expect(screen.getByText('02/11/2026 · 22:00')).toBeOnTheScreen();
   expect(screen.getByRole('button', { name: /Đổi giờ hẹn/ })).toBeOnTheScreen();
 });

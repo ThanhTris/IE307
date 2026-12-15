@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { emptyPreferences, setupValidation, type SetupRoom } from '../services/dishSetup';
+import { emptyPreferences, initialSetupDraft, setupValidation, type SetupRoom } from '../services/dishSetup';
 import type { DishSetupGateway, SetupIntent, SetupRead } from '../services/dishSetupGateway';
 import { useDishSetupDraft } from './useDishSetupDraft';
 import { recordLastFailure } from '../../../shared/errors/incident';
@@ -13,7 +13,8 @@ const clone = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 export const MIN_REDUCED_DISHES = 5;
 
 export function useDishSetupFlow(gateway: DishSetupGateway, requestId = mockRequestId, now = Date.now, initialStage: 'setup' | 'preferences' = 'setup', initialInvitees: string[] = []) {
-  const draftState = useDishSetupDraft();
+  // A new room opens on the meal that fits the current time, not always on lunch.
+  const draftState = useDishSetupDraft(initialSetupDraft(now()));
   const receiveDraft = draftState.receive, seedDraft = draftState.seed;
   const [data, setData] = useState<SetupRead>(), [readError, setReadError] = useState(false);
   const [preferences, setPreferences] = useState(emptyPreferences), [baselinePreferences, setBaselinePreferences] = useState(emptyPreferences);

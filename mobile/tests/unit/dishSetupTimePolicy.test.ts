@@ -3,9 +3,9 @@ import { changeSetupMeal, defaultScheduledTime, initialSetupDraft, mealAtTime, s
 
 const at = (time: string) => Date.parse(`2026-11-02T${time}+07:00`);
 test.each([
-  ['06:59:59', 'snack'], ['07:00:00', 'breakfast'], ['08:59:59', 'breakfast'], ['09:00:00', 'snack'],
-  ['10:59:59', 'snack'], ['11:00:00', 'lunch'], ['13:59:59', 'lunch'], ['14:00:00', 'snack'],
-  ['18:59:59', 'snack'], ['19:00:00', 'dinner'], ['21:59:59', 'dinner'], ['22:00:00', 'snack'],
+  ['04:59:59', 'dinner'], ['05:00:00', 'breakfast'], ['08:59:59', 'breakfast'], ['10:59:59', 'breakfast'],
+  ['11:00:00', 'lunch'], ['13:59:59', 'lunch'], ['15:59:59', 'lunch'], ['16:00:00', 'dinner'],
+  ['19:00:00', 'dinner'], ['22:00:00', 'dinner'], ['23:59:59', 'dinner'], ['00:00:00', 'dinner'],
 ])('UTC+7 meal default at %s is %s', (time, expected) => expect(mealAtTime(at(time))).toBe(expected));
 
 test('Now recomputes the meal, clears a schedule, and permits a later manual override', async () => {
@@ -29,4 +29,12 @@ test('past meal time rolls to the next future occurrence while snack retains the
   expect(scheduleParts(changeSetupMeal(draft, 'lunch', at('15:00:00')).desiredAt!)).toEqual({ date: '2026-11-03', hour: '12', minute: '00' });
   expect(changeSetupMeal(draft, 'snack', at('15:00:00')).desiredAt).toBe(draft.desiredAt);
   expect(scheduleParts(changeSetupMeal(draft, 'dinner', at('15:00:00')).desiredAt!)).toEqual({ date: '2026-11-02', hour: '19', minute: '00' });
+});
+
+test('a new draft opens on the meal for the current time, and a snack fits any scheduled hour', () => {
+  expect(initialSetupDraft(at('07:30:00')).mealSlot).toBe('breakfast');
+  expect(initialSetupDraft(at('12:30:00')).mealSlot).toBe('lunch');
+  expect(initialSetupDraft(at('20:00:00')).mealSlot).toBe('dinner');
+  expect(initialSetupDraft(at('02:00:00')).mealSlot).toBe('dinner');
+  expect(initialSetupDraft().mealSlot).toBe('lunch');
 });
