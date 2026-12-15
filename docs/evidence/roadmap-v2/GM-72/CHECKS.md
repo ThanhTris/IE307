@@ -28,5 +28,8 @@ Trong `mobile/`: `npm ci`, `npx jest`, `npm run typecheck`, `npm run lint`, `npm
 | Hộp thoại cuộn tới nút đóng khi màn thấp | `roundOneShortScreen.test.tsx`; máy ảo xoay ngang (APK bản gộp `24047572`) | 4/4 đạt; hộp Cách chọn món cuộn tới Đã hiểu và đóng được. Trước khi sửa không thấy nút này | Pass |
 | Chế độ nút bấm khi màn thấp: thấy tên món mà không phải cuộn, ảnh đủ chiều ngang sau khi xoay | Máy ảo xoay ngang (APK `1cd91ae8`) | Tên món hiện ngay, ảnh đủ ngang, ba nút và Hoàn tác chạy. Trước khi sửa: tên bị khuất, ảnh co hẹp | Pass |
 | Hộp chúc mừng hiện đủ khi màn thấp | `winnerCelebration.test.tsx`; máy ảo xoay ngang rồi dọc (APK `e795f2e8`) | Ngang: đủ tên món, điểm, nhãn, Chạm để bỏ qua; dọc: còn đủ huy chương, ảnh và lý do. Trước khi sửa bị cắt | Pass |
+| Chưa đủ người gửi phiếu thì không xếp mức đồng thuận (sửa 15/12) | `resultMatchTier.test.tsx`; máy ảo (APK `b630ee47`, staging), phòng 2 người, 1 người gửi rồi hết giờ | Hộp chúc mừng và màn kết quả ghi "Chưa đủ phiếu cả nhóm, 1/2". Trước khi sửa ghi "Hợp ý tuyệt đối" | Pass |
+| Vòng 1 xoay ngang: ảnh món đứng cạnh chữ (sửa 15/12) | `roundOneShortScreen.test.tsx`; máy ảo xoay ngang (APK `b630ee47`), cả vuốt và nút bấm | Ảnh rộng khoảng 42% thẻ. Chế độ nút bấm thấy tên và mô tả, cuộn thẻ thấy các nhãn. Trước khi sửa ảnh chỉ còn dải mỏng | Pass |
+| Toàn bộ Jest sau hai bản sửa 15/12 | `npx jest`, typecheck, lint, check:architecture trên nhánh PR #239 | 143 bộ đạt, 1 bỏ qua; 1.808 test đạt, 1 bỏ qua; ba lệnh còn lại thoát mã 0 | Pass |
 | Lỗi gửi phiếu iOS `GCD-EA42D63787` | iPad qua Expo Go | Chưa chạy, chưa biết nguyên nhân gốc | Not run — Trí cầm iPad |
 | Build production 1.0.1 và hash khớp manifest | EAS | Chưa build | Not run |
