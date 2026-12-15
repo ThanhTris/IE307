@@ -12,6 +12,7 @@ import { CardStack } from './CardStack';
 import { CONTAINER_GUTTER, CONTAINER_STYLE } from '../../../shared/ui/layout/ScreenContainer';
 import { useAppPreferences } from '../../../shared/lib/AppPreferences';
 import { useTextScale } from '../../../shared/lib/textScale';
+import { useShortScreen } from '../../../shared/lib/shortScreen';
 import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 /** One explanation for both ways of choosing, in the order the buttons stand. */
@@ -33,6 +34,9 @@ export function FlashcardRoundView({ pool, votes, index, retry, locked, canUndo,
   const styles = useScaledStyles(baseStyles);
   const { buttonVoting } = useAppPreferences();
   const { large } = useTextScale();
+  const short = useShortScreen();
+  // A card taller than its space is centred over the header and hides Hoàn tác and Hướng dẫn: let it scroll instead.
+  const scrollCard = large || short;
   const useButtons = (interactionMode ?? (buttonVoting ? 'buttons' : 'swipe')) === 'buttons';
   const [help, setHelp] = useState(false);
   const [flipNext, setFlipNext] = useState(false);
@@ -57,14 +61,14 @@ export function FlashcardRoundView({ pool, votes, index, retry, locked, canUndo,
     </View>
 
     <View style={styles.deck}>
-      {retry || !dish ? <View style={[styles.retry, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+      {retry || !dish ? <CardStack scrollable={scrollCard}><View style={[styles.retry, { backgroundColor: colors.surface, borderColor: colors.line }]}>
         <IconBadge size={56} iconSize={26} name="warning" color={colors.warning} backgroundColor={colors.warm} style={styles.retryBadge} />
         <Text style={[styles.retryTitle, { color: colors.text }]}>{failureDesc?.title ?? 'Chưa gửi được phiếu'}</Text>
         <Text style={[styles.retryBody, { color: colors.muted }]}>{failureDesc?.message ?? 'Phiếu của bạn đã được giữ lại, hãy thử gửi lại.'}</Text>
         <AppButton testID="round-one-retry-btn" label="Thử lại" onPress={onRetry} loading={locked} colors={colors} style={styles.retryButton} />
         {onHelp ? <HelpLink onPress={onHelp} colors={colors} /> : null}
-      </View> : useButtons ? <ButtonVoteCard key={dish.roundDishId} dish={dish} locked={locked} onVote={vote => onVote(dish, vote)} colors={colors} />
-        : <CardStack scrollable={large}>
+      </View></CardStack> : useButtons ? <ButtonVoteCard key={dish.roundDishId} dish={dish} locked={locked} onVote={vote => onVote(dish, vote)} colors={colors} />
+        : <CardStack scrollable={scrollCard}>
         <SwipeDishCard key={dish.roundDishId} dish={dish} currentVote={votes[dish.roundDishId]} disabled={locked} enterFlip={flipNext} onVote={vote => { setFlipNext(vote === 'WANT'); onVote(dish, vote); }} colors={colors} />
       </CardStack>}
     </View>

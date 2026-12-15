@@ -9,6 +9,7 @@ import { formatDishPrice } from '../services/priceLabel';
 import { dishCardFacts } from '../services/dishCardFacts';
 import { SWIPE_THRESHOLD, swipeVote } from '../services/swipeVote';
 import { useTextScale } from '../../../shared/lib/textScale';
+import { SHORT_SCREEN_HEIGHT } from '../../../shared/lib/shortScreen';
 
 const DOUBLE_TAP_MS = 320;
 /** When the last drag started or ended: a tap right after it is the end of that drag, not a tap. */
@@ -25,13 +26,20 @@ export function DishCardFace({ dish, colors }: { dish: PoolDish; colors: Palette
   const facts = dishCardFacts(dish);
   // The card grows with its words (nothing is clipped); with large text the photo also gives up some height.
   const { huge } = useTextScale();
-  return <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-    <View>
+  // A short screen has no height for a photo above the words. Held sideways there is width to spare, so the photo
+  // stands beside them; a small upright screen keeps it on top with a small share of the height.
+  const { width, height } = useWindowDimensions();
+  const short = height < SHORT_SCREEN_HEIGHT;
+  const beside = short && width > height;
+  return <View testID="dish-card-face" style={[styles.card, beside && styles.cardBeside, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+    <View style={beside && styles.photoBeside}>
+      {/* React Native keeps the old aspectRatio when a style drops it, so a rotated card needs a new image view. */}
       <DishImage
+        key={beside ? 'beside' : short ? 'short' : 'full'}
         uri={dish.artwork?.url}
         contentFit="cover"
         transition={0}
-        style={[styles.image, huge && styles.imageShort]}
+        style={beside ? styles.imageBeside : [styles.image, huge && styles.imageShort, short && { aspectRatio: undefined, height: Math.round(height * 0.16) }]}
         iconSize={56}
         fallbackTestID="dish-image-fallback"
         colors={colors}
@@ -41,7 +49,7 @@ export function DishCardFace({ dish, colors }: { dish: PoolDish; colors: Palette
         <Text numberOfLines={1} style={[styles.price, { color: colors.text }]}>{price}</Text>
       </View> : null}
     </View>
-    <View testID="dish-card-info" style={styles.info}>
+    <View testID="dish-card-info" style={[styles.info, short && styles.infoShort, beside && styles.infoBeside]}>
       <Text style={[styles.name, { color: colors.text }]}>{dish.name}</Text>
       {dish.description ? <Text style={[styles.meta, { color: colors.muted }]}>{dish.description}</Text> : null}
       {facts.length ? <View testID="dish-card-facts" style={styles.facts}>
@@ -167,6 +175,12 @@ const styles = StyleSheet.create({
   fallback: { alignItems: 'center', justifyContent: 'center' },
   // A minimum height keeps short dishes looking like a full card; long ones grow so every word stays readable.
   info: { padding: 16, gap: 4, minHeight: 236 },
+  infoShort: { minHeight: 0 },
+  // Side by side the photo fills the card's height, which follows the words but never drops below a readable photo.
+  cardBeside: { flexDirection: 'row', minHeight: 160 },
+  photoBeside: { width: '42%' },
+  imageBeside: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
+  infoBeside: { flex: 1, justifyContent: 'center' },
   name: { fontFamily: 'InterBold', fontSize: 20, lineHeight: 28 },
   meta: { fontFamily: 'InterRegular', fontSize: 13, lineHeight: 18 },
   facts: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 },

@@ -1035,7 +1035,7 @@ export function useRoundOneVoting({
       setSubmitFailureCode('NETWORK_ERROR');
       setSubmitFailureRequestId(intent.requestId);
       setSubmitRetryCount(count => count + 1);
-      recordLastFailure({ errorCode: 'NETWORK_ERROR', screen: 'room/vote', action: 'submit_ballot' });
+      recordLastFailure({ errorCode: 'NETWORK_ERROR', screen: 'room/vote', action: 'submit_ballot', requestId: intent.requestId });
       setErrorMessage('Không kết nối được máy chủ. Vui lòng thử lại.');
     }
   };
