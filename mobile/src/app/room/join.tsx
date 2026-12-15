@@ -93,7 +93,15 @@ export default function JoinRoomRoute() {
   return <RequireActiveSession onHome={() => router.replace('/')}>
     <JoinRoomScreen
       repository={live.repository}
-      preview={(c: string) => live.repository.previewJoin(c)}
+      preview={async (c: string) => {
+        const checked = await live.repository.previewJoin(c);
+        // A member typing or opening their own room's code after round 1 goes straight back in (ADR-027).
+        if (!checked.ok && checked.error.messageKey === 'ROOM_LOCKED') {
+          const mine = await live.repository.getActiveRoom?.().catch(() => undefined);
+          if (mine?.ok && mine.data?.code === c) router.replace(resumeHref(mine.data));
+        }
+        return checked;
+      }}
       qrScannerAdapter={qrAdapter}
       renderScanner={isSimulatedScanner ? undefined : onScanned => <QrCameraScanner onScanned={onScanned} />}
       initialDisplayName={live.user?.displayName}

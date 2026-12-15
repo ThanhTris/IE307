@@ -1,5 +1,7 @@
 import { useCallback, useState } from 'react';
 import { Redirect, useFocusEffect, useRouter } from 'expo-router';
+import { AppState } from 'react-native';
+import { takeClosedRoom } from '../features/rooms/services/pendingRoom';
 import { resumeHref } from '../features/home/services/resumeRoom';
 import { HomeScreen } from '../features/home/screens/HomeScreen';
 import { useRoomRepository } from '../bootstrap/RoomRepositoryProvider';
@@ -15,6 +17,15 @@ export default function IndexRoute() {
   // Ask once on this installation. The user ID is only for migrating an old flag.
   const [onboarding, setOnboarding] = useState<{ userId: string; done: boolean }>();
   const userId = live.status === 'active' ? live.user?.id : undefined;
+  // A room that closed while this person was away announces its result as soon as Home is in front.
+  useFocusEffect(useCallback(() => {
+    if (!userId) return;
+    let active = true;
+    const check = () => void takeClosedRoom(live.repository, userId).then(room => { if (active && room) router.push(resumeHref(room)); });
+    check();
+    const subscription = AppState.addEventListener('change', state => { if (state === 'active') check(); });
+    return () => { active = false; subscription.remove(); };
+  }, [userId, live.repository, router]));
   useFocusEffect(useCallback(() => {
     if (!userId) return;
     let active = true;

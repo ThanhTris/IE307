@@ -21,10 +21,10 @@ test('round 1 offers the way back', async () => {
   expect(onReturn).toHaveBeenCalledTimes(1);
 });
 
-test('round 2 says the room cannot be entered again and offers no button', async () => {
-  await card('ROUND_2');
-  expect(await screen.findByText(/đã sang vòng 2/)).toBeOnTheScreen();
-  expect(screen.queryByRole('button', { name: 'Quay lại phòng' })).toBeNull();
+test.each(['ROUND_2', 'WAITING_2'])('%s also offers the way back', async state => {
+  const { onReturn } = await card(state);
+  await fireEvent.press(await screen.findByRole('button', { name: 'Quay lại phòng' }));
+  expect(onReturn).toHaveBeenCalledTimes(1);
 });
 
 test('an old account lookup cannot show its room after a switch', async () => {

@@ -19,3 +19,15 @@ announced to that person.
 ## Evidence
 `ADR-027_room_rejoin.test.sql` (4/4), QA e2e `.work/e2e/35-test-rejoin.mjs` (10/10; the stranger check is skipped when no
 third test account exists), Jest `lastRoomStore.test.ts`. Not run: a physical phone, SQL/domain parity CI.
+
+## Amendment 2026-12-15 (owner, Trí)
+Replaces the round 2 restriction of decisions 2 and 3, for members only. Non-members still get `ROOM_LOCKED`.
+
+1. An active member can go back into their room in any open state, including `ROUND_2` / `WAITING_2`, from the
+   "Quay lại phòng" card, the continue screen, or by entering or opening their own room's code or link. This is client
+   behaviour only: the member already belongs to the locked roster and reads the room snapshot; `join` is unchanged and
+   no migration is needed.
+2. When the room has closed with a result while they were away, the app opens the result (or no-consensus) screen the
+   next time Home is in front. The server's active-room lookup only returns open rooms, so the app remembers the room
+   id (with the account id) in SecureStore while the person is inside it and forgets it on the result screen. Rooms are
+   removed after 24 hours; after that the result is reached from the inbox or history.
