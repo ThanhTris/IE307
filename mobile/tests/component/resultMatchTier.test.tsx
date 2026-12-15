@@ -83,14 +83,35 @@ test('the result screen stays without a tier when the server did not send the ba
   expect(screen.queryByTestId('match-tier-note')).toBeNull();
 });
 
-test('a missing ballot is never reported as the whole group agreeing', async () => {
+test.each([
+  ['one of two sent: half is not enough', 1, 2, 'Chưa đủ phiếu cả nhóm'],
+  ['two of four sent', 2, 4, 'Chưa đủ phiếu cả nhóm'],
+  ['one of three sent', 1, 3, 'Chưa đủ phiếu cả nhóm'],
+  ['two of three sent', 2, 3, 'Đa số đồng thuận'],
+  ['three of four sent', 3, 4, 'Đa số đồng thuận'],
+  ['nine of ten sent', 9, 10, 'Đa số đồng thuận'],
+  ['all ten sent and want it', 10, 10, 'Hợp ý tuyệt đối'],
+])('%s', (_name, ballots, members, label) => {
+  // Every submitted ballot is a WANT, so only the missing ballots can change the label.
+  const result = { status: 'DECIDED', round: 1, round1BallotCount: ballots, topDishes: [{ score: ballots * 2, isWinner: true }] } as unknown as ScoredResult;
+  expect(matchSummary(result, members)?.label).toBe(label);
+});
+
+test('a partial majority says who voted and claims nothing about the missing members', () => {
+  const partial = { status: 'DECIDED', round: 2, round1BallotCount: 3, topDishes: [{ score: 3, isWinner: true }] } as unknown as ScoredResult;
+  expect(matchSummary(partial, 4)).toEqual({
+    label: 'Đa số đồng thuận',
+    reason: '3/4 người gửi phiếu vòng 1, không ai trong số đó chọn Không ăn. Món này còn lại sau vòng 2 và đứng đầu về điểm.',
+  });
+});
+
+test('the result screen never calls a partial vote a perfect match', async () => {
   const result = scoredResultFixture('top3'), ballots = result.round1BallotCount!;
-  expect(matchSummary(result, ballots)?.label).toBe('Hợp ý tuyệt đối');
   expect(matchSummary(result)).toBeUndefined();
-  await render(<DishResultScreen memberCount={ballots + 1} result={result} onHome={jest.fn()} onNewSession={jest.fn()} />);
+  await render(<DishResultScreen memberCount={ballots * 2} result={result} onHome={jest.fn()} onNewSession={jest.fn()} />);
   expect(screen.queryByText('Hợp ý tuyệt đối')).toBeNull();
   expect(screen.getByText('Chưa đủ phiếu cả nhóm')).toBeOnTheScreen();
-  expect(screen.getByText(`Chỉ ${ballots}/${ballots + 1} người gửi phiếu vòng 1, nên không xếp mức đồng thuận.`)).toBeOnTheScreen();
+  expect(screen.getByText(`Chỉ ${ballots}/${ballots * 2} người gửi phiếu vòng 1, nên không xếp mức đồng thuận.`)).toBeOnTheScreen();
 });
 
 test('the winner popup shows the tier', async () => {

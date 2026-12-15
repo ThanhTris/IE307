@@ -91,15 +91,19 @@ const tierCopy: Record<ResultTier, { label: string; reason: string }> = {
 
 /**
  * The tier name and one sentence that says why this dish won; nothing when the tier cannot be known. A tier describes
- * the whole group, so it needs the room's locked member count: a missing ballot is not a WANT or an OK.
+ * the whole group, so it needs the room's locked member count: a missing ballot is not a WANT or an OK. Decided by the
+ * owner on 2026-12-15: with half of the group or fewer voting, no tier is named; with more than half but not everyone,
+ * it is a majority consensus, never a perfect match.
  */
 export function matchSummary(result: ScoredResult, memberCount?: number): { label: string; reason: string } | undefined {
   const tier = matchTierOf(result), ballots = result.round1BallotCount;
   if (!tier || !ballots || !memberCount || ballots > memberCount) return undefined;
-  if (ballots < memberCount) {
+  if (ballots * 2 <= memberCount) {
     return { label: 'Chưa đủ phiếu cả nhóm', reason: `Chỉ ${ballots}/${memberCount} người gửi phiếu vòng 1, nên không xếp mức đồng thuận.` };
   }
-  const { label, reason } = tierCopy[tier];
+  const { label, reason } = ballots < memberCount
+    ? { label: tierCopy.CONSENSUS.label, reason: `${ballots}/${memberCount} người gửi phiếu vòng 1, không ai trong số đó chọn Không ăn.` }
+    : tierCopy[tier];
   return { label, reason: result.round === 2 ? `${reason} Món này còn lại sau vòng 2 và đứng đầu về điểm.` : reason };
 }
 
