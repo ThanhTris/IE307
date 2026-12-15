@@ -14,7 +14,7 @@ import { useHomeRoom } from '../hooks/useHomeRoom';
 import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 import { LoadingState } from '../../../shared/ui/feedback/LoadingState';
 
-const roomStage = (room: RoomSnapshot) => room.state === 'LOBBY' ? 'Đang ở phòng chờ' : room.state === 'ROUND_2' ? 'Vòng 2 · Đang chọn món' : 'Vòng 1 · Đang chọn món';
+const roomStage = (room: RoomSnapshot) => room.state === 'LOBBY' ? 'Đang ở phòng chờ' : room.state === 'ROUND_2' || room.state === 'WAITING_2' ? 'Vòng 2 · Đang chọn món' : 'Vòng 1 · Đang chọn món';
 
 export function ContinueSessionScreen({ repository, receipt, lookup, userId, enabled = true, isInitializing = false, onContinue, onHome }: {
   repository: RoomEntryRepository; receipt?: Pick<RoomEntryReceipt, 'roomId'> & Partial<RoomEntryReceipt> | null; userId?: string;
@@ -40,8 +40,7 @@ export function ContinueSessionScreen({ repository, receipt, lookup, userId, ena
     {lookup?.loading || room.loading ? <LoadingState label="Đang kiểm tra phòng" rows={1} colors={colors} /> : null}
     {lookup?.error ? <StatusNotice title="Chưa kiểm tra được phòng" message={lookup.error === 'CONTRACT_MISMATCH' ? activeRoomBackendCopy : describeError({ messageKey: lookup.error }).message} actionLabel="Kiểm tra lại phòng" onAction={lookup.retry} tone="error" colors={colors} /> : null}
     {room.error ? <StatusNotice title={room.unavailable ? 'Không thể tiếp tục phòng này' : 'Chưa kiểm tra được phòng'} message={describeError({ messageKey: room.error }).message} actionLabel={room.unavailable ? undefined : 'Kiểm tra lại phòng'} onAction={room.unavailable ? undefined : room.retry} tone={room.unavailable ? undefined : 'error'} colors={colors} /> : null}
-    {room.data && !room.active && (room.data.state === 'ROUND_2' || room.data.state === 'WAITING_2') ? <StatusNotice title="Phòng đã sang vòng 2" message="Không thể vào lại nữa. Bạn sẽ nhận kết quả khi phòng chốt." colors={colors} /> : null}
-    {room.data && !room.active && room.data.state !== 'ROUND_2' && room.data.state !== 'WAITING_2' ? <StatusNotice title={room.data.state === 'EXPIRED' ? 'Phòng đã hết hạn' : 'Phòng đã kết thúc'} message="Về trang chủ để bắt đầu một phòng khác." colors={colors} /> : null}
+    {room.data && !room.active ? <StatusNotice title={room.data.state === 'EXPIRED' ? 'Phòng đã hết hạn' : 'Phòng đã kết thúc'} message="Về trang chủ để bắt đầu một phòng khác." colors={colors} /> : null}
     {room.active && room.data ? <>
       <View style={[styles.card, { backgroundColor: dark ? colors.surface : colors.onPrimary, borderColor: colors.line }]}>
         <Text style={[styles.roomTitle, { color: colors.text }, textStyle(600)]}>{host ? `Phòng của ${host.displayName}` : `Phòng #${room.data.code}`}</Text>

@@ -3,8 +3,9 @@ import type { RoomSnapshot } from '../../../data/api/contracts';
 import { useRead } from '../../rooms/hooks/useRoomEntry';
 import type { RoomEntryReceipt, RoomEntryRepository } from '../../rooms/services/roomEntry';
 
+/** Every open state can be entered again by a member of the room (ADR-027, amended 2026-12-15). */
 export const resumableRoom = (room: RoomSnapshot) =>
-  room.state === 'LOBBY' || room.state === 'ROUND_1' || room.state === 'WAITING_1' || room.state === 'VOTING';
+  ['LOBBY', 'ROUND_1', 'WAITING_1', 'VOTING', 'ROUND_2', 'WAITING_2'].includes(room.state);
 
 export function useHomeRoom(repository: RoomEntryRepository, receipt: Pick<RoomEntryReceipt, 'roomId'> & Partial<RoomEntryReceipt> | null | undefined, userId?: string, enabled = true, revision = 0) {
   const roomId = receipt?.roomId;

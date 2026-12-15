@@ -225,8 +225,8 @@ Tổng cộng 190 test case, 15 module.
 - **Các bước:**
   1. Mở Home khi phòng ở vòng 1.
   2. Mở Home khi phòng ở vòng 2.
-- **Kết quả mong đợi:** Vòng 1 có nút quay lại phòng; vòng 2 báo không thể vào lại và không có nút; trạng thái kết thúc không bị coi là đang chơi.
-- **Tự động hóa:** `mobile/tests/component/returnToRoom.test.tsx::round 1 offers the way back`, `mobile/tests/component/returnToRoom.test.tsx::round 2 says the room cannot be entered again and offers no button`, `mobile/tests/component/homeScreen.test.tsx::continue does not label terminal state %s as active`
+- **Kết quả mong đợi:** Vòng 1 và vòng 2 đều có nút quay lại phòng; trạng thái kết thúc không bị coi là đang chơi.
+- **Tự động hóa:** `mobile/tests/component/returnToRoom.test.tsx::round 1 offers the way back`, `mobile/tests/component/returnToRoom.test.tsx::%s also offers the way back`, `mobile/tests/component/homeScreen.test.tsx::continue does not label terminal state %s as active`
 
 ### TC-ENTRY-005 — Lỗi mạng khi mở Home có nút thử lại
 

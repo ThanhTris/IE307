@@ -12,8 +12,7 @@ import type { RoomEntryRepository } from '../services/roomEntry';
 import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 /**
- * "Quay lại phòng": a highlighted card for this account's last room while it can still be entered (lobby or round 1).
- * From round 2 on the room takes nobody back in; the card says so, and the person still gets the result when the room decides.
+ * "Quay lại phòng": a highlighted card for this account's last room while it is still open, in either round.
  */
 export function ReturnToRoomCard({ repository, userId, enabled = true, revision = 0, onReturn }: {
   repository: RoomEntryRepository; userId?: string; enabled?: boolean; revision?: number; onReturn: (room: RoomSnapshot) => void;
@@ -22,8 +21,6 @@ export function ReturnToRoomCard({ repository, userId, enabled = true, revision 
   const { colors } = useShellTheme(), { large, v, h } = useTextScale();
   const lookup = useActiveRoom(repository, userId, enabled, revision);
   const room = useHomeRoom(repository, lookup.data, userId, enabled, revision);
-  const state = room.data?.state;
-  const secondRound = state === 'ROUND_2' || state === 'WAITING_2';
   const error = lookup.error ?? room.error;
   if (error) return <ToastNotice
     title="Chưa kiểm tra được phòng"
@@ -33,15 +30,6 @@ export function ReturnToRoomCard({ repository, userId, enabled = true, revision 
     tone="error"
   />;
   if (!room.data) return null;
-  if (secondRound) {
-    return <View accessibilityRole="summary" style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-      <View style={[styles.badge, { backgroundColor: colors.warm }]}><AppIcon name="hourglass" size={22} color={colors.muted} /></View>
-      <View style={styles.copy}>
-        <Text style={[styles.title, { color: colors.text }]}>{`Phòng #${room.data.code} đã sang vòng 2`}</Text>
-        <Text style={[styles.status, { color: colors.muted }]}>Không thể vào lại nữa. Bạn sẽ nhận kết quả khi phòng chốt.</Text>
-      </View>
-    </View>;
-  }
   if (!room.active) return null;
   return <Pressable accessibilityRole="button" accessibilityLabel="Quay lại phòng" accessibilityHint={`Phòng ${room.data.code}`} onPress={() => onReturn(room.data!)}
     style={({ pressed }) => [styles.card, styles.live, { paddingHorizontal: h(16), paddingVertical: v(14), gap: h(12), rowGap: v(12) }, large && styles.wrap, { backgroundColor: colors.warm, borderColor: colors.green, opacity: pressed ? 0.9 : 1 }]}>
