@@ -27,3 +27,5 @@ The remaining image assets in the table below were exported from the approved G�
 | `icons/lightning.png` | `34:801` | 489 | `bb411cd71db338d29e94ce06ebd817c346ec6148968e4edcf1939cfe69bf645b` |
 
 The exported brand banner illustration is the source artwork from the approved Home frame. It replaces the previous ramen-emoji illustration in the Home composition; it is not user-generated content.
+
+`gi-cung-duoc-notification-icon.png` (96×96, GM-73): icon thông báo Android, lấy kênh trong suốt của `gi-cung-duoc-adaptive-foreground.png` và tô trắng; không thêm nét vẽ mới.

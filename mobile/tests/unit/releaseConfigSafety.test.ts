@@ -22,7 +22,7 @@ describe('GM-54 release configuration, permissions, and runtime safety', () => {
   test('app.config.ts defines release v1 Android metadata, adaptive icon, splash, and strict permission scope', () => {
     expect(appConfig.name).toBe('Gì Cũng Được');
     expect(appConfig.slug).toBe('gi-cung-duoc');
-    expect(appConfig.version).toBe('1.0.0');
+    expect(appConfig.version).toBe('1.0.1');
     expect(appConfig.platforms).toEqual(['android']);
     expect(appConfig.android?.package).toBe('vn.gicungduoc.mobile');
 
@@ -124,7 +124,7 @@ describe('GM-54 release configuration, permissions, and runtime safety', () => {
           resolved = require('../../app.config').default as typeof appConfig;
         });
         expect(resolved.platforms).toEqual(['android']);
-        expect(resolved.version).toBe('1.0.0');
+        expect(resolved.version).toBe('1.0.1');
         expect(resolved.android?.package).toBe('vn.gicungduoc.mobile');
         expect(resolved.android?.versionCode).toBeUndefined();
         expect(resolved.extra?.appEnv).toBe(profile?.env?.EXPO_PUBLIC_APP_ENV);

@@ -26,6 +26,8 @@ Một ván chỉ bắt đầu khi phòng có **ít nhất 2 người**. Với m�
 3. Máy B chọn khẩu vị; máy A bắt đầu khi mọi người sẵn sàng.
 4. Cả hai chọn **Muốn ăn / Ăn được / Không ăn** cho từng món. Kết quả hiện trên cả hai máy.
 
+Thông báo đẩy (từ 1.0.1): máy đăng nhập bằng tài khoản và đã cho phép Thông báo nhận lời rủ ăn và kết quả phòng cả khi app đã đóng. Khách không nhận. Tối ưu pin của máy có thể làm thông báo đến chậm.
+
 ## Giới hạn khi thử nhiều khách
 
 Máy chủ cho tối đa 30 lượt vào bằng khách mỗi giờ từ một địa chỉ mạng. Nếu app báo không vào được sau nhiều lần thử liên tiếp, đợi ít phút hoặc đăng nhập bằng tài khoản thử ở trên.

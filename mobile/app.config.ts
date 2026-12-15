@@ -5,6 +5,12 @@ const easProjectId = process.env.EXPO_PUBLIC_EAS_PROJECT_ID?.trim() || '411bf7e3
 const appEnv = process.env.EXPO_PUBLIC_APP_ENV?.trim();
 const sentryOrg = process.env.SENTRY_ORG?.trim();
 const sentryProject = process.env.SENTRY_PROJECT?.trim();
+// The Firebase client file arrives as an EAS file variable; it is never committed.
+const googleServicesFile = process.env.GOOGLE_SERVICES_JSON?.trim();
+// Without that file a build ships with push turned on but no phone can ever get a token (ADR-035).
+if (process.env.EXPO_PUBLIC_REMOTE_PUSH === '1' && !googleServicesFile && process.env.EAS_BUILD === 'true') {
+  throw new Error('GOOGLE_SERVICES_JSON is missing: add the google-services.json file variable to this EAS environment.');
+}
 
 const extra: Record<string, unknown> = {};
 if (appEnv) extra.appEnv = appEnv;
@@ -14,7 +20,7 @@ const config: ExpoConfig = {
   name: 'Gì Cũng Được',
   slug: 'gi-cung-duoc',
   owner: 'rosy179',
-  version: '1.0.0',
+  version: '1.0.1',
   icon: './assets/brand/gi-cung-duoc-icon.png',
   scheme: 'gi-cung-duoc',
   orientation: 'default',
@@ -22,6 +28,7 @@ const config: ExpoConfig = {
   platforms: ['android'],
   android: {
     package: 'vn.gicungduoc.mobile',
+    ...(googleServicesFile ? { googleServicesFile } : {}),
     adaptiveIcon: {
       foregroundImage: './assets/brand/gi-cung-duoc-adaptive-foreground.png',
       backgroundColor: '#4DC14C',
@@ -47,7 +54,8 @@ const config: ExpoConfig = {
   },
   plugins: [
     'expo-router',
-    'expo-notifications',
+    // Android shows the small icon as a silhouette: a white mark on a transparent background.
+    ['expo-notifications', { icon: './assets/brand/gi-cung-duoc-notification-icon.png', color: '#4DC14C' }],
     'expo-system-ui',
     'expo-sqlite',
     'expo-image',
