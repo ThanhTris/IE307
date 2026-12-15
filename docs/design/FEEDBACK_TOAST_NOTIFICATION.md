@@ -10,6 +10,8 @@ Chốt với chủ dự án ngày 2026-11-12. Áp dụng cho mọi màn của ap
 | **Thông báo** | Sự kiện do **người khác** gây ra | Hộp thư + push; nếu app đang mở thì hiện thêm banner thông báo (nền trắng, icon chuông, 5 giây), chạm để mở nơi liên quan | Lời mời kết bạn, được chấp nhận kết bạn, mời vào phòng, phòng bắt đầu, có kết quả, phòng bị hủy |
 | **Trạng thái trong trang** | Tình trạng của màn hình, không phải kết quả một thao tác | Chữ căn giữa trên trang (không khung, không toast), skeleton khi đang tải, nút hành động nếu cần | "Phòng đã kết thúc", "Chưa có bữa ăn đã lưu", "Cần cấp quyền vị trí" |
 
+**Trang chủ khi không gọi được máy chủ (Trí chốt lại ngày 2026-12-15):** mất kết nối, phiên chưa được máy chủ xác nhận, hoặc không kiểm tra được phòng đã lưu thì chỉ hiện toast đỏ kèm nút thử lại, không đặt khối chữ trên trang. Tạo phòng và Tham gia phòng vẫn bấm được; bấm thì app gọi lại và báo toast nếu vẫn lỗi. Các trạng thái cần người dùng đặt lại phiên (hết hạn, không đọc được phiên đã lưu) vẫn nằm trên trang.
+
 ## Màu toast
 
 | Tone | Màu | Dùng cho |
