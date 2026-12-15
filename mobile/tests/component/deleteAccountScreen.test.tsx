@@ -137,7 +137,7 @@ test('email deletion opens recovery scoped to the signed-in account', async () =
   expect(screen.getByText(/đăng nhập lại để xóa tài khoản/)).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole('button', { name: 'Quên mật khẩu?' }));
   await waitFor(() => expect(screen).toHavePathname('/account/recovery'));
-  expect(screen.getByText('Mã đặt lại gửi tới email của bạn.')).toBeOnTheScreen();
+  expect(screen.getByRole('header', { name: 'Quên mật khẩu' })).toBeOnTheScreen();
 
   await fireEvent.changeText(screen.getByLabelText('Email'), 'other@example.test');
   await fireEvent.press(screen.getByRole('button', { name: 'Gửi mã xác minh' }));

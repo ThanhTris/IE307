@@ -182,7 +182,7 @@ export function GuestEntryScreen({ onContinue, onComplete, session, onSignIn, on
         <Text accessibilityRole="header" style={[styles.question, { color: colors.onHero }, textStyle(700)]}>Bạn tên gì?</Text>
         <Text style={[styles.description, { color: colors.onHero }, textStyle(400)]}>Tên của bạn sẽ hiện trong phòng ăn.</Text>
         <View style={[styles.card, { backgroundColor: colors.background }]}>
-          <FormField testID="guest-name-input" label="Tên khách" hideLabel value={name} onChangeText={value => { setName(value); setError(''); setFailureCount(0); }} editable={!disabled} placeholder="Nhập tên của bạn" error={error || undefined} autoCorrect={false} inputStyle={[styles.input, { minHeight: v(64) }, { backgroundColor: dark ? colors.surface : colors.onPrimary }, textStyle(500)]} colors={colors} />
+          <FormField reserveMessage testID="guest-name-input" label="Tên khách" hideLabel value={name} onChangeText={value => { setName(value); setError(''); setFailureCount(0); }} editable={!disabled} placeholder="Nhập tên của bạn" error={error || undefined} autoCorrect={false} inputStyle={[styles.input, { minHeight: v(64) }, { backgroundColor: dark ? colors.surface : colors.onPrimary }, textStyle(500)]} colors={colors} />
           {notice}
           {failureToast}
           <AppButton testID="guest-continue-btn" label={accepted ? 'Đã tiếp tục' : retrying ? 'Thử lại' : 'Tiếp tục'} onPress={() => { void submit(); }} loading={busy} disabled={disabled || blocked} style={[styles.continueButton, box(60)]} textStyle={{ fontSize: 17, lineHeight: 24, ...textStyle(600) }} colors={colors} />
@@ -206,9 +206,9 @@ const baseStyles = StyleSheet.create({
   center: { flexGrow: 1, justifyContent: 'center', paddingBottom: 48 },
   question: { fontSize: 40, lineHeight: 48 },
   description: { marginTop: 8, marginBottom: 24, fontSize: 17, lineHeight: 24 },
-  card: { borderRadius: 28, padding: spacing.xl, gap: spacing.md },
+  card: { borderRadius: 28, paddingHorizontal: spacing.xl, paddingVertical: spacing.xxl, gap: spacing.md },
   input: { minHeight: 64, borderRadius: 16, fontSize: 19, lineHeight: 26, paddingHorizontal: 17 },
   continueButton: { minHeight: 60 },
   signIn: { minHeight: 48, alignItems: 'center', justifyContent: 'center' },
-  signInLabel: { fontSize: 16, lineHeight: 24, textAlign: 'center' },
+  signInLabel: { fontSize: 13, lineHeight: 18, textAlign: 'center' },
 });

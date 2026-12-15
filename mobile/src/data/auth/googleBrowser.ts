@@ -1,8 +1,8 @@
+import Constants from 'expo-constants';
 import * as Crypto from 'expo-crypto';
-import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { AuthFailure } from './types';
-import { parseGoogleCallback } from './googleCallback';
+import { GOOGLE_REDIRECT, parseGoogleCallback } from './googleCallback';
 
 /** What the browser step hands to the account service: the one-time code and the secret that proves it is ours. */
 export interface GoogleGrant {
@@ -17,6 +17,16 @@ function base64Url(base64: string): string {
   return base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
+/**
+ * The installed app gets its own scheme back. Expo Go cannot use it (the installed app would catch the link), so while a
+ * development server is running the link goes to Expo Go as exp://<dev host>/--/auth-callback. The USB forward reports the
+ * host as 127.0.0.1; it is written as localhost to match the Supabase allow-list.
+ */
+function googleRedirectUri(): string {
+  const host = __DEV__ ? Constants.expoConfig?.hostUri : undefined;
+  return host ? `exp://${host.replace(/^127\.0\.0\.1(?=[:/]|$)/, 'localhost')}/--/auth-callback` : GOOGLE_REDIRECT;
+}
+
 export const openGoogleBrowser: GoogleBrowser = async authorizeUrlFor => {
   const bytes = Crypto.getRandomBytes(48);
   let binary = '';
@@ -24,8 +34,7 @@ export const openGoogleBrowser: GoogleBrowser = async authorizeUrlFor => {
   const verifier = base64Url(btoa(binary));
   const challenge = base64Url(await Crypto.digestStringAsync(
     Crypto.CryptoDigestAlgorithm.SHA256, verifier, { encoding: Crypto.CryptoEncoding.BASE64 }));
-  // gi-cung-duoc://auth-callback in the installed app, exp://…/--/auth-callback inside Expo Go.
-  const redirectTo = Linking.createURL('auth-callback');
+  const redirectTo = googleRedirectUri();
   const result = await WebBrowser.openAuthSessionAsync(authorizeUrlFor(challenge, redirectTo), redirectTo);
   if (result.type !== 'success') return null;
   const callback = parseGoogleCallback(result.url, redirectTo);
