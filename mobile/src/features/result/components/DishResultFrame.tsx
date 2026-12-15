@@ -8,7 +8,7 @@ import { CONTAINER_STYLE } from '../../../shared/ui/layout/ScreenContainer';
 import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 /** The X in the header goes home; a screen with a dead end (no consensus) adds its next steps below. */
-export function DishResultFrame({ children, onHome }: { children: ReactNode; onHome: () => void; onNewSession?: () => void }) {
+export function DishResultFrame({ children, onHome, footer }: { children: ReactNode; onHome: () => void; onNewSession?: () => void; footer?: ReactNode }) {
   const styles = useScaledStyles(baseStyles);
   const { colors } = useShellTheme(), { textStyle } = useAppFonts();
   useEffect(() => { const listener = BackHandler.addEventListener('hardwareBackPress', () => { onHome(); return true; }); return () => listener.remove(); }, [onHome]);
@@ -17,6 +17,7 @@ export function DishResultFrame({ children, onHome }: { children: ReactNode; onH
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
       {children}
     </ScrollView>
+    {footer ? <View style={styles.footer}>{footer}</View> : null}
   </SafeAreaView>;
 }
-const baseStyles = StyleSheet.create({ root: { flex: 1 }, header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, ...CONTAINER_STYLE, minHeight: 60 }, close: { minHeight: 48, minWidth: 48, justifyContent: 'center', alignItems: 'center' }, cross: { fontSize: 34, lineHeight: 40 }, title: { flex: 1, textAlign: 'center', fontSize: 20, lineHeight: 28 }, content: { flexGrow: 1, ...CONTAINER_STYLE, padding: 24, paddingTop: 4, gap: 16 } });
+const baseStyles = StyleSheet.create({ root: { flex: 1 }, footer: { ...CONTAINER_STYLE, paddingHorizontal: 24, paddingTop: 8, paddingBottom: 16 }, header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, ...CONTAINER_STYLE, minHeight: 60 }, close: { minHeight: 48, minWidth: 48, justifyContent: 'center', alignItems: 'center' }, cross: { fontSize: 34, lineHeight: 40 }, title: { flex: 1, textAlign: 'center', fontSize: 20, lineHeight: 28 }, content: { flexGrow: 1, ...CONTAINER_STYLE, padding: 24, paddingTop: 4, gap: 16 } });

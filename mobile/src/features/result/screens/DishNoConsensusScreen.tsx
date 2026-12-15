@@ -21,7 +21,12 @@ export function DishNoConsensusScreen({ reason, onHome, onNewSession }: { reason
   const styles = useScaledStyles(baseStyles);
   const { colors, dark } = useShellTheme(), { textStyle } = useAppFonts(), first = reason === 'EMPTY_INTERSECTION';
   const copy = noConsensusCopy[reason] ?? noConsensusCopy.ALL_REMOVED;
-  return <DishResultFrame onHome={onHome} onNewSession={onNewSession}>
+  // The two ways out stay pinned under the text, so they are in reach however long the tips grow at large text sizes.
+  const actions = <View style={styles.actions}>
+    <AppButton testID="no-consensus-new-room-btn" label="Tạo phòng mới" onPress={onNewSession} colors={colors} />
+    <AppButton testID="no-consensus-home-btn" label="Về trang chủ" variant="secondary" onPress={onHome} colors={colors} />
+  </View>;
+  return <DishResultFrame onHome={onHome} onNewSession={onNewSession} footer={actions}>
     <View style={styles.body}>
       <Image source={require('../../../../assets/brand/result/empty-bowl.png')} accessible={false} resizeMode="contain" style={styles.image} />
       <Text style={[styles.round, { color: colors.text }, textStyle(600)]}>{first ? 'VÒNG 2 KHÔNG MỞ' : 'KẾT THÚC VÒNG 2'}</Text>
@@ -31,10 +36,6 @@ export function DishNoConsensusScreen({ reason, onHome, onNewSession }: { reason
         <Text accessibilityRole="header" style={[styles.tipsTitle, { color: colors.text }, textStyle(700)]}>Thử lại theo cách này</Text>
         {copy.tips.map(tip => <Text key={tip} style={[styles.tip, { color: colors.text }, textStyle(400)]}>{`•  ${tip}`}</Text>)}
       </View>
-    </View>
-    <View style={styles.actions}>
-      <AppButton testID="no-consensus-new-room-btn" label="Tạo phòng mới" onPress={onNewSession} colors={colors} />
-      <AppButton testID="no-consensus-home-btn" label="Về trang chủ" variant="secondary" onPress={onHome} colors={colors} />
     </View>
   </DishResultFrame>;
 }
