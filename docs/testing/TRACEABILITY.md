@@ -4,7 +4,7 @@ Sinh bằng `python scripts/test_cases.py --write`; không sửa tay. Yêu cầu
 
 | Yêu cầu | Ưu tiên | Nội dung | Test case | Có tự động | Pass | Fail |
 | --- | --- | --- | --- | --- | --- | --- |
-| REQ-AUTH-01 | P0 | Khách vào app với tên hiển thị 1–24 ký tự; phiên do GoTrue cấp, tên không hợp lệ bị từ chối (Active) | TC-AUTH-001, TC-AUTH-002 | 2/2 | 2 | 0 |
+| REQ-AUTH-01 | P0 | Khách vào app với tên hiển thị 1–24 ký tự; phiên do GoTrue cấp, tên không hợp lệ bị từ chối (Active) | TC-AUTH-001, TC-AUTH-002, TC-AUTH-015 | 3/3 | 2 | 0 |
 | REQ-AUTH-02 | P0 | Phiên lưu an toàn và khôi phục sau khi mở lại app; phiên hết hạn hoặc bị thu hồi báo lỗi xác thực và xóa dữ liệu riêng của danh tính cũ (Active) | TC-AUTH-003, TC-AUTH-004 | 2/2 | 2 | 0 |
 | REQ-AUTH-03 | P0 | Đăng ký, xác minh mã email, đăng nhập và khôi phục mật khẩu bằng tài khoản email; lỗi hiện ngay tại trường tương ứng (Active) | TC-AUTH-007, TC-AUTH-008, TC-AUTH-009 | 3/3 | 2 | 0 |
 | REQ-AUTH-04 | P0 | Liên kết khách thành tài khoản email giữ nguyên UUID; lỗi không làm mất phiên khách (Active) | TC-AUTH-010 | 1/1 | 1 | 0 |
@@ -93,6 +93,7 @@ Sinh bằng `python scripts/test_cases.py --write`; không sửa tay. Yêu cầu
 | TC-AUTH-012 | `mobile/tests/component/accountEditScreen.test.tsx::G04 keeps the submitted name after network failure and retries it successfully` |
 | TC-AUTH-013 | `mobile/tests/component/accountEditScreen.test.tsx::G05 blocks a second submit while pending and clears every password after provider failure`<br>`mobile/tests/component/accountEditScreen.test.tsx::password validation identifies each field and provider credential errors target the current password` |
 | TC-AUTH-014 | `mobile/tests/component/profileScreen.test.tsx::the account screen starts with the profile card, ends with log out and has no delete row`<br>`mobile/tests/component/profileScreen.test.tsx::a guest deletes the guest data from the account group`<br>`mobile/.maestro/delete_account.yaml`<br>`mobile/tests/component/deleteAccountScreen.test.tsx::confirmation "%s" unlocks the delete button: %s` |
+| TC-AUTH-015 | `mobile/tests/unit/authTransport.test.ts::signup of an already registered email (empty identities) is reported as a conflict, not as a sent code`<br>`mobile/tests/component/accountAccessScreen.test.tsx::signup with an email that already has an account stays on the form and says so` |
 | TC-DATA-001 | `tests/test_dish_catalogue.py::test_two_offline_builds_identical_and_saved_artifacts_current`<br>`tests/test_catalogue_projection.py::test_two_builds_are_byte_identical_without_database` |
 | TC-DATA-002 | `tests/test_dish_catalogue_import.py::test_owned_db_guards_refuse_application_and_wrong_namespace`<br>`tests/test_catalogue_projection.py::test_application_database_is_refused_before_sql` |
 | TC-DATA-003 | `tests/test_catalogue_hosted.py::test_dry_run_writes_nothing`<br>`tests/test_catalogue_hosted.py::test_push_refuses_wrong_project` |

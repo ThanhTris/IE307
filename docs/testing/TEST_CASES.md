@@ -2,9 +2,9 @@
 
 Sinh từ `docs/testing/cases/*.json` bằng `python scripts/test_cases.py --write`; không sửa tay. Trạng thái lấy từ `docs/testing/results/*.json` (mặc định `Not run`, không suy từ việc có test tự động). Yêu cầu xem [REQUIREMENTS](REQUIREMENTS.md), truy vết xem [TRACEABILITY](TRACEABILITY.md), thống kê xem [TEST_REPORT](TEST_REPORT.md).
 
-Tổng cộng 198 test case, 16 module.
+Tổng cộng 199 test case, 16 module.
 
-## AUTH — Tài khoản và phiên (14 ca)
+## AUTH — Tài khoản và phiên (15 ca)
 
 | ID | Ưu tiên | Loại | Tầng | Tiêu đề | Yêu cầu | Tự động | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -22,6 +22,7 @@ Tổng cộng 198 test case, 16 module.
 | TC-AUTH-012 | P0 | resilience | component | Sửa tên hồ sơ: pending, lỗi và thử lại | REQ-AUTH-06 | 1 | Pass |
 | TC-AUTH-013 | P0 | negative | component | Đổi mật khẩu: chặn gửi lặp và xóa ba ô khi lỗi | REQ-AUTH-06 | 2 | Pass |
 | TC-AUTH-014 | P0 | functional | e2e | Xóa tài khoản trong app | REQ-AUTH-08 | 4 | Blocked |
+| TC-AUTH-015 | P1 | negative | e2e | Đăng ký bằng email đã có tài khoản | REQ-AUTH-01 | 2 | Not run |
 
 ### TC-AUTH-001 — Khách vào app với tên hợp lệ
 
@@ -173,6 +174,16 @@ Tổng cộng 198 test case, 16 module.
   3. Đăng nhập lại bằng thông tin cũ.
 - **Kết quả mong đợi:** Về màn chào, Back không quay lại; token cũ không còn đọc được dữ liệu, đăng nhập cũ thất bại; người khác không bị ảnh hưởng.
 - **Tự động hóa:** `mobile/tests/component/profileScreen.test.tsx::the account screen starts with the profile card, ends with log out and has no delete row`, `mobile/tests/component/profileScreen.test.tsx::a guest deletes the guest data from the account group`, `mobile/.maestro/delete_account.yaml`, `mobile/tests/component/deleteAccountScreen.test.tsx::confirmation "%s" unlocks the delete button: %s`
+
+### TC-AUTH-015 — Đăng ký bằng email đã có tài khoản
+
+- **Yêu cầu:** REQ-AUTH-01 · **Ưu tiên:** P1 · **Loại:** negative · **Tầng:** e2e · **Môi trường:** avd, android, ios
+- **Tiền điều kiện:** Email thử đã đăng ký và đã xác nhận; ở màn Đăng ký.
+- **Các bước:**
+  1. Nhập tên, email đã có tài khoản, mật khẩu hợp lệ, nhập lại mật khẩu.
+  2. Bấm Tạo tài khoản.
+- **Kết quả mong đợi:** Ở lại màn nhập thông tin, hiện "Email này đã được dùng." và lối sang Đăng nhập; không chuyển sang bước nhập mã vì không có mã nào được gửi. Email chưa xác nhận vẫn sang bước nhập mã.
+- **Tự động hóa:** `mobile/tests/unit/authTransport.test.ts::signup of an already registered email (empty identities) is reported as a conflict, not as a sent code`, `mobile/tests/component/accountAccessScreen.test.tsx::signup with an email that already has an account stays on the form and says so`
 
 ## ENTRY — Khởi động, hướng dẫn và quyền (6 ca)
 

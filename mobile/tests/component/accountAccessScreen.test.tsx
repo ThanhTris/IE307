@@ -205,3 +205,18 @@ test('recovery from change password keeps a different email on the details scree
   expect(sendAccountRecoveryCode.mock.calls).toEqual([['another@example.test'], ['tester@example.test']]);
   expect(sendCode).not.toHaveBeenCalled();
 });
+
+test('signup with an email that already has an account stays on the form and says so', async () => {
+  const { signUp, verifyCode } = await renderSignup();
+  signUp.mockResolvedValueOnce({ ok: false, error: { messageKey: 'INVALID_INPUT', details: { httpStatus: 422, reason: 'user_already_exists' } } });
+  await fireEvent.changeText(screen.getByLabelText('Tên hiển thị'), 'Tuấn');
+  await fireEvent.changeText(screen.getByLabelText('Email'), 'tuan@example.test');
+  await fireEvent.changeText(screen.getByLabelText('Mật khẩu'), 'Fixture!123');
+  await fireEvent.changeText(screen.getByLabelText('Nhập lại mật khẩu'), 'Fixture!123');
+  await fireEvent.press(screen.getByRole('button', { name: 'Tạo tài khoản' }));
+
+  expect(signUp).toHaveBeenCalledTimes(1);
+  expect(await screen.findByText('Email này đã được dùng.')).toBeOnTheScreen();
+  expect(screen.queryByLabelText('Mã xác minh')).toBeNull();
+  expect(verifyCode).not.toHaveBeenCalled();
+});

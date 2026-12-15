@@ -164,6 +164,11 @@ export class AuthHttpTransport implements AuthPort {
     if (!validDisplayName(input.displayName)) throw new AuthFailure({ messageKey: 'INVALID_INPUT' });
     // Confirmation is mandatory even if a provider is misconfigured to return a session.
     const value = await this.request('signup', 'POST', { ...credentials(input), data: { display_name: input.displayName.trim() } });
+    // With email confirmation on, GoTrue hides that an address is already registered: it answers 200 with a made-up
+    // user whose identities list is empty and sends no code. Report it as the same conflict a 422 would.
+    if (isRecord(value) && Array.isArray(value.identities) && value.identities.length === 0) {
+      throw new AuthFailure({ messageKey: 'INVALID_INPUT', details: { httpStatus: 422, reason: 'user_already_exists' } });
+    }
     accountDto(value);
     if (isRecord(value) && value.email_confirmed_at != null) throw new AuthFailure({ messageKey: 'MALFORMED_RESPONSE' });
   }
