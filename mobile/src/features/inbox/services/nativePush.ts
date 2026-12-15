@@ -220,7 +220,8 @@ export function createNativePushService({ driver, client, refreshInbox, isIdenti
           if (!identityIsCurrent() || !isLatestIntent() || generation !== state.generation || tokenSequence !== state.tokenSequence) return;
           if (await driver.getPermissionStatus() !== 'granted'
             || !identityIsCurrent() || !isLatestIntent() || generation !== state.generation || tokenSequence !== state.tokenSequence) return;
-          if (state.enabled && state.acknowledgedToken === token) {
+          // Only a registration the server confirmed in this run counts: a stored token alone may belong to a dead session.
+          if (state.enabled && state.confirmed && state.acknowledgedToken === token) {
             result = { ok: true, requestId: 'already-registered', data: undefined };
             return;
           }

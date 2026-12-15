@@ -18,6 +18,7 @@ import { ToastNotice } from '../../../shared/ui/feedback/Toast';
 import { CONTAINER_STYLE, CONTAINER_GUTTER } from '../../../shared/ui/layout/ScreenContainer';
 import { useTextScale } from '../../../shared/lib/textScale';
 import { useScaledStyles } from '../../../shared/lib/scaledStyles';
+import { useAppPreferences } from '../../../shared/lib/AppPreferences';
 
 export function PushSettingsScreen({ repository, onHome, onInbox }: {
   repository: RoomRepository;
@@ -28,6 +29,7 @@ export function PushSettingsScreen({ repository, onHome, onInbox }: {
   const { v } = useTextScale();
   const { colors } = useShellTheme();
   const driver = getActivePushDriver();
+  const preferences = useAppPreferences();
   const qaPushEnabled = isGm29QaPushEnabled();
   const pushConfigured = isPushFeatureConfigured();
   const setupIssue = pushSetupIssue();
@@ -77,6 +79,7 @@ export function PushSettingsScreen({ repository, onHome, onInbox }: {
       const result = await service.register();
       await refreshPermission();
       setMessageTone(result.status === 'registered' ? 'success' : result.status === 'denied' || result.status === 'provisional' || result.status === 'unsupported' ? 'warning' : 'error');
+      if (result.status === 'registered') await preferences.update({ notifications: true });
       setMessage(result.status === 'registered'
         ? 'Thông báo đã được bật trên thiết bị này.'
         : result.status === 'denied' || result.status === 'provisional'
@@ -115,6 +118,8 @@ export function PushSettingsScreen({ repository, onHome, onInbox }: {
         }
       }
       await clearPushRegistrationSecrets();
+      // Keep the profile switch in step, or the lifecycle registers this phone again on the next foreground.
+      await preferences.update({ notifications: false });
       setMessage('Đã hủy đăng ký push cho thiết bị này. Hộp thư vẫn hoạt động.'); setMessageTone('success');
     } catch {
       setMessage('Chưa hủy đăng ký được. Hộp thư vẫn dùng được; hãy thử lại khi có mạng.'); setMessageTone('error');

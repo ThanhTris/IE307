@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { ReturnToRoomCard } from '../../features/rooms/components/ReturnToRoomCard';
 import { resumeHref } from '../../features/home/services/resumeRoom';
@@ -90,6 +90,10 @@ export default function JoinRoomRoute() {
     return new NativeQrScannerAdapter();
   }, [isSimulatedScanner]);
 
+  // The rejoin redirect only applies while this screen is still the one in front.
+  const focused = useRef(true);
+  useFocusEffect(useCallback(() => { focused.current = true; return () => { focused.current = false; }; }, []));
+
   return <RequireActiveSession onHome={() => router.replace('/')}>
     <JoinRoomScreen
       repository={live.repository}
@@ -98,7 +102,7 @@ export default function JoinRoomRoute() {
         // A member typing or opening their own room's code after round 1 goes straight back in (ADR-027).
         if (!checked.ok && checked.error.messageKey === 'ROOM_LOCKED') {
           const mine = await live.repository.getActiveRoom?.().catch(() => undefined);
-          if (mine?.ok && mine.data?.code === c) router.replace(resumeHref(mine.data));
+          if (focused.current && mine?.ok && mine.data?.code === c) router.replace(resumeHref(mine.data));
         }
         return checked;
       }}

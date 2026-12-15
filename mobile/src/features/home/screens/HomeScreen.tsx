@@ -82,15 +82,20 @@ export function HomeScreen({ repository, liveSession, activeRoom, onReturnToRoom
   const roomCheckFailed = sessionReady && !!room.error && !room.unavailable;
   const [retries, setRetries] = useState(0);
   const retryLock = useRef(false);
+  const [retryBusy, setRetryBusy] = useState(false);
+  // Bumped when the person opens another screen, so a slow retry cannot push Create/Join over it later.
+  const entryEpoch = useRef(0);
   const retrySession = async () => {
     if (retryLock.current) return false;
     retryLock.current = true;
+    setRetryBusy(true);
     try {
       const restored = await liveSession.restoreSession();
       if (!restored) setRetries(count => count + 1);
       return restored;
     } finally {
       retryLock.current = false;
+      setRetryBusy(false);
     }
   };
   const retryRoom = () => {
@@ -102,10 +107,11 @@ export function HomeScreen({ repository, liveSession, activeRoom, onReturnToRoom
     return repository.listFriends();
   }, [repository, sessionUser]);
   const friends = useRead(loadFriends, sessionReady && !isGuest && !guestDestination, roomRevision);
-  const openFriends = onFriends ?? (() => setPanel('Bạn bè'));
-  const openInbox = onInbox ?? (() => setPanel('Thông báo'));
-  const openHistory = onHistory ?? (() => setPanel('Lịch sử'));
-  const openProfile = onProfile ?? (() => setPanel('Cá nhân'));
+  const leaving = (open: () => void) => () => { entryEpoch.current += 1; open(); };
+  const openFriends = leaving(onFriends ?? (() => setPanel('Bạn bè')));
+  const openInbox = leaving(onInbox ?? (() => setPanel('Thông báo')));
+  const openHistory = leaving(onHistory ?? (() => setPanel('Lịch sử')));
+  const openProfile = leaving(onProfile ?? (() => setPanel('Cá nhân')));
   const closeGuestSheet = () => {
     if (guestBusy) return;
     setGuestDestination(undefined);
@@ -119,8 +125,9 @@ export function HomeScreen({ repository, liveSession, activeRoom, onReturnToRoom
       return;
     }
     if (sessionUnreachable) {
+      const epoch = entryEpoch.current;
       void retrySession().then(restored => {
-        if (restored && !activeRoom) (destination === 'create' ? onCreate : onJoin)();
+        if (restored && !activeRoom && epoch === entryEpoch.current) (destination === 'create' ? onCreate : onJoin)();
       });
       return;
     }
@@ -217,6 +224,7 @@ export function HomeScreen({ repository, liveSession, activeRoom, onReturnToRoom
           label="Tạo phòng"
           onPress={() => openEntry('create')}
           disabled={entryDisabled}
+          loading={retryBusy}
           icon="plus"
           iconSize={large ? 24 : 32}
           iconTintColor={colors.onPrimary}
@@ -231,6 +239,7 @@ export function HomeScreen({ repository, liveSession, activeRoom, onReturnToRoom
           variant="secondary"
           onPress={() => openEntry('join')}
           disabled={entryDisabled}
+          loading={retryBusy}
           icon="join"
           iconSize={large ? 24 : 32}
           iconTintColor={colors.text}
