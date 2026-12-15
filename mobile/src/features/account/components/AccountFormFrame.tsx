@@ -42,7 +42,7 @@ export function AccountFormFrame({ title, layout = 'page', busy, onBack, error, 
     <KeyboardAvoidingView style={styles.root} behavior="padding">
       {!auth ? <AppHeader variant="back" title={title} allowTitleWrap hideDivider onPressBack={busy ? undefined : onBack}
         colors={{ ...colors, surface: colors.background }} /> : null}
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.scroll, auth && styles.authScroll]}>
+      <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.scroll, auth && styles.authScroll]}>
         <View testID={auth ? 'account-auth-form' : 'account-page-form'}
           style={[auth ? styles.authColumn : styles.column, card && [styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]]}>
           {auth ? <View style={styles.brand}>

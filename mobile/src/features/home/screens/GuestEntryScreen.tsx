@@ -178,7 +178,7 @@ export function GuestEntryScreen({ onContinue, onComplete, session, onSignIn, on
       <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" accessibilityState={{ disabled }} disabled={disabled} onPress={back} style={styles.back}>
         <Text style={[styles.backLabel, { color: colors.onHero }, textStyle(500)]}>‹ Quay lại</Text>
       </Pressable>
-      <ScrollView style={styles.body} contentContainerStyle={styles.center} keyboardShouldPersistTaps="handled" bounces={false}>
+      <ScrollView showsVerticalScrollIndicator={false} style={styles.body} contentContainerStyle={styles.center} keyboardShouldPersistTaps="handled" bounces={false}>
         <Text accessibilityRole="header" style={[styles.question, { color: colors.onHero }, textStyle(700)]}>Bạn tên gì?</Text>
         <Text style={[styles.description, { color: colors.onHero }, textStyle(400)]}>Tên của bạn sẽ hiện trong phòng ăn.</Text>
         <View style={[styles.card, { backgroundColor: colors.background }]}>

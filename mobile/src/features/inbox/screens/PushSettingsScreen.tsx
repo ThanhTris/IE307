@@ -183,7 +183,7 @@ export function PushSettingsScreen({ repository, onHome, onInbox }: {
     return (
       <SafeAreaView style={[styles.root, { backgroundColor: colors.background }]}>
         <AppHeader title="Hộp thư" onPressBrand={onHome} colors={colors} />
-        <ScrollView contentContainerStyle={styles.content}>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
           <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
             <Text style={[styles.title, { color: colors.text }]}>Hộp thư trong ứng dụng đang hoạt động</Text>
             <Text style={[styles.body, { color: colors.muted }]}>
@@ -199,7 +199,7 @@ export function PushSettingsScreen({ repository, onHome, onInbox }: {
   return (
     <SafeAreaView style={[styles.root, { backgroundColor: colors.background }]}>
       <AppHeader title="Thông báo" onPressBrand={onHome} colors={colors} />
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
           <Text style={[styles.title, { color: colors.text }]}>Thông báo trên thiết bị</Text>
           <Text style={[styles.body, { color: colors.muted }]}>Cho phép nhận cập nhật phòng. Khi chạm thông báo, ứng dụng tải lại Hộp thư từ máy chủ trước khi mở.</Text>

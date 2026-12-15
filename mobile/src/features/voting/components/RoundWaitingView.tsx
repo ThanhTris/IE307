@@ -21,7 +21,7 @@ export function RoundWaitingView({ pending, waiting, needsRoundTwo, finished = f
   const { large } = useTextScale();
   const counting = waiting && !pending && !finished;
   // Scrolls only when the pieces are taller than the space (a rotated phone); otherwise they stay centred.
-  return <ScrollView testID="round-waiting-screen" style={styles.scroll} contentContainerStyle={styles.root}>
+  return <ScrollView showsVerticalScrollIndicator={false} testID="round-waiting-screen" style={styles.scroll} contentContainerStyle={styles.root}>
     {counting
       ? <CountdownRing seconds={countdown ?? null} colors={colors} />
       : pending

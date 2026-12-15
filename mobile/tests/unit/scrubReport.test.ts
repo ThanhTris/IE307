@@ -3,7 +3,6 @@ import {
   __resetCrashReportingForTests,
   initCrashReporting,
   isCrashReportingEnabled,
-  triggerPreviewTestCrash,
 } from '../../src/shared/observability/crashReporting';
 
 describe('GM-62 scrubReport & crashReporting privacy filter', () => {
@@ -11,7 +10,6 @@ describe('GM-62 scrubReport & crashReporting privacy filter', () => {
     __resetCrashReportingForTests();
     delete process.env.EXPO_PUBLIC_SENTRY_DSN;
     delete process.env.EXPO_PUBLIC_APP_ENV;
-    delete process.env.EXPO_PUBLIC_ALLOW_TEST_CRASH;
   });
 
   test('scrubString strips JWT, Bearer tokens, emails, room codes, OTPs and query secrets', () => {
@@ -80,13 +78,9 @@ describe('GM-62 scrubReport & crashReporting privacy filter', () => {
     expect((crumb.data as Record<string, unknown>).step).toBe('submit');
   });
 
-  test('crash reporting stays disabled when EXPO_PUBLIC_SENTRY_DSN is absent and test crash is locked outside staging', () => {
+  test('crash reporting stays disabled when EXPO_PUBLIC_SENTRY_DSN is absent', () => {
     expect(initCrashReporting('')).toBe(false);
     expect(isCrashReportingEnabled()).toBe(false);
-
-    process.env.EXPO_PUBLIC_APP_ENV = 'production';
-    process.env.EXPO_PUBLIC_ALLOW_TEST_CRASH = '1';
-    expect(triggerPreviewTestCrash()).toBe(false);
   });
 });
 

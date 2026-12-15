@@ -10,7 +10,6 @@ export type CrashContext = {
 type SentryLike = {
   init: (options: Record<string, unknown>) => void;
   captureException: (error: unknown, hint?: Record<string, unknown>) => unknown;
-  nativeCrash?: () => void;
 };
 
 let initialized = false;
@@ -90,22 +89,6 @@ export function captureException(error: unknown, context?: CrashContext): void {
 export function logSafeWarning(scope: string, summary: string): void {
   if (!__DEV__) return;
   console.warn(`[${scrubString(scope)}]`, scrubString(summary).slice(0, 240));
-}
-
-/**
- * Opt-in preview-only native crash trigger for verifying Sentry source maps on preview APKs (GM-62).
- * Completely disabled in production and unless EXPO_PUBLIC_ALLOW_TEST_CRASH=1 is explicitly set.
- */
-export function triggerPreviewTestCrash(): boolean {
-  if (getAppEnvironment() !== 'staging' || process.env.EXPO_PUBLIC_ALLOW_TEST_CRASH !== '1') {
-    return false;
-  }
-  const sentry = loadSentry();
-  if (sentry?.nativeCrash) {
-    sentry.nativeCrash();
-    return true;
-  }
-  return false;
 }
 
 /** Test-only reset helper. */

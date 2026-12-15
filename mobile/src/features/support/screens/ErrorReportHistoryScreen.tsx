@@ -67,7 +67,7 @@ export function ErrorReportHistoryScreen({ onBack, refresh = refreshReportHistor
   return <SafeAreaView style={[styles.root, { backgroundColor: colors.background }]}>
     <AppHeader variant="back" title="Lịch sử báo lỗi" centeredTitle hideDivider onPressBack={onBack} colors={colors} />
     {items === undefined ? <CollectionState state="loading" title="Đang tải lịch sử báo lỗi" colors={colors} />
-      : <FlatList testID="report-history-list" data={items} keyExtractor={item => item.clientReportId}
+      : <FlatList showsVerticalScrollIndicator={false} testID="report-history-list" data={items} keyExtractor={item => item.clientReportId}
         contentContainerStyle={styles.content} refreshing={refreshing} onRefresh={() => { void reload(); }}
         ListHeaderComponent={<View style={styles.intro}>
           {offline ? <StatusNotice title="Chưa cập nhật được trạng thái" message="Đang hiện trạng thái đã biết gần nhất. Kiểm tra mạng rồi thử lại." tone="warning" actionLabel="Thử lại" onAction={() => { void reload(); }} colors={colors} /> : null}

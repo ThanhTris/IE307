@@ -82,7 +82,7 @@ export function TutorialScreen({ onExit, onComplete }: { onExit: () => void; onC
       </View>
     </View>
     {/* No bounce: on iOS a vertical drift while swiping the card made the whole page rock up and down. */}
-    <ScrollView key={step} style={styles.scroll} contentContainerStyle={styles.content} bounces={false} alwaysBounceVertical={false} overScrollMode="never">
+    <ScrollView showsVerticalScrollIndicator={false} key={step} style={styles.scroll} contentContainerStyle={styles.content} bounces={false} alwaysBounceVertical={false} overScrollMode="never">
       <Text accessibilityRole="header" style={[styles.title, { color: colors.text }, textStyle(700)]}>{current.title}</Text>
       {current.lines.map(line => <Text key={line} style={[styles.line, { color: colors.muted }, textStyle(400)]}>{line}</Text>)}
       <View style={styles.scene}>

@@ -15,7 +15,7 @@ export function WinnerCelebration({ winner, match, imageSource, imageScale, onDi
   const flat = height < 480;
   const photo = Math.round(Math.max(112, Math.min(180, height * 0.2)));
   return <SheetDialog scrollable={false} visible title="Món chiến thắng" showTitle={false} presentation="dialog" colors={colors} showClose={false} showHandle={false} onClose={onDismiss} backdropColor="rgba(8,20,10,0.72)">
-    <ScrollView style={{ maxHeight: height * 0.84 }} contentContainerStyle={{ alignItems: 'center' }}><Pressable accessible={false} onPress={onDismiss} style={[styles.content, short && styles.contentShort, flat && styles.contentFlat]}>
+    <ScrollView showsVerticalScrollIndicator={false} style={{ maxHeight: height * 0.84 }} contentContainerStyle={{ alignItems: 'center' }}><Pressable accessible={false} onPress={onDismiss} style={[styles.content, short && styles.contentShort, flat && styles.contentFlat]}>
       {flat ? null : <View accessible={false} style={styles.medal}>
         <Image source={require('../../../../assets/brand/result/laurel.png')} resizeMode="contain" style={styles.leaf} />
         <View style={[styles.circle, short && styles.circleShort, { backgroundColor: colors.green }]}><Text style={[styles.number, short && styles.numberShort, { color: lightColors.text }, textStyle(700)]}>1</Text></View>

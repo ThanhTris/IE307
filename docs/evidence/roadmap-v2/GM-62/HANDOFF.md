@@ -12,6 +12,6 @@
 
 ## Trạng thái bàn giao (13/12/2026)
 
-EAS đã có DSN và token; lỗi JS và crash native đều tới Sentry (xem [CHECKS](CHECKS.md)). Nút "Crash native (bản preview)" chỉ có khi `EXPO_PUBLIC_ALLOW_TEST_CRASH=1` ở profile `preview`.
+EAS đã có DSN và token; lỗi JS và crash native đều tới Sentry (xem [CHECKS](CHECKS.md)). Hai nút kiểm thử ("Gửi lỗi thử", "Crash native") đã gỡ khỏi app ngày 15/12/2026 theo chỉ đạo của Trí; kết quả kiểm trong CHECKS là lịch sử.
 
 Còn lại: Trí review và chuyển Done. Cảnh báo Sentry đã ghi lỗi thử của hai lần kiểm này; Trí có thể đánh dấu Resolved.

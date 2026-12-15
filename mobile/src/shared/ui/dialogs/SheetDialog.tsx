@@ -66,7 +66,7 @@ export function SheetDialog({
           {showTitle ? <Text accessibilityRole="header" style={[styles.contextTitle, { color: colors?.text }]}>
             {title}
           </Text> : null}
-          {scrolls ? <ScrollView testID="sheet-dialog-scroll" style={styles.scroll} contentContainerStyle={{ gap: v(spacing.lg) }} keyboardShouldPersistTaps="handled">
+          {scrolls ? <ScrollView showsVerticalScrollIndicator={false} testID="sheet-dialog-scroll" style={styles.scroll} contentContainerStyle={{ gap: v(spacing.lg) }} keyboardShouldPersistTaps="handled">
             {children}
             {showClose ? <AppButton label={closeLabel} variant="text" onPress={onClose} colors={colors} /> : null}
           </ScrollView> : <>

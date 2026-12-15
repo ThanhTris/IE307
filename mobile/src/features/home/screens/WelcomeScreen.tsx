@@ -43,7 +43,7 @@ export function WelcomeScreen({ onGuest, onSignIn, onSignUp, disabled, notice }:
 
   return <SafeAreaView testID="welcome-screen" edges={['top', 'left', 'right']} style={[styles.root, { backgroundColor: heroColor }]}>
     {/* Scrolls when large text needs more than one screen; otherwise the hero fills the space above the panel. */}
-    <ScrollView style={styles.content} contentContainerStyle={styles.scroll} bounces={false}>
+    <ScrollView showsVerticalScrollIndicator={false} style={styles.content} contentContainerStyle={styles.scroll} bounces={false}>
       <View style={[styles.hero, { backgroundColor: heroColor }]}>
         <WelcomeArtwork />
         <Text accessibilityRole="header" style={[styles.headline, { color: colors.onHero }, textStyle(700)]}>{'Cả nhóm\năn gì?'}</Text>
