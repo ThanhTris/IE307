@@ -25,6 +25,8 @@
 
 ## Còn mở
 
-- Firebase project, `google-services.json` (EAS file variable), khóa FCM v1 (EAS credentials): Trí.
-- Kiểm trên điện thoại sau khi có bản preview.
+- Firebase project, khóa FCM v1: **xong ngày 15/12/2026** (dự án `gi-cung-duoc-f1651`, gói Spark; khóa đã tải lên Expo cho `vn.gicungduoc.mobile`). `google-services.json` nằm ngoài git (`.gitignore`).
+- Còn lại cho bản EAS: thêm `google-services.json` làm biến tệp `GOOGLE_SERVICES_JSON` trong môi trường EAS trước khi build; không có thì `app.config.ts` báo lỗi khi build.
+- Kiểm trên OPPO (APK build cục bộ, có Firebase, nối staging): máy đăng ký 1 thiết bị; thông báo thử qua Expo Push và thông báo rủ ăn thật (khách thử → `invite_to_room`) đều hiện ngoài màn hình khi app tắt bằng cách vuốt khỏi danh sách; bấm vào mở đúng lời mời. Không dùng "Buộc dừng" khi thử vì Android chặn thông báo ở trạng thái đó.
+- Build cục bộ trên Windows: đường dẫn CMake vượt 260 ký tự ở `react-native-reanimated` và `react-native-gesture-handler`; cần thư mục build ngắn (`buildStagingDirectory`) và đặt dự án/`node_modules` ở đường dẫn ngắn.
 - Màn `push-settings` của GM-29 không còn lối vào và không dùng ở bản phát hành; giữ nguyên, chưa xóa.
