@@ -36,9 +36,12 @@ export function PushLifecycle() {
       isIdentityCurrent,
       refreshInbox: async eventId => {
         const restored = await repository.restoreSession();
-        if (!restored.ok || !isIdentityCurrent()) return;
+        // false = not opened: the tap stays unconsumed and is tried again instead of being lost on a weak connection.
+        if (!restored.ok || !isIdentityCurrent()) return false;
         const inbox = await repository.getApiClient().listPartnerInbox();
-        if (inbox.ok && isIdentityCurrent()) router.replace(`/inbox?openEventId=${eventId}` as Href);
+        if (!inbox.ok || !isIdentityCurrent()) return false;
+        router.replace(`/inbox?openEventId=${eventId}` as Href);
+        return true;
       },
     });
     const unsubscribe = service.subscribe();

@@ -26,7 +26,10 @@ export default function DishSetupRoute() {
   useEffect(() => { if (live.user) guest.current = live.user.isGuest === true; }, [live.user]);
   const back = () => router.dismissTo('/');
   // Friends picked during setup are invited from the lobby once the room exists.
-  const toLobby = (room: SetupRoom, inviteeIds: string[]) => router.replace({ pathname: '/room/lobby', params: inviteeIds.length && !roomId ? { roomId: room.id, invite: inviteeIds.join(',') } : { roomId: room.id } });
+  // Editing an existing room was opened from its lobby, which is still underneath: go back to it instead of stacking a second one.
+  const toLobby = (room: SetupRoom, inviteeIds: string[]) => roomId
+    ? router.dismissTo({ pathname: '/room/lobby', params: { roomId: room.id } })
+    : router.replace({ pathname: '/room/lobby', params: inviteeIds.length && !roomId ? { roomId: room.id, invite: inviteeIds.join(',') } : { roomId: room.id } });
   const gateway = useMemo(() => createLiveDishSetupGateway(live.repository, roomId), [live.repository, roomId]);
   // While a member picks their taste they are "still choosing" (ADR-028); leaving the screen makes them ready again
   // (saving already did). The server only accepts this in the lobby.

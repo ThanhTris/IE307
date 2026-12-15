@@ -1,4 +1,4 @@
-import { useRef, type ComponentRef } from 'react';
+import { useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import { useAppFonts } from '../../../bootstrap/AppFontProvider';
@@ -13,6 +13,8 @@ export function ScheduleWheel({ label, value, count, onChange, rowHeight = 48, r
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null), padding = Math.floor(rows / 2) * rowHeight;
   const wrap = (next: number) => ((next % count) + count) % count;
   const centre = (number: number) => (MIDDLE * count + number) * rowHeight;
+  // Only where the wheel starts: binding it to the changing value made it jump back under the finger while dragging.
+  const [initialOffset] = useState(() => ({ x: 0, y: centre(value) }));
   const select = (next: number) => { const wrapped = wrap(next); onChange(wrapped); scroll.current?.scrollTo({ y: centre(wrapped), animated: false }); };
   const indexAt = (event: NativeSyntheticEvent<NativeScrollEvent>) => Math.max(0, Math.round(event.nativeEvent.contentOffset.y / rowHeight));
   const track = (event: NativeSyntheticEvent<NativeScrollEvent>) => onChange(wrap(indexAt(event)));
@@ -26,7 +28,7 @@ export function ScheduleWheel({ label, value, count, onChange, rowHeight = 48, r
     <View accessible accessibilityRole="adjustable" accessibilityLabel={label} accessibilityValue={{ min: 0, max: count - 1, now: value, text: String(value).padStart(2, '0') }}
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]} onAccessibilityAction={event => select(value + (event.nativeEvent.actionName === 'increment' ? 1 : -1))}>
       <ScrollView ref={scroll} testID={`schedule-wheel-${count}`} style={{ height: rowHeight * rows }} nestedScrollEnabled showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingVertical: padding }} contentOffset={{ x: 0, y: centre(value) }} onLayout={() => scroll.current?.scrollTo({ y: centre(value), animated: false })}
+        contentContainerStyle={{ paddingVertical: padding }} contentOffset={initialOffset} onLayout={() => scroll.current?.scrollTo({ y: centre(value), animated: false })}
         snapToInterval={rowHeight} decelerationRate="fast" scrollEventThrottle={32} onScroll={track} onMomentumScrollEnd={settle} onScrollEndDrag={settle} keyboardShouldPersistTaps="handled">
         {Array.from({ length: COPIES * count }, (_, index) => {
           const number = index % count, middle = Math.floor(index / count) === MIDDLE;

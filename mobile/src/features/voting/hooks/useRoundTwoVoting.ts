@@ -542,6 +542,14 @@ export function useRoundTwoVoting({
     void attemptEnterWaiting();
   }, [repository, needsWaitingTransition, contextKey, poolVersion, attemptEnterWaiting]);
 
+  // After a failed send the saved intent still holds the old choices; editing means a new ballot, so it must not be retried.
+  const dropFailedIntent = useCallback(() => {
+    if (submissionState !== 'error') return;
+    clearBallotIntent(activeScope());
+    setSubmissionState('idle');
+    setErrorMessage('');
+  }, [submissionState, activeScope]);
+
   const handleToggleChoice = useCallback((dishId: string, choice: FinalChoice) => {
     if (isLocked) return;
 
@@ -557,9 +565,10 @@ export function useRoundTwoVoting({
     }
 
     setCapNotice('');
+    dropFailedIntent();
     const next = { ...choicesRef.current, [dishId]: choice };
     replaceChoices(next);
-  }, [isLocked, enforceCap, eliminationCap, replaceChoices]);
+  }, [isLocked, enforceCap, eliminationCap, replaceChoices, dropFailedIntent]);
 
   const handleSetAllKeep = () => {
     if (isLocked) return;
@@ -567,6 +576,7 @@ export function useRoundTwoVoting({
     for (const dish of candidates) {
       allKeep[dish.roundDishId] = 'KEEP';
     }
+    dropFailedIntent();
     replaceChoices(allKeep);
     setCapNotice('');
   };
@@ -590,7 +600,8 @@ export function useRoundTwoVoting({
         return;
       } else {
         if (leaveIfGone(res.error.messageKey)) return;
-        setErrorMessage(describeError(res.error).message);
+        // The waiting view only shows waitingError, so the host sees why 'Chốt ngay' did nothing.
+        setWaitingError(describeError(res.error).message);
         return;
       }
     }

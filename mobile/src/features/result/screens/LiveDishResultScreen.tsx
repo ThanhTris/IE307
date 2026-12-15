@@ -45,6 +45,9 @@ export function LiveDishResultScreen({
   pollIntervalMs,
 }: LiveDishResultScreenProps) {
   const live = useRoomRepository();
+  // Held in a ref: routes pass a new arrow every render, which must not restart the fetch and its bounded polling.
+  const onExitRef = useRef(onExit);
+  useEffect(() => { onExitRef.current = onExit; });
   const repository = useMemo<ResultRepository>(() => {
     if (customRepository) return customRepository;
     const getCurrentIdentity = () =>
@@ -153,8 +156,9 @@ export function LiveDishResultScreen({
             }
           } else {
             const destination = destinationFor(code, 'result', { isGuest: live.user?.isGuest === true });
-            if (onExit && (destination === 'home' || destination === 'signIn')) {
-              onExit({ code });
+            const exit = onExitRef.current;
+            if (exit && (destination === 'home' || destination === 'signIn')) {
+              exit({ code });
               return;
             }
             setErrorCode(code);
@@ -180,7 +184,7 @@ export function LiveDishResultScreen({
         clearTimeout(pollTimer);
       }
     };
-  }, [roomId, resultId, repository, refreshIndex, pollIntervalMs, live.user?.isGuest, onExit]);
+  }, [roomId, resultId, repository, refreshIndex, pollIntervalMs, live.user?.isGuest]);
 
   const handleRetryResult = useCallback(() => {
     setRetryCount(prev => prev + 1);

@@ -87,9 +87,9 @@ test.each([
   ['one of two sent: half is not enough', 1, 2, 'Chưa đủ phiếu cả nhóm'],
   ['two of four sent', 2, 4, 'Chưa đủ phiếu cả nhóm'],
   ['one of three sent', 1, 3, 'Chưa đủ phiếu cả nhóm'],
-  ['two of three sent', 2, 3, 'Đa số đồng thuận'],
-  ['three of four sent', 3, 4, 'Đa số đồng thuận'],
-  ['nine of ten sent', 9, 10, 'Đa số đồng thuận'],
+  ['two of three sent: a majority says nothing', 2, 3, undefined],
+  ['three of four sent: a majority says nothing', 3, 4, undefined],
+  ['nine of ten sent: a majority says nothing', 9, 10, undefined],
   ['all ten sent and want it', 10, 10, 'Hợp ý tuyệt đối'],
 ])('%s', (_name, ballots, members, label) => {
   // Every submitted ballot is a WANT, so only the missing ballots can change the label.
@@ -97,12 +97,13 @@ test.each([
   expect(matchSummary(result, members)?.label).toBe(label);
 });
 
-test('a partial majority says who voted and claims nothing about the missing members', () => {
-  const partial = { status: 'DECIDED', round: 2, round1BallotCount: 3, topDishes: [{ score: 3, isWinner: true }] } as unknown as ScoredResult;
-  expect(matchSummary(partial, 4)).toEqual({
-    label: 'Đa số đồng thuận',
-    reason: '3/4 người gửi phiếu vòng 1, không ai trong số đó chọn Không ăn. Món này còn lại sau vòng 2 và đứng đầu về điểm.',
-  });
+test('more than half but not everyone sent: no note at all, as a majority is how a group vote works', async () => {
+  const partial = { ...scoredResultFixture('top3'), status: 'DECIDED', round: 2 } as ScoredResult;
+  const ballots = partial.round1BallotCount!;
+  expect(matchSummary(partial, ballots + 1)).toBeUndefined();
+  await render(<DishResultScreen memberCount={ballots + 1} result={partial} onHome={jest.fn()} onNewSession={jest.fn()} />);
+  expect(screen.queryByTestId('match-tier-note')).toBeNull();
+  expect(screen.queryByText('Chưa đủ phiếu cả nhóm')).toBeNull();
 });
 
 test('the result screen never calls a partial vote a perfect match', async () => {
@@ -121,11 +122,11 @@ test('the winner popup shows the tier', async () => {
 });
 
 test.each([
-  ['EMPTY_INTERSECTION', 'Món nào cũng có ít nhất một người chọn Không ăn.', 'Bớt điều kiện khẩu vị để có thêm món.'],
-  ['ALL_REMOVED', 'Vòng 2 đã loại hết các món còn lại.', 'Ở vòng 2, chỉ loại món thật sự không muốn ăn.'],
-] as const)('%s explains why and how to try again', async (reason, why, tip) => {
+  ['EMPTY_INTERSECTION', 'Bớt điều kiện khẩu vị để có thêm món.'],
+  ['ALL_REMOVED', 'Ở vòng 2, chỉ loại món thật sự không muốn ăn.'],
+] as const)('%s keeps the screen short and says how to try again', async (reason, tip) => {
   await render(<DishNoConsensusScreen reason={reason} onHome={jest.fn()} onNewSession={jest.fn()} />);
-  expect(screen.getByText(why)).toBeOnTheScreen();
+  expect(screen.queryByTestId('no-consensus-reason')).toBeNull();
   expect(screen.getByTestId('no-consensus-tips')).toHaveTextContent(new RegExp(tip.replace('.', '\\.')));
   expect(screen.getByRole('button', { name: 'Tạo phòng mới' })).toBeOnTheScreen();
   expect(screen.getByRole('button', { name: 'Về trang chủ' })).toBeOnTheScreen();

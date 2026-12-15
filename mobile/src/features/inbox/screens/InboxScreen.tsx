@@ -61,8 +61,10 @@ export function InboxScreen({ repository, displayName, onNavigate, onHome, onAut
   const loadingMoreRef = useRef(loadingMore);
   const markAllRequestId = useRef<string | null>(null);
   const newItems = items.filter(item => !item.read);
-  // The bell follows this list as soon as something is read or answered.
-  useEffect(() => { if (!loading && !error) setUnread(items.filter(item => !item.read).length); }, [items, loading, error, setUnread]);
+  // The bell follows this list as soon as something is read or answered. Opened from a push, the list holds only that
+  // one item until the full list has been read, so it must not overwrite the real count.
+  const listLoaded = useRef(false);
+  useEffect(() => { if (!loading && !error && (listLoaded.current || !openEventId)) setUnread(items.filter(item => !item.read).length); }, [items, loading, error, setUnread, openEventId]);
   useEffect(() => { cursorRef.current = cursor; }, [cursor]);
   useEffect(() => { itemsRef.current = items; }, [items]);
   useEffect(() => { loadingMoreRef.current = loadingMore; }, [loadingMore]);
@@ -85,6 +87,7 @@ export function InboxScreen({ repository, displayName, onNavigate, onHome, onAut
         }
       } else {
         setLoadFailures(0);
+        listLoaded.current = true;
         setItems(current => {
           if (more) return [...current, ...result.data.items];
           const targeted = targetedItemRef.current;

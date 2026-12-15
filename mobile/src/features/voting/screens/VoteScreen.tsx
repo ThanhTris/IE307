@@ -127,6 +127,7 @@ export function VoteScreen({
     submitFailureCode,
     submitFailureRequestId,
     submitRetryCount,
+    roomMovedOn,
     pool: effectivePool,
     fetchSnapshot,
     handleHostEarlyFinish,
@@ -164,9 +165,9 @@ export function VoteScreen({
   const [deckFinished, setDeckFinished] = useState(false);
   const submit = () => void handleSubmit(submissionState === 'error' ? 'round_two' : undefined);
   useEffect(() => {
-    if (viewMode === 'flashcard' && deckFinished && allVoted && submissionState === 'idle') void handleSubmit();
+    if (viewMode === 'flashcard' && deckFinished && allVoted && submissionState === 'idle' && !roomMovedOn) void handleSubmit();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [deckFinished, allVoted, submissionState, viewMode]);
+  }, [deckFinished, allVoted, submissionState, viewMode, roomMovedOn]);
 
   useEffect(() => {
     if (!repository || shouldShowScenarioPicker || !onBack) return;

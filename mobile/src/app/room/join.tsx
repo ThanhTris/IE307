@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { ReturnToRoomCard } from '../../features/rooms/components/ReturnToRoomCard';
 import { resumeHref } from '../../features/home/services/resumeRoom';
+import { previewOrRejoin } from '../../features/rooms/services/rejoinByCode';
 import { JoinRoomScreen } from '../../features/rooms/screens/JoinRoomScreen';
 import { QrCameraScanner } from '../../features/rooms/components/QrCameraScanner';
 import { useRoomRepository } from '../../bootstrap/RoomRepositoryProvider';
@@ -97,15 +98,7 @@ export default function JoinRoomRoute() {
   return <RequireActiveSession onHome={() => router.replace('/')}>
     <JoinRoomScreen
       repository={live.repository}
-      preview={async (c: string) => {
-        const checked = await live.repository.previewJoin(c);
-        // A member typing or opening their own room's code after round 1 goes straight back in (ADR-027).
-        if (!checked.ok && checked.error.messageKey === 'ROOM_LOCKED') {
-          const mine = await live.repository.getActiveRoom?.().catch(() => undefined);
-          if (focused.current && mine?.ok && mine.data?.code === c) router.replace(resumeHref(mine.data));
-        }
-        return checked;
-      }}
+      preview={(c: string) => previewOrRejoin(live.repository, c, () => focused.current, room => router.replace(resumeHref(room)))}
       qrScannerAdapter={qrAdapter}
       renderScanner={isSimulatedScanner ? undefined : onScanned => <QrCameraScanner onScanned={onScanned} />}
       initialDisplayName={live.user?.displayName}

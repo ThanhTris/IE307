@@ -78,7 +78,9 @@ export function HistoryScreen({ repository, onNavigate, onHome, onAuthExpired }:
     else setLoading(true);
     setError('');
     try {
-      const result = await withTimeout(repository.fetch(), HISTORY_LOAD_TIMEOUT_MS);
+      let result = await withTimeout(repository.fetch(), HISTORY_LOAD_TIMEOUT_MS);
+      // A read overtaken by the consent switch or a delete also reports AUTH_REQUIRED; ask once more before treating the session as expired.
+      if (!result.ok && result.error.messageKey === 'AUTH_REQUIRED') result = await withTimeout(repository.fetch(), HISTORY_LOAD_TIMEOUT_MS);
       if (!result.ok) {
         if (result.error.messageKey === 'AUTH_REQUIRED' && onAuthExpired) { onAuthExpired(); return; }
         recordLastFailure({ errorCode: result.error.messageKey, httpStatus: httpStatusOf(result.error), screen: 'history', action: 'load', occurredAt: new Date().toISOString() });

@@ -7,6 +7,7 @@ import { useAppFonts } from '../../../bootstrap/AppFontProvider';
 import type { SetupFriend } from '../services/dishSetup';
 import { useTextScale } from '../../../shared/lib/textScale';
 import { useShortScreen } from '../../../shared/lib/shortScreen';
+import { foldVietnamese, listingLetter } from '../../../shared/lib/vietnameseText';
 import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 /** A room holds 20 people, the host included. */
@@ -26,10 +27,10 @@ export function SetupFriendsSheet({ friends, initial, onConfirm, onClose, initia
   const [query, setQuery] = useState(initialQuery), [selected, setSelected] = useState(initial), [reviewing, setReviewing] = useState(false);
   const chosen = selected.map(id => friends.find(friend => friend.id === id)).filter((friend): friend is SetupFriend => !!friend);
   const full = selected.length >= MAX_INVITEES;
-  const needle = query.trim().toLocaleLowerCase('vi');
-  const source = reviewing ? chosen : friends.filter(friend => friend.label.toLocaleLowerCase('vi').includes(needle));
+  const needle = foldVietnamese(query);
+  const source = reviewing ? chosen : friends.filter(friend => foldVietnamese(friend.label).includes(needle));
   const sections = [...source].sort((a, b) => collator.compare(a.label, b.label)).reduce<{ title: string; data: SetupFriend[] }[]>((groups, friend) => {
-    const title = initialOf(friend.label) || '#', last = groups[groups.length - 1];
+    const title = listingLetter(friend.label) || '#', last = groups[groups.length - 1];
     if (last && last.title === title) last.data.push(friend); else groups.push({ title, data: [friend] });
     return groups;
   }, []);

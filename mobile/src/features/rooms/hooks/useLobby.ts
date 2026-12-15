@@ -226,8 +226,10 @@ export function useLobby({
   useEffect(() => {
     if (busy || loadState !== 'ready' || !viewer || snapshot?.roomId !== activeRoomId) return;
     const scope = JSON.stringify([activeRoomId, viewer.userId]);
+    // A room that finished while this screen sat in the background goes on to its result the same way.
     if (snapshot.state === 'ROUND_1' || snapshot.state === 'WAITING_1' ||
-        snapshot.state === 'ROUND_2' || snapshot.state === 'WAITING_2') {
+        snapshot.state === 'ROUND_2' || snapshot.state === 'WAITING_2' ||
+        snapshot.state === 'DECIDED' || snapshot.state === 'NO_CONSENSUS') {
       if (!onStartRound || openedVotingRef.current === scope) return;
       openedVotingRef.current = scope;
       onStartRound(snapshot);
