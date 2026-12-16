@@ -29,7 +29,7 @@ describe('where a failure takes the person', () => {
 
   it('offers reporting only for exits the person could not have caused, without any room data', () => {
     expect(incidentFor({ code: 'ROOM_TERMINAL', title: 'Chủ phòng đã hủy phòng' }, 'home', 'room/lobby'))
-      .toEqual({ destination: 'home', tone: 'info', title: 'Chủ phòng đã hủy phòng', message: 'Về trang chủ để tạo hoặc vào phòng khác.' });
+      .toEqual({ destination: 'home', tone: 'info', title: 'Chủ phòng đã hủy phòng', message: 'Bạn có thể tạo hoặc vào phòng khác.' });
     const unexpected = incidentFor({ code: 'ROOM_NOT_FOUND' }, 'home', 'room/lobby');
     expect(unexpected.tone).toBe('error');
     expect(unexpected.report).toMatchObject({ errorCode: 'ROOM_NOT_FOUND', screen: 'room/lobby' });

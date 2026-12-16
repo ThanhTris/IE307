@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { AppState } from 'react-native';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import { useAppPreferences, type AppearanceChoice, type TextSizeChoice } from '../../../shared/lib/AppPreferences';
 import { useHelp } from '../../../shared/help/HelpContext';
@@ -42,6 +43,22 @@ export function ProfileSettings({ history, guest = false, onChangePassword, onDe
   const [historyDeleted, setHistoryDeleted] = useState(false);
   const { pending, error, clearError, run } = useAccountAction();
   const busy = Boolean(pending);
+  const [phoneBlocks, setPhoneBlocks] = useState(false);
+  const hasNotifications = Boolean(history) && !guest;
+
+  useEffect(() => {
+    if (!hasNotifications) return;
+    let active = true;
+    const check = () => {
+      void createPermissionService().status('notifications').then(status => {
+        if (active) setPhoneBlocks(status === 'denied' || status === 'undetermined');
+      });
+    };
+    check();
+    // Coming back from the phone's Settings must update the switch.
+    const subscription = AppState.addEventListener('change', state => { if (state === 'active') check(); });
+    return () => { active = false; subscription.remove(); };
+  }, [hasNotifications]);
 
   useEffect(() => {
     if (!history) return;
@@ -63,8 +80,10 @@ export function ProfileSettings({ history, guest = false, onChangePassword, onDe
     await updatePreferences({ notifications: next });
     if (!next) return;
     const permissions = createPermissionService();
+    const outcome = await permissions.ensure('notifications');
+    setPhoneBlocks(outcome === 'blocked' || outcome === 'denied');
     // Refused twice, the phone no longer shows the question: only its Settings can allow it.
-    if (await permissions.ensure('notifications') === 'blocked') await permissions.openSettings();
+    if (outcome === 'blocked') await permissions.openSettings();
   }
 
   function closePanel() {
@@ -100,7 +119,8 @@ export function ProfileSettings({ history, guest = false, onChangePassword, onDe
       onPress={() => { setLoadError(false); setReload(value => value + 1); }} /> : null}
     <SettingsGroup title="Cài đặt">
       {history && !guest ? <SettingsRow icon="bell" label="Thông báo"
-        control={toggle('Thông báo', preferences.notifications, !preferences.ready, next => { void setNotifications(next); })} /> : null}
+        note={phoneBlocks ? 'Điện thoại đang chặn thông báo' : undefined}
+        control={toggle('Thông báo', preferences.notifications && !phoneBlocks, !preferences.ready, next => { void setNotifications(next); })} /> : null}
       <SettingsRow icon="palette" label="Giao diện" value={appearances[preferences.appearance]}
         disabled={busy || !preferences.ready} onPress={() => openPanel('appearance')} />
       <SettingsRow icon="textSize" label="Cỡ chữ" value={textSizes[preferences.textSize]}

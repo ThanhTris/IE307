@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import * as Clipboard from 'expo-clipboard';
@@ -38,7 +38,8 @@ export function RoomQrModal({ visible, code, onClose, onCopyLink }: RoomQrModalP
   const joinUrl = createJoinRoomOpenLink(cleanCode);
   const matrix = generateQrMatrix(joinUrl);
   const matrixSize = matrix.length;
-  const qrPixelSize = 200;
+  // A short phone would push "Đóng" below the fold.
+  const qrPixelSize = useWindowDimensions().height < 850 ? 160 : 200;
 
   const handleCopy = async () => {
     try {
@@ -68,7 +69,7 @@ export function RoomQrModal({ visible, code, onClose, onCopyLink }: RoomQrModalP
           accessibilityViewIsModal
           accessibilityLabel="Mã QR phòng"
         >
-          <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+          <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} persistentScrollbar>
           <Text accessibilityRole="header" style={[styles.title, { color: colors.text }, textStyle(700)]}>
             Mã QR phòng
           </Text>
@@ -152,7 +153,7 @@ const baseStyles = StyleSheet.create({
   },
   scrollContent: {
     alignItems: 'center',
-    gap: 16,
+    gap: 12,
   },
   title: {
     fontSize: 22,

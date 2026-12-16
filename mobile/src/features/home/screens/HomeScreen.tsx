@@ -201,7 +201,7 @@ export function HomeScreen({ repository, liveSession, activeRoom, onReturnToRoom
   }
 
   return <SafeAreaView testID="home-screen" edges={['top', 'left', 'right']} style={[homeStyles.root, { backgroundColor: colors.background }]}>
-    <AppHeader colors={colors} onInbox={openInbox} inboxBadge={unreadInbox} showFriends={false} showInbox={!isGuest} showProfile={false} allowTitleWrap hideDivider hideBrandText={huge} brandTextStyle={textStyle(700)} />
+    <AppHeader colors={colors} onInbox={openInbox} inboxBadge={unreadInbox} showFriends={false} showInbox={sessionUser ? !isGuest : liveSession.lastKnownGuest === false} showProfile={false} allowTitleWrap hideDivider hideBrandText={huge} brandTextStyle={textStyle(700)} />
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={homeStyles.content}>
       <FailureNotice destination="home" colors={colors} />
       {sessionNotice}

@@ -45,6 +45,8 @@ export type EnsureSessionResult = { ok: true } | { ok: false; error?: ApiError }
 
 const RoomRepositoryContext = createContext<RoomRepositoryContextValue | null>(null);
 
+/** While the saved session cannot be confirmed for lack of network. */
+const OFFLINE_RETRY_MS = 10_000;
 const PRIVATE_CACHE_KEY = 'gcd.room.private_cache.v1';
 
 export interface RoomRepositoryProviderProps extends PropsWithChildren {
@@ -198,10 +200,13 @@ function ConfiguredRoomRepositoryProvider({
   // so reconnecting does not require the person to find a retry button or restart the app.
   useEffect(() => {
     if (snapshot.issue !== 'restore-unavailable' && snapshot.issue !== 'session-recovery-required') return;
+    const retry = () => { void repository.restoreSession().catch(() => undefined); };
     const subscription = AppState.addEventListener('change', state => {
-      if (state === 'active') void repository.restoreSession().catch(() => undefined);
+      if (state === 'active') retry();
     });
-    return () => subscription.remove();
+    // The network can also come back while the app stays open, which raises no app-state event.
+    const timer = setInterval(() => { if (AppState.currentState !== 'background') retry(); }, OFFLINE_RETRY_MS);
+    return () => { subscription.remove(); clearInterval(timer); };
   }, [repository, snapshot.issue]);
 
   useEffect(() => {

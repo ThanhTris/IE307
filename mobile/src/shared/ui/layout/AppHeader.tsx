@@ -71,8 +71,8 @@ export function AppHeader({
     <View testID="app-header-content" style={[styles.header, CONTAINER_STYLE, showBrand ? styles.headerHome : styles.headerBack]}>
       {showBrand ? (
         <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Về trang chủ"
+          accessibilityRole={onPressBrand ? 'button' : 'header'}
+          accessibilityLabel={onPressBrand ? 'Về trang chủ' : title}
           onPress={onPressBrand}
           disabled={!onPressBrand}
           style={styles.brand}

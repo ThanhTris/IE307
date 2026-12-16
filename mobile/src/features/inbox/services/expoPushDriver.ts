@@ -16,6 +16,7 @@ export interface ExpoNotificationResponse {
 }
 
 interface ExpoNotificationsModule {
+  AndroidImportance: { DEFAULT: number };
   setNotificationChannelAsync(
     channelId: string,
     channel: { name: string; importance: number; vibrationPattern?: number[] },
@@ -137,7 +138,7 @@ async function ensureAndroidChannel(): Promise<void> {
   const notifications = await loadNotifications();
   await notifications.setNotificationChannelAsync(ANDROID_CHANNEL_ID, {
     name: 'Cập nhật phòng',
-    importance: 3,
+    importance: notifications.AndroidImportance.DEFAULT,
     vibrationPattern: [0, 180, 100, 180],
   });
 }
