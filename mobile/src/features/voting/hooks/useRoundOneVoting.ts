@@ -126,6 +126,8 @@ export function useRoundOneVoting({
   // The id of the ballot that failed, so a report about it can be traced to the server's answer.
   const [submitFailureRequestId, setSubmitFailureRequestId] = useState<string | undefined>();
   const [submitRetryCount, setSubmitRetryCount] = useState(0);
+  // The room moved on without this ballot: the finished deck must not send it again while the snapshot catches up.
+  const [roomMovedOn, setRoomMovedOn] = useState(false);
   const [snapshotRetryCount, setSnapshotRetryCount] = useState(0);
 
   const [votes, setVotes] = useState<Record<string, VoteValue>>(() =>
@@ -499,6 +501,8 @@ export function useRoundOneVoting({
         const restoredVotes = Object.fromEntries(pendingIntent.votes.map(item => [item.roundDishId, item.vote])) as Record<string, VoteValue>;
         votesRef.current = restoredVotes;
         setVotes(restoredVotes);
+        // Every card was answered before the failed send, so Undo must start from the last one, not the first.
+        if (mappedPool.length > 0) { hasSyncedInitialCardIndexRef.current = true; setActiveCardIndex(mappedPool.length - 1); }
         setSubmissionState('error');
         setErrorMessage('Chưa xác nhận được lần gửi trước. Có thể thử gửi lại đúng yêu cầu đã tạo.');
       } else if (scopeChanged) {
@@ -836,7 +840,8 @@ export function useRoundOneVoting({
         return;
       } else {
         if (leaveIfGone(res.error.messageKey)) return;
-        setErrorMessage(describeError(res.error).message);
+        // The waiting view only shows waitingError, so the host sees why 'Chốt ngay' did nothing.
+        setWaitingError(describeError(res.error).message);
         return;
       }
     }
@@ -937,6 +942,7 @@ export function useRoundOneVoting({
           // The room moved on without this ballot (e.g. the 60 s window ended while the cards were still being
           // answered). Retrying can never work, so drop the stale ballot and show where the room is now.
           clearBallotIntent(scope);
+          setRoomMovedOn(true);
           setSubmissionState('idle');
           void fetchSnapshot();
         } else {
@@ -1035,7 +1041,7 @@ export function useRoundOneVoting({
       setSubmitFailureCode('NETWORK_ERROR');
       setSubmitFailureRequestId(intent.requestId);
       setSubmitRetryCount(count => count + 1);
-      recordLastFailure({ errorCode: 'NETWORK_ERROR', screen: 'room/vote', action: 'submit_ballot' });
+      recordLastFailure({ errorCode: 'NETWORK_ERROR', screen: 'room/vote', action: 'submit_ballot', requestId: intent.requestId });
       setErrorMessage('Không kết nối được máy chủ. Vui lòng thử lại.');
     }
   };
@@ -1072,6 +1078,7 @@ export function useRoundOneVoting({
     submitFailureCode,
     submitFailureRequestId,
     submitRetryCount,
+    roomMovedOn,
     pool,
     allVoted,
     isLocked,

@@ -23,6 +23,7 @@ interface ExpoNotificationsModule {
   getPermissionsAsync(): Promise<{ granted?: boolean; status: string }>;
   requestPermissionsAsync(): Promise<{ granted?: boolean; status: string }>;
   getExpoPushTokenAsync(options: { projectId: string }): Promise<{ data: string }>;
+  unregisterForNotificationsAsync(): Promise<void>;
   scheduleNotificationAsync(request: {
     content: { title: string; body: string; data?: Record<string, unknown> };
     trigger: { channelId: string } | null;
@@ -203,6 +204,9 @@ export const expoPushDriver: NativePushDriver = {
     const key = `${REGISTRATION_ENABLED_PREFIX}${identityId}.${deviceId}`;
     if (intent === 'disabled') await SecureStore.deleteItemAsync(key);
     else await SecureStore.setItemAsync(key, intent, { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY });
+  },
+  async dropPushToken() {
+    if (available()) await loadNotifications().unregisterForNotificationsAsync();
   },
   async getPushToken() {
     if (!available()) return undefined;

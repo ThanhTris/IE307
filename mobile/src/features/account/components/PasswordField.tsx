@@ -7,13 +7,14 @@ import ShowPassword from '../../../../assets/brand/account/show-password.svg';
 import { useTextScale } from '../../../shared/lib/textScale';
 import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
-export function PasswordField({ label, value, onChange, disabled, error, isNew = false }: {
+export function PasswordField({ label, value, onChange, disabled, error, isNew = false, reserveMessage = false }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   disabled: boolean;
   error?: string;
   isNew?: boolean;
+  reserveMessage?: boolean;
 }) {
   const styles = useScaledStyles(baseStyles);
   const { v, scale, titleIconSize } = useTextScale();
@@ -22,7 +23,7 @@ export function PasswordField({ label, value, onChange, disabled, error, isNew =
   const [visible, setVisible] = useState(false);
   if (!value && visible) setVisible(false);
   const shown = visible && value !== '';
-  return <FormField label={label} value={value} onChangeText={onChange} placeholder={label} error={error}
+  return <FormField label={label} value={value} onChangeText={onChange} placeholder={label} error={error} reserveMessage={reserveMessage}
     secureTextEntry={!shown} editable={!disabled} autoCapitalize="none" autoCorrect={false}
     autoComplete={isNew ? 'new-password' : 'current-password'} colors={colors}
     inputStyle={[styles.input, { minHeight: v(54) }, { backgroundColor: dark ? colors.soft : '#FFFFFF' }, Platform.OS === 'android' && styles.androidInput]}

@@ -18,6 +18,7 @@ import { useTextScale } from '../../../shared/lib/textScale';
 import { formatFriendCode, parseFriendCode } from '../../../shared/lib/friendCode';
 import { friendInviteLink } from '../../../shared/lib/inviteLinks';
 import { useScaledStyles } from '../../../shared/lib/scaledStyles';
+import { foldVietnamese } from '../../../shared/lib/vietnameseText';
 
 type Props = {
   repository: SocialRepository;
@@ -364,7 +365,7 @@ function FriendCopy({ below, action, children }: { below: boolean; action: React
 }
 
 function normalizeSearch(value: string): string {
-  return value.trim().toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return foldVietnamese(value);
 }
 
 function shortAgo(value: string): string {

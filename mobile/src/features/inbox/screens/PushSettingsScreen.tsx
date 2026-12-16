@@ -18,6 +18,7 @@ import { ToastNotice } from '../../../shared/ui/feedback/Toast';
 import { CONTAINER_STYLE, CONTAINER_GUTTER } from '../../../shared/ui/layout/ScreenContainer';
 import { useTextScale } from '../../../shared/lib/textScale';
 import { useScaledStyles } from '../../../shared/lib/scaledStyles';
+import { useAppPreferences } from '../../../shared/lib/AppPreferences';
 
 export function PushSettingsScreen({ repository, onHome, onInbox }: {
   repository: RoomRepository;
@@ -28,6 +29,7 @@ export function PushSettingsScreen({ repository, onHome, onInbox }: {
   const { v } = useTextScale();
   const { colors } = useShellTheme();
   const driver = getActivePushDriver();
+  const preferences = useAppPreferences();
   const qaPushEnabled = isGm29QaPushEnabled();
   const pushConfigured = isPushFeatureConfigured();
   const setupIssue = pushSetupIssue();
@@ -77,6 +79,7 @@ export function PushSettingsScreen({ repository, onHome, onInbox }: {
       const result = await service.register();
       await refreshPermission();
       setMessageTone(result.status === 'registered' ? 'success' : result.status === 'denied' || result.status === 'provisional' || result.status === 'unsupported' ? 'warning' : 'error');
+      if (result.status === 'registered') await preferences.update({ notifications: true });
       setMessage(result.status === 'registered'
         ? 'Thông báo đã được bật trên thiết bị này.'
         : result.status === 'denied' || result.status === 'provisional'
@@ -110,11 +113,15 @@ export function PushSettingsScreen({ repository, onHome, onInbox }: {
         });
         const result = await service.unregister(deviceId);
         if (!result?.ok) {
+          // The switch records the wish: the lifecycle retries the removal and does not register again.
+          await preferences.update({ notifications: false });
           setMessage('Máy chủ chưa xác nhận tắt thông báo. Hãy thử lại khi có mạng.'); setMessageTone('error');
           return;
         }
       }
       await clearPushRegistrationSecrets();
+      // Keep the profile switch in step, or the lifecycle registers this phone again on the next foreground.
+      await preferences.update({ notifications: false });
       setMessage('Đã hủy đăng ký push cho thiết bị này. Hộp thư vẫn hoạt động.'); setMessageTone('success');
     } catch {
       setMessage('Chưa hủy đăng ký được. Hộp thư vẫn dùng được; hãy thử lại khi có mạng.'); setMessageTone('error');
@@ -178,7 +185,7 @@ export function PushSettingsScreen({ repository, onHome, onInbox }: {
     return (
       <SafeAreaView style={[styles.root, { backgroundColor: colors.background }]}>
         <AppHeader title="Hộp thư" onPressBrand={onHome} colors={colors} />
-        <ScrollView contentContainerStyle={styles.content}>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
           <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
             <Text style={[styles.title, { color: colors.text }]}>Hộp thư trong ứng dụng đang hoạt động</Text>
             <Text style={[styles.body, { color: colors.muted }]}>
@@ -194,7 +201,7 @@ export function PushSettingsScreen({ repository, onHome, onInbox }: {
   return (
     <SafeAreaView style={[styles.root, { backgroundColor: colors.background }]}>
       <AppHeader title="Thông báo" onPressBrand={onHome} colors={colors} />
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
           <Text style={[styles.title, { color: colors.text }]}>Thông báo trên thiết bị</Text>
           <Text style={[styles.body, { color: colors.muted }]}>Cho phép nhận cập nhật phòng. Khi chạm thông báo, ứng dụng tải lại Hộp thư từ máy chủ trước khi mở.</Text>

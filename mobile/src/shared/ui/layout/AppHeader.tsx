@@ -30,6 +30,8 @@ export type AppHeaderProps = ComponentThemeProps & {
   showProfile?: boolean;
   brandTextStyle?: TextStyle;
   allowTitleWrap?: boolean;
+  /** One line at any text size: the title shrinks to fit instead of wrapping onto a second line. */
+  fitTitle?: boolean;
   centeredTitle?: boolean;
   hideDivider?: boolean;
   /** Keep only the logo (largest text sizes); the brand button keeps its accessibility label. */
@@ -55,6 +57,7 @@ export function AppHeader({
   showProfile = true,
   brandTextStyle,
   allowTitleWrap = false,
+  fitTitle = false,
   centeredTitle = false,
   hideDivider = false,
   hideBrandText = false,
@@ -95,7 +98,9 @@ export function AppHeader({
           </Pressable>
           <View style={styles.headerVariantTitle}>
             <Text
-              numberOfLines={allowTitleWrap ? undefined : 1}
+              numberOfLines={allowTitleWrap && !fitTitle ? undefined : 1}
+              adjustsFontSizeToFit={fitTitle}
+              minimumFontScale={fitTitle ? 0.6 : undefined}
               accessibilityRole="header"
               style={[styles.brandText, { color: colors?.text }, centeredTitle && { textAlign: 'center' }, brandTextStyle]}
             >

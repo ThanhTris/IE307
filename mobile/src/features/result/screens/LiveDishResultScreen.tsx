@@ -20,6 +20,7 @@ import {
   type ResultRepository,
 } from '../services/resultRepository';
 import { openExternalAction } from '../services/externalLinks';
+import { forgetPendingRoom } from '../../rooms/services/pendingRoom';
 
 export interface LiveDishResultScreenProps {
   roomId: string;
@@ -45,6 +46,9 @@ export function LiveDishResultScreen({
   pollIntervalMs,
 }: LiveDishResultScreenProps) {
   const live = useRoomRepository();
+  // Held in a ref: routes pass a new arrow every render, which must not restart the fetch and its bounded polling.
+  const onExitRef = useRef(onExit);
+  useEffect(() => { onExitRef.current = onExit; });
   const repository = useMemo<ResultRepository>(() => {
     if (customRepository) return customRepository;
     const getCurrentIdentity = () =>
@@ -67,6 +71,7 @@ export function LiveDishResultScreen({
   const [errorCode, setErrorCode] = useState<ErrorCode>();
   const [retryCount, setRetryCount] = useState(0);
   const [members, setMembers] = useState<readonly ResultCompanion[]>([]);
+  const [roster, setRoster] = useState<{ roomId: string; count: number }>();
   const [refreshIndex, setRefreshIndex] = useState(0);
 
   const isContextChanged = roomId !== currentRoomId || (resultId !== undefined && resultId !== currentResultId);
@@ -103,6 +108,8 @@ export function LiveDishResultScreen({
       void repository.getSnapshot(roomId).then(snapRes => {
         if (!cancelled && activeRoomIdRef.current === roomId && currentSeq === fetchSeqRef.current && snapRes.ok && snapRes.data?.members) {
           setMembers(mapSnapshotMembersToCompanions(snapRes.data.members));
+          const count = snapRes.data.memberCount;
+          setRoster(typeof count === 'number' ? { roomId, count } : undefined);
         }
       }).catch(() => {
         // Non-blocking companion fetch
@@ -150,8 +157,9 @@ export function LiveDishResultScreen({
             }
           } else {
             const destination = destinationFor(code, 'result', { isGuest: live.user?.isGuest === true });
-            if (onExit && (destination === 'home' || destination === 'signIn')) {
-              onExit({ code });
+            const exit = onExitRef.current;
+            if (exit && (destination === 'home' || destination === 'signIn')) {
+              exit({ code });
               return;
             }
             setErrorCode(code);
@@ -177,7 +185,12 @@ export function LiveDishResultScreen({
         clearTimeout(pollTimer);
       }
     };
-  }, [roomId, resultId, repository, refreshIndex, pollIntervalMs, live.user?.isGuest, onExit]);
+  }, [roomId, resultId, repository, refreshIndex, pollIntervalMs, live.user?.isGuest]);
+
+  // The result is on screen: nothing is left to announce for this room.
+  useEffect(() => {
+    if (readState === 'ready' && currentRoomId) void forgetPendingRoom(currentRoomId);
+  }, [readState, currentRoomId]);
 
   const handleRetryResult = useCallback(() => {
     setRetryCount(prev => prev + 1);
@@ -197,6 +210,7 @@ export function LiveDishResultScreen({
       errorCode={effectiveErrorCode}
       retryCount={effectiveRetryCount}
       members={effectiveMembers}
+      memberCount={roster?.roomId === roomId ? roster.count : undefined}
       artworkSources={artworkSources}
       onHome={onHome}
       onNewSession={onNewSession}

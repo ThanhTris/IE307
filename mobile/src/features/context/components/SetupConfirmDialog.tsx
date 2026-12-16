@@ -15,7 +15,7 @@ export function SetupConfirmDialog({ title, message, confirmLabel, continueLabel
   const answered = useRef(false);
   const answer = (action: () => void) => { if (answered.current) return; answered.current = true; action(); };
   return <SheetDialog scrollable={false} visible title={title} onClose={() => answer(onContinue)} colors={colors} presentation="dialog" showClose={false} showHandle={false}>
-    <ScrollView style={{ maxHeight: height * 0.65 }} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+    <ScrollView showsVerticalScrollIndicator={false} style={{ maxHeight: height * 0.65 }} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <Text style={[styles.body, { color: colors.text }, textStyle(400)]}>{message}</Text>
       <AppButton label={confirmLabel} onPress={() => answer(onConfirm)} colors={colors} />
       <AppButton label={continueLabel} onPress={() => answer(onContinue)} variant="secondary" colors={colors} />

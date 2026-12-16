@@ -1,0 +1,169 @@
+{
+  "run": "rc-101-avd-20261214",
+  "commit": "16d3a8e2",
+  "build": "local release APK 1.0.1 x86_64 (main + PR #239 + PR #240, branch tmp/gm-101-integration, local debug signing), AVD Medium_Phone_API_37.0, owned QA stack gm03qa-gcd-test",
+  "date": "2026-12-14",
+  "results": [
+    {
+      "case": "TC-ENTRY-001",
+      "env": "avd",
+      "status": "Pass",
+      "actual": "Cài mới: màn chào không tạo khách; chỉ sau khi nhập tên server mới có 1 khách mới; màn xin quyền (Camera, lưu lịch sử; bản này không bật push nên không có dòng Thông báo), hộp thoại Camera, hướng dẫn 5 bước tự mở, xong thì vào Home",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-AUTH-003",
+      "env": "avd",
+      "status": "Pass",
+      "actual": "Force-stop rồi mở lại: vẫn đúng khách, số người dùng trên server không đổi, hướng dẫn không mở lại",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-AUTH-011",
+      "env": "avd",
+      "status": "Pass",
+      "actual": "Bạn bè hiện lời mời đăng nhập, Lịch sử hiện lời mời liên kết email, đổi Giao diện và Cỡ chữ được, khách vẫn vào được phòng",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-REL-001",
+      "env": "avd",
+      "status": "Pass",
+      "actual": "Gỡ bản cũ, cài APK release, mở không cần Metro, vào Home bằng khách",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-ROOM-019",
+      "env": "avd",
+      "status": "Pass",
+      "actual": "Máy thứ hai là chủ phòng bấm bắt đầu: app đang ở phòng chờ tự sang Vòng 1, không tải lại",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-VOTE1-004",
+      "env": "avd",
+      "status": "Pass",
+      "actual": "3 lần vuốt dọc, 2 lần chạm đơn, mở rồi đóng Hướng dẫn: vẫn 0/10 món, cùng thẻ",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-VOTE1-009",
+      "env": "avd",
+      "status": "Pass",
+      "actual": "Gửi đủ 10 phiếu, force-stop trong lúc chờ rồi mở lại: Home hiện phòng đang diễn ra, Quay lại phòng vào thẳng màn chờ, không có nút gửi; server chỉ có 1 phiếu của người này",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-VOTE1-014",
+      "env": "avd",
+      "status": "Pass",
+      "actual": "Bật chế độ máy bay và cắt cổng API khoảng 20 giây sau khi ACK: đồng hồ chạy tiếp từ 35 giây về 0, không đặt lại; thêm đúng 1 phiếu; chỉ thấy số người đã gửi. Máy ảo quá tải nên server QA chốt sau 75 giây, app giữ 0 và chờ",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-VOTE1-018",
+      "env": "avd",
+      "status": "Pass",
+      "actual": "Người này mới chọn 1/10 món, người kia gửi xong: hết giờ app tự sang Vòng 2 (4 món, trần loại 2). Bản nháp Vòng 1 không hiện ở Vòng 2 nên việc giữ bản nháp chỉ kiểm ở ci",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-VOTE2-011",
+      "env": "avd",
+      "status": "Pass",
+      "actual": "Người kia gửi Vòng 2, máy này không gửi: server chốt, app tự chuyển sang màn kết quả",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-AUTH-012",
+      "env": "avd",
+      "status": "Pass",
+      "actual": "Đang lưu: các nút và ô tên bị khóa. Server trả 503: toast Mất kết nối, tên đã gõ còn nguyên, server giữ tên cũ. Lưu lại: toast Đã lưu hồ sơ, server có tên mới",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-AUTH-008",
+      "env": "avd",
+      "status": "Pass",
+      "actual": "Sai mật khẩu: lỗi Email hoặc mật khẩu chưa đúng nằm dưới ô mật khẩu, không toast, email giữ nguyên. Tắt mạng: toast Mất kết nối, Kiểm tra mạng rồi thử lại. Đúng mật khẩu: vào Home",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-AUTH-009",
+      "env": "avd",
+      "status": "Pass",
+      "actual": "Từ Đăng nhập, Quên mật khẩu điền sẵn email; nhập mã từ Mailpit, đặt mật khẩu mới, đăng nhập bằng mật khẩu mới thành công (server trả 200). Mở Quên mật khẩu khi đang đăng nhập rồi quay lại: vẫn đăng nhập",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-AUTH-013",
+      "env": "avd",
+      "status": "Pass",
+      "actual": "Mật khẩu hiện tại sai, bấm Lưu hai lần: server chỉ nhận một lần kiểm mật khẩu, lỗi dưới ô mật khẩu hiện tại, ô đó trống, hai ô mới còn. Server trả 503 lúc ghi: toast, cả ba ô trống, nút Lưu mở lại",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-AUTH-007",
+      "env": "avd",
+      "status": "Pass",
+      "actual": "Đăng ký email mới, nhập mã sai 000000: lỗi Mã sai hoặc đã hết hạn dưới ô mã, server nhận đúng một lần kiểm (403). Nhập mã đúng từ Mailpit: vào Home, email đã xác minh",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-RES-003",
+      "env": "avd",
+      "status": "Pass",
+      "actual": "Chốt Mì udon xào 4 điểm; force-stop, mở lại, vào từ Thông báo: cùng món thắng, điểm, mức Hợp ý tuyệt đối, Top 3 và câu giải thích hai món cùng 3 điểm",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-AUTH-014",
+      "env": "avd",
+      "status": "Pass",
+      "actual": "Tài khoản thử vừa đăng ký: gõ XOA và mật khẩu, xóa xong về màn chào; Back thoát ra màn hình chính; đăng nhập cũ bị từ chối; server không còn người dùng và phiên nào; người chơi kia không bị ảnh hưởng",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-AUTH-010",
+      "env": "avd",
+      "status": "Pass",
+      "actual": "Khách đã chơi nhiều ván liên kết email: UUID giống hệt trước và sau, hết ẩn danh, lịch sử còn. Khách khác nhập mã sai khi liên kết: lỗi dưới ô mã, quay ra vẫn đúng khách đó (cùng UUID, còn ẩn danh). Khẩu vị không quan sát trực tiếp: khách đầu chưa lưu, bản lưu trong phòng gắn theo UUID; app chưa lưu mặc định theo tài khoản (xem TC-PREF-001)",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-UI-012",
+      "env": "avd",
+      "status": "Pass",
+      "actual": "320dp, chữ 200%: Hồ sơ, Cài đặt, Đăng nhập, Đăng ký cuộn được, nhãn Giao diện và Cỡ chữ đọc trọn trên hai dòng. Khi cuộn, nút quay lại nổi đè lên tiêu đề hoặc nhãn đang trôi qua (chỉ thẩm mỹ)",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-REL-013",
+      "env": "avd",
+      "status": "Pass",
+      "actual": "Báo lỗi kèm lỗi gần nhất: Đã gửi, cảm ơn bạn, mã báo lỗi; bấm mã chép được. Đổi sang Báo cáo người dùng là báo cáo mới, mã khác. Server chậm quá 10 giây: app ghi Đã lưu, sẽ gửi khi có mạng; mở lại app, server vẫn đúng 2 bản ghi và lịch sử hiện đúng 2 mã. Màn Bạn bè không còn dòng báo cáo quấy rối",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-UI-002",
+      "env": "avd",
+      "status": "Pass",
+      "actual": "320dp, chữ hệ thống 200%: Hồ sơ, Cài đặt, bảng Giao diện và Cỡ chữ, Lịch sử, Thông báo, Bạn bè có lời mời, Phòng chờ, Vòng 1, Kết quả đọc trọn, không gãy giữa từ, cuộn được; bộ lọc Thông báo một hàng, cuộn ngang tới Chưa đọc; nút lời mời xuống dưới tên. Bộ lọc Lịch sử xếp dọc và email hiện đủ trên hai dòng, đúng thiết kế đổi ngày 09/12",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-UI-007",
+      "env": "avd",
+      "status": "Pass",
+      "actual": "Chế độ tối của hệ điều hành: Trang chủ, Tạo phòng, Phòng chờ, Vòng 1, Kết quả, Cá nhân, Bạn bè, Lịch sử, Thông báo đọc được, không mất biểu tượng hay trạng thái chọn",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-REL-007",
+      "env": "avd",
+      "status": "Pass",
+      "actual": "Hồ sơ hiện \"Phiên bản 1.0.1\" dưới nhóm Thông tin (APK 16d3a8e2, chụp ở khổ máy tính bảng).",
+      "tester": "Claude Code for Trí"
+    }
+  ]
+}

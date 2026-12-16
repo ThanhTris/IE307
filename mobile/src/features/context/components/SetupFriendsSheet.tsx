@@ -6,29 +6,32 @@ import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { useAppFonts } from '../../../bootstrap/AppFontProvider';
 import type { SetupFriend } from '../services/dishSetup';
 import { useTextScale } from '../../../shared/lib/textScale';
+import { useShortScreen } from '../../../shared/lib/shortScreen';
+import { foldVietnamese, listingLetter } from '../../../shared/lib/vietnameseText';
 import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 
 /** A room holds 20 people, the host included. */
 export const MAX_INVITEES = 19;
 const collator = new Intl.Collator('vi');
-const initialOf = (label: string) => label.trim().slice(0, 1).toLocaleUpperCase('vi');
+// By character, not by UTF-16 unit: a decomposed letter or an emoji stays whole.
+const initialOf = (label: string) => Array.from(label.trim().normalize('NFC'))[0]?.toLocaleUpperCase('vi') ?? '';
 
 /** Friend picker: search, an A–Z list in a tinted area, and a footer with a short summary, a review toggle and the actions. */
 export function SetupFriendsSheet({ friends, initial, onConfirm, onClose, initialQuery = '' }: {
   friends: SetupFriend[]; initial: string[]; onConfirm: (ids: string[]) => void; onClose: () => void; initialQuery?: string;
 }) {
   const styles = useScaledStyles(baseStyles);
-  const { box, v, border, large, huge } = useTextScale();
+  const { box, v, border, large, huge } = useTextScale(), short = useShortScreen();
   // A chosen friend gets a thicker outline; the padding gives back the difference so the row never shifts when ticked.
   const ring = (on: boolean) => border(on ? 2 : 1);
   const { colors, dark } = useShellTheme(), { textStyle } = useAppFonts(), { height } = useWindowDimensions();
   const [query, setQuery] = useState(initialQuery), [selected, setSelected] = useState(initial), [reviewing, setReviewing] = useState(false);
   const chosen = selected.map(id => friends.find(friend => friend.id === id)).filter((friend): friend is SetupFriend => !!friend);
   const full = selected.length >= MAX_INVITEES;
-  const needle = query.trim().toLocaleLowerCase('vi');
-  const source = reviewing ? chosen : friends.filter(friend => friend.label.toLocaleLowerCase('vi').includes(needle));
+  const needle = foldVietnamese(query);
+  const source = reviewing ? chosen : friends.filter(friend => foldVietnamese(friend.label).includes(needle));
   const sections = [...source].sort((a, b) => collator.compare(a.label, b.label)).reduce<{ title: string; data: SetupFriend[] }[]>((groups, friend) => {
-    const title = initialOf(friend.label) || '#', last = groups[groups.length - 1];
+    const title = listingLetter(friend.label) || '#', last = groups[groups.length - 1];
     if (last && last.title === title) last.data.push(friend); else groups.push({ title, data: [friend] });
     return groups;
   }, []);
@@ -53,7 +56,7 @@ export function SetupFriendsSheet({ friends, initial, onConfirm, onClose, initia
     <IconBadge size={56} iconSize={28} name={emptyIcon} color={colors.muted} backgroundColor={colors.surface} />
     <Text style={[styles.emptyText, { color: colors.muted }, textStyle(500)]}>{emptyText}</Text>
   </View>;
-  return <SheetDialog visible title="Rủ bạn ăn cùng" onClose={onClose} colors={colors} showHandle={false} showClose={false} scrollable={large} backdropColor={dark ? undefined : 'rgba(70,195,79,0.22)'}>
+  return <SheetDialog visible title="Rủ bạn ăn cùng" onClose={onClose} colors={colors} showHandle={false} showClose={false} scrollable={large || short} backdropColor={dark ? undefined : 'rgba(70,195,79,0.22)'}>
     <Text style={[styles.description, { color: colors.muted }, textStyle(400)]}>Chỉ gửi lời mời sau khi tạo phòng.</Text>
     <View style={[styles.search, box(48), { borderColor: colors.line, backgroundColor: colors.surface, opacity: reviewing ? 0.5 : 1 }]}>
       <AppIcon name="search" size={20} color={colors.muted} />

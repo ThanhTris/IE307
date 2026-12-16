@@ -1,0 +1,20 @@
+# Second player: node scripts/e2e/maestro_host.mjs --mode join ... (prints ROOM_CODE)
+appId: vn.gicungduoc.mobile
+name: "join by code, lobby, host starts"
+env:
+  ROOM_CODE: "${ROOM_CODE}"
+---
+- runFlow: subflows/guest_join_room.yaml
+
+- extendedWaitUntil:
+    visible:
+      id: "lobby-screen"
+    timeout: 20000
+
+- assertVisible:
+    id: "lobby-room-code"
+
+- extendedWaitUntil:
+    visible:
+      id: "round-one-screen"
+    timeout: 45000

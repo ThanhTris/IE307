@@ -10,7 +10,6 @@ Tài liệu cấu hình và vận hành cho [GM-62](../../tasks/backlog/GM-62.md
 | `SENTRY_ORG` | Plain | EAS Env | Tổ chức Sentry dùng khi upload source map lúc build |
 | `SENTRY_PROJECT` | Plain | EAS Env | Project Sentry dùng khi upload source map lúc build |
 | `SENTRY_AUTH_TOKEN` | **Sensitive / Secret** | **Chỉ trong EAS Secrets** | Quyền upload source map & release trong quá trình EAS Build |
-| `EXPO_PUBLIC_ALLOW_TEST_CRASH` | Plain (`1` chỉ khi kiểm thử `preview`) | EAS Env tạm cho `preview` | Mở hàm `triggerPreviewTestCrash()` để kiểm tra source map trên APK `preview` |
 
 ## 2. Bộ lọc dữ liệu nhạy cảm trước khi gửi
 

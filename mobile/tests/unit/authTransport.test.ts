@@ -113,6 +113,15 @@ test('email signup requires a confirmation acknowledgement and refuses auto-conf
     .rejects.toMatchObject({ error: { messageKey: 'MALFORMED_RESPONSE' } });
 });
 
+test('signup of an already registered email (empty identities) is reported as a conflict, not as a sent code', async () => {
+  const input = { email: permanent.email, displayName: 'Trí', password: 'Fixture!123' };
+  await expect(setup(new Response(JSON.stringify({ ...permanent, identities: [] }))).transport.signUp(input))
+    .rejects.toMatchObject({ error: { messageKey: 'INVALID_INPUT', details: { reason: 'user_already_exists' } } });
+  // A new or still unconfirmed address comes back with an identity and goes on to the code step.
+  await expect(setup(new Response(JSON.stringify({ ...permanent, identities: [{ id: 'fixture' }] }))).transport.signUp(input))
+    .resolves.toBeUndefined();
+});
+
 test.each([403, 200])('OTP error over HTTP %i retains only the known error category', async status => {
   const error = { error_code: 'otp_expired', message: 'fixture-secret' };
   const { transport } = setup(new Response(JSON.stringify(status === 200 ? { ok: false, error } : error), { status }));

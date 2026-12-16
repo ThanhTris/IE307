@@ -13,13 +13,15 @@ export type SetupCatalogue = { categories: SetupOption[]; cuisines: SetupOption[
 export type SetupFriend = { id: string; label: string };
 export const emptyPreferences = (consent = false): UserPreferences => ({ cuisineIds: [], categoryIds: [], historyConsent: consent });
 export const initialSetupDraft = (at?: number): SetupDraft => ({ mealSlot: at === undefined ? 'lunch' : mealAtTime(at), dishCount: 15, timeMode: 'now', desiredAt: null, budget: null, avoidRecent: true, inviteeIds: [] });
-/** User-requested hour windows in UTC+7, inclusive of the named ending hour. */
+/**
+ * Meal suggested for an hour in UTC+7 (Trí, 2026-12-15): 05:00–10:59 breakfast, 11:00–15:59 lunch, 16:00–04:59 dinner
+ * (late night counts as dinner). Never suggests a snack: "Ăn vặt" fits any hour but is chosen by the person.
+ */
 export function mealAtTime(at: number): MealSlot {
   const hour = new Date(at + 7 * 3600000).getUTCHours();
-  if (hour >= 7 && hour <= 8) return 'breakfast';
-  if (hour >= 11 && hour <= 13) return 'lunch';
-  if (hour >= 19 && hour <= 21) return 'dinner';
-  return 'snack';
+  if (hour >= 5 && hour < 11) return 'breakfast';
+  if (hour >= 11 && hour < 16) return 'lunch';
+  return 'dinner';
 }
 /** Picker precision is minutes; reopen from Now always starts fifteen displayed minutes ahead. */
 export const defaultScheduledTime = (at: number) => new Date(Math.floor(at / 60000) * 60000 + 15 * 60000).toISOString();

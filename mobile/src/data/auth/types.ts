@@ -31,6 +31,8 @@ export interface AccountCredentials {
 export interface AccountProfile {
   user: SessionUser;
   email: string;
+  /** False for a person who only ever signed in with Google: there is no password to prove with. */
+  hasPassword?: boolean;
 }
 
 export interface SessionApi extends Pick<ApiClient, 'createGuestSession' | 'restoreSession' | 'logout'> {

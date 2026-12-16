@@ -28,6 +28,8 @@ import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 type Colors = ReturnType<typeof useShellTheme>['colors'];
 
 export type LobbyScreenProps = {
+  /** False while another screen is in front of this one; its hardware Back button then belongs to that screen. */
+  focused?: boolean;
   onNavigate?: (path: string) => void;
   onHome: () => void;
   /** Leave the room because this person cannot use it any more. */
@@ -47,6 +49,7 @@ export type LobbyScreenProps = {
 
 /** Figma 68:429 (chủ phòng), 368:11865 (thành viên), 368:12840 (menu chủ phòng). */
 export function LobbyScreen({
+  focused = true,
   onNavigate,
   onHome,
   onExit,
@@ -77,6 +80,7 @@ export function LobbyScreen({
   const { snapshot, displaySnapshot, loadError, loadState, confirm, setConfirm, notice, busy, busyRef, eligibilityError, viewer, isHost, reload, runWrite } = lobby;
 
   useEffect(() => {
+    if (!focused) return undefined;
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
       if (busyRef.current) return true;
       if (!snapshot || !viewer || snapshot.state !== 'LOBBY') return false;
@@ -85,7 +89,7 @@ export function LobbyScreen({
       return true;
     });
     return () => subscription.remove();
-  }, [busyRef, confirm, isHost, setConfirm, snapshot, viewer]);
+  }, [busyRef, confirm, focused, isHost, setConfirm, snapshot, viewer]);
 
   useEffect(() => {
     if (!copied) return;

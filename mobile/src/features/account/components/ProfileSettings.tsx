@@ -8,6 +8,7 @@ import { AppButton, DialogActions, SheetDialog } from '../../../shared/ui';
 import { PreferenceChoice } from '../../../shared/ui/forms/PreferenceChoice';
 import { ToastNotice } from '../../../shared/ui/feedback/Toast';
 import type { PersonalHistorySettings } from '../services/profileHistorySettings';
+import { createPermissionService } from '../../permissions/services/appPermissions';
 import { useAccountAction } from '../hooks/useAccountAction';
 import { accountToast } from '../services/accountMessages';
 import { SettingsGroup, SettingsRow } from './SettingsGroup';
@@ -58,6 +59,14 @@ export function ProfileSettings({ history, guest = false, onChangePassword, onDe
     if (!await preferences.update(patch)) setSaveError(true);
   }
 
+  async function setNotifications(next: boolean) {
+    await updatePreferences({ notifications: next });
+    if (!next) return;
+    const permissions = createPermissionService();
+    // Refused twice, the phone no longer shows the question: only its Settings can allow it.
+    if (await permissions.ensure('notifications') === 'blocked') await permissions.openSettings();
+  }
+
   function closePanel() {
     if (busy) return;
     clearError();
@@ -91,7 +100,7 @@ export function ProfileSettings({ history, guest = false, onChangePassword, onDe
       onPress={() => { setLoadError(false); setReload(value => value + 1); }} /> : null}
     <SettingsGroup title="Cài đặt">
       {history && !guest ? <SettingsRow icon="bell" label="Thông báo"
-        control={toggle('Thông báo', preferences.notifications, !preferences.ready, next => { void updatePreferences({ notifications: next }); })} /> : null}
+        control={toggle('Thông báo', preferences.notifications, !preferences.ready, next => { void setNotifications(next); })} /> : null}
       <SettingsRow icon="palette" label="Giao diện" value={appearances[preferences.appearance]}
         disabled={busy || !preferences.ready} onPress={() => openPanel('appearance')} />
       <SettingsRow icon="textSize" label="Cỡ chữ" value={textSizes[preferences.textSize]}

@@ -9,6 +9,8 @@ export interface NativePushDriver {
   getPermissionStatus(): Promise<PushPermissionStatus>;
   getDeviceId(): Promise<string>;
   getPushToken(): Promise<string | undefined>;
+  /** Gives up this phone's push token, so nothing sent to the old one arrives. */
+  dropPushToken?(): Promise<void>;
   getRegistrationEnabled?(identityId: string, deviceId: string): Promise<boolean>;
   setRegistrationEnabled?(identityId: string, deviceId: string, enabled: boolean): Promise<void>;
   getRegistrationIntent?(identityId: string, deviceId: string): Promise<RegistrationIntent>;
@@ -35,6 +37,8 @@ interface DeviceRegistrationState {
   desiredEnabled: boolean;
   cleanupPending: boolean;
   hydrated: boolean;
+  /** The server confirmed a registration while the app has been running. */
+  confirmed?: boolean;
   acknowledgedToken?: string;
   tokenSequence: number;
   queue: Promise<void>;
@@ -77,6 +81,11 @@ function stateFor(deviceId: string, identityId?: string): DeviceRegistrationStat
     deviceRegistrationStates.set(stateKey, state);
   }
   return state;
+}
+
+/** The session ended without a sign-out: the next one must register this phone again, under its own session. */
+export function forgetConfirmedRegistrations(): void {
+  for (const state of deviceRegistrationStates.values()) state.confirmed = false;
 }
 
 /** Coordinates registration intent and refetches notifications only by server-owned event ID. */
@@ -157,6 +166,7 @@ export function createNativePushService({ driver, client, refreshInbox, isIdenti
         if (result.ok && generation === state.generation && tokenSequence === state.tokenSequence
           && state.desiredEnabled && !state.cleanupPending && identityIsCurrent() && isActive()) {
           state.enabled = true;
+          state.confirmed = true;
           state.acknowledgedToken = token;
           await driver.acknowledgeToken?.(token, identityId, deviceId);
         }
@@ -168,7 +178,7 @@ export function createNativePushService({ driver, client, refreshInbox, isIdenti
     await operation;
   };
 
-  return {
+  const service = {
     async register(): Promise<PushRegistrationResult> {
       if (!driver || driver.availability() !== 'available') return { status: 'unsupported' };
       const intentRevision = beginIdentityIntent(identityId);
@@ -217,7 +227,8 @@ export function createNativePushService({ driver, client, refreshInbox, isIdenti
           if (!identityIsCurrent() || !isLatestIntent() || generation !== state.generation || tokenSequence !== state.tokenSequence) return;
           if (await driver.getPermissionStatus() !== 'granted'
             || !identityIsCurrent() || !isLatestIntent() || generation !== state.generation || tokenSequence !== state.tokenSequence) return;
-          if (state.enabled && state.acknowledgedToken === token) {
+          // Only a registration the server confirmed in this run counts: a stored token alone may belong to a dead session.
+          if (state.enabled && state.confirmed && state.acknowledgedToken === token) {
             result = { ok: true, requestId: 'already-registered', data: undefined };
             return;
           }
@@ -226,6 +237,7 @@ export function createNativePushService({ driver, client, refreshInbox, isIdenti
           result = await client.registerPushDevice({ deviceId, token, permission: 'granted' });
           if (result.ok && identityIsCurrent() && isLatestIntent() && generation === state.generation && tokenSequence === state.tokenSequence) {
             state.enabled = true;
+            state.confirmed = true;
             state.hydrated = true;
             state.acknowledgedToken = token;
             await driver.acknowledgeToken?.(token, identityId, deviceId);
@@ -263,6 +275,37 @@ export function createNativePushService({ driver, client, refreshInbox, isIdenti
         return cleanup.getResult();
       } finally {
         changePendingActions(identityId, -1);
+      }
+    },
+
+    /**
+     * Registers this phone when it already allows notifications: allowing them is the opt-in (ADR-035). Never asks,
+     * and does nothing more once the server has confirmed a registration in this run of the app.
+     */
+    async registerIfAllowed(): Promise<PushRegistrationResult | undefined> {
+      if (!driver || driver.availability() !== 'available' || !identityIsCurrent() || hasPendingAction(identityId)) return undefined;
+      try {
+        if (await driver.getPermissionStatus() !== 'granted') return undefined;
+        const deviceId = await driver.getDeviceId();
+        if (!deviceId.trim() || hasPendingAction(identityId)) return undefined;
+        const state = stateFor(deviceId, identityId);
+        if (state.enabled && state.confirmed) return undefined;
+      } catch {
+        return undefined;
+      }
+      return service.register();
+    },
+
+    /** Turns push off for this phone; no server call when it was never registered. */
+    async stopIfRegistered(): Promise<void> {
+      if (!driver || driver.availability() !== 'available' || !identityIsCurrent()) return;
+      try {
+        const deviceId = await driver.getDeviceId();
+        if (!deviceId.trim()) return;
+        if (await readIntent(deviceId) === 'disabled' && !stateFor(deviceId, identityId).enabled) return;
+        await service.unregister(deviceId);
+      } catch {
+        // The next launch tries again.
       }
     },
 
@@ -351,6 +394,7 @@ export function createNativePushService({ driver, client, refreshInbox, isIdenti
       return () => { disposed = true; stopTokenRefresh(); stopForeground?.(); stopTap(); };
     },
   };
+  return service;
 }
 
 export const unsupportedPushDriver: NativePushDriver = {

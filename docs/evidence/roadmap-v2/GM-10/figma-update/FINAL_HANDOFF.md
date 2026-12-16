@@ -70,7 +70,7 @@ available/requested. Consumer phải đối chiếu wire/version producer:
 
 ## Hành vi phải giữ khi tích hợp
 
-- Ăn ngay tính buổi UTC+7: 07–08h sáng, 11–13h trưa, 19–21h tối
+- Ăn ngay tính buổi UTC+7: 05–10h59 sáng, 11–15h59 trưa, 16h–4h59 tối (đổi ngày 15/12/2026 theo Trí; ăn vặt hợp mọi giờ, không tự gợi ý)
   (bao gồm toàn bộ giờ kết thúc); còn lại ăn vặt. Cho phép đổi thủ công.
 - Từ Ăn ngay mở lịch mặc định sau 15 phút. Đang hẹn thì Sửa giữ giờ đã
   chọn. Đổi buổi hẹn: 07:00/12:00/18:00, ăn vặt giữ giờ; giữ ngày tương

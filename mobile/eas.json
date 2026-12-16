@@ -23,7 +23,7 @@
       },
       "env": {
         "EXPO_PUBLIC_APP_ENV": "staging",
-        "EXPO_PUBLIC_ALLOW_TEST_CRASH": "1"
+        "EXPO_PUBLIC_REMOTE_PUSH": "1"
       }
     },
     "production": {
@@ -34,7 +34,8 @@
       },
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_APP_ENV": "production"
+        "EXPO_PUBLIC_APP_ENV": "production",
+        "EXPO_PUBLIC_REMOTE_PUSH": "1"
       }
     },
     "production-apk": {
@@ -45,7 +46,8 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_APP_ENV": "production"
+        "EXPO_PUBLIC_APP_ENV": "production",
+        "EXPO_PUBLIC_REMOTE_PUSH": "1"
       }
     }
   },

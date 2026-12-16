@@ -3,6 +3,7 @@ import type { AccountCodeType, AccountCredentials, AccountProfile, AuthPort, Sto
 import { AuthFailure } from './types';
 import { isRecord, isSessionUser } from '../api/responseGuards';
 import { normalizeEmail, validDisplayName, validEmail, validNewPassword } from './validation';
+import { googleDisplayName } from './googleCallback';
 
 export interface AuthHttpConfig {
   baseUrl: string;
@@ -42,7 +43,9 @@ function accountDto(value: unknown): AccountProfile {
   if (user.isGuest || !isRecord(value) || typeof value.email !== 'string' || !validEmail(value.email)) {
     throw new AuthFailure({ messageKey: 'MALFORMED_RESPONSE' });
   }
-  return { user, email: value.email };
+  const providers = isRecord(value.app_metadata) && Array.isArray(value.app_metadata.providers) ? value.app_metadata.providers : undefined;
+  // Without the list (older servers, fixtures) keep the old rule: an email account has a password.
+  return { user, email: value.email, hasPassword: providers ? providers.includes('email') : true };
 }
 
 // Only expose known provider categories. Never forward raw messages or response fields.
@@ -160,10 +163,45 @@ export class AuthHttpTransport implements AuthPort {
     return this.accountTokens(await this.request('token?grant_type=password', 'POST', credentials(input, false)));
   }
 
+  /** Address Supabase opens to start Google sign-in; the browser, not this app, talks to Google. */
+  googleAuthorizeUrl(challenge: string, redirectTo: string): string {
+    const query = new URLSearchParams({
+      provider: 'google', redirect_to: redirectTo, code_challenge: challenge, code_challenge_method: 's256',
+      // Ask which account every time: the browser would otherwise reuse its own Google session unasked.
+      prompt: 'select_account',
+    });
+    return `${this.baseUrl}/auth/v1/authorize?${query.toString()}`;
+  }
+
+  /** Trades the one-time code from the browser for a session; the verifier proves this device asked for it. */
+  async signInWithGoogleCode(code: string, verifier: string, onlyUserId?: string): Promise<StoredSession> {
+    if (!code || !/^[A-Za-z0-9._~-]{43,128}$/.test(verifier)) throw new AuthFailure({ messageKey: 'INVALID_INPUT' });
+    const value = await this.request('token?grant_type=pkce', 'POST', { auth_code: code, code_verifier: verifier });
+    if (!isRecord(value) || typeof value.access_token !== 'string' || !isRecord(value.user)) {
+      throw new AuthFailure({ messageKey: 'MALFORMED_RESPONSE' });
+    }
+    let user: unknown = value.user;
+    const metadata = isRecord(value.user.user_metadata) ? value.user.user_metadata : {};
+    if (!validDisplayName(metadata.display_name)) {
+      const display_name = googleDisplayName(metadata, value.user.email);
+      // Save a name once so the profile and every later read agree on it. When proving a given account, nothing
+      // is written to a different one: the caller refuses it.
+      user = onlyUserId && value.user.id !== onlyUserId
+        ? { ...value.user, user_metadata: { ...metadata, display_name } }
+        : await this.request('user', 'PUT', { data: { display_name } }, value.access_token);
+    }
+    return this.accountTokens({ ...value, user });
+  }
+
   async signUp(input: AccountCredentials & { displayName: string }): Promise<void> {
     if (!validDisplayName(input.displayName)) throw new AuthFailure({ messageKey: 'INVALID_INPUT' });
     // Confirmation is mandatory even if a provider is misconfigured to return a session.
     const value = await this.request('signup', 'POST', { ...credentials(input), data: { display_name: input.displayName.trim() } });
+    // With email confirmation on, GoTrue hides that an address is already registered: it answers 200 with a made-up
+    // user whose identities list is empty and sends no code. Report it as the same conflict a 422 would.
+    if (isRecord(value) && Array.isArray(value.identities) && value.identities.length === 0) {
+      throw new AuthFailure({ messageKey: 'INVALID_INPUT', details: { httpStatus: 422, reason: 'user_already_exists' } });
+    }
     accountDto(value);
     if (isRecord(value) && value.email_confirmed_at != null) throw new AuthFailure({ messageKey: 'MALFORMED_RESPONSE' });
   }

@@ -97,6 +97,7 @@ export function useRoundTwoVoting({
   );
   const [snapshotError, setSnapshotError] = useState<string | null>(null);
   const [submitFailureCode, setSubmitFailureCode] = useState<ErrorCode | undefined>();
+  const [submitFailureRequestId, setSubmitFailureRequestId] = useState<string | undefined>();
   const [submitRetryCount, setSubmitRetryCount] = useState(0);
   const [snapshotRetryCount, setSnapshotRetryCount] = useState(0);
 
@@ -541,6 +542,14 @@ export function useRoundTwoVoting({
     void attemptEnterWaiting();
   }, [repository, needsWaitingTransition, contextKey, poolVersion, attemptEnterWaiting]);
 
+  // After a failed send the saved intent still holds the old choices; editing means a new ballot, so it must not be retried.
+  const dropFailedIntent = useCallback(() => {
+    if (submissionState !== 'error') return;
+    clearBallotIntent(activeScope());
+    setSubmissionState('idle');
+    setErrorMessage('');
+  }, [submissionState, activeScope]);
+
   const handleToggleChoice = useCallback((dishId: string, choice: FinalChoice) => {
     if (isLocked) return;
 
@@ -556,9 +565,10 @@ export function useRoundTwoVoting({
     }
 
     setCapNotice('');
+    dropFailedIntent();
     const next = { ...choicesRef.current, [dishId]: choice };
     replaceChoices(next);
-  }, [isLocked, enforceCap, eliminationCap, replaceChoices]);
+  }, [isLocked, enforceCap, eliminationCap, replaceChoices, dropFailedIntent]);
 
   const handleSetAllKeep = () => {
     if (isLocked) return;
@@ -566,6 +576,7 @@ export function useRoundTwoVoting({
     for (const dish of candidates) {
       allKeep[dish.roundDishId] = 'KEEP';
     }
+    dropFailedIntent();
     replaceChoices(allKeep);
     setCapNotice('');
   };
@@ -589,7 +600,8 @@ export function useRoundTwoVoting({
         return;
       } else {
         if (leaveIfGone(res.error.messageKey)) return;
-        setErrorMessage(describeError(res.error).message);
+        // The waiting view only shows waitingError, so the host sees why 'Chốt ngay' did nothing.
+        setWaitingError(describeError(res.error).message);
         return;
       }
     }
@@ -701,6 +713,7 @@ export function useRoundTwoVoting({
           // The identity/room/round/pool scoped intent remains available for an identical retry.
           setSubmissionState('error');
           setSubmitFailureCode(res.error.messageKey);
+          setSubmitFailureRequestId(intent.requestId);
           setSubmitRetryCount(count => count + 1);
           if (describeError(res.error).reportable) {
             recordLastFailure({ errorCode: res.error.messageKey, httpStatus: httpStatusOf(res.error), screen: 'room/final-round', action: 'submit_ballot', requestId: intent.requestId });
@@ -831,8 +844,9 @@ export function useRoundTwoVoting({
       setSubmitting(false);
       setSubmissionState('error');
       setSubmitFailureCode('NETWORK_ERROR');
+      setSubmitFailureRequestId(intent.requestId);
       setSubmitRetryCount(count => count + 1);
-      recordLastFailure({ errorCode: 'NETWORK_ERROR', screen: 'room/final-round', action: 'submit_ballot' });
+      recordLastFailure({ errorCode: 'NETWORK_ERROR', screen: 'room/final-round', action: 'submit_ballot', requestId: intent.requestId });
       setErrorMessage('Không kết nối được máy chủ. Vui lòng thử lại.');
     }
   };
@@ -872,6 +886,7 @@ export function useRoundTwoVoting({
     snapshotError,
     snapshotRetryCount,
     submitFailureCode,
+    submitFailureRequestId,
     submitRetryCount,
     fetchSnapshot,
     handleToggleChoice,

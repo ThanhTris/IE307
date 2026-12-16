@@ -266,7 +266,7 @@ function isCanonicalPoolDish(value: unknown): boolean {
 function isCanonicalMember(value: unknown): boolean {
   return isRecord(value) && onlyKeys(value, ['userId', 'displayName', 'role', 'submissionStatus', 'ready'])
     && isUuid(value.userId) && isNonEmptyString(value.displayName)
-    && value.displayName.length <= 24 && oneOf(value.role, ['HOST', 'MEMBER'])
+    && [...value.displayName].length <= 24 && oneOf(value.role, ['HOST', 'MEMBER'])
     && oneOf(value.submissionStatus, ['NOT_SUBMITTED', 'ACCEPTED'])
     // `ready` (ADR-028) is optional: older servers do not send it.
     && optional(value.ready, isBoolean);
@@ -398,7 +398,8 @@ export function isSocialIdentity(value: unknown): value is SocialIdentity {
 
 export function isInboxItem(value: unknown): value is InboxItem {
   return isRecord(value) && isNonEmptyString(value.id) && isNonEmptyString(value.eventId)
-    && oneOf(value.type, ['friend_invite', 'friend_accepted', 'room_invite', 'room_result'])
+    // Any type: a newer server may add one, and the inbox repository skips the rows it does not know.
+    && isNonEmptyString(value.type)
     && isString(value.title) && isString(value.body) && isBoolean(value.read)
     && optional(value.metadata, isRecord) && isTimestamp(value.createdAt);
 }

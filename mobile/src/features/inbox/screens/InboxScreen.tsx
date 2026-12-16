@@ -61,8 +61,10 @@ export function InboxScreen({ repository, displayName, onNavigate, onHome, onAut
   const loadingMoreRef = useRef(loadingMore);
   const markAllRequestId = useRef<string | null>(null);
   const newItems = items.filter(item => !item.read);
-  // The bell follows this list as soon as something is read or answered.
-  useEffect(() => { if (!loading && !error) setUnread(items.filter(item => !item.read).length); }, [items, loading, error, setUnread]);
+  // The bell follows this list as soon as something is read or answered. Opened from a push, the list holds only that
+  // one item until the full list has been read, so it must not overwrite the real count.
+  const listLoaded = useRef(false);
+  useEffect(() => { if (!loading && !error && (listLoaded.current || !openEventId)) setUnread(items.filter(item => !item.read).length); }, [items, loading, error, setUnread, openEventId]);
   useEffect(() => { cursorRef.current = cursor; }, [cursor]);
   useEffect(() => { itemsRef.current = items; }, [items]);
   useEffect(() => { loadingMoreRef.current = loadingMore; }, [loadingMore]);
@@ -76,7 +78,13 @@ export function InboxScreen({ repository, displayName, onNavigate, onHome, onAut
     if (!silent) setError('');
     try {
       const known = more ? new Set(itemsRef.current.map(item => item.eventId)) : new Set<string>();
-      const result = await repository.list(more ? pageCursor : undefined, known);
+      let append = more;
+      let result = await repository.list(more ? pageCursor : undefined, known);
+      // The row the next page started from was removed (retention, a withdrawn invitation): read the newest again.
+      if (more && !result.ok && result.error.messageKey === 'NOT_MEMBER') {
+        append = false;
+        result = await repository.list(undefined, new Set<string>());
+      }
       if (!result.ok) {
         if (result.error.messageKey === 'AUTH_REQUIRED' && onAuthExpired) { onAuthExpired(); return; }
         if (!silent) {
@@ -85,8 +93,9 @@ export function InboxScreen({ repository, displayName, onNavigate, onHome, onAut
         }
       } else {
         setLoadFailures(0);
+        listLoaded.current = true;
         setItems(current => {
-          if (more) return [...current, ...result.data.items];
+          if (append) return [...current, ...result.data.items];
           const targeted = targetedItemRef.current;
           if (silent) {
             // Keep the older pages the person already loaded; only put the newest rows in front.

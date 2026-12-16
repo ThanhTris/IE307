@@ -9,7 +9,7 @@ export function newPasswordError(value: string): string | undefined {
 export function accountErrorMessage(error: ApiError): string {
   switch (error.details?.reason) {
     case 'email_exists':
-    case 'user_already_exists': return 'Email này đã được dùng.';
+    case 'user_already_exists': return 'Email đã tồn tại.';
     case 'email_not_confirmed': return 'Email chưa được xác minh.';
     case 'otp_expired': return 'Mã sai hoặc đã hết hạn.';
     case 'email_provider_disabled':
@@ -19,6 +19,7 @@ export function accountErrorMessage(error: ApiError): string {
     case 'weak_password': return 'Mật khẩu chưa đủ mạnh.';
     case 'same_password': return 'Hãy chọn mật khẩu khác với mật khẩu hiện tại.';
     case 'reauthentication_needed': return 'Hãy đăng nhập lại trước khi đổi mật khẩu.';
+    case 'google_failed': return 'Chưa đăng nhập được bằng Google. Hãy thử lại.';
   }
   switch (error.messageKey) {
     case 'RATE_LIMITED': return 'Bạn thử quá nhiều lần. Hãy chờ một lát.';

@@ -6,14 +6,14 @@
 
 | Nhóm form | Có trong ứng dụng? | Căn cứ / xử lý cần rà trước khi nộp |
 | --- | --- | --- |
-| Personal info: name | Có | Tên hiển thị/biệt danh giữ tới khi tài khoản bị xóa; tên trong phòng giữ tới cleanup (24 giờ sau terminal/expiry); được gửi tới Supabase |
-| Personal info: email address | Có, với tài khoản email | Email giữ tới khi tài khoản bị xóa; Supabase Auth dùng đăng nhập/khôi phục; khách có thể dùng mà không nhập email |
+| Personal info: name | Có | Tên hiển thị/biệt danh (người dùng nhập, hoặc lấy từ hồ sơ Google khi đăng nhập bằng Google) giữ tới khi tài khoản bị xóa; tên trong phòng giữ tới cleanup (24 giờ sau terminal/expiry); được gửi tới Supabase |
+| Personal info: email address | Có, với tài khoản email hoặc Google | Email (người dùng nhập, hoặc Google trả về khi đăng nhập bằng Google) giữ tới khi tài khoản bị xóa; Supabase Auth dùng đăng nhập/khôi phục; khách có thể dùng mà không nhập email |
 | Personal info: user IDs | Có | ID gắn hồ sơ/phòng tới khi tài khoản bị xóa; ID phiên cục bộ hết hạn hoặc bị xóa khi logout; xử lý qua Supabase/Auth |
 | Location → Approximate location | Có (chẩn đoán) | App không xin quyền vị trí (ADR-033), nhưng Sentry suy ra thành phố từ địa chỉ IP của báo cáo lỗi (thấy trên sự kiện thật ngày 13/12/2026). Khai là thu thập để chẩn đoán. Nút Mở Google Maps chỉ truyền tên món |
 | Photos and videos | Camera được dùng để quét QR; không tải ảnh/video | Thường không khai báo là dữ liệu được thu thập nếu chỉ xử lý QR tại thiết bị; kiểm lại hành vi SDK/build và định nghĩa form |
 | App activity / other user-generated content | Có | Sở thích tồn tại tới khi sửa/xóa tài khoản; ballot/phòng tới 24 giờ sau terminal/expiry; lịch sử bữa ăn (cá nhân bật sẵn, tắt được trong app; nhóm phải tự bật) tới 30 ngày. Chọn đúng loại con trong form hiện hành sau khi đối chiếu định nghĩa |
 | App info and performance / diagnostics | Có (báo lỗi trong app + Sentry crash logs khi build bật DSN) | Báo lỗi trong app (`report_app_error`, giữ 30 ngày) gửi danh sách allowlist: `errorCode`, `httpStatus`, `screen`, `action`, `requestId`, `appVersion`, `platform`, `osVersion`, `installId` ngẫu nhiên và ghi chú tự nhập; Sentry gửi crash stack đã lọc sạch PII/token/phiếu bầu. Chỉ dùng cho chẩn đoán lỗi, không quảng cáo/tracking |
-| Device or other IDs | Có (chẩn đoán) | Mã cài đặt ngẫu nhiên của Sentry và `installId` của Báo lỗi. Không có push token: push từ xa bị hoãn |
+| Device or other IDs | Có (chẩn đoán; chức năng ứng dụng) | Mã cài đặt ngẫu nhiên của Sentry và `installId` của Báo lỗi. Từ 1.0.1 (ADR-035): Expo push token và mã thiết bị ngẫu nhiên của tài khoản đã cho phép Thông báo. Tùy chọn (từ chối quyền thì không thu), mục đích "App functionality"; Expo và FCM là bên xử lý thay mặt, không phải chia sẻ cho bên thứ ba dùng riêng |
 | Financial info, contacts, messages, browsing history, ads | Không theo phạm vi release và mã nguồn đã rà | Không có thanh toán/quảng cáo/danh bạ/SMS trong app |
 
 Mục đích dự kiến: chức năng ứng dụng, quản lý tài khoản, tương tác xã hội/phòng và cá nhân hóa theo lựa chọn người dùng. Không bán dữ liệu, không dùng quảng cáo. Email hỗ trợ là kênh liên hệ do người dùng khởi tạo, không phải tự động chia sẻ danh bạ.

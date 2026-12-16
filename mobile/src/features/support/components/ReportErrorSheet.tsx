@@ -134,7 +134,7 @@ function HelpCenter({ context, recentFailure, onClose, onOpenHistory, send }: Pr
       </Pressable>
     </View>
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.fill}>
-      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: spacing.xxl + insets.bottom }]} keyboardShouldPersistTaps="handled">
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.content, { paddingBottom: spacing.xxl + insets.bottom }]} keyboardShouldPersistTaps="handled">
         {delivered ? <View style={styles.success}>
           <IconBadge size={72} iconSize={32} name={result?.status === 'sent' ? 'success' : 'hourglass'} color={result?.status === 'sent' ? colors.primary : colors.warning} backgroundColor={colors.warm} />
           <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={[typography.titleMedium, styles.center, { color: colors.text }]}>

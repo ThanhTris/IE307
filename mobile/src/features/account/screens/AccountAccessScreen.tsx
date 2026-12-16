@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { BackHandler, StyleSheet, View } from 'react-native';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import type { AccountService } from '../../../data/auth';
 import type { ApiError } from '../../../data/api/contracts';
@@ -15,6 +15,7 @@ import { PasswordField } from '../components/PasswordField';
 import { useAccountAction } from '../hooks/useAccountAction';
 import { accountErrorMessage, accountFieldReason, newPasswordError, type AccountFieldReason } from '../services/accountMessages';
 import { maskContact } from '../services/maskContact';
+import { openGoogleBrowser } from '../../../data/auth/googleBrowser';
 import { clearHandedOverEmail, handedOverEmail, handOverEmail } from '../services/emailHandoff';
 import { useTextScale } from '../../../shared/lib/textScale';
 import { useScaledStyles } from '../../../shared/lib/scaledStyles';
@@ -113,6 +114,16 @@ export function AccountAccessScreen({ flow, account, isGuest, recoveryForCurrent
     else goTo('details');
   }
 
+  // This layout shows no back button, so Android Back is what returns from the code to the email.
+  useEffect(() => {
+    if (stage !== 'code') return;
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (!busy) back();
+      return true;
+    });
+    return () => subscription.remove();
+  });
+
   function sendRecoveryCode(address: string) {
     return recoveryForCurrentAccount ? account.sendAccountRecoveryCode(address) : account.sendCode(address, 'recovery');
   }
@@ -176,6 +187,13 @@ export function AccountAccessScreen({ flow, account, isGuest, recoveryForCurrent
     void run('Đang gửi mã…', request, () => goTo('code'), showRequestError);
   }
 
+  function continueWithGoogle() {
+    clearError();
+    setValidation('');
+    setFieldErrors({});
+    void run('Đang mở Google…', () => account.signInWithGoogle(openGoogleBrowser), result => { if (result === 'signed-in') onComplete(); });
+  }
+
   function resend() {
     setValidation('');
     setNotice('');
@@ -225,34 +243,41 @@ export function AccountAccessScreen({ flow, account, isGuest, recoveryForCurrent
     error={error && !accountFieldReason(error) ? error : undefined}>
     {validation ? <ToastNotice title={validation} tone="error" /> : null}
     {stage === 'details' ? <>
-      {recovery || linking || (signingIn && isGuest) ? <Text style={[typography.body, styles.center, { color: colors.muted }]}>
-        {recovery ? recoveryForCurrentAccount ? 'Mã đặt lại gửi tới email của bạn.' : 'Nhập email để nhận mã đặt lại.'
-          : linking ? 'Giữ hồ sơ, bạn bè và lịch sử của bạn.' : 'Dữ liệu phiên khách không chuyển sang tài khoản này.'}
-      </Text> : null}
-      {signingUp ? <FormField label="Tên hiển thị" value={name} onChangeText={value => { setName(value); clearFieldError('name'); }}
-        error={fieldErrors.name} editable={!busy}
+      {signingUp ? <FormField reserveMessage label="Tên hiển thị" value={name} onChangeText={value => { setName(value); clearFieldError('name'); }}
+        error={fieldErrors.name} editable={!busy} placeholder="Nguyễn Văn A"
         autoCapitalize="words" colors={colors} inputStyle={inputStyle} /> : null}
-      <FormField label="Email" value={email} onChangeText={value => { setEmail(value); clearFieldError('email'); }}
+      <FormField reserveMessage label="Email" value={email} onChangeText={value => { setEmail(value); clearFieldError('email'); }}
         error={fieldErrors.email} editable={!busy} keyboardType="email-address"
         autoCapitalize="none" autoCorrect={false} autoComplete="email" placeholder="ten@example.com" colors={colors} inputStyle={inputStyle} />
-      {signingIn || signingUp ? <PasswordField label="Mật khẩu" value={password}
+      {signingIn || signingUp ? <PasswordField reserveMessage label="Mật khẩu" value={password}
         onChange={value => { setPassword(value); clearFieldError('password'); }}
         error={fieldErrors.password} disabled={busy} isNew={signingUp} /> : null}
-      {signingUp ? <PasswordField label="Nhập lại mật khẩu" value={confirmation}
+      {signingUp ? <PasswordField reserveMessage label="Nhập lại mật khẩu" value={confirmation}
         onChange={value => { setConfirmation(value); clearFieldError('confirmation'); }}
         error={fieldErrors.confirmation} disabled={busy} isNew /> : null}
-      {signingIn ? <AppButton variant="text" align="end" label="Quên mật khẩu?" disabled={busy} colors={colors} onPress={() => navigate('recovery')} /> : null}
+      {signingIn ? <AppButton variant="text" align="end" label="Quên mật khẩu?" textStyle={styles.smallLink} disabled={busy} colors={colors} onPress={() => navigate('recovery')} /> : null}
+      {signingIn && isGuest ? <Text style={[typography.caption, styles.center, { color: colors.muted }]}>Dữ liệu phiên khách không chuyển sang tài khoản này.</Text> : null}
       <AppButton label={pending ?? detailLabel} loading={busy} onPress={submitDetails} colors={colors} style={[styles.primary, box(56)]} />
+      {signingIn ? <>
+        <View style={styles.divider}>
+          <View style={[styles.dividerLine, { backgroundColor: colors.lineStrong }]} />
+          <Text style={[typography.bodyBold, { color: colors.muted }]}>hoặc</Text>
+          <View style={[styles.dividerLine, { backgroundColor: colors.lineStrong }]} />
+        </View>
+        <AppButton variant="secondary" label="Đăng nhập với Google" icon="google" iconSize={22} disabled={busy} colors={colors}
+          onPress={continueWithGoogle} style={[box(56), styles.googleButton]}
+          accessibilityHint="Mở trình duyệt để đăng nhập bằng tài khoản Google" />
+      </> : null}
       {signingIn && error?.details?.reason === 'email_not_confirmed' ?
         <AppButton label="Gửi lại mã xác minh" variant="text" disabled={busy} onPress={resend} colors={colors} /> : null}
-      {showExistingAccount ? <AppButton variant="text" disabled={busy} colors={colors}
+      {showExistingAccount ? <AppButton variant="text" disabled={busy} colors={colors} textStyle={styles.smallLink}
         label={signingIn ? isGuest ? 'Liên kết email cho phiên khách' : 'Chưa có tài khoản? Đăng ký' : 'Đã có tài khoản? Đăng nhập'}
         onPress={() => navigate(signingIn ? isGuest ? 'link' : 'sign-up' : 'sign-in')} /> : null}
       {hasAccountConflict && linking ? <Text style={[typography.caption, styles.center, { color: colors.muted }]}>Dữ liệu của phiên khách vẫn được giữ trên thiết bị.</Text> : null}
     </> : null}
     {stage === 'code' ? <>
       <Text style={[typography.body, styles.center, { color: colors.muted }]}>Nhập mã 6 chữ số trong email gửi tới {maskContact(email)}.</Text>
-      <FormField label="Mã xác minh" value={code} error={codeError} maxLength={6}
+      <FormField reserveMessage label="Mã xác minh" value={code} error={codeError} maxLength={6}
         onChangeText={text => { setCode(text.replace(/\D/g, '')); setCodeError(undefined); }}
         editable={!busy} keyboardType="number-pad" autoComplete="one-time-code" colors={colors} inputStyle={inputStyle} />
       {notice ? <Text accessibilityLiveRegion="polite" style={[typography.body, styles.center, { color: colors.muted }]}>{notice}</Text> : null}
@@ -260,9 +285,9 @@ export function AccountAccessScreen({ flow, account, isGuest, recoveryForCurrent
       <AppButton label="Gửi lại mã" variant="text" disabled={busy} colors={colors} onPress={resend} />
     </> : null}
     {stage === 'password' ? <>
-      <PasswordField label="Mật khẩu mới" value={password} onChange={value => { setPassword(value); clearFieldError('password'); }}
+      <PasswordField reserveMessage label="Mật khẩu mới" value={password} onChange={value => { setPassword(value); clearFieldError('password'); }}
         error={fieldErrors.password} disabled={busy} isNew />
-      <PasswordField label="Nhập lại mật khẩu mới" value={confirmation} onChange={value => { setConfirmation(value); clearFieldError('confirmation'); }}
+      <PasswordField reserveMessage label="Nhập lại mật khẩu mới" value={confirmation} onChange={value => { setConfirmation(value); clearFieldError('confirmation'); }}
         error={fieldErrors.confirmation} disabled={busy} isNew />
       <AppButton label={pending ?? 'Lưu mật khẩu'} loading={busy} onPress={savePassword} colors={colors} style={[styles.primary, box(56)]} />
     </> : null}
@@ -278,5 +303,10 @@ export function AccountAccessScreen({ flow, account, isGuest, recoveryForCurrent
 
 const baseStyles = StyleSheet.create({
   primary: { minHeight: 56 },
+  // Two points under body text (15): quieter than the buttons, still readable.
+  smallLink: { fontSize: 13, lineHeight: 18 },
+  divider: { flexDirection: 'row', alignItems: 'center', gap: 12, marginVertical: 4 },
+  dividerLine: { flex: 1, height: 1.5, borderRadius: 1 },
+  googleButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
   center: { textAlign: 'center' },
 });

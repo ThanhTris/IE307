@@ -4,7 +4,7 @@ import { Text } from '../../../shared/ui/forms/ScaledText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppFonts } from '../../../bootstrap/AppFontProvider';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
-import { AppButton, ErrorRecovery, FormField, SheetDialog } from '../../../shared/ui';
+import { AppButton, ErrorRecovery, FormField, SheetDialog, WelcomeArtwork } from '../../../shared/ui';
 import type { ApiError, ErrorCode } from '../../../data/api/contracts';
 import { describeError } from '../../../shared/errors/describeError';
 import { httpStatusOf, type ReportContext } from '../../../shared/errors/errorReport';
@@ -14,7 +14,7 @@ import { ReportErrorSheet } from '../../support/components/ReportErrorSheet';
 import { spacing, typography } from '../../../shared/theme/tokens';
 import { validDisplayName } from '../../rooms/services/roomEntry';
 import type { HomeLiveSession } from './HomeScreen';
-import { WelcomeArtwork, WelcomeScreen } from './WelcomeScreen';
+import { WelcomeScreen } from './WelcomeScreen';
 import { FOCUSED_STYLE } from '../../../shared/ui/layout/ScreenContainer';
 import { useTextScale } from '../../../shared/lib/textScale';
 import { useScaledStyles } from '../../../shared/lib/scaledStyles';
@@ -173,16 +173,16 @@ export function GuestEntryScreen({ onContinue, onComplete, session, onSignIn, on
   </>;
 
   return <SafeAreaView testID="guest-name-screen" edges={['top', 'left', 'right']} style={[styles.root, { backgroundColor: heroColor }]}>
-    <WelcomeArtwork bottomOffset={250} />
+    <WelcomeArtwork bottomOffset={250} letterStyle={textStyle(700)} />
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.content}>
       <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" accessibilityState={{ disabled }} disabled={disabled} onPress={back} style={styles.back}>
         <Text style={[styles.backLabel, { color: colors.onHero }, textStyle(500)]}>‹ Quay lại</Text>
       </Pressable>
-      <ScrollView style={styles.body} contentContainerStyle={styles.center} keyboardShouldPersistTaps="handled" bounces={false}>
+      <ScrollView showsVerticalScrollIndicator={false} style={styles.body} contentContainerStyle={styles.center} keyboardShouldPersistTaps="handled" bounces={false}>
         <Text accessibilityRole="header" style={[styles.question, { color: colors.onHero }, textStyle(700)]}>Bạn tên gì?</Text>
         <Text style={[styles.description, { color: colors.onHero }, textStyle(400)]}>Tên của bạn sẽ hiện trong phòng ăn.</Text>
         <View style={[styles.card, { backgroundColor: colors.background }]}>
-          <FormField testID="guest-name-input" label="Tên khách" hideLabel value={name} onChangeText={value => { setName(value); setError(''); setFailureCount(0); }} editable={!disabled} placeholder="Nhập tên của bạn" error={error || undefined} autoCorrect={false} inputStyle={[styles.input, { minHeight: v(64) }, { backgroundColor: dark ? colors.surface : colors.onPrimary }, textStyle(500)]} colors={colors} />
+          <FormField reserveMessage testID="guest-name-input" label="Tên khách" hideLabel value={name} onChangeText={value => { setName(value); setError(''); setFailureCount(0); }} editable={!disabled} placeholder="Nhập tên của bạn" error={error || undefined} autoCorrect={false} inputStyle={[styles.input, { minHeight: v(64) }, { backgroundColor: dark ? colors.surface : colors.onPrimary }, textStyle(500)]} colors={colors} />
           {notice}
           {failureToast}
           <AppButton testID="guest-continue-btn" label={accepted ? 'Đã tiếp tục' : retrying ? 'Thử lại' : 'Tiếp tục'} onPress={() => { void submit(); }} loading={busy} disabled={disabled || blocked} style={[styles.continueButton, box(60)]} textStyle={{ fontSize: 17, lineHeight: 24, ...textStyle(600) }} colors={colors} />
@@ -206,9 +206,9 @@ const baseStyles = StyleSheet.create({
   center: { flexGrow: 1, justifyContent: 'center', paddingBottom: 48 },
   question: { fontSize: 40, lineHeight: 48 },
   description: { marginTop: 8, marginBottom: 24, fontSize: 17, lineHeight: 24 },
-  card: { borderRadius: 28, padding: spacing.xl, gap: spacing.md },
+  card: { borderRadius: 28, paddingHorizontal: spacing.xl, paddingVertical: spacing.xxl, gap: spacing.md },
   input: { minHeight: 64, borderRadius: 16, fontSize: 19, lineHeight: 26, paddingHorizontal: 17 },
   continueButton: { minHeight: 60 },
   signIn: { minHeight: 48, alignItems: 'center', justifyContent: 'center' },
-  signInLabel: { fontSize: 16, lineHeight: 24, textAlign: 'center' },
+  signInLabel: { fontSize: 13, lineHeight: 18, textAlign: 'center' },
 });

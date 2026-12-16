@@ -75,15 +75,43 @@ export function HomeScreen({ repository, liveSession, activeRoom, onReturnToRoom
   const sessionLoading = liveSession.isInitializing;
   const sessionReady = !!sessionUser && !sessionLoading && liveSession.status === 'active' && liveSession.issue === 'none';
   const room = useHomeRoom(repository, activeRoom, sessionUser?.id, sessionReady, roomRevision);
+  // A failed server call is a toast, never a block on the page. Tạo phòng and Tham gia phòng stay tappable and
+  // try again, so nothing is stuck once the toast has gone.
+  const sessionUnreachable = !sessionLoading && !sessionReady
+    && (liveSession.issue === 'restore-unavailable' || liveSession.issue === 'session-recovery-required');
+  const roomCheckFailed = sessionReady && !!room.error && !room.unavailable;
+  const [retries, setRetries] = useState(0);
+  const retryLock = useRef(false);
+  const [retryBusy, setRetryBusy] = useState(false);
+  // Bumped when the person opens another screen, so a slow retry cannot push Create/Join over it later.
+  const entryEpoch = useRef(0);
+  const retrySession = async () => {
+    if (retryLock.current) return false;
+    retryLock.current = true;
+    setRetryBusy(true);
+    try {
+      const restored = await liveSession.restoreSession();
+      if (!restored) setRetries(count => count + 1);
+      return restored;
+    } finally {
+      retryLock.current = false;
+      setRetryBusy(false);
+    }
+  };
+  const retryRoom = () => {
+    setRetries(count => count + 1);
+    room.retry();
+  };
   const loadFriends = useCallback(async () => {
     if (!sessionUser) return { ok: false as const, error: { messageKey: 'AUTH_REQUIRED' as const } };
     return repository.listFriends();
   }, [repository, sessionUser]);
   const friends = useRead(loadFriends, sessionReady && !isGuest && !guestDestination, roomRevision);
-  const openFriends = onFriends ?? (() => setPanel('Bạn bè'));
-  const openInbox = onInbox ?? (() => setPanel('Thông báo'));
-  const openHistory = onHistory ?? (() => setPanel('Lịch sử'));
-  const openProfile = onProfile ?? (() => setPanel('Cá nhân'));
+  const leaving = (open: () => void) => () => { entryEpoch.current += 1; open(); };
+  const openFriends = leaving(onFriends ?? (() => setPanel('Bạn bè')));
+  const openInbox = leaving(onInbox ?? (() => setPanel('Thông báo')));
+  const openHistory = leaving(onHistory ?? (() => setPanel('Lịch sử')));
+  const openProfile = leaving(onProfile ?? (() => setPanel('Cá nhân')));
   const closeGuestSheet = () => {
     if (guestBusy) return;
     setGuestDestination(undefined);
@@ -92,6 +120,17 @@ export function HomeScreen({ repository, liveSession, activeRoom, onReturnToRoom
   };
   const openEntry = (destination: 'create' | 'join') => {
     if (entryDisabled) return;
+    if (roomCheckFailed) {
+      retryRoom();
+      return;
+    }
+    if (sessionUnreachable) {
+      const epoch = entryEpoch.current;
+      void retrySession().then(restored => {
+        if (restored && !activeRoom && epoch === entryEpoch.current) (destination === 'create' ? onCreate : onJoin)();
+      });
+      return;
+    }
     if (sessionReady) {
       (destination === 'create' ? onCreate : onJoin)();
       return;
@@ -129,16 +168,14 @@ export function HomeScreen({ repository, liveSession, activeRoom, onReturnToRoom
     }
   };
   const revokedWasAccount = liveSession.user?.isGuest === false || liveSession.lastKnownGuest === false;
-  // These states keep Tạo phòng and Tham gia phòng disabled, so they stay on the page with their action until
-  // the session is back; a toast alone would vanish and leave a dead screen (docs/design/FEEDBACK_TOAST_NOTIFICATION.md).
+  // The states below need a reset by the person, so they stay on the page with their action
+  // (docs/design/FEEDBACK_TOAST_NOTIFICATION.md). Connection errors are toasts, see `sessionUnreachable`.
   const sessionNotice = !liveSession.isInitializing && !sessionReady
     ? liveSession.issue === 'no-session'
       ? <StatusNotice title="Chưa có phiên" message="Chọn Tạo phòng hoặc Tham gia phòng để bắt đầu với tên của bạn." colors={colors} />
-      : liveSession.issue === 'session-recovery-required'
-        ? <StatusNotice colors={colors} title="Cần mở lại phiên làm việc" message="Máy chủ chưa xác nhận phiên hiện tại. Thử kết nối lại để tiếp tục." actionLabel="Thử kết nối lại" onAction={() => { void liveSession.restoreSession(); }} tone="error" />
-        : liveSession.issue === 'restore-unavailable'
-          ? <StatusNotice colors={colors} title="Chưa kết nối được máy chủ" message="Thông tin tài khoản vẫn được giữ trên máy. Kiểm tra mạng rồi thử lại." actionLabel="Thử lại" onAction={() => { void liveSession.restoreSession(); }} tone="warning" />
-          : liveSession.issue === 'session-revoked' || liveSession.status === 'lost'
+      : sessionUnreachable
+        ? <ToastNotice title={liveSession.issue === 'restore-unavailable' ? 'Chưa kết nối được máy chủ' : 'Cần mở lại phiên làm việc'} message="Kiểm tra mạng rồi thử lại." tone="error" actionLabel="Thử lại" onAction={() => { void retrySession(); }} triggerKey={retries} />
+        : liveSession.issue === 'session-revoked' || liveSession.status === 'lost'
             ? revokedWasAccount && onSignIn
               ? <StatusNotice colors={colors} title="Phiên đăng nhập đã hết hạn" message="Đăng nhập lại để tiếp tục." actionLabel="Đăng nhập lại" onAction={onSignIn} tone="warning" />
               : <StatusNotice colors={colors} title="Phiên đăng nhập đã hết hạn" message="Bắt đầu lại để tiếp tục sử dụng ứng dụng." actionLabel="Bắt đầu lại" onAction={() => { void liveSession.logout(); }} tone="warning" />
@@ -149,8 +186,8 @@ export function HomeScreen({ repository, liveSession, activeRoom, onReturnToRoom
                 : null
     : null;
   const entryDisabled = sessionLoading
-    || (!sessionReady && liveSession.issue !== 'no-session')
-    || room.blocksEntry;
+    || (!sessionReady && liveSession.issue !== 'no-session' && !sessionUnreachable)
+    || (room.blocksEntry && !roomCheckFailed);
   const quickFriends = friends.data ?? [];
   const bottomTabs = [
     { id: 'home', label: 'Trang chủ', icon: 'home' as const, onPress: () => undefined },
@@ -171,7 +208,7 @@ export function HomeScreen({ repository, liveSession, activeRoom, onReturnToRoom
       {room.loading ? <LoadingState label="Đang kiểm tra phòng đã lưu" rows={1} colors={colors} /> : null}
       {room.active && room.data ? <StatusNotice title={`Phòng #${room.data.code}`} message="Bạn có thể tiếp tục phiên hiện tại." actionLabel="Quay lại phòng" onAction={onResume} colors={colors} /> : null}
       {room.error && room.unavailable ? <ToastNotice title="Không thể tiếp tục phòng đã lưu" message={describeError({ messageKey: room.error }).message} tone="info" /> : null}
-      {room.error && !room.unavailable ? <StatusNotice title="Chưa kiểm tra được phòng đã lưu" message={describeError({ messageKey: room.error }).message} actionLabel="Kiểm tra lại phòng" onAction={room.retry} tone="error" colors={colors} /> : null}
+      {roomCheckFailed ? <ToastNotice title="Chưa kiểm tra được phòng đã lưu" message={describeError({ messageKey: room.error! }).message} tone="error" actionLabel="Kiểm tra lại phòng" onAction={retryRoom} triggerKey={retries} /> : null}
       {room.data && !room.active ? <ToastNotice title={room.data.state === 'EXPIRED' ? 'Phòng đã hết hạn' : 'Phòng đã kết thúc'} message="Bạn có thể tạo hoặc tham gia một phòng khác." tone="info" /> : null}
 
       <View style={homeStyles.intro}>
@@ -187,6 +224,7 @@ export function HomeScreen({ repository, liveSession, activeRoom, onReturnToRoom
           label="Tạo phòng"
           onPress={() => openEntry('create')}
           disabled={entryDisabled}
+          loading={retryBusy}
           icon="plus"
           iconSize={large ? 24 : 32}
           iconTintColor={colors.onPrimary}
@@ -201,6 +239,7 @@ export function HomeScreen({ repository, liveSession, activeRoom, onReturnToRoom
           variant="secondary"
           onPress={() => openEntry('join')}
           disabled={entryDisabled}
+          loading={retryBusy}
           icon="join"
           iconSize={large ? 24 : 32}
           iconTintColor={colors.text}

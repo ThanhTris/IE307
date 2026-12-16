@@ -2,7 +2,7 @@
 
 Bảng này là nguồn yêu cầu mà `scripts/test_cases.py` đọc (các dòng bắt đầu bằng `REQ-`). Mỗi test case trong `docs/testing/cases/` phải tham chiếu ít nhất một yêu cầu `Active`; mỗi yêu cầu P0 `Active` phải có ít nhất một test case. Không thay thế đặc tả: khi mâu thuẫn, theo thứ tự chỉ dẫn hiện tại của chủ dự án → task/AC → spec/ADR → PRD/plan (xem `AGENTS.md`).
 
-Phạm vi là bản release v1 ([RELEASE_V1_SCOPE](../project/RELEASE_V1_SCOPE.md)): Android và iOS, backend Supabase hosted. Ngoài phạm vi: OCR menu, AI sở thích, weather/mood, push từ xa, Google Sign-In.
+Phạm vi là bản release v1 ([RELEASE_V1_SCOPE](../project/RELEASE_V1_SCOPE.md)): Android và iOS, backend Supabase hosted. Ngoài phạm vi: OCR menu, AI sở thích, weather/mood, Google Sign-In. Thông báo đẩy vào phạm vi từ bản 1.0.1 ([ADR-035](../architecture/decisions/ADR-035-remote-push-v1.md)).
 
 ## Yêu cầu hiện hành
 
@@ -16,6 +16,8 @@ Phạm vi là bản release v1 ([RELEASE_V1_SCOPE](../project/RELEASE_V1_SCOPE.m
 | REQ-AUTH-06 | P0 | Sửa tên hồ sơ và đổi mật khẩu: nút khóa khi đang gửi, lỗi giữ dữ liệu đã nhập, chỉ báo thành công sau ACK | GM-35 (G04, G05) | Active |
 | REQ-AUTH-07 | P0 | Đăng xuất hoặc đổi tài khoản dừng mọi thao tác của phiên cũ trước khi gửi, xóa cache, outbox và dữ liệu riêng của danh tính cũ | GM-16, GM-31, GM-35 | Active |
 | REQ-AUTH-08 | P0 | Xóa tài khoản trong app: xác nhận, xóa dữ liệu cá nhân, thu hồi phiên, về màn chào; dữ liệu người khác nguyên vẹn | GM-49, GM-53, quy định store | Active |
+| REQ-AUTH-09 | P1 | Đăng nhập bằng Google qua trình duyệt hệ thống (PKCE): vào Trang chủ khi thành công, đóng trình duyệt hoặc từ chối thì không đổi phiên và không báo lỗi, mã sai bị từ chối, tài khoản đã có giữ tên | ADR-036 | Active |
+| REQ-AUTH-10 | P1 | Người chỉ đăng nhập bằng Google xóa được tài khoản trong app: không đòi mật khẩu, xác nhận bằng chọn lại đúng tài khoản Google; chọn sai hoặc đóng trình duyệt thì không xóa | ADR-036, quy định store | Active |
 | REQ-ENTRY-01 | P0 | Màn chào, hướng dẫn và nhập tên khách chạy được ở lần mở đầu; mở lại tự vào Home khi phiên còn hợp lệ | GM-09, GM-25 | Active |
 | REQ-ENTRY-02 | P0 | Lần đầu sau đăng nhập hỏi quyền Thông báo, Camera một lần; từ chối thì tính năng hỏi lại khi dùng, app vẫn chạy; app không xin quyền vị trí | ADR-026, ADR-033 | Active |
 | REQ-ENTRY-03 | P0 | Home tự tìm phòng đang tham gia (kể cả đổi máy) và cho tiếp tục đúng màn theo trạng thái phòng | GM-44 | Active |
@@ -83,3 +85,5 @@ Các yêu cầu trong `docs/product/FUNCTIONAL_REQUIREMENTS.md` ghi nhận ở b
 | REQ-OLD-03 | P0 | Vòng 2 giới hạn loại `min(3, floor((N-1)/2))` và N=1 bỏ REMOVE (FR-07) | REQ-VOTE-07: cap `max(1, ceil(0.30*N))` (ADR-023) | Superseded |
 | REQ-OLD-04 | P0 | Không có trạng thái sẵn sàng trong lobby (ADR-019) | REQ-ROOM-04: lobby có sẵn sàng (ADR-028) | Superseded |
 | REQ-OLD-05 | P2 | Weather và mood xếp hạng món (FR-21) | Hoãn sau release v1 (GM-38) | Superseded |
+| REQ-NOTI-01 | P0 | Khi app đóng hoặc ở nền, điện thoại nhận thông báo lời mời vào phòng và kết quả phòng; chạm mở đúng mục; máy mới không nhận bù thông báo cũ | ADR-035, GM-73 | Active |
+| REQ-NOTI-02 | P0 | Máy đăng ký theo quyền Thông báo và công tắc "Thông báo"; từ chối quyền, tắt công tắc hoặc đăng xuất thì không nhận; khách không đăng ký | ADR-035, GM-73 | Active |

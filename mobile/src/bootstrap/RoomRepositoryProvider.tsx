@@ -10,9 +10,10 @@ import { getDurableOutbox } from '../data/local/outbox';
 import { createAccountDeletion, type AccountDeletion } from '../features/account/services/accountDeletion';
 import { clearPrivateHistoryCache } from '../features/history/services/historyRepository';
 import { clearVoteSession } from '../features/voting/services/voteSessionState';
-import { createNativePushService } from '../features/inbox/services/nativePush';
+import { createNativePushService, forgetConfirmedRegistrations } from '../features/inbox/services/nativePush';
 import { clearPushRegistrationSecrets, getActivePushDriver, getPushDeviceId } from '../features/inbox/services/expoPushDriver';
 import { createActiveRoomReader } from '../features/rooms/services/activeRoom';
+import { forgetPendingRoom } from '../features/rooms/services/pendingRoom';
 import { createRoomSubscription } from '../features/rooms/services/roomRealtime';
 import { RoomUpdatesContext } from '../features/rooms/hooks/useRoomUpdates';
 import {
@@ -97,6 +98,7 @@ function ConfiguredRoomRepositoryProvider({
       },
       clearPrivateData: async () => {
         clearPrivateHistoryCache();
+        await forgetPendingRoom();
         try {
           await SecureStore.deleteItemAsync(PRIVATE_CACHE_KEY);
         } catch {
@@ -114,6 +116,7 @@ function ConfiguredRoomRepositoryProvider({
           getDurableOutbox().clearIdentity(userId),
           clearPushRegistrationSecrets(),
           SecureStore.deleteItemAsync(PRIVATE_CACHE_KEY),
+          forgetPendingRoom(),
         ]);
         if (results.some(result => result.status === 'rejected')) throw new Error('ACCOUNT_DATA_CLEANUP_FAILED');
       },
@@ -169,6 +172,8 @@ function ConfiguredRoomRepositoryProvider({
     } catch {
       // Local session cleanup must work when secure storage or the network is unavailable.
     }
+    // Offline, the server keeps the registration: give up the token here so this phone stops receiving.
+    if (!pushCleanupComplete) await getActivePushDriver().dropPushToken?.().catch(() => undefined);
     const result = await repository.logout();
     if (result.ok && identityId) clearVoteSession(identityId);
     // Keep the device handle/token when remote unregister did not ACK, so a
@@ -176,6 +181,10 @@ function ConfiguredRoomRepositoryProvider({
     if (result.ok && pushCleanupComplete) await clearPushRegistrationSecrets().catch(() => undefined);
     return result.ok;
   }, [repository]);
+
+  useEffect(() => {
+    if (snapshot.status !== 'active') forgetConfirmedRegistrations();
+  }, [snapshot.status]);
 
   useEffect(() => {
     let mounted = true;

@@ -12,7 +12,7 @@ export function NotFoundScreen({ onHome }: { onHome: () => void }) {
   const { colors } = useShellTheme();
   return (
     <SafeAreaView style={[styles.root, { backgroundColor: colors.background }]}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>Không tìm thấy trang</Text>
         <Text style={[styles.body, { color: colors.muted }]}>Đường dẫn này chưa có trong ứng dụng.</Text>
         <Pressable accessibilityRole="button" onPress={onHome} style={[styles.button, box(52, 16), { backgroundColor: colors.primary }]}>
