@@ -72,6 +72,8 @@ export function HomeScreen({ repository, liveSession, activeRoom, onReturnToRoom
   const guestLock = useRef(false);
   const sessionUser = liveSession.user;
   const isGuest = sessionUser?.isGuest === true;
+  // While a launch without network cannot confirm the session, only a known account gets the account-only controls.
+  const hasAccountUi = sessionUser ? !isGuest : liveSession.lastKnownGuest === false;
   const sessionLoading = liveSession.isInitializing;
   const sessionReady = !!sessionUser && !sessionLoading && liveSession.status === 'active' && liveSession.issue === 'none';
   const room = useHomeRoom(repository, activeRoom, sessionUser?.id, sessionReady, roomRevision);
@@ -201,7 +203,7 @@ export function HomeScreen({ repository, liveSession, activeRoom, onReturnToRoom
   }
 
   return <SafeAreaView testID="home-screen" edges={['top', 'left', 'right']} style={[homeStyles.root, { backgroundColor: colors.background }]}>
-    <AppHeader colors={colors} onInbox={openInbox} inboxBadge={unreadInbox} showFriends={false} showInbox={sessionUser ? !isGuest : liveSession.lastKnownGuest === false} showProfile={false} allowTitleWrap hideDivider hideBrandText={huge} brandTextStyle={textStyle(700)} />
+    <AppHeader colors={colors} onInbox={openInbox} inboxBadge={unreadInbox} showFriends={false} showInbox={hasAccountUi} showProfile={false} allowTitleWrap hideDivider hideBrandText={huge} brandTextStyle={textStyle(700)} />
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={homeStyles.content}>
       <FailureNotice destination="home" colors={colors} />
       {sessionNotice}
@@ -256,11 +258,11 @@ export function HomeScreen({ repository, liveSession, activeRoom, onReturnToRoom
         <View style={homeStyles.quickHeading}>
           <AppIcon name="lightning" size={16} color={colors.text} />
           <Text style={[homeStyles.quickTitle, large && homeStyles.quickTitleLarge, { color: colors.text }, textStyle(700)]}>Kèo nhanh với bạn</Text>
-          {!isGuest && !large ? <Pressable accessibilityRole="button" accessibilityLabel="Tất cả bạn bè" onPress={openFriends} style={homeStyles.allFriends}>
+          {hasAccountUi && !large ? <Pressable accessibilityRole="button" accessibilityLabel="Tất cả bạn bè" onPress={openFriends} style={homeStyles.allFriends}>
             <Text style={[homeStyles.allFriendsText, { color: colors.text }, textStyle(500)]}>{friends.data ? `Tất cả (${quickFriends.length}) ›` : 'Tất cả ›'}</Text>
           </Pressable> : null}
         </View>
-        {isGuest ? <>
+        {isGuest || liveSession.lastKnownGuest === true ? <>
           <Text style={[homeStyles.emptyFriends, { color: colors.muted }, textStyle(400)]}>Đăng nhập để mở kèo nhanh với bạn bè.</Text>
           {onGuestSignIn ? <AppButton testID="home-guest-sign-in-btn" label="Đăng nhập" variant="secondary" onPress={onGuestSignIn} colors={colors} /> : null}
         </> : <>
