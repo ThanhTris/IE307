@@ -53,7 +53,7 @@ Cần có mạng để tạo phòng và bình chọn.
 | Feature graphic | `assets/play-feature-1024x500.png` | 1024×500, không trong suốt |
 | Ảnh điện thoại | `assets/phone-*.png` (6 ảnh, 1080×2160) | 2–8 ảnh, cạnh dài không quá 2 lần cạnh ngắn |
 
-Ảnh chụp trên OPPO CPH2797 từ bản `preview` (cùng mã nguồn với bản nộp, khác ở backend staging), đã cắt thanh trạng thái. Tên người chơi trong ảnh là tên thử.
+Ảnh chụp trên OPPO CPH2797 từ bản `preview` của 1.0.0 (backend staging), đã cắt thanh trạng thái. Giao diện các màn trong ảnh không đổi đáng kể ở 1.0.1. Tên người chơi trong ảnh là tên thử.
 
 ## Data safety
 

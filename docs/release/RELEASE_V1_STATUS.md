@@ -35,8 +35,10 @@ Còn mở: GM-61. Cần gửi gói cho thầy rồi ghi ngày gửi, ngày thầ
 | Tối đa 30 lượt vào bằng khách mỗi giờ cho một địa chỉ IP | Người thử đông từ một mạng có thể bị chặn tạm |
 | Chưa nghe kiểm TalkBack | Ca trợ năng còn `Blocked` |
 | Nút "Mở trong app" trên trang mời chưa thử trong trình duyệt của Zalo và Messenger | Nếu không mở được thì người nhận nhập mã bằng tay (trang có hướng dẫn) |
-| Các ca thủ công chạy trước bốn sửa nhỏ cuối (hai lỗi chữ lớn, link mời, dán link, thông báo phòng đã đóng) | Phần sửa được kiểm bằng Jest (CI) và trên máy thật, Maestro 4/4 đạt lại trên preview cùng mã; chưa chạy lại các ca thủ công. Riêng thông báo phòng đã đóng mới kiểm bằng test tự động |
+| (Ghi ở bản 1.0.0) Các ca thủ công chạy trước bốn sửa nhỏ cuối (hai lỗi chữ lớn, link mời, dán link, thông báo phòng đã đóng) | Phần sửa được kiểm bằng Jest (CI) và trên máy thật, Maestro 4/4 đạt lại trên preview cùng mã; chưa chạy lại các ca thủ công. Riêng thông báo phòng đã đóng mới kiểm bằng test tự động |
 | Các ca chỉ định máy ảo (`avd`) và các ca cần tài khoản email chưa chạy trên thiết bị | Đang `Partial`, có test tự động |
+
+`test-report.xlsx` trong gói nộp là bản ngày 13/12 (1.0.0); kiểm thử 1.0.1 chưa được ghi vào đó.
 
 Số ca theo trạng thái: [TEST_REPORT](../testing/TEST_REPORT.md).
 
