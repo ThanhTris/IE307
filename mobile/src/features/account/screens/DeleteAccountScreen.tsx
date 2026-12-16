@@ -4,6 +4,7 @@ import { usePreventRemove } from 'expo-router';
 import { Controller, useForm, useWatch, type FieldErrors, type Resolver } from 'react-hook-form';
 import { z } from 'zod';
 import type { ApiError, SessionUser } from '../../../data/api/contracts';
+import { openGoogleBrowser } from '../../../data/auth/googleBrowser';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { radii, spacing, typography } from '../../../shared/theme/tokens';
 import { AppButton, FormField } from '../../../shared/ui';
@@ -44,6 +45,7 @@ function errorMessage(error: ApiError): string {
   switch (error.details?.reason ?? error.messageKey) {
     case 'AUTH_REQUIRED': return 'Phiên đã hết hạn. Hãy đăng nhập lại hoặc bắt đầu phiên khách mới từ màn hình chào mừng.';
     case 'FORBIDDEN': return 'Phiên này không có quyền xóa tài khoản.';
+    case 'WRONG_GOOGLE_ACCOUNT': return 'Đó không phải tài khoản Google đang đăng nhập. Hãy chọn đúng tài khoản rồi thử lại.';
     case 'ACTIVE_ROOM': return 'Hãy rời hoặc hủy phòng chờ, hoặc đợi vòng chơi kết thúc rồi thử lại.';
     case 'DELETION_IN_PROGRESS': return 'Yêu cầu xóa đang được xử lý. Hãy chờ rồi thử lại.';
     case 'CONFLICT': return 'Trạng thái tài khoản đã thay đổi. Hãy kiểm tra rồi thử lại.';
@@ -75,7 +77,10 @@ export function DeleteAccountScreen({ user, deletion, onBack, onSignInAgain, onR
   const resume = deletion.canResume(user.id);
   const cooldown = deletion.retryAt(user.id);
   const waiting = cooldown > clock;
-  const needsPassword = !user.isGuest && !resume;
+  const [proof, setProof] = useState<'password' | 'google'>('password');
+  const needsProof = !user.isGuest && !resume;
+  const withGoogle = needsProof && proof === 'google';
+  const needsPassword = needsProof && !withGoogle;
   const schema = useMemo(() => confirmationSchema(needsPassword), [needsPassword]);
   const resolver = useMemo(() => resolveWith(schema), [schema]);
   const form = useForm<Fields>({ defaultValues: initialValues, resolver, mode: 'onChange' });
@@ -83,6 +88,13 @@ export function DeleteAccountScreen({ user, deletion, onBack, onSignInAgain, onR
   const valid = schema.safeParse(values).success;
   const busy = form.formState.isSubmitting || leaving;
   usePreventRemove(busy);
+
+  useEffect(() => {
+    if (!needsProof) return;
+    let alive = true;
+    void deletion.proofKind(user.id).then(kind => { if (alive) setProof(kind); }, () => undefined);
+    return () => { alive = false; };
+  }, [deletion, user.id, needsProof]);
 
   const scope = useRef<AbortController | null>(null);
   const submitting = useRef(false);
@@ -107,9 +119,12 @@ export function DeleteAccountScreen({ user, deletion, onBack, onSignInAgain, onR
       await form.handleSubmit(async values => {
         setError(undefined);
         form.setValue('password', '');
-        const result = await deletion.submit({ userId: user.id, password: values.password, signal: lifetime.signal });
+        const result = await deletion.submit({
+          userId: user.id, password: values.password, signal: lifetime.signal, google: withGoogle ? openGoogleBrowser : undefined,
+        });
         if (result.ok || lifetime.signal.aborted) return;
         setClock(Date.now());
+        if (result.error.details?.reason === 'GOOGLE_CANCELLED') return;
         if (result.error.details?.reason === 'INVALID_PASSWORD') {
           form.setError('password', { type: 'server', message: 'Mật khẩu chưa đúng. Hãy nhập lại.' });
         } else setError(result.error);
@@ -153,6 +168,9 @@ export function DeleteAccountScreen({ user, deletion, onBack, onSignInAgain, onR
         Chưa đặt hoặc quên mật khẩu? Hãy đặt mật khẩu rồi đăng nhập lại để xóa tài khoản.
       </Text>
     </> : null}
+    {withGoogle ? <Text style={[typography.body, { color: colors.muted }]}>
+      Bạn đăng nhập bằng Google nên chưa có mật khẩu. Bấm Xóa tài khoản, rồi chọn lại đúng tài khoản Google này để xác nhận.
+    </Text> : null}
     {error ? <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={[typography.body, { color: colors.danger }]}>
       {error.details?.reason === 'SIGN_OUT_FAILED' ? 'Chưa dọn xong phiên trên thiết bị. Hãy thử lại.' : errorMessage(error)}
     </Text> : null}

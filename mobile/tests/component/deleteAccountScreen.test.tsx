@@ -8,6 +8,9 @@ import DeleteAccountRoute from '../../src/app/account/delete-account';
 import AccountRoute from '../../src/app/account/[flow]';
 import { RoomRepositoryProvider } from '../../src/bootstrap/RoomRepositoryProvider';
 import { getDurableOutbox } from '../../src/data/local/outbox';
+import { openGoogleBrowser } from '../../src/data/auth/googleBrowser';
+
+jest.mock('../../src/data/auth/googleBrowser', () => ({ openGoogleBrowser: jest.fn() }));
 
 jest.mock('expo-secure-store', () => ({
   getItemAsync: jest.fn().mockResolvedValue(null),
@@ -29,7 +32,7 @@ function response(status: number, body: unknown): Response {
   return { status, ok: status >= 200 && status < 300, json: async () => body, headers: new Headers() } as Response;
 }
 
-async function openProfile(isGuest: boolean, deletionReply: (options: RequestInit) => Promise<Response>) {
+async function openProfile(isGuest: boolean, deletionReply: (options: RequestInit) => Promise<Response>, providers?: string[]) {
   const stored = {
     user: { id: userId, displayName: 'QA', isGuest, createdAt: creationDate },
     accessToken: 'fixture-access', refreshToken: 'fixture-refresh', expiresAt: new Date(Date.now() + 3600_000).toISOString(),
@@ -37,6 +40,7 @@ async function openProfile(isGuest: boolean, deletionReply: (options: RequestIni
   const rawUser = {
     id: userId, is_anonymous: isGuest, user_metadata: { display_name: 'QA' },
     created_at: creationDate, email: 'tester@example.test', email_confirmed_at: creationDate,
+    ...(providers ? { app_metadata: { provider: providers[0], providers } } : {}),
   };
   jest.mocked(SecureStore.getItemAsync).mockImplementation(async key => key === 'gcd.auth.gm16.v1' ? JSON.stringify(stored) : null);
   const send = jest.spyOn(globalThis, 'fetch').mockImplementation(async (url, options) => {
@@ -47,6 +51,9 @@ async function openProfile(isGuest: boolean, deletionReply: (options: RequestIni
       return password === 'right'
         ? response(200, { user: rawUser, access_token: 'fixture-proof', refresh_token: 'fixture-proof-refresh', token_type: 'bearer', expires_in: 600 })
         : response(400, { error_code: 'invalid_credentials' });
+    }
+    if (path.endsWith('/auth/v1/token?grant_type=pkce')) {
+      return response(200, { user: rawUser, access_token: 'fixture-google-proof', refresh_token: 'fixture-google-refresh', token_type: 'bearer', expires_in: 600 });
     }
     if (path.endsWith('/auth/v1/logout?scope=local')) return response(204, null);
     if (path.endsWith('/auth/v1/recover')) return response(200, {});
@@ -192,4 +199,33 @@ test('legal rows use the GM-50 browser URLs', async () => {
     await fireEvent.press(screen.getByRole('link', { name: label }));
     expect(openURL).toHaveBeenLastCalledWith(`https://thanhtris.github.io/IE307/${path}/`);
   }
+});
+
+test('a Google-only account has no password field and confirms by choosing the Google account again', async () => {
+  jest.mocked(openGoogleBrowser).mockResolvedValueOnce({ code: 'code-12345678', verifier: 'verifier-value-0123456789-0123456789-0123456789' });
+  const reply = jest.fn(async (options: RequestInit) => response(200, {
+    ok: true, data: { ...JSON.parse(String(options.body)), deleted: true },
+  }));
+  await openProfile(false, reply, ['google']);
+  await screen.findByText(/Bạn đăng nhập bằng Google nên chưa có mật khẩu/);
+  expect(screen.queryByLabelText('Mật khẩu hiện tại')).toBeNull();
+  await confirmPhrase();
+  await fireEvent.press(screen.getByRole('button', { name: 'Xóa tài khoản' }));
+  await waitFor(() => expect(screen).toHavePathname('/welcome'));
+  expect(openGoogleBrowser).toHaveBeenCalledTimes(1);
+  expect(reply).toHaveBeenCalledTimes(1);
+  expect(reply.mock.calls[0]![0].headers).toMatchObject({ Authorization: 'Bearer fixture-access' });
+});
+
+test('closing the Google browser leaves the account and shows no error', async () => {
+  jest.mocked(openGoogleBrowser).mockResolvedValueOnce(null);
+  const reply = jest.fn(async () => response(200, { ok: true }));
+  await openProfile(false, reply, ['google']);
+  await screen.findByText(/Bạn đăng nhập bằng Google nên chưa có mật khẩu/);
+  await confirmPhrase();
+  await fireEvent.press(screen.getByRole('button', { name: 'Xóa tài khoản' }));
+  await waitFor(() => expect(openGoogleBrowser).toHaveBeenCalled());
+  expect(reply).not.toHaveBeenCalled();
+  expect(screen.queryByRole('alert')).toBeNull();
+  expect(screen).toHavePathname('/account/delete-account');
 });

@@ -4,7 +4,7 @@
 
 **Cập nhật 08/12/2026 (ADR-033):** app đã gỡ Google Places, expo-location và mọi quyền vị trí. Các dòng bên dưới về vị trí là kết quả của bản 28/11; GM-59 phải kiểm lại manifest của file nộp.
 
-**Cập nhật 16/12/2026 (ADR-036):** thêm đăng nhập Google (phạm vi `openid email profile`). Data safety và chính sách quyền riêng tư phải ghi thu thập email và tên từ Google khi người dùng chọn đăng nhập Google. Xóa tài khoản cho người chỉ có Google chưa xử lý xong (màn hiện đòi mật khẩu); chặn nộp bản có nút Google cho đến khi sửa.
+**Cập nhật 16/12/2026 (ADR-036):** thêm đăng nhập Google (phạm vi `openid email profile`). Data safety và chính sách quyền riêng tư phải ghi thu thập email và tên từ Google khi người dùng chọn đăng nhập Google. Xóa tài khoản cho người chỉ có Google dùng đăng nhập lại Google thay cho mật khẩu; còn phải kiểm trên máy thật trước khi nộp.
 
 Tài liệu này không phải nghiệm thu của task nào và không thay form Data safety hay IARC.
 

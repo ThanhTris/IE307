@@ -35,5 +35,5 @@ App chỉ có đăng nhập email và khách. Người dùng muốn vào nhanh b
 ## Hệ quả
 
 - Khai báo Data safety và chính sách quyền riêng tư: thu thập email và tên từ Google khi người dùng chọn đăng nhập Google.
-- **Còn hở:** màn Xóa tài khoản hiện đòi mật khẩu với mọi tài khoản không phải khách, mà người chỉ đăng nhập bằng Google không có mật khẩu. Google Play yêu cầu xóa được trong app, nên phải xử lý (ví dụ xác nhận bằng cách đăng nhập lại Google) trước khi nộp bản có nút Google. Chưa làm trong ADR này.
+- **Xóa tài khoản của người chỉ có Google:** người này không có mật khẩu, nên thay bước nhập mật khẩu bằng đăng nhập lại Google. App đọc `app_metadata.providers` của `GET /user`; không có `email` trong danh sách thì màn Xóa bỏ ô mật khẩu, và khi bấm xóa sẽ mở Google; phiên thử phải trùng `user.id`, bị hủy ngay và không bao giờ thành phiên của app. Chọn nhầm tài khoản Google khác bị từ chối, nhưng Supabase có thể đã tạo một người dùng Google mới trống (không có dữ liệu) ở phía máy chủ. Tài khoản đã gộp với email vẫn có `email` trong danh sách nên đi đường mật khẩu cũ.
 - Bản APK thật với `gi-cung-duoc://` cần kiểm trên máy trước khi nộp.

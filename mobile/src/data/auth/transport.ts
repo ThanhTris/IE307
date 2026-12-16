@@ -43,7 +43,9 @@ function accountDto(value: unknown): AccountProfile {
   if (user.isGuest || !isRecord(value) || typeof value.email !== 'string' || !validEmail(value.email)) {
     throw new AuthFailure({ messageKey: 'MALFORMED_RESPONSE' });
   }
-  return { user, email: value.email };
+  const providers = isRecord(value.app_metadata) && Array.isArray(value.app_metadata.providers) ? value.app_metadata.providers : undefined;
+  // Without the list (older servers, fixtures) keep the old rule: an email account has a password.
+  return { user, email: value.email, hasPassword: providers ? providers.includes('email') : true };
 }
 
 // Only expose known provider categories. Never forward raw messages or response fields.

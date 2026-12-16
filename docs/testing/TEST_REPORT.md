@@ -2,15 +2,15 @@
 
 Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và `docs/testing/results`; không sửa tay. `Not run` nghĩa là chưa có kết quả được ghi, không phải đạt.
 
-- Tổng số test case: **191** (15 module)
-- Có liên kết test tự động: **159**; chưa có: **32**
-- Trạng thái: Pass 146, Fail 0, Blocked 8, Partial 31, Not run 6
+- Tổng số test case: **192** (15 module)
+- Có liên kết test tự động: **160**; chưa có: **32**
+- Trạng thái: Pass 146, Fail 0, Blocked 8, Partial 31, Not run 7
 
 ## Theo module
 
 | Module | Pass | Fail | Blocked | Partial | Not run | Tổng |
 | --- | --- | --- | --- | --- | --- | --- |
-| AUTH — Tài khoản và phiên | 5 | 0 | 1 | 8 | 1 | 15 |
+| AUTH — Tài khoản và phiên | 5 | 0 | 1 | 8 | 2 | 16 |
 | ENTRY — Khởi động, hướng dẫn và quyền | 4 | 0 | 0 | 1 | 1 | 6 |
 | ROOM — Phòng, lobby và tham gia | 19 | 0 | 1 | 1 | 0 | 21 |
 | PREF — Khẩu vị và bộ lọc | 9 | 0 | 0 | 0 | 1 | 10 |
@@ -31,7 +31,7 @@ Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và
 | Giá trị | Số ca |
 | --- | --- |
 | P0 | 143 |
-| P1 | 44 |
+| P1 | 45 |
 | P2 | 4 |
 
 ## Theo loại
@@ -41,7 +41,7 @@ Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và
 | accessibility | 8 |
 | boundary | 18 |
 | compatibility | 5 |
-| functional | 77 |
+| functional | 78 |
 | negative | 20 |
 | privacy | 11 |
 | resilience | 31 |
@@ -53,7 +53,7 @@ Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và
 | --- | --- |
 | api | 33 |
 | component | 62 |
-| e2e | 34 |
+| e2e | 35 |
 | sql | 15 |
 | unit | 47 |
 
