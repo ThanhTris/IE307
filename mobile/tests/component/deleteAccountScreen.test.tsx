@@ -99,7 +99,7 @@ test('guest enters from Hồ sơ, blocks Back and duplicate submit, cleans priva
   await fireEvent.press(screen.getByRole('button', { name: 'Xóa tài khoản' }));
   await waitFor(() => expect(reply).toHaveBeenCalledTimes(1));
   expect(screen.getByRole('button', { name: 'Xóa tài khoản' })).toBeDisabled();
-  expect(screen.getByRole('button', { name: 'Hủy' })).toBeDisabled();
+  expect(screen.queryByRole('button', { name: 'Hủy' })).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: 'Xóa tài khoản' }));
   await act(async () => { router.back(); });
   expect(screen).toHavePathname('/account/delete-account');

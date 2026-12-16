@@ -7,7 +7,7 @@ import type { ApiError, SessionUser } from '../../../data/api/contracts';
 import { openGoogleBrowser } from '../../../data/auth/googleBrowser';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
 import { radii, spacing, typography } from '../../../shared/theme/tokens';
-import { AppButton, FormField } from '../../../shared/ui';
+import { AppButton, AppIcon, FormField } from '../../../shared/ui';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import { AccountFormFrame } from '../components/AccountFormFrame';
 import { PasswordField } from '../components/PasswordField';
@@ -16,6 +16,11 @@ import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 import { useTextScale } from '../../../shared/lib/textScale';
 
 const confirmationPhrase = 'XÓA';
+const effects = [
+  { icon: 'profile', text: 'Xóa hồ sơ, bạn bè và lời mời' },
+  { icon: 'heart', text: 'Xóa khẩu vị và lịch sử cá nhân' },
+  { icon: 'history', text: 'Kết quả nhóm vẫn còn, tên bạn được ẩn' },
+] as const;
 /** Marks are ignored, so XÓA, XOÁ (other tone placement) and XOA from a keyboard without Vietnamese all confirm. */
 const confirms = (value: string) => value.normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toUpperCase() === 'XOA';
 const initialValues = { confirmation: '', password: '' };
@@ -141,12 +146,18 @@ export function DeleteAccountScreen({ user, deletion, onBack, onSignInAgain, onR
   };
 
   return <AccountFormFrame title="Xóa tài khoản" onBack={onBack} busy={busy}>
-    <View testID="delete-account-screen" style={[styles.warning, { backgroundColor: colors.surface, borderColor: colors.danger }]}>
-      <Text accessibilityRole="header" style={[typography.titleMedium, { color: colors.danger }]}>Xóa vĩnh viễn tài khoản?</Text>
-      <Text style={[typography.body, { color: colors.text }]}>
-        Hồ sơ, bạn bè, lời mời, khẩu vị và lịch sử cá nhân sẽ bị xóa. Kết quả nhóm được giữ theo quyền truy cập, tên bạn sẽ được ẩn.
-      </Text>
-      <Text style={[typography.bodyBold, { color: colors.text }]}>Bạn không thể khôi phục tài khoản sau khi xóa.</Text>
+    <View testID="delete-account-screen" style={styles.head}>
+      <View style={[styles.badge, { backgroundColor: dark ? colors.soft : '#FDECEC' }]}>
+        <AppIcon name="trash" size={30} color={colors.danger} />
+      </View>
+      <Text accessibilityRole="header" style={[typography.titleMedium, styles.center, { color: colors.text }]}>Xóa vĩnh viễn tài khoản?</Text>
+      <Text style={[typography.body, styles.center, { color: colors.muted }]}>Bạn không thể khôi phục sau khi xóa.</Text>
+    </View>
+    <View style={[styles.list, { backgroundColor: dark ? colors.soft : '#FFFFFF', borderColor: colors.line }]}>
+      {effects.map(({ icon, text }) => <View key={text} style={styles.listRow}>
+        <AppIcon name={icon} size={18} color={icon === 'history' ? colors.muted : colors.danger} />
+        <Text style={[typography.body, styles.listText, { color: colors.text }]}>{text}</Text>
+      </View>)}
     </View>
     <Controller control={form.control} name="confirmation" render={({ field, fieldState }) => (
       <FormField testID="delete-account-confirm-input" colors={colors} label="Nhập XÓA để xác nhận" placeholder={confirmationPhrase} value={field.value}
@@ -164,28 +175,37 @@ export function DeleteAccountScreen({ user, deletion, onBack, onSignInAgain, onR
         form.resetField('password');
         onRecovery();
       }} />
-      <Text style={[typography.body, { color: colors.muted }]}>
-        Chưa đặt hoặc quên mật khẩu? Hãy đặt mật khẩu rồi đăng nhập lại để xóa tài khoản.
+      <Text style={[typography.caption, styles.center, { color: colors.muted }]}>
+        Chưa đặt mật khẩu? Hãy đặt mật khẩu rồi đăng nhập lại để xóa tài khoản.
       </Text>
     </> : null}
-    {withGoogle ? <Text style={[typography.body, { color: colors.muted }]}>
-      Bạn đăng nhập bằng Google nên chưa có mật khẩu. Bấm Xóa tài khoản, rồi chọn lại đúng tài khoản Google này để xác nhận.
-    </Text> : null}
     {error ? <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={[typography.body, { color: colors.danger }]}>
       {error.details?.reason === 'SIGN_OUT_FAILED' ? 'Chưa dọn xong phiên trên thiết bị. Hãy thử lại.' : errorMessage(error)}
     </Text> : null}
     {waiting ? <Text style={[typography.caption, { color: colors.muted }]}>Nút thử lại sẽ mở khi hết thời gian chờ.</Text> : null}
     <View style={styles.actions}>
+      {withGoogle && !loginRequired ? <View testID="delete-account-google-step" style={styles.googleHint}>
+        <AppIcon name="google" size={16} />
+        <Text style={[typography.caption, styles.center, styles.shrink, { color: colors.muted }]}>
+          Bạn đăng nhập bằng Google nên chưa có mật khẩu: bấm xóa rồi chọn lại đúng tài khoản Google.
+        </Text>
+      </View> : null}
       {loginRequired
         ? <AppButton label={user.isGuest ? 'Về màn hình chào mừng' : 'Đăng nhập lại'} colors={colors} loading={leaving} onPress={() => { void signInAgain(); }} />
         : <AppButton testID="delete-account-submit-btn" label={error ? 'Thử lại' : 'Xóa tài khoản'} variant="danger" colors={colors}
           disabled={!valid || waiting} loading={busy} onPress={() => { void submit(); }} />}
-      <AppButton testID="delete-account-cancel-btn" label="Hủy" variant="text" disabled={busy} colors={colors} onPress={onBack} />
     </View>
   </AccountFormFrame>;
 }
 
 const baseStyles = StyleSheet.create({
-  warning: { padding: spacing.lg, gap: spacing.md, borderWidth: StyleSheet.hairlineWidth, borderRadius: radii.lg },
+  head: { alignItems: 'center', gap: spacing.sm },
+  badge: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center' },
+  center: { textAlign: 'center' },
+  list: { padding: spacing.lg, gap: spacing.md, borderWidth: 1, borderRadius: radii.lg },
+  listRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  listText: { flex: 1 },
+  googleHint: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, paddingHorizontal: spacing.md },
+  shrink: { flexShrink: 1 },
   actions: { gap: spacing.md, marginTop: 'auto' },
 });
