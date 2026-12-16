@@ -167,12 +167,14 @@ export class AuthHttpTransport implements AuthPort {
   googleAuthorizeUrl(challenge: string, redirectTo: string): string {
     const query = new URLSearchParams({
       provider: 'google', redirect_to: redirectTo, code_challenge: challenge, code_challenge_method: 's256',
+      // Ask which account every time: the browser would otherwise reuse its own Google session unasked.
+      prompt: 'select_account',
     });
     return `${this.baseUrl}/auth/v1/authorize?${query.toString()}`;
   }
 
   /** Trades the one-time code from the browser for a session; the verifier proves this device asked for it. */
-  async signInWithGoogleCode(code: string, verifier: string): Promise<StoredSession> {
+  async signInWithGoogleCode(code: string, verifier: string, onlyUserId?: string): Promise<StoredSession> {
     if (!code || !/^[A-Za-z0-9._~-]{43,128}$/.test(verifier)) throw new AuthFailure({ messageKey: 'INVALID_INPUT' });
     const value = await this.request('token?grant_type=pkce', 'POST', { auth_code: code, code_verifier: verifier });
     if (!isRecord(value) || typeof value.access_token !== 'string' || !isRecord(value.user)) {
@@ -181,9 +183,12 @@ export class AuthHttpTransport implements AuthPort {
     let user: unknown = value.user;
     const metadata = isRecord(value.user.user_metadata) ? value.user.user_metadata : {};
     if (!validDisplayName(metadata.display_name)) {
-      // Save a name once so the profile and every later read agree on it.
-      user = await this.request('user', 'PUT',
-        { data: { display_name: googleDisplayName(metadata, value.user.email) } }, value.access_token);
+      const display_name = googleDisplayName(metadata, value.user.email);
+      // Save a name once so the profile and every later read agree on it. When proving a given account, nothing
+      // is written to a different one: the caller refuses it.
+      user = onlyUserId && value.user.id !== onlyUserId
+        ? { ...value.user, user_metadata: { ...metadata, display_name } }
+        : await this.request('user', 'PUT', { data: { display_name } }, value.access_token);
     }
     return this.accountTokens({ ...value, user });
   }

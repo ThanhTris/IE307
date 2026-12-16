@@ -6,8 +6,8 @@
 
 | Nhóm form | Có trong ứng dụng? | Căn cứ / xử lý cần rà trước khi nộp |
 | --- | --- | --- |
-| Personal info: name | Có | Tên hiển thị/biệt danh giữ tới khi tài khoản bị xóa; tên trong phòng giữ tới cleanup (24 giờ sau terminal/expiry); được gửi tới Supabase |
-| Personal info: email address | Có, với tài khoản email | Email giữ tới khi tài khoản bị xóa; Supabase Auth dùng đăng nhập/khôi phục; khách có thể dùng mà không nhập email |
+| Personal info: name | Có | Tên hiển thị/biệt danh (người dùng nhập, hoặc lấy từ hồ sơ Google khi đăng nhập bằng Google) giữ tới khi tài khoản bị xóa; tên trong phòng giữ tới cleanup (24 giờ sau terminal/expiry); được gửi tới Supabase |
+| Personal info: email address | Có, với tài khoản email hoặc Google | Email (người dùng nhập, hoặc Google trả về khi đăng nhập bằng Google) giữ tới khi tài khoản bị xóa; Supabase Auth dùng đăng nhập/khôi phục; khách có thể dùng mà không nhập email |
 | Personal info: user IDs | Có | ID gắn hồ sơ/phòng tới khi tài khoản bị xóa; ID phiên cục bộ hết hạn hoặc bị xóa khi logout; xử lý qua Supabase/Auth |
 | Location → Approximate location | Có (chẩn đoán) | App không xin quyền vị trí (ADR-033), nhưng Sentry suy ra thành phố từ địa chỉ IP của báo cáo lỗi (thấy trên sự kiện thật ngày 13/12/2026). Khai là thu thập để chẩn đoán. Nút Mở Google Maps chỉ truyền tên món |
 | Photos and videos | Camera được dùng để quét QR; không tải ảnh/video | Thường không khai báo là dữ liệu được thu thập nếu chỉ xử lý QR tại thiết bị; kiểm lại hành vi SDK/build và định nghĩa form |

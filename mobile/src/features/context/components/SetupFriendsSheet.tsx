@@ -13,7 +13,8 @@ import { useScaledStyles } from '../../../shared/lib/scaledStyles';
 /** A room holds 20 people, the host included. */
 export const MAX_INVITEES = 19;
 const collator = new Intl.Collator('vi');
-const initialOf = (label: string) => label.trim().slice(0, 1).toLocaleUpperCase('vi');
+// By character, not by UTF-16 unit: a decomposed letter or an emoji stays whole.
+const initialOf = (label: string) => Array.from(label.trim().normalize('NFC'))[0]?.toLocaleUpperCase('vi') ?? '';
 
 /** Friend picker: search, an A–Z list in a tinted area, and a footer with a short summary, a review toggle and the actions. */
 export function SetupFriendsSheet({ friends, initial, onConfirm, onClose, initialQuery = '' }: {

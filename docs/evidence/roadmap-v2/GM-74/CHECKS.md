@@ -42,6 +42,9 @@ Khi hết 60 giây mà chỉ một trong hai người gửi phiếu và người
 
 **TC-PREF-001 Fail (REQ-PREF-01, P0).** App chỉ đọc khẩu vị mặc định của tài khoản, không bao giờ ghi: không nơi nào trong `mobile/src` gọi `updateDefaultPreferences`, dù server có lệnh này. Vì vậy phòng sau không được điền sẵn khẩu vị. Kết quả Pass cũ của ca này chỉ dựa trên hai test không kiểm việc ghi. Chưa sửa trong lượt này.
 
+Cập nhật 16/12 (rà soát mã): app đã ghi khẩu vị mặc định sau khi lưu khẩu vị trong phòng. Chưa chạy lại TC-PREF-001 trên máy nên kết quả Fail ở trên giữ nguyên.
+
+
 ## Script đổi
 
 `scripts/test_cases.py` nay lấy kết quả theo ngày chạy rồi mới theo tên file. Trước đó file `rc-101-*` ngày 14/12 bị các file `rc-auto-*` ngày 13/12 đè; chưa ca nào hiện sai trạng thái vì vậy.

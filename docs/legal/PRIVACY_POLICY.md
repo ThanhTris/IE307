@@ -21,7 +21,7 @@ Gì Cũng Được giúp một nhóm chọn món ăn. Ứng dụng không phải
 | Dữ liệu | Nguồn và mục đích | Nơi xử lý/chia sẻ |
 | --- | --- | --- |
 | Tên hiển thị, biệt danh | Người dùng nhập khi tạo hồ sơ/phiên khách hoặc tham gia phòng; dùng để hiển thị thành viên | Supabase; thành viên trong cùng phòng thấy tên hiển thị phù hợp với quyền truy cập của phòng |
-| Email và thông tin xác thực | Người dùng cung cấp khi tạo hoặc liên kết tài khoản email; dùng đăng nhập, khôi phục và bảo vệ tài khoản | Supabase Auth xử lý email/xác thực. Ứng dụng không yêu cầu mật khẩu gửi qua email hỗ trợ |
+| Email và thông tin xác thực | Người dùng cung cấp khi tạo hoặc liên kết tài khoản email, hoặc Google cung cấp (email, tên, thông tin hồ sơ cơ bản) khi người dùng chọn Đăng nhập với Google; dùng đăng nhập, khôi phục và bảo vệ tài khoản | Supabase Auth xử lý email/xác thực; Google xác thực người dùng chọn đăng nhập bằng Google. Ứng dụng không nhận mật khẩu Google và không yêu cầu mật khẩu gửi qua email hỗ trợ |
 | Mã tài khoản, session/token đăng nhập | Tạo bởi hệ thống xác thực để xác định phiên và gọi dịch vụ | Supabase xử lý session; token phiên được lưu cục bộ trong vùng bảo mật của hệ điều hành. Không đăng token vào log |
 | Mã nhận thông báo đẩy (Expo push token) và mã thiết bị ngẫu nhiên | Chỉ khi tài khoản đã đăng nhập cho phép Thông báo (bản 1.0.1 trở đi; khách không đăng ký). Dùng gửi thông báo lời mời vào phòng và kết quả phòng | Supabase lưu mã; Expo (650 Industries) và Google (Firebase Cloud Messaging) nhận mã cùng nội dung thông báo để chuyển tới máy. Nội dung không có tên người, món ăn hay phiếu |
 | Bạn bè, lời mời, thành viên và trạng thái phòng | Tạo khi người dùng gửi/nhận lời mời hoặc tham gia phòng; dùng kết nối người dùng, quản lý phòng và đồng bộ trạng thái | Supabase; chỉ người có quyền theo quan hệ/phòng đọc được các trường được phép |
@@ -37,6 +37,7 @@ Gì Cũng Được giúp một nhóm chọn món ăn. Ứng dụng không phải
 
 ## Bên cung cấp dịch vụ
 
+- **Google (đăng nhập)**: xác thực người chọn Đăng nhập với Google và trả về email, tên, thông tin hồ sơ cơ bản.
 - **Supabase**: xác thực, lưu trữ và cung cấp backend cho tài khoản, phòng, lời mời, đồng thuận, lịch sử và báo lỗi kỹ thuật theo quyền. Dữ liệu có thể được xử lý tại hạ tầng của nhà cung cấp theo cấu hình dự án.
 - **Sentry**: xử lý nhật ký crash kỹ thuật đã lọc sạch dữ liệu cá nhân/nhạy cảm khi bản build bật `EXPO_PUBLIC_SENTRY_DSN`.
 - **Expo (650 Industries) và Google (Firebase Cloud Messaging)**: chuyển thông báo đẩy tới máy của người đã cho phép.
@@ -49,7 +50,7 @@ Gì Cũng Được giúp một nhóm chọn món ăn. Ứng dụng không phải
 - Hồ sơ, tên hiển thị, email tài khoản, mã tài khoản và sở thích giữ trong thời gian tài khoản còn hoạt động; bị xóa khi tài khoản được xóa. Session cục bộ hết hạn/được xoay vòng theo xác thực và được xóa khi đăng xuất hoặc xóa tài khoản.
 - Bạn bè giữ tới khi một bên bỏ kết bạn hoặc xóa tài khoản. Lời mời bạn bè hết hạn sau 7 ngày; lời mời phòng hết hạn khi phòng hết hạn hoặc tối đa 7 ngày. Bản ghi lời mời/sự kiện/inbox đã hết hạn được dọn trong chu kỳ retention tiếp theo (tối đa thêm 24 giờ theo lịch cleanup hiện hành).
 - Phiếu lựa chọn, thành viên, preferences gắn với phòng và dữ liệu vận hành của phòng được dọn sau khi phòng kết thúc/hết hạn cộng 24 giờ. Phòng chưa kết thúc được giữ để các thành viên hoàn tất phiên.
-- Mã nhận thông báo được gỡ khi đăng xuất, tắt công tắc "Thông báo" hoặc xóa tài khoản, và ngừng dùng khi dịch vụ gửi báo mã không còn hiệu lực.
+- Mã nhận thông báo được gỡ khi đăng xuất, tắt công tắc "Thông báo" hoặc xóa tài khoản, và ngừng dùng khi dịch vụ gửi báo mã không còn hiệu lực. Nếu đăng xuất khi máy không có mạng thì máy chủ chưa gỡ được mã; ứng dụng hủy đăng ký nhận thông báo ngay trên máy. Nếu bước này cũng không thành công, thông báo của tài khoản đó vẫn có thể tới máy cho tới khi đăng nhập lại hoặc tắt thông báo của ứng dụng trong cài đặt máy.
 - Cache và outbox riêng tư trên thiết bị hết hạn sau 24 giờ; đăng xuất, đổi tài khoản hoặc xóa tài khoản cũng kích hoạt việc dọn dữ liệu riêng tư cục bộ.
 - Lịch sử cá nhân được lưu từ lúc tài khoản bắt đầu chơi, trừ khi người dùng tắt "Lưu lịch sử bữa ăn"; lịch sử nhóm chỉ phát sinh khi mọi thành viên cùng bật. Cả hai được giữ tối đa 30 ngày kể từ khi kết quả được chốt, hoặc ngắn hơn nếu đồng thuận hết hạn. Xóa từng mục lịch sử sẽ ẩn mục đó ngay với người xóa (để không ảnh hưởng lịch sử của thành viên khác) và dữ liệu gốc tự xóa khi hết hạn 30 ngày; tắt "Lưu lịch sử" hoặc xóa tài khoản sẽ xóa dữ liệu cá nhân tương ứng ngay lập tức.
 - Báo lỗi kỹ thuật gửi qua ứng dụng được lưu tối đa 30 ngày; khi xóa tài khoản, liên kết tới tài khoản gửi báo lỗi bị xóa rỗng.

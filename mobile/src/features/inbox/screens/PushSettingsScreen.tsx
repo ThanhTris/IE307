@@ -113,6 +113,8 @@ export function PushSettingsScreen({ repository, onHome, onInbox }: {
         });
         const result = await service.unregister(deviceId);
         if (!result?.ok) {
+          // The switch records the wish: the lifecycle retries the removal and does not register again.
+          await preferences.update({ notifications: false });
           setMessage('Máy chủ chưa xác nhận tắt thông báo. Hãy thử lại khi có mạng.'); setMessageTone('error');
           return;
         }

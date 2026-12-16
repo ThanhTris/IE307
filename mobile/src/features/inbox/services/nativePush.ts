@@ -9,6 +9,8 @@ export interface NativePushDriver {
   getPermissionStatus(): Promise<PushPermissionStatus>;
   getDeviceId(): Promise<string>;
   getPushToken(): Promise<string | undefined>;
+  /** Gives up this phone's push token, so nothing sent to the old one arrives. */
+  dropPushToken?(): Promise<void>;
   getRegistrationEnabled?(identityId: string, deviceId: string): Promise<boolean>;
   setRegistrationEnabled?(identityId: string, deviceId: string, enabled: boolean): Promise<void>;
   getRegistrationIntent?(identityId: string, deviceId: string): Promise<RegistrationIntent>;
@@ -79,6 +81,11 @@ function stateFor(deviceId: string, identityId?: string): DeviceRegistrationStat
     deviceRegistrationStates.set(stateKey, state);
   }
   return state;
+}
+
+/** The session ended without a sign-out: the next one must register this phone again, under its own session. */
+export function forgetConfirmedRegistrations(): void {
+  for (const state of deviceRegistrationStates.values()) state.confirmed = false;
 }
 
 /** Coordinates registration intent and refetches notifications only by server-owned event ID. */

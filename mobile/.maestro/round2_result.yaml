@@ -1,7 +1,7 @@
 # Second player: node scripts/e2e/maestro_host.mjs --mode vote ... (prints ROOM_CODE)
 # The app wants every dish and the host only accepts them, so round 1 cannot decide and round 2 always opens.
 appId: vn.gicungduoc.mobile
-name: "GM-74 round 2, match tier and map link on the result"
+name: "round 2, match tier and map link on the result"
 env:
   ROOM_CODE: "${ROOM_CODE}"
 ---

@@ -47,7 +47,7 @@ function parseHistoryItem(value: unknown): CanonicalHistoryItem | undefined {
   if (value.participants !== undefined && (!Array.isArray(value.participants) || value.participants.length > 20
     || value.participants.some(participant => !isRecord(participant)
       || !onlyKeys(participant, new Set(['displayName', 'role']))
-      || typeof participant.displayName !== 'string' || !participant.displayName.trim() || participant.displayName.length > 24
+      || typeof participant.displayName !== 'string' || !participant.displayName.trim() || [...participant.displayName].length > 24
       || !['HOST', 'MEMBER'].includes(String(participant.role))))) return undefined;
 
   let result: CanonicalHistoryItem['result'];

@@ -4,7 +4,7 @@ import { Text } from '../../../shared/ui/forms/ScaledText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppFonts } from '../../../bootstrap/AppFontProvider';
 import { useShellTheme } from '../../../shared/lib/useShellTheme';
-import { AppButton, ErrorRecovery, FormField, SheetDialog } from '../../../shared/ui';
+import { AppButton, ErrorRecovery, FormField, SheetDialog, WelcomeArtwork } from '../../../shared/ui';
 import type { ApiError, ErrorCode } from '../../../data/api/contracts';
 import { describeError } from '../../../shared/errors/describeError';
 import { httpStatusOf, type ReportContext } from '../../../shared/errors/errorReport';
@@ -14,7 +14,7 @@ import { ReportErrorSheet } from '../../support/components/ReportErrorSheet';
 import { spacing, typography } from '../../../shared/theme/tokens';
 import { validDisplayName } from '../../rooms/services/roomEntry';
 import type { HomeLiveSession } from './HomeScreen';
-import { WelcomeArtwork, WelcomeScreen } from './WelcomeScreen';
+import { WelcomeScreen } from './WelcomeScreen';
 import { FOCUSED_STYLE } from '../../../shared/ui/layout/ScreenContainer';
 import { useTextScale } from '../../../shared/lib/textScale';
 import { useScaledStyles } from '../../../shared/lib/scaledStyles';
@@ -173,7 +173,7 @@ export function GuestEntryScreen({ onContinue, onComplete, session, onSignIn, on
   </>;
 
   return <SafeAreaView testID="guest-name-screen" edges={['top', 'left', 'right']} style={[styles.root, { backgroundColor: heroColor }]}>
-    <WelcomeArtwork bottomOffset={250} />
+    <WelcomeArtwork bottomOffset={250} letterStyle={textStyle(700)} />
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.content}>
       <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" accessibilityState={{ disabled }} disabled={disabled} onPress={back} style={styles.back}>
         <Text style={[styles.backLabel, { color: colors.onHero }, textStyle(500)]}>‹ Quay lại</Text>

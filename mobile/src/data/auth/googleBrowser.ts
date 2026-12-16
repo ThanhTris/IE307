@@ -1,4 +1,4 @@
-import Constants from 'expo-constants';
+import Constants, { ExecutionEnvironment } from 'expo-constants';
 import * as Crypto from 'expo-crypto';
 import * as WebBrowser from 'expo-web-browser';
 import { AuthFailure } from './types';
@@ -23,7 +23,8 @@ function base64Url(base64: string): string {
  * host as 127.0.0.1; it is written as localhost to match the Supabase allow-list.
  */
 function googleRedirectUri(): string {
-  const host = __DEV__ ? Constants.expoConfig?.hostUri : undefined;
+  const expoGo = Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
+  const host = expoGo ? Constants.expoConfig?.hostUri : undefined;
   return host ? `exp://${host.replace(/^127\.0\.0\.1(?=[:/]|$)/, 'localhost')}/--/auth-callback` : GOOGLE_REDIRECT;
 }
 

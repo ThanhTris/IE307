@@ -1,5 +1,5 @@
 import type { ApiClient } from '../../src/data/api/contracts';
-import { createNativePushService, type NativePushDriver } from '../../src/features/inbox/services/nativePush';
+import { createNativePushService, forgetConfirmedRegistrations, type NativePushDriver } from '../../src/features/inbox/services/nativePush';
 
 function driver(overrides: Partial<NativePushDriver> = {}): NativePushDriver {
   return {
@@ -15,6 +15,22 @@ function driver(overrides: Partial<NativePushDriver> = {}): NativePushDriver {
 }
 
 describe('GM-29 push orchestration', () => {
+  test('a session that ended without sign-out registers the phone again', async () => {
+    const registerPushDevice = jest.fn().mockResolvedValue({ ok: true, data: undefined });
+    const service = createNativePushService({
+      driver: driver({ getDeviceId: async () => 'device-relogin' }),
+      client: { registerPushDevice, unregisterPushDevice: jest.fn() } as unknown as ApiClient,
+      refreshInbox: jest.fn(), identityId: 'account-relogin',
+    });
+    await service.registerIfAllowed();
+    await service.registerIfAllowed();
+    expect(registerPushDevice).toHaveBeenCalledTimes(1);
+    forgetConfirmedRegistrations();
+    await service.registerIfAllowed();
+    expect(registerPushDevice).toHaveBeenCalledTimes(2);
+  });
+
+
   test('does not register when the native capability is unavailable', async () => {
     const registerPushDevice = jest.fn();
     const service = createNativePushService({

@@ -155,6 +155,16 @@ test('retries failed local cleanup without repeating the server deletion', async
 });
 
 describe('an account that only signs in with Google', () => {
+  test('a token that runs out while the browser is open is renewed before the deletion is sent', async () => {
+    const s = await setup(false);
+    s.auth.accountProfile.mockImplementation(async () => ({ user: { id: userId, isGuest: false, displayName: 'QA', createdAt: new Date(start).toISOString() }, email: 'tester@example.test', hasPassword: false }));
+    s.auth.refresh.mockImplementationOnce(async () => ({ accessToken: 'fixture-renewed', refreshToken: 'fixture-refresh-2',
+      expiresAt: new Date(start + 7200_000).toISOString(), user: { id: userId, isGuest: false, displayName: 'QA', createdAt: new Date(start).toISOString() } }));
+    const slowBrowser: GoogleBrowser = async () => { s.advance(3600_000); return { code: 'code-12345678', verifier: 'verifier' }; };
+    expect(await s.submit('', slowBrowser)).toEqual({ ok: true, data: undefined });
+    expect(s.fetchFn.mock.calls[0]![1].headers).toMatchObject({ Authorization: 'Bearer fixture-renewed' });
+  });
+
   const grantingBrowser: GoogleBrowser = async authorizeUrlFor => {
     authorizeUrlFor('challenge', 'redirect');
     return { code: 'code-12345678', verifier: 'verifier' };
@@ -173,7 +183,7 @@ describe('an account that only signs in with Google', () => {
   test('signing in with Google again as the same person is the proof, and the proof session is never kept', async () => {
     const s = await googleOnly();
     expect(await s.submit('', grantingBrowser)).toEqual({ ok: true, data: undefined });
-    expect(s.auth.signInWithGoogleCode).toHaveBeenCalledWith('code-12345678', 'verifier');
+    expect(s.auth.signInWithGoogleCode).toHaveBeenCalledWith('code-12345678', 'verifier', userId);
     expect(s.auth.signIn).not.toHaveBeenCalled();
     expect(s.auth.logout).toHaveBeenCalledWith('fixture-google-proof');
     expect(s.fetchFn.mock.calls[0]![1].headers).toMatchObject({ Authorization: 'Bearer fixture-original' });

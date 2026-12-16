@@ -1,3 +1,4 @@
+import { BackHandler } from 'react-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type { AccountService } from '../../src/data/auth';
 import type { ReadResult } from '../../src/data/api/contracts';
@@ -245,4 +246,34 @@ test('a failed Google sign-in says so and leaves the form usable', async () => {
   expect(await screen.findByText('Chưa đăng nhập được bằng Google. Hãy thử lại.')).toBeOnTheScreen();
   expect(onComplete).not.toHaveBeenCalled();
   expect(screen.getByRole('button', { name: 'Đăng nhập với Google' })).toBeOnTheScreen();
+});
+
+test('Android Back at the code step returns to the details instead of leaving the flow', async () => {
+  const listeners: (() => boolean | null | undefined)[] = [];
+  const spy = jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_event, handler) => {
+    listeners.push(handler as () => boolean);
+    return { remove: () => { listeners.splice(listeners.indexOf(handler as () => boolean), 1); } };
+  });
+  try {
+    await renderSignup();
+    await fireEvent.changeText(screen.getByLabelText('Tên hiển thị'), 'Tuấn');
+    await fireEvent.changeText(screen.getByLabelText('Email'), 'sai@example.test');
+    await fireEvent.changeText(screen.getByLabelText('Mật khẩu'), 'Fixture!123');
+    await fireEvent.changeText(screen.getByLabelText('Nhập lại mật khẩu'), 'Fixture!123');
+    await fireEvent.press(screen.getByRole('button', { name: 'Tạo tài khoản' }));
+    expect(screen.getByLabelText('Mã xác minh')).toBeOnTheScreen();
+
+    // React Native asks the newest listener first and stops at the one that says it handled the press.
+    let handled: boolean | null | undefined;
+    await act(async () => { handled = listeners[listeners.length - 1]!(); });
+    expect(handled).toBe(true);
+    expect(screen.queryByLabelText('Mã xác minh')).toBeNull();
+    expect(screen.getByLabelText('Email')).toHaveProp('value', 'sai@example.test');
+  } finally { spy.mockRestore(); }
+});
+
+test.each([[true, 1], [false, 0]] as const)('a guest signing in is told the guest data stays behind (guest: %s)', async (isGuest, shown) => {
+  await render(<AccountAccessScreen flow="sign-in" account={{} as AccountService}
+    isGuest={isGuest} onBack={jest.fn()} onNavigate={jest.fn()} onComplete={jest.fn()} />);
+  expect(screen.queryAllByText('Dữ liệu phiên khách không chuyển sang tài khoản này.')).toHaveLength(shown);
 });

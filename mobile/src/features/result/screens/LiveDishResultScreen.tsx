@@ -20,6 +20,7 @@ import {
   type ResultRepository,
 } from '../services/resultRepository';
 import { openExternalAction } from '../services/externalLinks';
+import { forgetPendingRoom } from '../../rooms/services/pendingRoom';
 
 export interface LiveDishResultScreenProps {
   roomId: string;
@@ -185,6 +186,11 @@ export function LiveDishResultScreen({
       }
     };
   }, [roomId, resultId, repository, refreshIndex, pollIntervalMs, live.user?.isGuest]);
+
+  // The result is on screen: nothing is left to announce for this room.
+  useEffect(() => {
+    if (readState === 'ready' && currentRoomId) void forgetPendingRoom(currentRoomId);
+  }, [readState, currentRoomId]);
 
   const handleRetryResult = useCallback(() => {
     setRetryCount(prev => prev + 1);

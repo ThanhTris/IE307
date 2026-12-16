@@ -53,3 +53,9 @@ test('another account never sees the remembered room', async () => {
   await expect(takeClosedRoom(repository, 'u2')).resolves.toBeUndefined();
   expect(repository.getRoomSnapshot).not.toHaveBeenCalled();
 });
+
+test('a result that failed to load is not announced again in the same run', async () => {
+  await rememberPendingRoom('u1', 'room-1');
+  await expect(takeClosedRoom(inState('DECIDED'), 'u1')).resolves.toBeDefined();
+  await expect(takeClosedRoom(inState('DECIDED'), 'u1')).resolves.toBeUndefined();
+});

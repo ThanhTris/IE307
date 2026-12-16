@@ -24,6 +24,7 @@ test('the authorize address asks Supabase for Google with a PKCE challenge and o
   expect(url.searchParams.get('redirect_to')).toBe(GOOGLE_REDIRECT);
   expect(url.searchParams.get('code_challenge')).toBe('challenge-value');
   expect(url.searchParams.get('code_challenge_method')).toBe('s256');
+  expect(url.searchParams.get('prompt')).toBe('select_account');
 });
 
 test('inside Expo Go the callback is read against the exp:// address that was asked for', () => {

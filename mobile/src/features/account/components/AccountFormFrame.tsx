@@ -3,8 +3,8 @@ import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Text } from '../../../shared/ui/forms/ScaledText';
-import { AppHeader } from '../../../shared/ui';
-import { WelcomeArtwork } from '../../home/screens/WelcomeScreen';
+import { AppHeader, WelcomeArtwork } from '../../../shared/ui';
+import { useAppFonts } from '../../../bootstrap/AppFontProvider';
 import { ToastNotice } from '../../../shared/ui/feedback/Toast';
 import { FailureNotice } from '../../../shared/ui/feedback/FailureNotice';
 import { FOCUSED_STYLE } from '../../../shared/ui/layout/ScreenContainer';
@@ -29,14 +29,14 @@ export function AccountFormFrame({ title, layout = 'page', busy, onBack, error, 
 }) {
   const styles = useScaledStyles(baseStyles);
   const { colors, dark } = useShellTheme();
+  const { textStyle } = useAppFonts();
   const auth = layout === 'auth';
   const card = auth;
   const toast = error ? accountToast(error) : undefined;
-  // Sign-in and sign-up sit on the same green artwork as the welcome screen, so the title and back button use its light ink.
   const headerColors = { ...colors, surface: colors.background };
   return <SafeAreaView style={[styles.root, { backgroundColor: auth ? colors.hero : colors.background }]}>
     <StatusBar style={auth || dark ? 'light' : 'dark'} />
-    {auth ? <WelcomeArtwork /> : null}
+    {auth ? <WelcomeArtwork letterStyle={textStyle(700)} /> : null}
     <KeyboardAvoidingView style={styles.root} behavior="padding">
       {!auth ? <AppHeader variant="back" title={title} allowTitleWrap hideDivider onPressBack={busy ? undefined : onBack}
         colors={headerColors} /> : null}
@@ -58,7 +58,7 @@ export function AccountFormFrame({ title, layout = 'page', busy, onBack, error, 
 const baseStyles = StyleSheet.create({
   root: { flex: 1 },
   scroll: { flexGrow: 1 },
-  // The back button, logo and title are a header above; what is left is centred in the room below it.
+  // The card with the title and form is centred on the artwork.
   authScroll: { justifyContent: 'center', paddingVertical: spacing.md },
   column: { ...FOCUSED_STYLE, flexGrow: 1, paddingHorizontal: spacing.xxl, paddingTop: spacing.xxl, paddingBottom: spacing.xxxl, gap: spacing.xl },
   authColumn: { width: '100%', maxWidth: 440, alignSelf: 'center', gap: spacing.md },

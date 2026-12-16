@@ -67,7 +67,7 @@ function isTimestamp(value: unknown): value is string {
 function isSocialIdentityProjection(value: unknown): value is SocialIdentity {
   return isRecord(value) && hasExactKeys(value, ['id', 'displayName', 'friendCode', 'avatarSeed'])
     && typeof value.id === 'string' && UUID.test(value.id)
-    && typeof value.displayName === 'string' && value.displayName.trim().length > 0 && value.displayName.length <= 24
+    && typeof value.displayName === 'string' && value.displayName.trim().length > 0 && [...value.displayName].length <= 24
     && typeof value.friendCode === 'string' && FRIEND_CODE.test(value.friendCode)
     && typeof value.avatarSeed === 'string' && value.avatarSeed.length > 0 && value.avatarSeed.length <= 80;
 }
@@ -75,7 +75,7 @@ function isFriendProjection(value: unknown): value is Friend {
   return isRecord(value) && hasExactKeys(value, ['id', 'friendUserId', 'displayName', 'friendCode', 'status', 'since'])
     && typeof value.id === 'string' && UUID.test(value.id)
     && typeof value.friendUserId === 'string' && UUID.test(value.friendUserId)
-    && typeof value.displayName === 'string' && value.displayName.trim().length > 0 && value.displayName.length <= 24
+    && typeof value.displayName === 'string' && value.displayName.trim().length > 0 && [...value.displayName].length <= 24
     && typeof value.friendCode === 'string' && FRIEND_CODE.test(value.friendCode)
     && value.status === 'active' && isTimestamp(value.since);
 }
@@ -84,7 +84,7 @@ function isFriendInvitationProjection(value: unknown): value is FriendInvitation
     && typeof value.id === 'string' && UUID.test(value.id)
     && typeof value.inviterUserId === 'string' && UUID.test(value.inviterUserId)
     && typeof value.inviteeUserId === 'string' && UUID.test(value.inviteeUserId)
-    && typeof value.inviterName === 'string' && value.inviterName.trim().length > 0 && value.inviterName.length <= 24
+    && typeof value.inviterName === 'string' && value.inviterName.trim().length > 0 && [...value.inviterName].length <= 24
     && ['pending', 'accepted', 'rejected', 'expired'].includes(String(value.status))
     && isTimestamp(value.createdAt) && isTimestamp(value.expiresAt);
 }

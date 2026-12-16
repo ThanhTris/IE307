@@ -110,11 +110,32 @@ async function write(user, roomId, command, build, label_ = command) {
 let seed = 20261214;
 const random = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
 
+const created = [];
 async function guest(name) {
   const { status, body } = await post('/auth/v1/signup', null, { data: { display_name: name } });
   assert.ok(status === 200 && body.access_token && body.user?.id, `guest signup failed (${status})`);
-  return { id: body.user.id, token: body.access_token };
+  const user = { id: body.user.id, token: body.access_token };
+  created.push(user);
+  return user;
 }
+
+async function deleteGuests() {
+  if (!argv.includes('--delete-guests')) return;
+  const left = created.splice(0);
+  // Try every guest: one refusal (an open room) must not leave the others behind.
+  const refused = [];
+  for (const user of left) {
+    const gone = await post('/functions/v1/delete-account', user.token, { requestId: randomUUID() });
+    if (gone.status !== 200) refused.push(gone.status);
+  }
+  assert.equal(refused.length, 0, `delete-account refused ${refused.length} guests, http ${refused[0]}`);
+  if (left.length) console.log('PASS guests deleted');
+}
+// A failed run must not leave anonymous users on a hosted project (those still in an open room are refused).
+process.on('uncaughtException', error => {
+  console.error(error);
+  void deleteGuests().catch(cleanup => console.error(cleanup.message)).finally(() => process.exit(1));
+});
 
 const KINDS = ['agree', 'two-rounds', 'host-closes'];
 
@@ -249,13 +270,7 @@ if (database) {
   console.log(`PASS database: ${databaseCheck}`);
 }
 
-if (argv.includes('--delete-guests')) {
-  for (const user of rooms.flatMap(room => room.users)) {
-    const gone = await post('/functions/v1/delete-account', user.token, { requestId: randomUUID() });
-    assert.equal(gone.status, 200, `delete-account http ${gone.status}`);
-  }
-  console.log('PASS guests deleted');
-}
+await deleteGuests();
 
 const report = {
   target: label, at: new Date().toISOString(), rooms: ROOMS, players: PLAYERS, contractVersion,

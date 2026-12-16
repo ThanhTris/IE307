@@ -125,10 +125,16 @@ export function DeleteAccountScreen({ user, deletion, onBack, onSignInAgain, onR
         setError(undefined);
         form.setValue('password', '');
         const result = await deletion.submit({
-          userId: user.id, password: values.password, signal: lifetime.signal, google: withGoogle ? openGoogleBrowser : undefined,
+          userId: user.id, password: values.password, signal: lifetime.signal,
+          // Always offered: the service uses it only for an account without a password, even if the lookup above failed.
+          google: needsProof ? openGoogleBrowser : undefined,
         });
         if (result.ok || lifetime.signal.aborted) return;
         setClock(Date.now());
+        // The lookup may have failed and left the password field up for a Google account: ask again.
+        if (needsPassword) {
+          void deletion.proofKind(user.id).then(kind => { if (kind === 'google' && !lifetime.signal.aborted) setProof(kind); }, () => undefined);
+        }
         if (result.error.details?.reason === 'GOOGLE_CANCELLED') return;
         if (result.error.details?.reason === 'INVALID_PASSWORD') {
           form.setError('password', { type: 'server', message: 'Mật khẩu chưa đúng. Hãy nhập lại.' });

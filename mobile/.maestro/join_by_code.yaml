@@ -1,6 +1,6 @@
 # Second player: node scripts/e2e/maestro_host.mjs --mode join ... (prints ROOM_CODE)
 appId: vn.gicungduoc.mobile
-name: "GM-74 join by code, lobby, host starts"
+name: "join by code, lobby, host starts"
 env:
   ROOM_CODE: "${ROOM_CODE}"
 ---

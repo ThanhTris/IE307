@@ -142,6 +142,19 @@ export function createLiveDishSetupGateway(
   let cachedRoom: SetupRoom | undefined;
   const pendingWrites = new Map<string, WriteProgress>();
 
+  // The next room starts from what was just chosen. Best effort: the room is already saved, so a failure here is silent
+  // and the next save tries again with the revision the server has then.
+  const rememberDefaults = async (preferences: Record<string, unknown>, requestId: string, userId: string) => {
+    try {
+      const current = await repository.getDefaultPreferences?.();
+      if (!current?.ok || repository.getCurrentUser()?.id !== userId) return;
+      await repository.dispatchDishSession('updateDefaultPreferences',
+        { requestId, expectedRevision: current.data.revision, preferences });
+    } catch {
+      // Nothing to undo.
+    }
+  };
+
   return {
     read: async (): Promise<SetupRead> => {
       const isConnected = repository.getSessionStatus() === 'active';
@@ -499,6 +512,7 @@ export function createLiveDishSetupGateway(
       if (intent.kind === 'preferences') {
         const changedFields = [...new Set(intent.changedFields)];
         const desiredConsent = intent.preferences.historyConsent;
+        let chosen: Record<string, unknown> | undefined;
         for (let attempt = 0; attempt < 3 && !progress.preferencesAck; attempt += 1) {
           const snapshotRead = await readSnapshot();
           if ('error' in snapshotRead) {
@@ -515,6 +529,7 @@ export function createLiveDishSetupGateway(
           const current = toWirePreferences(snapshot.ownPreferences, true);
           const target = applyPreferenceChanges(current, intent.preferences, changedFields);
           const fieldsChanged = changedFields.some(field => !sameJson(current[field], target[field]));
+          chosen = target;
           if (!progress.pendingPreference && !fieldsChanged) {
             progress.preferencesAck = true;
             break;
@@ -553,6 +568,8 @@ export function createLiveDishSetupGateway(
           pendingWrites.delete(intent.requestId);
           return { ok: false, code: 'STALE' };
         }
+        if (chosen) await rememberDefaults(chosen, childRequestId(intent.requestId, 'defaults'), userId);
+        if (!sameIdentity()) return identityChanged();
 
         let consentRead = await repository.getHistoryConsent();
         if (!sameIdentity()) return identityChanged();

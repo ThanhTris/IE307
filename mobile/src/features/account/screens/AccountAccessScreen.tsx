@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { BackHandler, StyleSheet, View } from 'react-native';
 import { Text } from '../../../shared/ui/forms/ScaledText';
 import type { AccountService } from '../../../data/auth';
 import type { ApiError } from '../../../data/api/contracts';
@@ -113,6 +113,16 @@ export function AccountAccessScreen({ flow, account, isGuest, recoveryForCurrent
     if (stage === 'details' || stage === 'password' || stage === 'done') onBack();
     else goTo('details');
   }
+
+  // This layout shows no back button, so Android Back is what returns from the code to the email.
+  useEffect(() => {
+    if (stage !== 'code') return;
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (!busy) back();
+      return true;
+    });
+    return () => subscription.remove();
+  });
 
   function sendRecoveryCode(address: string) {
     return recoveryForCurrentAccount ? account.sendAccountRecoveryCode(address) : account.sendCode(address, 'recovery');
@@ -246,6 +256,7 @@ export function AccountAccessScreen({ flow, account, isGuest, recoveryForCurrent
         onChange={value => { setConfirmation(value); clearFieldError('confirmation'); }}
         error={fieldErrors.confirmation} disabled={busy} isNew /> : null}
       {signingIn ? <AppButton variant="text" align="end" label="Quên mật khẩu?" textStyle={styles.smallLink} disabled={busy} colors={colors} onPress={() => navigate('recovery')} /> : null}
+      {signingIn && isGuest ? <Text style={[typography.caption, styles.center, { color: colors.muted }]}>Dữ liệu phiên khách không chuyển sang tài khoản này.</Text> : null}
       <AppButton label={pending ?? detailLabel} loading={busy} onPress={submitDetails} colors={colors} style={[styles.primary, box(56)]} />
       {signingIn ? <>
         <View style={styles.divider}>

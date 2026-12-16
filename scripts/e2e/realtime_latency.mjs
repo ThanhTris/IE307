@@ -54,11 +54,38 @@ const api = async (user, command, args = {}) => {
   assert.equal(body.ok, true, `${command} rejected: ${body.error?.messageKey ?? status}`);
   return body.data;
 };
+const created = [];
 const guest = async name => {
   const { status, body } = await post('/auth/v1/signup', null, { data: { display_name: name } });
   assert.ok(status === 200 && body.access_token, `guest signup failed (${status})`);
-  return { token: body.access_token };
+  const user = { token: body.access_token };
+  created.push(user);
+  return user;
 };
+
+let openRoom; // { host, roomId } while the lobby exists
+async function cleanUp() {
+  // An account in an open room cannot be deleted, so the host closes the lobby first.
+  if (openRoom) {
+    const { host: owner, roomId } = openRoom;
+    openRoom = undefined;
+    const last = await api(owner, 'snapshot', { roomId });
+    await api(owner, 'cancel', { requestId: requestId('cancel'), roomId, expectedVersion: last.version });
+  }
+  if (!argv.includes('--delete-guests')) return;
+  // Try every guest: one refusal (an open room) must not leave the others behind.
+  const refused = [];
+  for (const user of created.splice(0)) {
+    const gone = await post('/functions/v1/delete-account', user.token, { requestId: randomUUID() });
+    if (gone.status !== 200) refused.push(gone.status);
+  }
+  assert.equal(refused.length, 0, `delete-account refused ${refused.length} guests, http ${refused[0]}`);
+}
+// A failed run must not leave anonymous users or an open lobby on a hosted project.
+process.on('uncaughtException', error => {
+  console.error(error);
+  void cleanUp().catch(failure => console.error(failure.message)).finally(() => process.exit(1));
+});
 
 /** The app's room subscription (features/rooms/services/roomRealtime.ts), reduced to what is timed. */
 function listen(roomId, token, onSignal) {
@@ -90,6 +117,7 @@ function listen(roomId, token, onSignal) {
 
 const host = await guest('Latency host'), member = await guest('Latency member');
 const room = await api(host, 'create', { requestId: requestId('create'), displayName: 'Latency host', settings: { dishCount: 10, mealSlot: 'lunch', desiredAt: null }, preferences });
+openRoom = { host, roomId: room.roomId };
 await api(member, 'join', { requestId: requestId('join'), code: room.code, displayName: 'Latency member' });
 
 let waiting = null;
@@ -116,16 +144,7 @@ for (let run = 0; run < RUNS; run += 1) {
 }
 subscription.close();
 
-// An account in an open room cannot be deleted, so the host closes the lobby first.
-const last = await api(host, 'snapshot', { roomId: room.roomId });
-await api(host, 'cancel', { requestId: requestId('cancel'), roomId: room.roomId, expectedVersion: last.version });
-
-if (argv.includes('--delete-guests')) {
-  for (const user of [host, member]) {
-    const gone = await post('/functions/v1/delete-account', user.token, { requestId: randomUUID() });
-    assert.equal(gone.status, 200, `delete-account http ${gone.status}`);
-  }
-}
+await cleanUp();
 
 const percentile = (list, p) => (list.length ? Math.round(list.slice().sort((a, b) => a - b)[Math.min(list.length - 1, Math.ceil((p / 100) * list.length) - 1)]) : null);
 const summary = list => ({ p50: percentile(list, 50), p95: percentile(list, 95), max: percentile(list, 100) });

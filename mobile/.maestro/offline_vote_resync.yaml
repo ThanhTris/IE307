@@ -2,7 +2,7 @@
 # Airplane mode cuts the app off only when the build talks to a hosted project (preview APK on staging).
 # A local build reaches the QA stack through `adb reverse`, which airplane mode does not cut.
 appId: vn.gicungduoc.mobile
-name: "GM-74 vote while offline, send again when back online"
+name: "vote while offline, send again when back online"
 env:
   ROOM_CODE: "${ROOM_CODE}"
 ---

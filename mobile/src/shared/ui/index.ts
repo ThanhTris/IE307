@@ -10,6 +10,7 @@ export * from './layout/SwipeToDeleteRow';
 export * from './layout/BrandBanner';
 export * from './layout/NameWithAction';
 export * from './layout/EdgeSwipeBack';
+export * from './layout/WelcomeArtwork';
 export * from './buttons/AppButton';
 export * from './buttons/VoteChoiceRow';
 export * from './buttons/Chip';

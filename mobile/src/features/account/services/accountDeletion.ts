@@ -151,7 +151,7 @@ export function createAccountDeletion({ baseUrl, publicKey, session, auth, clear
                 const grant = await google((challenge, redirectTo) => auth.googleAuthorizeUrl(challenge, redirectTo));
                 if (!grant) throw deletionFailure('GOOGLE_CANCELLED');
                 assertCurrent();
-                fresh = await auth.signInWithGoogleCode(grant.code, grant.verifier);
+                fresh = await auth.signInWithGoogleCode(grant.code, grant.verifier, userId);
                 if (fresh.user.id !== userId) {
                   await auth.logout(fresh.accessToken).catch(() => undefined);
                   throw deletionFailure('WRONG_GOOGLE_ACCOUNT');
@@ -176,7 +176,10 @@ export function createAccountDeletion({ baseUrl, publicKey, session, auth, clear
             }
             assertCurrent();
             if (signal.aborted) throw deletionFailure('AUTH_REQUIRED');
-            attempt = { userId, epoch, requestId: createRequestId(), bearer: current.accessToken, expiresAt: Date.parse(current.expiresAt) };
+            // The browser step can take minutes: send the token that is valid now, not the one read before it.
+            const latest = current.user.isGuest ? current : await requireSession();
+            if (latest.user.id !== userId) throw deletionFailure('AUTH_REQUIRED');
+            attempt = { userId, epoch, requestId: createRequestId(), bearer: latest.accessToken, expiresAt: Date.parse(latest.expiresAt) };
           }
           assertCurrent();
           if (signal.aborted) throw deletionFailure('AUTH_REQUIRED');
