@@ -99,3 +99,15 @@ test('an action refused because the room ended leaves the lobby', async () => {
   await act(async () => { await lobby.view.result.current.runWrite('start'); });
   expect(lobby.onExit).toHaveBeenCalledWith({ code: 'ROOM_TERMINAL' });
 });
+
+test('a friend is marked as invited only once the server has taken the invitation', async () => {
+  const inviteToRoom = jest.fn()
+    .mockResolvedValueOnce({ ok: false, requestId: 'r', error: { messageKey: 'TIMEOUT' } })
+    .mockResolvedValueOnce({ ok: true, requestId: 'r', data: undefined });
+  const lobby = await renderLobby({ write: { inviteToRoom } });
+  await waitFor(() => expect(lobby.view.result.current.loadState).toBe('ready'));
+  await act(async () => { await lobby.view.result.current.runWrite('invite', 'friend'); });
+  expect(lobby.view.result.current.invitedIds).toEqual([]);
+  await act(async () => { await lobby.view.result.current.runWrite('invite', 'friend'); });
+  expect(lobby.view.result.current.invitedIds).toEqual(['friend']);
+});

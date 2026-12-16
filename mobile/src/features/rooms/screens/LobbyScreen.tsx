@@ -204,7 +204,7 @@ export function LobbyScreen({
 
       {settingsGateway ? <LobbyMealEditor field={editField} gateway={settingsGateway} onClose={() => setEditField(null)} onSaved={reload} /> : null}
 
-      {room && isHost && canInviteFriends ? <RoomInviteSheet visible={inviteOpen} onClose={() => setInviteOpen(false)} repository={repository} snapshot={room} busy={busy} colors={colors} onInvite={partnerId => { setInviteOpen(false); void runWrite('invite', partnerId); }} onFindFriends={onNavigate ? () => { setInviteOpen(false); onNavigate('/friends?from=lobby'); } : undefined} /> : null}
+      {room && isHost && canInviteFriends ? <RoomInviteSheet visible={inviteOpen} onClose={() => setInviteOpen(false)} repository={repository} snapshot={room} invitedIds={lobby.invitedIds} busy={busy} colors={colors} onInvite={partnerId => { setInviteOpen(false); void runWrite('invite', partnerId); }} onFindFriends={onNavigate ? () => { setInviteOpen(false); onNavigate('/friends?from=lobby'); } : undefined} /> : null}
 
       <SheetDialog visible={confirm !== null} presentation="dialog" showClose={false} title={confirm === 'cancel' ? 'Xác nhận hủy phòng?' : 'Xác nhận rời phòng?'} onClose={() => setConfirm(null)} colors={colors}>
         <Text style={[styles.body, { color: colors.muted }, textStyle(400)]}>{confirm === 'cancel' ? 'Phòng sẽ đóng với mọi thành viên.' : 'Bạn có thể vào lại bằng mã phòng khi phòng còn mở.'}</Text>
@@ -323,11 +323,12 @@ function PreferencesCard({ room, disabled, onEdit, colors }: { room: RoomSnapsho
   </Pressable>;
 }
 
-function RoomInviteSheet({ visible, onClose, repository, snapshot, busy, colors, onInvite, onFindFriends }: {
+function RoomInviteSheet({ visible, onClose, repository, snapshot, invitedIds, busy, colors, onInvite, onFindFriends }: {
   visible: boolean;
   onClose: () => void;
   repository?: LobbyRepository;
   snapshot: RoomSnapshot;
+  invitedIds: string[];
   busy: boolean;
   colors: Colors;
   onInvite: (partnerId: string) => void;
@@ -368,7 +369,7 @@ function RoomInviteSheet({ visible, onClose, repository, snapshot, busy, colors,
       {!full && friends.length === 0 && onFindFriends ? <AppButton label="Tìm bạn bè" onPress={onFindFriends} colors={colors} /> : null}
     </View> : null}
     {!loading && !error && eligible.length > 0 ? <ScrollView style={styles.inviteList} contentContainerStyle={[styles.inviteListContent, { gap: v(8) }]} showsVerticalScrollIndicator={false}>
-      {eligible.map(friend => <View key={friend.id} style={[styles.inviteRow, { minHeight: v(60), paddingHorizontal: h(16), paddingVertical: v(12), gap: h(12) }, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+      {eligible.map(friend => { const sent = invitedIds.includes(friend.friendUserId); return <View key={friend.id} style={[styles.inviteRow, { minHeight: v(60), paddingHorizontal: h(16), paddingVertical: v(12), gap: h(12) }, { backgroundColor: colors.surface, borderColor: colors.line }]}>
         <View style={[styles.avatar, { backgroundColor: colors.soft, borderColor: colors.line }]}>
           <Text style={[styles.avatarText, { color: colors.text }, textStyle(600)]}>{(friend.displayName.trim() || '?').slice(0, 1).toUpperCase()}</Text>
         </View>
@@ -376,12 +377,12 @@ function RoomInviteSheet({ visible, onClose, repository, snapshot, busy, colors,
           <Text numberOfLines={large ? undefined : 1} style={[styles.memberName, { color: colors.text }, textStyle(600)]}>{friend.displayName}</Text>
           <Text numberOfLines={large ? undefined : 1} style={[styles.caption, { color: colors.muted }, textStyle(400)]}>{formatFriendCode(friend.friendCode)}</Text>
         </View>
-        <Pressable accessibilityRole="button" accessibilityLabel={`Mời ${friend.displayName}`} accessibilityState={{ disabled: busy || full }} disabled={busy || full}
+        <Pressable accessibilityRole="button" accessibilityLabel={sent ? `Đã mời ${friend.displayName}` : `Mời ${friend.displayName}`} accessibilityState={{ disabled: sent || busy || full }} disabled={sent || busy || full}
           onPress={() => { setLoaded(null); onInvite(friend.friendUserId); }}
-          style={({ pressed }) => [styles.inviteButton, box(36), { backgroundColor: pressed ? colors.soft : colors.primary, opacity: busy || full ? 0.5 : 1 }]}>
-          <Text style={[styles.inviteButtonText, { color: colors.onPrimary }, textStyle(600)]}>Mời</Text>
+          style={({ pressed }) => [styles.inviteButton, box(36), { backgroundColor: sent ? colors.soft : pressed ? colors.soft : colors.primary, opacity: !sent && (busy || full) ? 0.5 : 1 }]}>
+          <Text style={[styles.inviteButtonText, { color: sent ? colors.muted : colors.onPrimary }, textStyle(600)]}>{sent ? 'Đã mời' : 'Mời'}</Text>
         </Pressable>
-      </View>)}
+      </View>; })}
     </ScrollView> : null}
   </SheetDialog>;
 }

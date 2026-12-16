@@ -68,10 +68,9 @@ type Props = {
   deletion: AccountDeletion;
   onBack: () => void;
   onSignInAgain: () => Promise<boolean>;
-  onRecovery: () => void;
 };
 
-export function DeleteAccountScreen({ user, deletion, onBack, onSignInAgain, onRecovery }: Props) {
+export function DeleteAccountScreen({ user, deletion, onBack, onSignInAgain }: Props) {
   const styles = useScaledStyles(baseStyles);
   const { v } = useTextScale();
   const { colors, dark } = useShellTheme();
@@ -171,20 +170,10 @@ export function DeleteAccountScreen({ user, deletion, onBack, onSignInAgain, onR
         editable={!busy && !loginRequired} error={fieldState.error?.message}
         inputStyle={{ minHeight: v(54), backgroundColor: dark ? colors.soft : '#FFFFFF' }} />
     )} />
-    {needsPassword ? <>
-      <Controller control={form.control} name="password" render={({ field, fieldState }) => (
-        <PasswordField label="Mật khẩu hiện tại" value={field.value} onChange={field.onChange}
-          disabled={busy || loginRequired} error={fieldState.error?.message} />
-      )} />
-      <AppButton label="Quên mật khẩu?" variant="text" align="end" disabled={busy || loginRequired} colors={colors} onPress={() => {
-        if (busy || submitting.current || loginRequired) return;
-        form.resetField('password');
-        onRecovery();
-      }} />
-      <Text style={[typography.caption, styles.center, { color: colors.muted }]}>
-        Chưa đặt mật khẩu? Hãy đặt mật khẩu rồi đăng nhập lại để xóa tài khoản.
-      </Text>
-    </> : null}
+    {needsPassword ? <Controller control={form.control} name="password" render={({ field, fieldState }) => (
+      <PasswordField label="Mật khẩu hiện tại" value={field.value} onChange={field.onChange}
+        disabled={busy || loginRequired} error={fieldState.error?.message} />
+    )} /> : null}
     {error ? <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={[typography.body, { color: colors.danger }]}>
       {error.details?.reason === 'SIGN_OUT_FAILED' ? 'Chưa dọn xong phiên trên thiết bị. Hãy thử lại.' : errorMessage(error)}
     </Text> : null}
