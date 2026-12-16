@@ -59,7 +59,7 @@ test('Figma Home building blocks render the dining banner, branded header and se
   const onInbox = jest.fn();
   const onFriends = jest.fn();
   const view = await render(<>
-    <AppHeader colors={colors} onInbox={onInbox} showFriends={false} showInbox showProfile={false} />
+    <AppHeader colors={colors} onPressBrand={jest.fn()} onInbox={onInbox} showFriends={false} showInbox showProfile={false} />
     <BrandBanner colors={colors} />
     <AppBottomNavigation
       activeId="home"

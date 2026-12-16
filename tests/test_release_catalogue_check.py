@@ -9,10 +9,16 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 import release_catalogue_check as rc  # noqa: E402
 
+# These tests pin the older 72-dish bundle, which fails the floor on purpose.
+GM41 = ROOT / 'supabase/seed/catalogue/gm41/dishes.json'
+
 
 class ReleaseCatalogueCheckTests(unittest.TestCase):
+    def test_default_bundle_is_the_released_one(self):
+        self.assertTrue(rc.evaluate(rc.DEFAULT_BUNDLE)['pass'])
+
     def test_current_bundle_reports_known_gaps(self):
-        report = rc.evaluate(rc.DEFAULT_BUNDLE)
+        report = rc.evaluate(GM41)
         by_name = {c['check']: c for c in report['checks']}
         self.assertFalse(report['pass'])
         self.assertEqual(by_name['Tổng số món']['actual'], 72)
@@ -44,22 +50,22 @@ class ReleaseCatalogueCheckTests(unittest.TestCase):
         self.assertFalse(rc.is_illustration({**base, 'attribution': 'Ảnh: A / Wikimedia Commons, CC BY 4.0'}))
         self.assertFalse(rc.is_illustration({**base, 'url': None}))
         self.assertFalse(rc.is_illustration(None))
-        advisory = rc.evaluate(rc.DEFAULT_BUNDLE)['advisory']
+        advisory = rc.evaluate(GM41)['advisory']
         self.assertEqual(advisory['Món dùng ảnh minh họa nhóm']['actual'], 0)
 
     def test_photo_ratio_is_opt_in_and_counts_illustrations_as_missing(self):
-        default = rc.evaluate(rc.DEFAULT_BUNDLE)
+        default = rc.evaluate(GM41)
         self.assertFalse([c for c in default['checks'] if c['check'].startswith('Thiếu ảnh chụp')])
         photo = {'url': 'https://example.test/a.webp', 'usageRights': 'licensed', 'license': 'CC BY 4.0', 'attribution': 'A'}
         art = {**photo, 'license': 'Apache-2.0', 'attribution': 'Ảnh minh họa nhóm Cơm'}
-        data, rows = rc.cov.build(rc.DEFAULT_BUNDLE)
+        data, rows = rc.cov.build(GM41)
         total = len(rows)
 
         def report(illustrated):
             for index, row in enumerate(rows):
                 row['dish']['artwork'] = art if index < illustrated else photo
             with mock.patch.object(rc.cov, 'build', return_value=(data, rows)):
-                checks = rc.evaluate(rc.DEFAULT_BUNDLE, require_photo_ratio=True)['checks']
+                checks = rc.evaluate(GM41, require_photo_ratio=True)['checks']
             return {c['check']: c for c in checks}['Thiếu ảnh chụp tối đa 10% · Cả bộ']
 
         allowed = total // 10
@@ -68,7 +74,7 @@ class ReleaseCatalogueCheckTests(unittest.TestCase):
         self.assertEqual(report(allowed + 1)['actual'], allowed + 1)
 
     def test_ai_image_counts_only_with_a_complete_record_reviewed_by_tam(self):
-        data, rows = rc.cov.build(rc.DEFAULT_BUNDLE)
+        data, rows = rc.cov.build(GM41)
         photo = {'url': 'https://example.test/a.webp', 'usageRights': 'licensed', 'license': 'CC BY 4.0', 'attribution': 'A'}
         ai = {**photo, 'usageRights': 'granted', 'license': 'Tool terms', 'attribution': 'Ảnh tạo bằng AI (Tool)'}
         for row in rows:
@@ -100,9 +106,9 @@ class ReleaseCatalogueCheckTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as folder, mock.patch.object(rc.cov, 'build', return_value=(data, rows)):
             path = Path(folder) / 'ai-artwork.json'
-            missing = rc.evaluate(rc.DEFAULT_BUNDLE, True, path)
+            missing = rc.evaluate(GM41, True, path)
             path.write_text(json.dumps({'images': [good]}), encoding='utf-8')
-            reviewed = rc.evaluate(rc.DEFAULT_BUNDLE, True, path)
+            reviewed = rc.evaluate(GM41, True, path)
         name = 'Ảnh AI thiếu hồ sơ hoặc chưa được Tâm duyệt'
         for report, passed, lacking, counted in ((missing, False, 1, 0), (reviewed, True, 0, 1)):
             checks = {c['check']: c for c in report['checks']}
@@ -126,7 +132,7 @@ class ReleaseCatalogueCheckTests(unittest.TestCase):
     def test_json_report_and_exit_code(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / 'report.json'
-            sys.argv = ['release_catalogue_check.py', '--json', str(out)]
+            sys.argv = ['release_catalogue_check.py', '--bundle', str(GM41), '--json', str(out)]
             self.assertEqual(rc.main(), 1)
             data = json.loads(out.read_text(encoding='utf-8'))
             self.assertFalse(data['pass'])

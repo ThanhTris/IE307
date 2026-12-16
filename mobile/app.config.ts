@@ -48,6 +48,9 @@ const config: ExpoConfig = {
       'android.permission.SYSTEM_ALERT_WINDOW',
       'android.permission.READ_EXTERNAL_STORAGE',
       'android.permission.WRITE_EXTERNAL_STORAGE',
+      // expo-secure-store declares these for biometric-gated values, which the app never stores.
+      'android.permission.USE_BIOMETRIC',
+      'android.permission.USE_FINGERPRINT',
     ],
     // The local outbox database can hold unsent ballot drafts, so it must not be copied into device backups.
     allowBackup: false,

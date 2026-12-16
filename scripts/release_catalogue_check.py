@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 import dish_filter_coverage as cov  # noqa: E402
 
-DEFAULT_BUNDLE = ROOT.parent / 'supabase/seed/catalogue/gm41/dishes.json'
+DEFAULT_BUNDLE = ROOT.parent / 'supabase/seed/catalogue/hosted/production/dishes.json'
 
 # Floor set by Trí on 2026-11-21 for the store release. Keep in sync with RELEASE_V1_CATALOGUE_SPEC.md.
 FLOOR = {

@@ -24,7 +24,7 @@ jest.mock('expo-constants', () => ({
   ExecutionEnvironment: { StoreClient: 'storeClient' },
 }));
 jest.mock('expo-notifications', () => ({
-  AndroidImportance: { DEFAULT: 3 },
+  AndroidImportance: { DEFAULT: 5 },
   setNotificationChannelAsync: jest.fn(async () => { mockCalls.push('channel'); }),
   getPermissionsAsync: jest.fn(async () => ({ granted: mockState.permission === 'granted', status: mockState.permission })),
   requestPermissionsAsync: jest.fn(async () => { mockCalls.push('permission'); return { granted: mockState.permission === 'granted', status: mockState.permission }; }),
@@ -73,6 +73,9 @@ describe('GM-29 Expo native push driver', () => {
     mockState.permission = 'undetermined';
     expect(await expoPushDriver.requestPermission()).toBe('unknown');
     expect(mockCalls).toEqual(['channel', 'permission']);
+    // expo-notifications' own DEFAULT; a bare 3 is MIN there and pushes arrive silently.
+    const channel = (jest.requireMock('expo-notifications') as { setNotificationChannelAsync: jest.Mock }).setNotificationChannelAsync;
+    expect(channel).toHaveBeenLastCalledWith('gcd-room-updates', expect.objectContaining({ importance: 5 }));
   });
 
   test('keeps remote push off unless the build opts in', () => {

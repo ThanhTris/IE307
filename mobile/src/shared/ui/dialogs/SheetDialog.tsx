@@ -51,7 +51,8 @@ export function SheetDialog({
   const { v, h, large } = useTextScale();
   const { dark } = useShellTheme();
   const short = useShortScreen();
-  const scrolls = scrollable ?? (large || short);
+  // A centred dialog has no other way to reach a button that does not fit, so it always may scroll.
+  const scrolls = scrollable ?? (large || short || presentation === 'dialog');
   return (
     <Modal testID="sheet-dialog" visible={visible} transparent animationType="none" onRequestClose={onClose}>
       <View style={styles.root}>
@@ -66,7 +67,7 @@ export function SheetDialog({
           {showTitle ? <Text accessibilityRole="header" style={[styles.contextTitle, { color: colors?.text }]}>
             {title}
           </Text> : null}
-          {scrolls ? <ScrollView showsVerticalScrollIndicator={false} testID="sheet-dialog-scroll" style={styles.scroll} contentContainerStyle={{ gap: v(spacing.lg) }} keyboardShouldPersistTaps="handled">
+          {scrolls ? <ScrollView showsVerticalScrollIndicator={presentation === 'dialog'} persistentScrollbar={presentation === 'dialog'} testID="sheet-dialog-scroll" style={styles.scroll} contentContainerStyle={{ gap: v(spacing.lg) }} keyboardShouldPersistTaps="handled">
             {children}
             {showClose ? <AppButton label={closeLabel} variant="text" onPress={onClose} colors={colors} /> : null}
           </ScrollView> : <>
