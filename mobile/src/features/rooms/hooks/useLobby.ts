@@ -48,6 +48,8 @@ export function useLobby({
   // Green for a done create/edit/delete, red for a server problem.
   const [noticeTone, setNoticeTone] = useState<'success' | 'warning' | 'error'>('error');
   const [busy, setBusy] = useState(false);
+  // Friends invited from this lobby, kept per room so the invite list can say so.
+  const [invites, setInvites] = useState<{ roomId: string; ids: string[] }>({ roomId: '', ids: [] });
   /** A failed action worth reporting; the screen offers "Báo lỗi" only after repeated failures. */
   const [actionFailure, setActionFailure] = useState<ReportContext>();
   const [actionFailureCount, setActionFailureCount] = useState(0);
@@ -339,6 +341,7 @@ export function useLobby({
         await refreshSnapshot(snapshot.roomId);
         setNotice('Đã xóa thành viên khỏi phòng.'); setNoticeTone('success');
       } else {
+        setInvites(sent => ({ roomId: snapshot.roomId, ids: [...(sent.roomId === snapshot.roomId ? sent.ids : []), partnerId!] }));
         await refreshSnapshot(snapshot.roomId);
         setNotice('Lời mời đã tạo.'); setNoticeTone('success');
       }
@@ -372,6 +375,7 @@ export function useLobby({
     reload,
     refreshSnapshot,
     runWrite,
+    invitedIds: invites.roomId === snapshot?.roomId ? invites.ids : [],
     actionFailure,
     actionFailureCount,
     loadFailureCount,

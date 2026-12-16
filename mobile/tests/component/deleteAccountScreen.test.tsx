@@ -137,44 +137,11 @@ test('email password error stays in the form, and network retry sends the origin
   expect(reply.mock.calls[1]![0].headers).toMatchObject({ Authorization: 'Bearer fixture-access' });
 });
 
-test('email deletion opens recovery scoped to the signed-in account', async () => {
-  const reply = jest.fn();
-  const send = await openProfile(false, reply);
+test('email deletion asks only for the current password, without recovery link or hint', async () => {
+  await openProfile(false, jest.fn());
   expect(screen.getByLabelText('Mật khẩu hiện tại')).toBeOnTheScreen();
-  expect(screen.getByText(/đăng nhập lại để xóa tài khoản/)).toBeOnTheScreen();
-  await fireEvent.press(screen.getByRole('button', { name: 'Quên mật khẩu?' }));
-  await waitFor(() => expect(screen).toHavePathname('/account/recovery'));
-  expect(screen.getByRole('header', { name: 'Quên mật khẩu' })).toBeOnTheScreen();
-
-  await fireEvent.changeText(screen.getByLabelText('Email'), 'other@example.test');
-  await fireEvent.press(screen.getByRole('button', { name: 'Gửi mã xác minh' }));
-  expect(await screen.findByText('Nhập email của tài khoản đang đăng nhập.')).toBeOnTheScreen();
-  expect(send.mock.calls.some(([url]) => String(url).endsWith('/auth/v1/recover'))).toBe(false);
-  await fireEvent.changeText(screen.getByLabelText('Email'), 'tester@example.test');
-  await fireEvent.press(screen.getByRole('button', { name: 'Gửi mã xác minh' }));
-  expect(await screen.findByLabelText('Mã xác minh')).toBeOnTheScreen();
-  expect(send).toHaveBeenCalledWith('http://localhost:54321/auth/v1/recover', expect.objectContaining({
-    body: JSON.stringify({ email: 'tester@example.test' }),
-  }));
-  expect(reply).not.toHaveBeenCalled();
-});
-
-test('email recovery cannot open while a deletion request is pending', async () => {
-  let release!: () => void;
-  const reply = jest.fn(() => new Promise<Response>(resolve => {
-    release = () => resolve(response(409, { ok: false, error: { messageKey: 'ACTIVE_ROOM' } }));
-  }));
-  await openProfile(false, reply);
-  await confirmPhrase();
-  await fireEvent.changeText(screen.getByLabelText('Mật khẩu hiện tại'), 'right');
-  await fireEvent.press(screen.getByRole('button', { name: 'Xóa tài khoản' }));
-  await waitFor(() => expect(reply).toHaveBeenCalledTimes(1));
-  const recovery = screen.getByRole('button', { name: 'Quên mật khẩu?' });
-  expect(recovery).toBeDisabled();
-  await fireEvent.press(recovery);
-  expect(screen).toHavePathname('/account/delete-account');
-  await act(async () => { release(); });
-  expect(await screen.findByText(/rời hoặc hủy phòng chờ/)).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Quên mật khẩu?' })).toBeNull();
+  expect(screen.queryByText(/Chưa đặt mật khẩu/)).toBeNull();
 });
 
 test.each([['XÓA', true], ['XOÁ', true], ['xoa', true], [' XOA ', true], ['XOAA', false], ['XO', false]])(
