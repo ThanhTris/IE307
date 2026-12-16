@@ -6,6 +6,8 @@
 
 **Cập nhật 14/12/2026 (ADR-035):** bản 1.0.1 bật thông báo đẩy. Các dòng bên dưới nói push tắt hoặc ngoài v1 là của bản 1.0.0. App hỏi `POST_NOTIFICATIONS`, gửi Expo push token lên server khi người dùng cho phép, và Data safety phải khai "Device or other IDs" theo [STORE_PRIVACY_ANSWERS](../legal/STORE_PRIVACY_ANSWERS.md).
 
+**Cập nhật 16/12/2026 (ADR-036):** thêm đăng nhập Google (phạm vi `openid email profile`). Data safety và chính sách quyền riêng tư phải ghi thu thập email và tên từ Google khi người dùng chọn đăng nhập Google. Xóa tài khoản cho người chỉ có Google dùng đăng nhập lại Google thay cho mật khẩu; còn phải kiểm trên máy thật trước khi nộp.
+
 Tài liệu này không phải nghiệm thu của task nào và không thay form Data safety hay IARC.
 
 ## Đã đạt

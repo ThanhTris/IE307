@@ -26,6 +26,8 @@ export type FormFieldProps = ComponentThemeProps &
     hideLabel?: boolean;
     inputStyle?: StyleProp<TextStyle>;
     trailingAction?: ReactNode;
+    /** Always keep the room for one line of message under the field, so showing an error does not push the fields below it down. */
+    reserveMessage?: boolean;
   };
 
 export function FormField({
@@ -39,10 +41,21 @@ export function FormField({
   hideLabel = false,
   inputStyle,
   trailingAction,
+  reserveMessage = false,
   ...inputProps
 }: FormFieldProps) {
   const styles = useScaledStyles(baseStyles);
   const { v, border } = useTextScale();
+  const message = error ? (
+    <View style={styles.errorRow}>
+      <AppIcon name="warning" size={14} color={colors?.danger} />
+      <Text accessibilityRole="alert" style={[styles.helper, styles.errorText, { color: colors?.danger }]}>
+        {error}
+      </Text>
+    </View>
+  ) : helperText ? (
+    <Text style={[styles.helper, { color: colors?.muted }]}>{helperText}</Text>
+  ) : null;
   return (
     <View style={styles.field}>
       {!hideLabel ? <Text style={[styles.fieldLabel, { color: colors?.text }]}>{label}</Text> : null}
@@ -70,16 +83,7 @@ export function FormField({
       />
       {trailingAction ? <View style={styles.action}>{trailingAction}</View> : null}
       </View>
-      {error ? (
-        <View style={styles.errorRow}>
-          <AppIcon name="warning" size={14} color={colors?.danger} />
-          <Text accessibilityRole="alert" style={[styles.helper, styles.errorText, { color: colors?.danger }]}>
-            {error}
-          </Text>
-        </View>
-      ) : helperText ? (
-        <Text style={[styles.helper, { color: colors?.muted }]}>{helperText}</Text>
-      ) : null}
+      {reserveMessage ? <View style={{ minHeight: v(20) }}>{message}</View> : message}
     </View>
   );
 }

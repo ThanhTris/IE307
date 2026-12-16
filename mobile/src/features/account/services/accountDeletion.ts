@@ -2,18 +2,20 @@ import type { ApiError, ReadResult } from '../../../data/api/contracts';
 import { isRecord } from '../../../data/api/responseGuards';
 import type { SessionManager } from '../../../data/auth/session';
 import type { AuthHttpTransport } from '../../../data/auth/transport';
+import type { GoogleBrowser } from '../../../data/auth/googleBrowser';
 import { AuthFailure } from '../../../data/auth/types';
 
 type DeletionIssue =
-  | 'AUTH_REQUIRED' | 'FORBIDDEN' | 'INVALID_PASSWORD' | 'ACTIVE_ROOM'
+  | 'AUTH_REQUIRED' | 'FORBIDDEN' | 'INVALID_PASSWORD' | 'GOOGLE_CANCELLED' | 'WRONG_GOOGLE_ACCOUNT' | 'ACTIVE_ROOM'
   | 'DELETION_IN_PROGRESS' | 'CONFLICT' | 'RATE_LIMITED' | 'SERVER_RETRY'
   | 'NETWORK_ERROR' | 'TIMEOUT' | 'MALFORMED_RESPONSE' | 'LOCAL_CLEANUP' | 'UNKNOWN_ERROR';
 
 type Attempt = { userId: string; epoch: number; requestId: string; bearer: string; expiresAt: number };
-type DeleteInput = { userId: string; password: string; signal: AbortSignal };
+type DeleteInput = { userId: string; password: string; signal: AbortSignal; google?: GoogleBrowser };
 
 const issueKeys: Record<DeletionIssue, ApiError['messageKey']> = {
   AUTH_REQUIRED: 'AUTH_REQUIRED', FORBIDDEN: 'NOT_MEMBER', INVALID_PASSWORD: 'INVALID_INPUT',
+  GOOGLE_CANCELLED: 'UNKNOWN_ERROR', WRONG_GOOGLE_ACCOUNT: 'INVALID_INPUT',
   ACTIVE_ROOM: 'ROOM_LOCKED', DELETION_IN_PROGRESS: 'VERSION_CONFLICT', CONFLICT: 'VERSION_CONFLICT',
   RATE_LIMITED: 'RATE_LIMITED', SERVER_RETRY: 'NETWORK_ERROR', NETWORK_ERROR: 'NETWORK_ERROR',
   TIMEOUT: 'TIMEOUT', MALFORMED_RESPONSE: 'MALFORMED_RESPONSE', LOCAL_CLEANUP: 'UNKNOWN_ERROR',
@@ -90,7 +92,7 @@ type Options = {
   baseUrl: string;
   publicKey: string;
   session: Pick<SessionManager, 'runAccountOperation' | 'getGeneration'>;
-  auth: Pick<AuthHttpTransport, 'accountProfile' | 'signIn' | 'logout'>;
+  auth: Pick<AuthHttpTransport, 'accountProfile' | 'signIn' | 'signInWithGoogleCode' | 'googleAuthorizeUrl' | 'logout'>;
   clearDeletedData: (userId: string) => Promise<void>;
   fetchFn?: typeof fetch;
   now?: () => number;
@@ -106,7 +108,19 @@ export function createAccountDeletion({ baseUrl, publicKey, session, auth, clear
   const canResume = (userId: string) => matches(attempt, userId) && attempt!.expiresAt > now();
   const retryAt = (userId: string) => matches(cooldown, userId) ? cooldown!.retryAt : 0;
 
-  async function submit({ userId, password, signal }: DeleteInput): Promise<ReadResult<void>> {
+  /** How this person proves it is them: 'google' when the account has no password, else 'password'. */
+  async function proofKind(userId: string): Promise<'password' | 'google'> {
+    const result = await session.runAccountOperation(async ({ requireSession, assertCurrent }) => {
+      const current = await requireSession();
+      if (current.user.id !== userId || current.user.isGuest) return 'password' as const;
+      const profile = await auth.accountProfile(current.accessToken);
+      assertCurrent();
+      return profile.user.id === userId && profile.hasPassword === false ? 'google' as const : 'password' as const;
+    });
+    return result.ok ? result.data : 'password';
+  }
+
+  async function submit({ userId, password, signal, google }: DeleteInput): Promise<ReadResult<void>> {
     if (sending) return { ok: false, error: deletionFailure('DELETION_IN_PROGRESS').error };
     sending = true;
     try {
@@ -125,18 +139,32 @@ export function createAccountDeletion({ baseUrl, publicKey, session, auth, clear
             const current = await requireSession();
             if (current.user.id !== userId) throw deletionFailure('AUTH_REQUIRED');
             if (!current.user.isGuest) {
-              if (!password) throw deletionFailure('INVALID_PASSWORD');
+              const withGoogle = !!google && !password;
+              if (!password && !withGoogle) throw deletionFailure('INVALID_PASSWORD');
               const profile = await auth.accountProfile(current.accessToken);
               assertCurrent();
               if (profile.user.id !== userId) throw deletionFailure('MALFORMED_RESPONSE');
               let fresh;
-              try { fresh = await auth.signIn({ email: profile.email, password }); }
-              catch (error) {
-                if (error instanceof AuthFailure) {
-                  const code = error.error.messageKey;
-                  if (code === 'INVALID_INPUT' || code === 'AUTH_REQUIRED') throw deletionFailure('INVALID_PASSWORD');
+              if (withGoogle || profile.hasPassword === false) {
+                // No password to prove with: signing in with Google again must land on this same account.
+                if (!google) throw deletionFailure('INVALID_PASSWORD');
+                const grant = await google((challenge, redirectTo) => auth.googleAuthorizeUrl(challenge, redirectTo));
+                if (!grant) throw deletionFailure('GOOGLE_CANCELLED');
+                assertCurrent();
+                fresh = await auth.signInWithGoogleCode(grant.code, grant.verifier);
+                if (fresh.user.id !== userId) {
+                  await auth.logout(fresh.accessToken).catch(() => undefined);
+                  throw deletionFailure('WRONG_GOOGLE_ACCOUNT');
                 }
-                throw error;
+              } else {
+                try { fresh = await auth.signIn({ email: profile.email, password }); }
+                catch (error) {
+                  if (error instanceof AuthFailure) {
+                    const code = error.error.messageKey;
+                    if (code === 'INVALID_INPUT' || code === 'AUTH_REQUIRED') throw deletionFailure('INVALID_PASSWORD');
+                  }
+                  throw error;
+                }
               }
               try {
                 if (fresh.user.id !== userId || fresh.user.isGuest) throw deletionFailure('MALFORMED_RESPONSE');
@@ -178,7 +206,7 @@ export function createAccountDeletion({ baseUrl, publicKey, session, auth, clear
     }
   }
 
-  return { submit, canResume, retryAt };
+  return { submit, proofKind, canResume, retryAt };
 }
 
 export type AccountDeletion = ReturnType<typeof createAccountDeletion>;

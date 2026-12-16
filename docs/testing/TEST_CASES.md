@@ -2,9 +2,9 @@
 
 Sinh từ `docs/testing/cases/*.json` bằng `python scripts/test_cases.py --write`; không sửa tay. Trạng thái lấy từ `docs/testing/results/*.json` (mặc định `Not run`, không suy từ việc có test tự động). Yêu cầu xem [REQUIREMENTS](REQUIREMENTS.md), truy vết xem [TRACEABILITY](TRACEABILITY.md), thống kê xem [TEST_REPORT](TEST_REPORT.md).
 
-Tổng cộng 199 test case, 16 module.
+Tổng cộng 201 test case, 16 module.
 
-## AUTH — Tài khoản và phiên (15 ca)
+## AUTH — Tài khoản và phiên (17 ca)
 
 | ID | Ưu tiên | Loại | Tầng | Tiêu đề | Yêu cầu | Tự động | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -23,6 +23,8 @@ Tổng cộng 199 test case, 16 module.
 | TC-AUTH-013 | P0 | negative | component | Đổi mật khẩu: chặn gửi lặp và xóa ba ô khi lỗi | REQ-AUTH-06 | 2 | Pass |
 | TC-AUTH-014 | P0 | functional | e2e | Xóa tài khoản trong app | REQ-AUTH-08 | 4 | Blocked |
 | TC-AUTH-015 | P1 | negative | e2e | Đăng ký bằng email đã có tài khoản | REQ-AUTH-01 | 2 | Not run |
+| TC-AUTH-016 | P1 | functional | e2e | Đăng nhập bằng Google | REQ-AUTH-09 | 10 | Not run |
+| TC-AUTH-017 | P1 | functional | e2e | Xóa tài khoản của người chỉ có Google | REQ-AUTH-10 | 7 | Not run |
 
 ### TC-AUTH-001 — Khách vào app với tên hợp lệ
 
@@ -184,6 +186,28 @@ Tổng cộng 199 test case, 16 module.
   2. Bấm Tạo tài khoản.
 - **Kết quả mong đợi:** Ở lại màn nhập thông tin, hiện "Email đã tồn tại." và lối sang Đăng nhập; không chuyển sang bước nhập mã vì không có mã nào được gửi. Email chưa xác nhận vẫn sang bước nhập mã.
 - **Tự động hóa:** `mobile/tests/unit/authTransport.test.ts::signup of an already registered email (empty identities) is reported as a conflict, not as a sent code`, `mobile/tests/component/accountAccessScreen.test.tsx::signup with an email that already has an account stays on the form and says so`
+
+### TC-AUTH-016 — Đăng nhập bằng Google
+
+- **Yêu cầu:** REQ-AUTH-09 · **Ưu tiên:** P1 · **Loại:** functional · **Tầng:** e2e · **Môi trường:** avd, android
+- **Tiền điều kiện:** Chưa đăng nhập; Supabase đã bật provider Google và có địa chỉ quay về của bản đang chạy; máy có tài khoản Google.
+- **Các bước:**
+  1. Mở Đăng nhập, bấm Đăng nhập với Google.
+  2. Chọn tài khoản trong trình duyệt.
+  3. Lặp lại và đóng trình duyệt giữa chừng.
+- **Kết quả mong đợi:** Chọn tài khoản thì app về Trang chủ với phiên đã đăng nhập; tài khoản mới lấy tên Google, tài khoản email trùng giữ tên cũ; đóng trình duyệt thì ở lại màn đăng nhập, không báo lỗi; nút có chữ Google chỉ ở Đăng nhập, không ở Đăng ký.
+- **Tự động hóa:** `mobile/tests/unit/googleSignIn.test.ts::the authorize address asks Supabase for Google with a PKCE challenge and our redirect`, `mobile/tests/unit/googleSignIn.test.ts::inside Expo Go the callback is read against the exp:// address that was asked for`, `mobile/tests/unit/googleSignIn.test.ts::a display name comes from the Google profile, trimmed to 24 characters, with a safe fallback`, `mobile/tests/unit/googleSignIn.test.ts::the one-time code is traded for a session; a profile that already has a name is used as it is`, `mobile/tests/unit/googleSignIn.test.ts::a Google profile without display_name gets one saved before the session is returned`, `mobile/tests/unit/googleSignIn.test.ts::an invalid code or verifier is refused before any request, and a guest answer is never accepted`, `mobile/tests/unit/authSession.test.ts::Google sign-in builds the address from the browser challenge, trades the code and adopts the account session`, `mobile/tests/unit/authSession.test.ts::closing the Google browser changes nothing and keeps the current session`, `mobile/tests/component/accountAccessScreen.test.tsx::the Google button signs in and finishes the screen, and a closed browser does nothing`, `mobile/tests/component/accountAccessScreen.test.tsx::a failed Google sign-in says so and leaves the form usable`
+
+### TC-AUTH-017 — Xóa tài khoản của người chỉ có Google
+
+- **Yêu cầu:** REQ-AUTH-10 · **Ưu tiên:** P1 · **Loại:** functional · **Tầng:** e2e · **Môi trường:** avd, android
+- **Tiền điều kiện:** Đã đăng nhập bằng Google, tài khoản không có mật khẩu và không ở trong phòng đang chơi.
+- **Các bước:**
+  1. Cá nhân → Sửa hồ sơ → Xóa tài khoản.
+  2. Gõ XÓA; màn không có ô mật khẩu và nói cần chọn lại tài khoản Google.
+  3. Bấm Xóa tài khoản, đóng trình duyệt giữa chừng; lặp lại và chọn một tài khoản Google khác; lặp lại và chọn đúng tài khoản.
+- **Kết quả mong đợi:** Đóng trình duyệt hoặc chọn sai thì không xóa (chọn sai báo lỗi, đóng thì im lặng); chọn đúng thì xóa, về màn chào, dữ liệu máy được dọn.
+- **Tự động hóa:** `mobile/tests/unit/accountDeletion.test.ts::says Google is the way to prove it, and a password account says password`, `mobile/tests/unit/accountDeletion.test.ts::signing in with Google again as the same person is the proof, and the proof session is never kept`, `mobile/tests/unit/accountDeletion.test.ts::closing the browser deletes nothing`, `mobile/tests/unit/accountDeletion.test.ts::another Google account is refused and its session is closed`, `mobile/tests/unit/accountDeletion.test.ts::without a browser to prove with and without a password, nothing is deleted`, `mobile/tests/component/deleteAccountScreen.test.tsx::a Google-only account has no password field and confirms by choosing the Google account again`, `mobile/tests/component/deleteAccountScreen.test.tsx::closing the Google browser leaves the account and shows no error`
 
 ## ENTRY — Khởi động, hướng dẫn và quyền (6 ca)
 

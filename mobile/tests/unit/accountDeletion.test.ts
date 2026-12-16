@@ -1,6 +1,7 @@
 import { createAccountDeletion } from '../../src/features/account/services/accountDeletion';
 import { SessionManager } from '../../src/data/auth/session';
 import { AuthFailure, type StoredSession } from '../../src/data/auth/types';
+import type { GoogleBrowser } from '../../src/data/auth/googleBrowser';
 
 const userId = '00000000-0000-4000-8000-000000000053';
 const start = Date.parse('2026-11-26T10:00:00Z');
@@ -31,6 +32,8 @@ async function setup(isGuest = true) {
     refresh: jest.fn(async () => original), logout: jest.fn(async (_token: string) => {}),
     accountProfile: jest.fn(async (_token: string) => ({ user, email: 'tester@example.test' })),
     signIn: jest.fn(async (_credentials: { email: string; password: string }) => ({ ...original, accessToken: 'fixture-proof' })),
+    googleAuthorizeUrl: jest.fn((challenge: string, redirectTo: string) => `https://auth.example.test/authorize?c=${challenge}&r=${redirectTo}`),
+    signInWithGoogleCode: jest.fn(async (_code: string, _verifier: string) => ({ ...original, accessToken: 'fixture-google-proof' })),
   };
   const clearPrivateData = jest.fn(async () => {});
   const clearDeletedData = jest.fn(async (_id: string) => {});
@@ -42,7 +45,7 @@ async function setup(isGuest = true) {
     baseUrl: 'http://localhost:54321', publicKey: 'fixture-public', session, auth, clearDeletedData,
     fetchFn: fetchFn as unknown as typeof fetch, now: () => time,
   });
-  const submit = (password = '') => deletion.submit({ userId, password, signal: new AbortController().signal });
+  const submit = (password = '', google?: GoogleBrowser) => deletion.submit({ userId, password, signal: new AbortController().signal, google });
   return { auth, storage, session, clearPrivateData, clearDeletedData, onAccountSessionChange,
     fetchFn, deletion, submit, advance: (ms: number) => { time += ms; } };
 }
@@ -149,4 +152,52 @@ test('retries failed local cleanup without repeating the server deletion', async
   expect(s.session.getStatus()).toBe('empty');
   expect(s.clearDeletedData).toHaveBeenCalledTimes(2);
   expect(s.fetchFn).toHaveBeenCalledTimes(1);
+});
+
+describe('an account that only signs in with Google', () => {
+  const grantingBrowser: GoogleBrowser = async authorizeUrlFor => {
+    authorizeUrlFor('challenge', 'redirect');
+    return { code: 'code-12345678', verifier: 'verifier' };
+  };
+  const googleOnly = async () => {
+    const s = await setup(false);
+    s.auth.accountProfile.mockImplementation(async () => ({ user: { id: userId, isGuest: false, displayName: 'QA', createdAt: new Date(start).toISOString() }, email: 'tester@example.test', hasPassword: false }));
+    return s;
+  };
+
+  test('says Google is the way to prove it, and a password account says password', async () => {
+    expect(await (await googleOnly()).deletion.proofKind(userId)).toBe('google');
+    expect(await (await setup(false)).deletion.proofKind(userId)).toBe('password');
+  });
+
+  test('signing in with Google again as the same person is the proof, and the proof session is never kept', async () => {
+    const s = await googleOnly();
+    expect(await s.submit('', grantingBrowser)).toEqual({ ok: true, data: undefined });
+    expect(s.auth.signInWithGoogleCode).toHaveBeenCalledWith('code-12345678', 'verifier');
+    expect(s.auth.signIn).not.toHaveBeenCalled();
+    expect(s.auth.logout).toHaveBeenCalledWith('fixture-google-proof');
+    expect(s.fetchFn.mock.calls[0]![1].headers).toMatchObject({ Authorization: 'Bearer fixture-original' });
+    expect(s.clearDeletedData).toHaveBeenCalledWith(userId);
+  });
+
+  test('closing the browser deletes nothing', async () => {
+    const s = await googleOnly();
+    expect(await s.submit('', async () => null)).toMatchObject({ ok: false, error: { details: { reason: 'GOOGLE_CANCELLED' } } });
+    expect(s.fetchFn).not.toHaveBeenCalled();
+    expect(s.storage.clear).not.toHaveBeenCalled();
+  });
+
+  test('another Google account is refused and its session is closed', async () => {
+    const s = await googleOnly();
+    s.auth.signInWithGoogleCode.mockResolvedValueOnce({ ...(await s.auth.refresh()), accessToken: 'fixture-stranger', user: { id: '00000000-0000-4000-8000-000000000099', isGuest: false, displayName: 'Other', createdAt: new Date(start).toISOString() } });
+    expect(await s.submit('', grantingBrowser)).toMatchObject({ ok: false, error: { details: { reason: 'WRONG_GOOGLE_ACCOUNT' } } });
+    expect(s.auth.logout).toHaveBeenCalledWith('fixture-stranger');
+    expect(s.fetchFn).not.toHaveBeenCalled();
+  });
+
+  test('without a browser to prove with and without a password, nothing is deleted', async () => {
+    const s = await googleOnly();
+    expect(await s.submit('')).toMatchObject({ ok: false, error: { details: { reason: 'INVALID_PASSWORD' } } });
+    expect(s.fetchFn).not.toHaveBeenCalled();
+  });
 });

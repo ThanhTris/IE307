@@ -16,6 +16,8 @@ Phạm vi là bản release v1 ([RELEASE_V1_SCOPE](../project/RELEASE_V1_SCOPE.m
 | REQ-AUTH-06 | P0 | Sửa tên hồ sơ và đổi mật khẩu: nút khóa khi đang gửi, lỗi giữ dữ liệu đã nhập, chỉ báo thành công sau ACK | GM-35 (G04, G05) | Active |
 | REQ-AUTH-07 | P0 | Đăng xuất hoặc đổi tài khoản dừng mọi thao tác của phiên cũ trước khi gửi, xóa cache, outbox và dữ liệu riêng của danh tính cũ | GM-16, GM-31, GM-35 | Active |
 | REQ-AUTH-08 | P0 | Xóa tài khoản trong app: xác nhận, xóa dữ liệu cá nhân, thu hồi phiên, về màn chào; dữ liệu người khác nguyên vẹn | GM-49, GM-53, quy định store | Active |
+| REQ-AUTH-09 | P1 | Đăng nhập bằng Google qua trình duyệt hệ thống (PKCE): vào Trang chủ khi thành công, đóng trình duyệt hoặc từ chối thì không đổi phiên và không báo lỗi, mã sai bị từ chối, tài khoản đã có giữ tên | ADR-036 | Active |
+| REQ-AUTH-10 | P1 | Người chỉ đăng nhập bằng Google xóa được tài khoản trong app: không đòi mật khẩu, xác nhận bằng chọn lại đúng tài khoản Google; chọn sai hoặc đóng trình duyệt thì không xóa | ADR-036, quy định store | Active |
 | REQ-ENTRY-01 | P0 | Màn chào, hướng dẫn và nhập tên khách chạy được ở lần mở đầu; mở lại tự vào Home khi phiên còn hợp lệ | GM-09, GM-25 | Active |
 | REQ-ENTRY-02 | P0 | Lần đầu sau đăng nhập hỏi quyền Thông báo, Camera một lần; từ chối thì tính năng hỏi lại khi dùng, app vẫn chạy; app không xin quyền vị trí | ADR-026, ADR-033 | Active |
 | REQ-ENTRY-03 | P0 | Home tự tìm phòng đang tham gia (kể cả đổi máy) và cho tiếp tục đúng màn theo trạng thái phòng | GM-44 | Active |
