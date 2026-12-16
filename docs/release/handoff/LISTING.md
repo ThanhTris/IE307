@@ -61,18 +61,18 @@ Căn cứ: [STORE_PRIVACY_ANSWERS](../../legal/STORE_PRIVACY_ANSWERS.md), mã ng
 
 - Dữ liệu được mã hóa khi truyền: **Có**.
 - Người dùng yêu cầu xóa được: **Có** (trong app và URL xóa tài khoản).
-- Chia sẻ cho bên thứ ba: **Không**. Supabase và Sentry xử lý dữ liệu thay nhóm.
+- Chia sẻ cho bên thứ ba: **Không**. Supabase, Sentry, Expo và Google (Firebase Cloud Messaging) xử lý dữ liệu thay nhóm. Google còn xác thực người chọn Đăng nhập với Google.
 - Bán dữ liệu, quảng cáo: **Không**.
 
 | Loại dữ liệu trên form | Thu thập | Bắt buộc | Mục đích |
 | --- | --- | --- | --- |
-| Personal info → Name | Có | Bắt buộc (tên hiển thị) | Chức năng app, quản lý tài khoản |
+| Personal info → Name | Có | Bắt buộc (tên hiển thị; hoặc tên từ tài khoản Google) | Chức năng app, quản lý tài khoản |
 | Personal info → Email address | Có | Tùy chọn (khách không cần) | Quản lý tài khoản |
 | Personal info → User IDs | Có | Bắt buộc | Chức năng app, quản lý tài khoản |
 | Location → Approximate location | Có | Bắt buộc | Chẩn đoán: Sentry suy ra thành phố từ địa chỉ IP của báo cáo lỗi. App không xin quyền vị trí |
 | App activity → Other user-generated content | Có | Bắt buộc | Khẩu vị, phiếu, lịch sử: chức năng app và cá nhân hóa |
 | App info and performance → Crash logs, Diagnostics | Có | Bắt buộc | Chẩn đoán lỗi (Sentry và Báo lỗi trong app) |
-| Device or other IDs | Có | Bắt buộc | Mã cài đặt ngẫu nhiên, chỉ để chẩn đoán lỗi và chống spam báo lỗi |
+| Device or other IDs | Có | Bắt buộc | Mã cài đặt ngẫu nhiên để chẩn đoán lỗi và chống spam báo lỗi (bắt buộc). Expo push token và mã thiết bị để gửi thông báo, mục đích chức năng app (chỉ khi đăng nhập và cho phép Thông báo) |
 
 Các loại còn lại (tài chính, sức khỏe, tin nhắn, ảnh/video, âm thanh, tệp, lịch, danh bạ, lịch sử duyệt web): **Không**. Camera chỉ đọc mã QR ngay trên máy, không tải ảnh lên.
 
