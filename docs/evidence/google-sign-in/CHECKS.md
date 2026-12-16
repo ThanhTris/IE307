@@ -12,6 +12,7 @@ Chưa có mã task GM; khi Trí gán mã, chuyển thư mục này thành `docs/
 | Tài liệu, test case | Đạt: 192 case, 70 yêu cầu | `py scripts/validate_repository.py`, `py scripts/test_cases.py --check` |
 | Đăng nhập Google trên Expo Go + staging | Đạt (Trí tự thử, tui kiểm phiên mới ở staging) | Expo Go trên OPPO CPH2797, địa chỉ quay về `exp://localhost:8083/--/auth-callback` |
 | Gộp tài khoản theo email, giữ tên đã đặt | Đạt trên máy thật (tài khoản email có sẵn gộp với Google, tên "Tri Test" giữ nguyên) | Như trên |
+| Xóa tài khoản của người chỉ có Google trên Expo Go + staging | Đạt, đúng trường hợp chọn đúng tài khoản: tài khoản chỉ-Google biến mất (số người dùng staging 123 → 122, tài khoản chỉ-Google 1 → 0), app về màn chào. Trong lúc chờ, trang Chọn tài khoản của Google quay vòng vài giây trước khi app quay về | Trí thao tác trên OPPO CPH2797; tui kiểm số liệu staging bằng truy vấn |
 | Giao diện 3 cỡ chữ, 3 màn (Đăng nhập, Đăng ký, khách) | Đã chụp, Trí xem và chấp nhận | `font_scale` 0,9 / 1,0 / 1,3 trên máy |
 
 ## Chưa chạy (Not run)
@@ -19,8 +20,8 @@ Chưa có mã task GM; khi Trí gán mã, chuyển thư mục này thành `docs/
 | Hạng mục | Lý do |
 |---|---|
 | Đăng nhập Google trên **APK thật** (`gi-cung-duoc://auth-callback`) | Cần bản build native; đang build cục bộ, chưa cài thử |
-| Xóa tài khoản của người **chỉ có Google** trên máy thật | Cần một tài khoản Google chưa từng có email/mật khẩu; chỉ có test tự động |
-| Chọn nhầm tài khoản Google lúc xác nhận xóa | Như trên; kiểm xem có tạo người dùng trống ở máy chủ |
+| Xóa tài khoản chỉ-Google trên **APK thật** | Chưa có bản build chốt |
+| Đóng trình duyệt giữa chừng, chọn nhầm tài khoản Google lúc xác nhận xóa (và có tạo người dùng trống ở máy chủ không) | Chưa thử trên máy; chỉ có test tự động |
 | Đăng xuất rồi đăng nhập lại bằng Google; email cũ vẫn đăng nhập được trên bản APK | Chưa chạy |
 | Google trên **production** | Chưa bật; chỉ làm khi Trí đồng ý |
 | TalkBack với nút Google | Chưa chạy |
