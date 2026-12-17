@@ -1,6 +1,6 @@
 # Dàn ý slide thuyết trình bảo vệ cuối kỳ — Gì Cũng Được
 
-- **Phụ trách:** [GM-70](../../tasks/backlog/GM-70.md) — Minh Tuấn (`@mtuan2491`). Trí duyệt ở [GM-71](../../tasks/backlog/GM-71.md).
+- **Phụ trách:** [GM-78](../../tasks/backlog/GM-78.md) — Trang (`@rosy179`), phần 1–3; [GM-79](../../tasks/backlog/GM-79.md) — Minh Tuấn (`@mtuan2491`), phần 4–5. Trí duyệt ở [GM-80](../../tasks/backlog/GM-80.md).
 - **Thời lượng:** 12–15 phút trình bày và 5–10 phút demo, hỏi đáp.
 - **Tệp trình chiếu:** [Bảng kê slide và bản PDF](SLIDES_MANIFEST.md).
 - **Thiết kế:** Sử dụng logo và bảng màu xanh/kem của app, phông Arial hỗ trợ tiếng Việt, công thức và ảnh chụp Android có nguồn.

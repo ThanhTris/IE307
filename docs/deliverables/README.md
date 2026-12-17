@@ -27,3 +27,21 @@ Thay cho `GM-66..GM-71` từ ngày 17/12/2026. Số liệu dùng chung: [REPORT_
 | [GM-78](../../tasks/backlog/GM-78.md) | Trang (`@rosy179`) | Slide: khung và phần 1–3, chủ file PPTX chính |
 | [GM-79](../../tasks/backlog/GM-79.md) | Tuấn (`@mtuan2491`) | Slide: phần 4–5, demo, phân công, bản PDF và kiểm trình chiếu |
 | [GM-80](../../tasks/backlog/GM-80.md) | Trí (`@ThanhTris`) | Bìa, phụ lục, review, PDF cuối và đóng gói ZIP |
+
+## Yêu cầu của thầy → ai làm
+
+| Yêu cầu | Task |
+| --- | --- |
+| 1. Giới thiệu: lý do, mục đích, đối tượng, phạm vi | [GM-75](../../tasks/backlog/GM-75.md) |
+| Khoảng trống và ý nghĩa đề tài | [GM-75](../../tasks/backlog/GM-75.md), [GM-78](../../tasks/backlog/GM-78.md) |
+| 2. Nghiên cứu và công nghệ liên quan | [GM-75](../../tasks/backlog/GM-75.md) |
+| 3. Kiến trúc, thành phần chính, luồng dữ liệu, Backend/API, Database, Auth | [GM-76](../../tasks/backlog/GM-76.md) |
+| 3. Client mobile, dịch vụ bên thứ ba | [GM-77](../../tasks/backlog/GM-77.md) |
+| 4. Kết quả và thảo luận: backend, Android, iOS, đánh giá | [GM-77](../../tasks/backlog/GM-77.md) |
+| Release build và chuẩn bị đưa lên store | [GM-77](../../tasks/backlog/GM-77.md), [GM-80](../../tasks/backlog/GM-80.md) |
+| 5. Kết luận và khuyến nghị | [GM-75](../../tasks/backlog/GM-75.md) |
+| Phụ lục phân công công việc | [GM-80](../../tasks/backlog/GM-80.md) |
+| PDF, mã nguồn + LaTeX, file ZIP, link Drive | [GM-80](../../tasks/backlog/GM-80.md) |
+| PPTX | [GM-78](../../tasks/backlog/GM-78.md), [GM-79](../../tasks/backlog/GM-79.md) |
+| Demo | [GM-77](../../tasks/backlog/GM-77.md) |
+| Thuyết trình và trả lời câu hỏi | cả sáu người |
