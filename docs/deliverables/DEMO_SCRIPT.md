@@ -1,6 +1,7 @@
 # Kịch bản quay Video Demo cuối kỳ (`DEMO`) — Gì Cũng Được
 
-- **Task phụ trách:** [GM-69](../../tasks/backlog/GM-69.md) — Nguyễn Quang Vinh (`@Vinh5905`) quay dựng, Nguyễn Thanh Trí (`@ThanhTris`) nghiệm thu ở [GM-71](../../tasks/backlog/GM-71.md).
+- **Task phụ trách:** [GM-77](../../tasks/backlog/GM-77.md) — Phạm Hoàng Vinh (`@Vinh5905`) quay dựng, Nguyễn Thanh Trí (`@ThanhTris`) nghiệm thu ở [GM-80](../../tasks/backlog/GM-80.md).
+- **Bản quay:** 1.0.1; thêm cảnh đăng nhập Google và máy B đã đóng app vẫn nhận thông báo đẩy (xem [REPORT_INPUTS](REPORT_INPUTS_2026-12.md) mục 4).
 - **Thời lượng khuyến nghị:** 4 phút 30 giây – 6 phút 00 giây (MP4 1080p, 60fps, có thuyết minh hoặc phụ đề tiếng Việt rõ ràng).
 - **Thiết lập quay:** Khung hình đặt cạnh nhau (**2 thiết bị Android**: Máy A — Chủ phòng trên điện thoại thật hoặc AVD 1; Máy B — Thành viên trên AVD 2) nối cùng môi trường Backend thật.
 

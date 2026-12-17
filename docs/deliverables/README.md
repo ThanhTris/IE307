@@ -7,21 +7,41 @@ Thư mục này quản lý toàn bộ tài liệu điều phối và kiểm kê 
    - File gốc biên dịch: [`../../report/main.tex`](../../report/main.tex).
 2. **`PPTX` (Slide thuyết trình bảo vệ đồ án):**
    - Dàn ý chi tiết 18 slide + bộ câu hỏi phản biện: [SLIDES_OUTLINE.md](SLIDES_OUTLINE.md).
-   - Hồ sơ kiểm kê file `PPTX` bàn giao (phụ trách: Tuấn — [GM-70](../../tasks/backlog/GM-70.md)): [SLIDES_MANIFEST.md](SLIDES_MANIFEST.md).
+   - Hồ sơ kiểm kê file `PPTX` bàn giao (phụ trách: Trang và Tuấn — [GM-78](../../tasks/backlog/GM-78.md), [GM-79](../../tasks/backlog/GM-79.md)): [SLIDES_MANIFEST.md](SLIDES_MANIFEST.md).
 3. **`DEMO` (Video trình diễn thực tế đa thiết bị & tính năng mobile-first):**
    - Kịch bản quay từng phân cảnh (QR, Realtime 2 máy, quẹt thẻ + `V09` force-stop, mất mạng outbox, Top 3 + liên kết Google Maps): [DEMO_SCRIPT.md](DEMO_SCRIPT.md).
-   - Hồ sơ kiểm kê file video `DEMO` bàn giao (phụ trách: Vinh — [GM-69](../../tasks/backlog/GM-69.md)): [DEMO_MANIFEST.md](DEMO_MANIFEST.md).
+   - Hồ sơ kiểm kê file video `DEMO` bàn giao (phụ trách: Vinh — [GM-77](../../tasks/backlog/GM-77.md)): [DEMO_MANIFEST.md](DEMO_MANIFEST.md).
 4. **`MÃ NGUỒN CODE` & Bản dựng Android (`AAB` / `APK`):**
    - Hồ sơ bàn giao bản dựng Android cho thầy đăng Google Play ([GM-59](../../tasks/backlog/GM-59.md), [GM-61](../../tasks/backlog/GM-61.md)): `docs/release/handoff/`.
-   - Bảng kê tổng hợp đóng gói nộp cuối kỳ (phụ trách: Trí — [GM-71](../../tasks/backlog/GM-71.md)): [FINAL_SUBMISSION_MANIFEST.md](FINAL_SUBMISSION_MANIFEST.md).
+   - Bảng kê tổng hợp đóng gói nộp cuối kỳ (phụ trách: Trí — [GM-80](../../tasks/backlog/GM-80.md)): [FINAL_SUBMISSION_MANIFEST.md](FINAL_SUBMISSION_MANIFEST.md).
 
-## Phân công thực hiện báo cáo & gói nộp cuối kỳ (`GM-66..GM-71`)
+## Phân công thực hiện báo cáo & gói nộp cuối kỳ (`GM-75..GM-80`)
+
+Thay cho `GM-66..GM-71` từ ngày 17/12/2026. Số liệu dùng chung: [REPORT_INPUTS](REPORT_INPUTS_2026-12.md).
 
 | Task | Thành viên | Đầu mục phụ trách |
 | --- | --- | --- |
-| [GM-66](../../tasks/backlog/GM-66.md) | Trung (`@TrungNQ2645`) | Chương 1 (Giới thiệu đề tài) & Chương 2 (Khảo sát 8 ứng dụng + cách áp dụng công nghệ cụ thể) |
-| [GM-67](../../tasks/backlog/GM-67.md) | Tâm (`@HoaiTam`) | Chương 3A: Backend/API, Database (17 migration nền), bộ dữ liệu 253 món & Auth/RLS |
-| [GM-68](../../tasks/backlog/GM-68.md) | Trang (`@rosy179`) | Chương 3B: Kiến trúc tổng thể, luồng dữ liệu, Mobile Client (đồng thuận 2 vòng, ngữ cảnh, offline/`V09`, liên kết ngoài) |
-| [GM-69](../../tasks/backlog/GM-69.md) | Vinh (`@Vinh5905`) | Chương 4 (Kết quả thực hiện, kiểm thử đa tầng, hiệu năng & thảo luận) + Quay dựng video `DEMO` |
-| [GM-70](../../tasks/backlog/GM-70.md) | Tuấn (`@mtuan2491`) | Chương 5 (Kết luận & khuyến nghị), Phụ lục phân công công việc + Thiết kế slide `PPTX` |
-| [GM-71](../../tasks/backlog/GM-71.md) | Trí (`@ThanhTris`) | Biên tập tổng thể, biên dịch `PDF` hoàn chỉnh, nghiệm thu `PPTX`/`DEMO` và đóng gói `FINAL_SUBMISSION_MANIFEST.md` |
+| [GM-75](../../tasks/backlog/GM-75.md) | Trung (`@TrungNQ2645`) | Chương 1, Chương 2, Chương 5 và tài liệu tham khảo |
+| [GM-76](../../tasks/backlog/GM-76.md) | Tâm (`@HoaiTam`) | Chương 3: kiến trúc, luồng dữ liệu, Backend/API, Database, Auth, sơ đồ |
+| [GM-77](../../tasks/backlog/GM-77.md) | Vinh (`@Vinh5905`) | Chương 3 (client, dịch vụ bên thứ ba), Chương 4 và video demo |
+| [GM-78](../../tasks/backlog/GM-78.md) | Trang (`@rosy179`) | Slide: khung và phần 1–3, chủ file PPTX chính |
+| [GM-79](../../tasks/backlog/GM-79.md) | Tuấn (`@mtuan2491`) | Slide: phần 4–5, demo, phân công, bản PDF và kiểm trình chiếu |
+| [GM-80](../../tasks/backlog/GM-80.md) | Trí (`@ThanhTris`) | Bìa, phụ lục, review, PDF cuối và đóng gói ZIP |
+
+## Yêu cầu của thầy → ai làm
+
+| Yêu cầu | Task |
+| --- | --- |
+| 1. Giới thiệu: lý do, mục đích, đối tượng, phạm vi | [GM-75](../../tasks/backlog/GM-75.md) |
+| Khoảng trống và ý nghĩa đề tài | [GM-75](../../tasks/backlog/GM-75.md), [GM-78](../../tasks/backlog/GM-78.md) |
+| 2. Nghiên cứu và công nghệ liên quan | [GM-75](../../tasks/backlog/GM-75.md) |
+| 3. Kiến trúc, thành phần chính, luồng dữ liệu, Backend/API, Database, Auth | [GM-76](../../tasks/backlog/GM-76.md) |
+| 3. Client mobile, dịch vụ bên thứ ba | [GM-77](../../tasks/backlog/GM-77.md) |
+| 4. Kết quả và thảo luận: backend, Android, iOS, đánh giá | [GM-77](../../tasks/backlog/GM-77.md) |
+| Release build và chuẩn bị đưa lên store | [GM-77](../../tasks/backlog/GM-77.md), [GM-80](../../tasks/backlog/GM-80.md) |
+| 5. Kết luận và khuyến nghị | [GM-75](../../tasks/backlog/GM-75.md) |
+| Phụ lục phân công công việc | [GM-80](../../tasks/backlog/GM-80.md) |
+| PDF, mã nguồn + LaTeX, file ZIP, link Drive | [GM-80](../../tasks/backlog/GM-80.md) |
+| PPTX | [GM-78](../../tasks/backlog/GM-78.md), [GM-79](../../tasks/backlog/GM-79.md) |
+| Demo | [GM-77](../../tasks/backlog/GM-77.md) |
+| Thuyết trình và trả lời câu hỏi | cả sáu người |

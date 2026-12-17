@@ -2,7 +2,7 @@
 
 Sinh từ task bằng `python scripts/task_readiness.py --write-docs`; không sửa tay. `--check-docs` kiểm độ mới. Đây là metadata/gate chẩn đoán local, không phải trạng thái GitHub. Gate thực tế đọc Done live trên Project theo ADR-011; xem docs/project/PROJECT_READINESS.md.
 
-74 task sau GM-00: 54 P0 (gồm GM-01), 16 P1, 4 P2. Mã roadmap-v2 tăng theo lộ trình; mọi dependency có số nhỏ hơn task. Owner/reviewer là đề xuất; không kế thừa approval khi đổi scope.
+80 task sau GM-00: 54 P0 (gồm GM-01), 22 P1, 4 P2. Mã roadmap-v2 tăng theo lộ trình; mọi dependency có số nhỏ hơn task. Owner/reviewer là đề xuất; không kế thừa approval khi đổi scope.
 
 | Task | Luồng / bước | Phạm vi | Owner / reviewer | Mức/cỡ | Status | Gate bắt đầu | Start deps | Merge deps | Song song |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -80,5 +80,11 @@ Sinh từ task bằng `python scripts/task_readiness.py --write-docs`; không s�
 | [GM-72](GM-72.md) | INTEGRATION / integration | App 1.0.1 — mức đồng thuận, màn không chốt được, lỗi gửi phiếu iOS | Trí / Trí | P1/M | backlog | BLOCKED | [GM-27](GM-27.md), [GM-31](GM-31.md) | [GM-27](GM-27.md), [GM-31](GM-31.md) | — |
 | [GM-73](GM-73.md) | INTEGRATION / native | Thông báo đẩy khi app đóng (FCM) | Trí / Trí | P1/M | backlog | BLOCKED | [GM-23](GM-23.md), [GM-29](GM-29.md), [GM-52](GM-52.md) | [GM-23](GM-23.md), [GM-29](GM-29.md), [GM-52](GM-52.md) | — |
 | [GM-74](GM-74.md) | QA / qa | Kiểm thử bổ sung, đo đạc và nghiệm thu 1.0.1 | Trí / Trí | P1/L | backlog | BLOCKED | [GM-55](GM-55.md), [GM-63](GM-63.md) | [GM-55](GM-55.md), [GM-63](GM-63.md), [GM-72](GM-72.md), [GM-73](GM-73.md) | — |
+| [GM-75](GM-75.md) | PLAN / baseline | Báo cáo: Chương 1, Chương 2, Chương 5 và tài liệu tham khảo (bản 1.0.1) | Trung / Trí | P1/M | backlog | BLOCKED | [GM-59](GM-59.md) | [GM-59](GM-59.md) | [GM-76](GM-76.md), [GM-77](GM-77.md), [GM-78](GM-78.md), [GM-79](GM-79.md) |
+| [GM-76](GM-76.md) | PLAN / baseline | Báo cáo: Chương 3 — kiến trúc, luồng dữ liệu, Backend/API, Database, Auth | Tâm / Trí | P1/M | backlog | BLOCKED | [GM-59](GM-59.md) | [GM-59](GM-59.md) | [GM-75](GM-75.md), [GM-77](GM-77.md), [GM-78](GM-78.md), [GM-79](GM-79.md) |
+| [GM-77](GM-77.md) | PLAN / baseline | Báo cáo: Chương 3 (client, dịch vụ bên thứ ba), Chương 4 và video demo | Vinh / Trí | P1/M | backlog | BLOCKED | [GM-59](GM-59.md) | [GM-59](GM-59.md) | [GM-75](GM-75.md), [GM-76](GM-76.md), [GM-78](GM-78.md), [GM-79](GM-79.md) |
+| [GM-78](GM-78.md) | PLAN / baseline | Slide: khung thiết kế và phần 1–3 (chủ file PPTX) | Trang / Trí | P1/M | backlog | BLOCKED | [GM-59](GM-59.md) | [GM-59](GM-59.md) | [GM-75](GM-75.md), [GM-76](GM-76.md), [GM-77](GM-77.md), [GM-79](GM-79.md) |
+| [GM-79](GM-79.md) | PLAN / baseline | Slide: phần 4–5, demo, phụ lục phân công và bản PDF | Tuấn / Trí | P1/M | backlog | BLOCKED | [GM-59](GM-59.md) | [GM-59](GM-59.md) | [GM-75](GM-75.md), [GM-76](GM-76.md), [GM-77](GM-77.md), [GM-78](GM-78.md) |
+| [GM-80](GM-80.md) | RELEASE / release | Tổng hợp báo cáo, review và đóng gói nộp IE307.R11 | Trí / Trí | P1/M | backlog | BLOCKED | [GM-59](GM-59.md) | [GM-59](GM-59.md), [GM-75](GM-75.md), [GM-76](GM-76.md), [GM-77](GM-77.md), [GM-78](GM-78.md), [GM-79](GM-79.md) | — |
 
 [Hai gate và thứ tự merge](../../docs/project/TASK_DEPENDENCIES.md) · [Đầu vào/đầu ra](../../docs/project/TASK_HANDOFFS.md) · [Mã cũ–mới](../../docs/project/TASK_RENUMBERING.md). Merge cần cả start deps và merge deps. Song song chỉ áp dụng phần độc lập được ghi trong task; không tự xác nhận nhận việc.

@@ -3134,6 +3134,194 @@
         "expected": "Kết quả kiểm thử và số đo có bằng chứng, nối được với góp ý của thầy.",
         "cases": "Ca còn thiếu, tải 10 phòng 20 người, độ trễ realtime, offline, mô phỏng đồng thuận."
       }
+    },
+    {
+      "new_id": "GM-75",
+      "previous_ids": [],
+      "title": "Báo cáo: Chương 1, Chương 2, Chương 5 và tài liệu tham khảo (bản 1.0.1)",
+      "track": "PLAN",
+      "stage": "baseline",
+      "outputs": [
+        "report/chapters/ch01_introduction.tex",
+        "report/chapters/ch02_related_work.tex",
+        "report/chapters/ch05_conclusion.tex",
+        "report/references.bib",
+        "docs/evidence/roadmap-v2/GM-75/CHECKS.md"
+      ],
+      "inputs": [
+        {
+          "task": "GM-59",
+          "artifact": "docs/release/handoff/BUILD_MANIFEST.json",
+          "gate": "start"
+        }
+      ],
+      "verification": {
+        "mode": "docs",
+        "tool": "Overleaf hoặc `pdflatex` + `bibtex`, và `python scripts/validate_repository.py`.",
+        "entrypoint": "`report/main.tex` nạp Chương 1, 2, 5 và `references.bib`.",
+        "expected": "Ba chương biên dịch sạch, không còn tham chiếu `??`, đúng yêu cầu của thầy.",
+        "cases": "Khoảng trống được nêu rõ, bảng so sánh app liên quan, trích dẫn hợp lệ, phạm vi trung thực."
+      }
+    },
+    {
+      "new_id": "GM-76",
+      "previous_ids": [],
+      "title": "Báo cáo: Chương 3 — kiến trúc, luồng dữ liệu, Backend/API, Database, Auth",
+      "track": "PLAN",
+      "stage": "baseline",
+      "outputs": [
+        "report/chapters/ch03_system_design.tex",
+        "report/chapters/ch03_backend_data.tex",
+        "report/figures/ch03_system_architecture.png",
+        "report/figures/ch03_sequence.png",
+        "report/figures/ch03_erd.png",
+        "docs/evidence/roadmap-v2/GM-76/CHECKS.md"
+      ],
+      "inputs": [
+        {
+          "task": "GM-59",
+          "artifact": "docs/release/handoff/BUILD_MANIFEST.json",
+          "gate": "start"
+        }
+      ],
+      "verification": {
+        "mode": "docs",
+        "tool": "Overleaf hoặc `pdflatex`, và `python scripts/validate_repository.py`.",
+        "entrypoint": "`report/main.tex` nạp `ch03_system_design.tex` và `ch03_backend_data.tex`.",
+        "expected": "Phần hệ thống và backend của Chương 3 có đủ sơ đồ, biên dịch sạch.",
+        "cases": "Ba sơ đồ, đủ mục kiến trúc, API, database, auth; số liệu khớp repo."
+      }
+    },
+    {
+      "new_id": "GM-77",
+      "previous_ids": [],
+      "title": "Báo cáo: Chương 3 (client, dịch vụ bên thứ ba), Chương 4 và video demo",
+      "track": "PLAN",
+      "stage": "baseline",
+      "outputs": [
+        "report/chapters/ch03_mobile_client.tex",
+        "report/chapters/ch04_results_discussion.tex",
+        "docs/deliverables/DEMO_MANIFEST.md",
+        "docs/evidence/roadmap-v2/GM-77/CHECKS.md"
+      ],
+      "inputs": [
+        {
+          "task": "GM-59",
+          "artifact": "docs/release/handoff/BUILD_MANIFEST.json",
+          "gate": "start"
+        }
+      ],
+      "verification": {
+        "mode": "docs",
+        "tool": "Overleaf hoặc `pdflatex`, video demo, và `python scripts/validate_repository.py`.",
+        "entrypoint": "`report/main.tex` và `docs/deliverables/DEMO_MANIFEST.md`.",
+        "expected": "Chương 4 có ảnh và số liệu thật; video demo xem được từ link.",
+        "cases": "Ảnh bản 1.0.1, mục iOS, kết quả kiểm thử đầy đủ trạng thái, video hai máy."
+      }
+    },
+    {
+      "new_id": "GM-78",
+      "previous_ids": [],
+      "title": "Slide: khung thiết kế và phần 1–3 (chủ file PPTX)",
+      "track": "PLAN",
+      "stage": "baseline",
+      "outputs": [
+        "docs/deliverables/IE307_GiCungDuoc_Slides.pptx",
+        "docs/evidence/roadmap-v2/GM-78/CHECKS.md"
+      ],
+      "inputs": [
+        {
+          "task": "GM-59",
+          "artifact": "docs/release/handoff/BUILD_MANIFEST.json",
+          "gate": "start"
+        }
+      ],
+      "verification": {
+        "mode": "docs",
+        "tool": "PowerPoint, và `python scripts/validate_repository.py`.",
+        "entrypoint": "`docs/deliverables/IE307_GiCungDuoc_Slides.pptx`.",
+        "expected": "Một bộ slide thống nhất, nội dung khớp báo cáo 1.0.1.",
+        "cases": "Khoảng trống, công nghệ, kiến trúc, đồng thuận; ghép đủ phần của Tuấn."
+      }
+    },
+    {
+      "new_id": "GM-79",
+      "previous_ids": [],
+      "title": "Slide: phần 4–5, demo, phụ lục phân công và bản PDF",
+      "track": "PLAN",
+      "stage": "baseline",
+      "outputs": [
+        "docs/deliverables/IE307_Slides_Phan_4_5.pptx",
+        "docs/deliverables/IE307_GiCungDuoc_Slides.pdf",
+        "docs/deliverables/SLIDES_MANIFEST.md",
+        "docs/evidence/roadmap-v2/GM-79/CHECKS.md"
+      ],
+      "inputs": [
+        {
+          "task": "GM-59",
+          "artifact": "docs/release/handoff/BUILD_MANIFEST.json",
+          "gate": "start"
+        }
+      ],
+      "verification": {
+        "mode": "docs",
+        "tool": "PowerPoint, và `python scripts/validate_repository.py`.",
+        "entrypoint": "`docs/deliverables/SLIDES_MANIFEST.md`.",
+        "expected": "Phần 4–5 đã ghép, có PDF dự phòng và mã băm.",
+        "cases": "Kết quả, kết luận, demo, phân công; trình chiếu được trên máy bảo vệ."
+      }
+    },
+    {
+      "new_id": "GM-80",
+      "previous_ids": [],
+      "title": "Tổng hợp báo cáo, review và đóng gói nộp IE307.R11",
+      "track": "RELEASE",
+      "stage": "release",
+      "outputs": [
+        "report/main.tex",
+        "report/chapters/appendix_contributions.tex",
+        "docs/deliverables/FINAL_SUBMISSION_MANIFEST.md",
+        "docs/evidence/roadmap-v2/GM-80/CHECKS.md"
+      ],
+      "inputs": [
+        {
+          "task": "GM-59",
+          "artifact": "docs/release/handoff/BUILD_MANIFEST.json",
+          "gate": "start"
+        },
+        {
+          "task": "GM-75",
+          "artifact": "report/chapters/ch01_introduction.tex",
+          "gate": "merge"
+        },
+        {
+          "task": "GM-76",
+          "artifact": "report/chapters/ch03_system_design.tex",
+          "gate": "merge"
+        },
+        {
+          "task": "GM-77",
+          "artifact": "report/chapters/ch03_mobile_client.tex",
+          "gate": "merge"
+        },
+        {
+          "task": "GM-78",
+          "artifact": "docs/deliverables/IE307_GiCungDuoc_Slides.pptx",
+          "gate": "merge"
+        },
+        {
+          "task": "GM-79",
+          "artifact": "docs/deliverables/IE307_Slides_Phan_4_5.pptx",
+          "gate": "merge"
+        }
+      ],
+      "verification": {
+        "mode": "release",
+        "tool": "Overleaf hoặc `pdflatex` + `bibtex`, SHA-256 gói nộp và `python scripts/validate_repository.py`.",
+        "entrypoint": "`report/main.tex` và `docs/deliverables/FINAL_SUBMISSION_MANIFEST.md`.",
+        "expected": "Đủ PDF, PPTX, mã nguồn và demo trong một gói có mã băm.",
+        "cases": "Biên dịch sạch, đủ 4 thành phần, không secret, đúng tên file."
+      }
     }
   ]
 }
