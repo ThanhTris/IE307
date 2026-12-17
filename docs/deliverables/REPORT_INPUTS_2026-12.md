@@ -3,6 +3,32 @@
 Cho người viết Chương 4–5, làm slide và quay demo. Lập ngày 14/12/2026. Số ở đây lấy từ bằng chứng trong repo; dòng ghi
 **chưa có** thì đừng tự điền, chờ bản cập nhật của tệp này. Bảng nối góp ý của thầy với tính năng: [ACCEPTANCE](../testing/ACCEPTANCE.md).
 
+## 0. Cập nhật 17/12/2026 — bản nộp 1.0.1 (đọc trước; mục này thắng các dòng cũ bên dưới)
+
+| Nội dung | Số / trạng thái để viết | Nguồn |
+| --- | --- | --- |
+| Bản app | 1.0.1, versionCode 5, `vn.gicungduoc.mobile`, targetSdk 36, minSdk 24; APK 149,3 MB, AAB 99,5 MB | [BUILD_MANIFEST](../release/handoff/BUILD_MANIFEST.json) |
+| Đã có ở 1.0.1 | Thông báo đẩy khi app đóng (lời mời, kết quả phòng); Đăng nhập với Google; mức đồng thuận và câu lý do; màn không chốt có gợi ý | [ADR-035](../architecture/decisions/ADR-035-remote-push-v1.md), [ADR-036](../architecture/decisions/ADR-036-google-sign-in.md) |
+| Chưa có | iOS/App Store, APNs, OCR menu, AI sở thích, thời tiết | [RELEASE_V1_SCOPE](../project/RELEASE_V1_SCOPE.md) |
+| Test case | 201 ca, 16 nhóm: 169 đạt, 1 không đạt, 8 bị chặn, 13 đạt một phần, 10 chưa chạy | [TEST_REPORT](../testing/TEST_REPORT.md) |
+| Thông báo đẩy | Đã nhận và bấm mở trên điện thoại Android (bản build staging, đợt kiểm 1.0.1). `TEST_REPORT` vẫn ghi 6 ca NOTI `Not run`: cần ghi kết quả trước khi trích số | đợt kiểm tay 1.0.1 |
+| TC-PREF-001 | `TEST_REPORT` ghi không đạt; mã trên `main` đã có lời gọi `updateDefaultPreferences`. Chạy lại ca này rồi mới viết | [TEST_REPORT](../testing/TEST_REPORT.md) |
+| Backend | Supabase hosted; 23 migration (`0001`–`0023`), đã áp cả staging và production; Edge Function `delete-account`, `push-sender` | `supabase/migrations/` |
+| Dữ liệu món | 253 món, catalogue 1.5.1 (sáng 68, trưa 100, tối 72, ăn vặt 114; một món có thể thuộc nhiều bữa) | `python scripts/release_catalogue_check.py --bundle supabase/seed/catalogue/hosted/production/dishes.json` |
+| Trên production với 1.0.1 | Mới kiểm đăng nhập Google, tạo phòng, phòng chờ. Chưa chơi trọn ván, chưa thử thông báo đẩy | BUILD_MANIFEST |
+| Mở lạnh 1.0.1 | **Chưa đo** (534 ms là số của 1.0.0) | |
+
+Thành viên:
+
+| MSSV | Họ tên | GitHub |
+| --- | --- | --- |
+| 23521627 | Lê Thị Thùy Trang | `@rosy179` |
+| 23521645 | Nguyễn Thanh Trí | `@ThanhTris` |
+| 23521680 | Nguyễn Quốc Trung | `@TrungNQ2645` |
+| 23521394 | Trần Minh Hoài Tâm | `@HoaiTam` |
+| 23521720 | Nguyễn Minh Tuấn | `@mtuan2491` |
+| 23521793 | Phạm Hoàng Vinh | `@Vinh5905` |
+
 ## 1. Số liệu cho Chương 4
 
 | Nội dung | Số để viết | Ghi chú bắt buộc kèm theo |
