@@ -9,6 +9,8 @@ App giúp một nhóm chọn món. Dùng được ngay với tư cách khách; t
 | Người chơi 1 | `<trong gói nộp>` | `<trong gói nộp>` |
 | Người chơi 2 | `<trong gói nộp>` | `<trong gói nộp>` |
 
+Ngoài email và mật khẩu, app có nút **Đăng nhập với Google**. Người review dùng tài khoản thử ở trên là đủ.
+
 ## Cần hai người cho một ván
 
 Một ván chỉ bắt đầu khi phòng có **ít nhất 2 người**. Với một máy, người review vẫn xem được: chế độ khách, tạo phòng, chọn món, mã mời, bạn bè, hộp thư, lịch sử, cài đặt và xóa tài khoản. Phần bình chọn và kết quả có trong video demo `demo-hai-nguoi.mp4` của gói nộp (khoảng 2 phút, người chơi thứ hai là máy tự động).
