@@ -100,12 +100,12 @@ READY_TO_CLAIM: đủ start deps, chưa nhận việc (bao gồm task Needs Upda
 | [GM-72](../../tasks/backlog/GM-72.md) | BLOCKED | [GM-27](../../tasks/backlog/GM-27.md), [GM-31](../../tasks/backlog/GM-31.md) | BLOCKED | [GM-27](../../tasks/backlog/GM-27.md), [GM-31](../../tasks/backlog/GM-31.md) |
 | [GM-73](../../tasks/backlog/GM-73.md) | BLOCKED | [GM-23](../../tasks/backlog/GM-23.md), [GM-29](../../tasks/backlog/GM-29.md), [GM-52](../../tasks/backlog/GM-52.md) | BLOCKED | [GM-23](../../tasks/backlog/GM-23.md), [GM-29](../../tasks/backlog/GM-29.md), [GM-52](../../tasks/backlog/GM-52.md) |
 | [GM-74](../../tasks/backlog/GM-74.md) | BLOCKED | [GM-55](../../tasks/backlog/GM-55.md), [GM-63](../../tasks/backlog/GM-63.md) | BLOCKED | [GM-55](../../tasks/backlog/GM-55.md), [GM-63](../../tasks/backlog/GM-63.md), [GM-72](../../tasks/backlog/GM-72.md), [GM-73](../../tasks/backlog/GM-73.md) |
-| [GM-75](../../tasks/backlog/GM-75.md) | READY_TO_CLAIM | — | NEEDS_BASE_CHECK | — |
-| [GM-76](../../tasks/backlog/GM-76.md) | READY_TO_CLAIM | — | NEEDS_BASE_CHECK | — |
-| [GM-77](../../tasks/backlog/GM-77.md) | READY_TO_CLAIM | — | NEEDS_BASE_CHECK | — |
-| [GM-78](../../tasks/backlog/GM-78.md) | READY_TO_CLAIM | — | NEEDS_BASE_CHECK | — |
-| [GM-79](../../tasks/backlog/GM-79.md) | READY_TO_CLAIM | — | NEEDS_BASE_CHECK | — |
-| [GM-80](../../tasks/backlog/GM-80.md) | READY_TO_CLAIM | — | BLOCKED | [GM-75](../../tasks/backlog/GM-75.md), [GM-76](../../tasks/backlog/GM-76.md), [GM-77](../../tasks/backlog/GM-77.md), [GM-78](../../tasks/backlog/GM-78.md), [GM-79](../../tasks/backlog/GM-79.md) |
+| [GM-75](../../tasks/backlog/GM-75.md) | BLOCKED | [GM-59](../../tasks/backlog/GM-59.md) | BLOCKED | [GM-59](../../tasks/backlog/GM-59.md) |
+| [GM-76](../../tasks/backlog/GM-76.md) | BLOCKED | [GM-59](../../tasks/backlog/GM-59.md) | BLOCKED | [GM-59](../../tasks/backlog/GM-59.md) |
+| [GM-77](../../tasks/backlog/GM-77.md) | BLOCKED | [GM-59](../../tasks/backlog/GM-59.md) | BLOCKED | [GM-59](../../tasks/backlog/GM-59.md) |
+| [GM-78](../../tasks/backlog/GM-78.md) | BLOCKED | [GM-59](../../tasks/backlog/GM-59.md) | BLOCKED | [GM-59](../../tasks/backlog/GM-59.md) |
+| [GM-79](../../tasks/backlog/GM-79.md) | BLOCKED | [GM-59](../../tasks/backlog/GM-59.md) | BLOCKED | [GM-59](../../tasks/backlog/GM-59.md) |
+| [GM-80](../../tasks/backlog/GM-80.md) | BLOCKED | [GM-59](../../tasks/backlog/GM-59.md) | BLOCKED | [GM-59](../../tasks/backlog/GM-59.md), [GM-75](../../tasks/backlog/GM-75.md), [GM-76](../../tasks/backlog/GM-76.md), [GM-77](../../tasks/backlog/GM-77.md), [GM-78](../../tasks/backlog/GM-78.md), [GM-79](../../tasks/backlog/GM-79.md) |
 
 ## Lớp mở khóa bắt đầu
 
@@ -115,7 +115,7 @@ Lớp topo không là barrier cả nhóm hay deadline. Chỉ chờ dependency c�
 | --- | --- | --- |
 | 0 | [GM-00](../../tasks/done/GM-00.md) | GM-00: Codex |
 | 1 | [GM-01](../../tasks/done/GM-01.md) | GM-01: Codex |
-| 2 | [GM-02](../../tasks/review/GM-02.md), [GM-03](../../tasks/review/GM-03.md), [GM-04](../../tasks/backlog/GM-04.md), [GM-75](../../tasks/backlog/GM-75.md), [GM-76](../../tasks/backlog/GM-76.md), [GM-77](../../tasks/backlog/GM-77.md), [GM-78](../../tasks/backlog/GM-78.md), [GM-79](../../tasks/backlog/GM-79.md), [GM-80](../../tasks/backlog/GM-80.md) | GM-02: Trí; GM-03: Trí; GM-04: Vinh; GM-75: Trung; GM-76: Tâm; GM-77: Vinh; GM-78: Trang; GM-79: Tuấn; GM-80: Trí |
+| 2 | [GM-02](../../tasks/review/GM-02.md), [GM-03](../../tasks/review/GM-03.md), [GM-04](../../tasks/backlog/GM-04.md) | GM-02: Trí; GM-03: Trí; GM-04: Vinh |
 | 3 | [GM-05](../../tasks/backlog/GM-05.md), [GM-06](../../tasks/backlog/GM-06.md) | GM-05: Trung; GM-06: Tâm |
 | 4 | [GM-07](../../tasks/backlog/GM-07.md), [GM-08](../../tasks/in-progress/GM-08.md), [GM-62](../../tasks/backlog/GM-62.md), [GM-66](../../tasks/backlog/GM-66.md), [GM-67](../../tasks/backlog/GM-67.md) | GM-07: Trang; GM-08: Tâm; GM-62: Trung; GM-66: Trung; GM-67: Tâm |
 | 5 | [GM-09](../../tasks/backlog/GM-09.md), [GM-10](../../tasks/backlog/GM-10.md), [GM-11](../../tasks/backlog/GM-11.md), [GM-12](../../tasks/backlog/GM-12.md), [GM-13](../../tasks/backlog/GM-13.md), [GM-14](../../tasks/backlog/GM-14.md), [GM-15](../../tasks/backlog/GM-15.md), [GM-16](../../tasks/in-progress/GM-16.md) | GM-09: Tuấn; GM-10: Tuấn; GM-11: Trung; GM-12: Trang; GM-13: Tuấn; GM-14: Trung; GM-15: Vinh; GM-16: Trí |
@@ -133,7 +133,7 @@ Lớp topo không là barrier cả nhóm hay deadline. Chỉ chờ dependency c�
 | 17 | [GM-35](../../tasks/backlog/GM-35.md), [GM-36](../../tasks/backlog/GM-36.md), [GM-37](../../tasks/backlog/GM-37.md), [GM-38](../../tasks/backlog/GM-38.md), [GM-71](../../tasks/backlog/GM-71.md) | GM-35: Tuấn; GM-36: Tâm; GM-37: Tuấn; GM-38: Tâm; GM-71: Trí |
 | 18 | [GM-53](../../tasks/backlog/GM-53.md), [GM-54](../../tasks/backlog/GM-54.md), [GM-65](../../tasks/backlog/GM-65.md), [GM-70](../../tasks/backlog/GM-70.md) | GM-53: Tuấn; GM-54: Trang; GM-65: Trí; GM-70: Tuấn |
 | 19 | [GM-58](../../tasks/backlog/GM-58.md), [GM-59](../../tasks/backlog/GM-59.md), [GM-60](../../tasks/backlog/GM-60.md) | GM-58: Vinh; GM-59: Trí; GM-60: Tâm |
-| 20 | [GM-61](../../tasks/backlog/GM-61.md) | GM-61: Trí |
+| 20 | [GM-61](../../tasks/backlog/GM-61.md), [GM-75](../../tasks/backlog/GM-75.md), [GM-76](../../tasks/backlog/GM-76.md), [GM-77](../../tasks/backlog/GM-77.md), [GM-78](../../tasks/backlog/GM-78.md), [GM-79](../../tasks/backlog/GM-79.md), [GM-80](../../tasks/backlog/GM-80.md) | GM-61: Trí; GM-75: Trung; GM-76: Tâm; GM-77: Vinh; GM-78: Trang; GM-79: Tuấn; GM-80: Trí |
 
 ## Thứ tự merge / tích hợp
 
@@ -143,8 +143,8 @@ Lớp topo không là barrier cả nhóm hay deadline. Chỉ chờ dependency c�
 | --- | --- | --- |
 | 0 | [GM-00](../../tasks/done/GM-00.md) | GM-00: Codex |
 | 1 | [GM-01](../../tasks/done/GM-01.md) | GM-01: Codex |
-| 2 | [GM-02](../../tasks/review/GM-02.md), [GM-03](../../tasks/review/GM-03.md), [GM-04](../../tasks/backlog/GM-04.md), [GM-75](../../tasks/backlog/GM-75.md), [GM-76](../../tasks/backlog/GM-76.md), [GM-77](../../tasks/backlog/GM-77.md), [GM-78](../../tasks/backlog/GM-78.md), [GM-79](../../tasks/backlog/GM-79.md) | GM-02: Trí; GM-03: Trí; GM-04: Vinh; GM-75: Trung; GM-76: Tâm; GM-77: Vinh; GM-78: Trang; GM-79: Tuấn |
-| 3 | [GM-05](../../tasks/backlog/GM-05.md), [GM-06](../../tasks/backlog/GM-06.md), [GM-80](../../tasks/backlog/GM-80.md) | GM-05: Trung; GM-06: Tâm; GM-80: Trí |
+| 2 | [GM-02](../../tasks/review/GM-02.md), [GM-03](../../tasks/review/GM-03.md), [GM-04](../../tasks/backlog/GM-04.md) | GM-02: Trí; GM-03: Trí; GM-04: Vinh |
+| 3 | [GM-05](../../tasks/backlog/GM-05.md), [GM-06](../../tasks/backlog/GM-06.md) | GM-05: Trung; GM-06: Tâm |
 | 4 | [GM-07](../../tasks/backlog/GM-07.md), [GM-08](../../tasks/in-progress/GM-08.md) | GM-07: Trang; GM-08: Tâm |
 | 5 | [GM-09](../../tasks/backlog/GM-09.md), [GM-10](../../tasks/backlog/GM-10.md), [GM-11](../../tasks/backlog/GM-11.md), [GM-12](../../tasks/backlog/GM-12.md), [GM-13](../../tasks/backlog/GM-13.md), [GM-14](../../tasks/backlog/GM-14.md), [GM-15](../../tasks/backlog/GM-15.md), [GM-16](../../tasks/in-progress/GM-16.md) | GM-09: Tuấn; GM-10: Tuấn; GM-11: Trung; GM-12: Trang; GM-13: Tuấn; GM-14: Trung; GM-15: Vinh; GM-16: Trí |
 | 6 | [GM-17](../../tasks/backlog/GM-17.md), [GM-39](../../tasks/backlog/GM-39.md) | GM-17: Trí; GM-39: Trang |
@@ -162,8 +162,8 @@ Lớp topo không là barrier cả nhóm hay deadline. Chỉ chờ dependency c�
 | 18 | [GM-53](../../tasks/backlog/GM-53.md), [GM-54](../../tasks/backlog/GM-54.md), [GM-65](../../tasks/backlog/GM-65.md) | GM-53: Tuấn; GM-54: Trang; GM-65: Trí |
 | 19 | [GM-58](../../tasks/backlog/GM-58.md), [GM-62](../../tasks/backlog/GM-62.md), [GM-63](../../tasks/backlog/GM-63.md), [GM-68](../../tasks/backlog/GM-68.md), [GM-70](../../tasks/backlog/GM-70.md) | GM-58: Vinh; GM-62: Trung; GM-63: Vinh; GM-68: Trang; GM-70: Tuấn |
 | 20 | [GM-59](../../tasks/backlog/GM-59.md), [GM-60](../../tasks/backlog/GM-60.md), [GM-66](../../tasks/backlog/GM-66.md), [GM-69](../../tasks/backlog/GM-69.md), [GM-74](../../tasks/backlog/GM-74.md) | GM-59: Trí; GM-60: Tâm; GM-66: Trung; GM-69: Vinh; GM-74: Trí |
-| 21 | [GM-61](../../tasks/backlog/GM-61.md) | GM-61: Trí |
-| 22 | [GM-71](../../tasks/backlog/GM-71.md) | GM-71: Trí |
+| 21 | [GM-61](../../tasks/backlog/GM-61.md), [GM-75](../../tasks/backlog/GM-75.md), [GM-76](../../tasks/backlog/GM-76.md), [GM-77](../../tasks/backlog/GM-77.md), [GM-78](../../tasks/backlog/GM-78.md), [GM-79](../../tasks/backlog/GM-79.md) | GM-61: Trí; GM-75: Trung; GM-76: Tâm; GM-77: Vinh; GM-78: Trang; GM-79: Tuấn |
+| 22 | [GM-71](../../tasks/backlog/GM-71.md), [GM-80](../../tasks/backlog/GM-80.md) | GM-71: Trí; GM-80: Trí |
 
 ## Cặp song song cụ thể
 

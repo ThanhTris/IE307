@@ -3150,8 +3150,8 @@
       ],
       "inputs": [
         {
-          "task": "GM-01",
-          "artifact": "docs/project/IMPLEMENTATION_ROADMAP.md",
+          "task": "GM-59",
+          "artifact": "docs/release/handoff/BUILD_MANIFEST.json",
           "gate": "start"
         }
       ],
@@ -3179,8 +3179,8 @@
       ],
       "inputs": [
         {
-          "task": "GM-01",
-          "artifact": "docs/project/IMPLEMENTATION_ROADMAP.md",
+          "task": "GM-59",
+          "artifact": "docs/release/handoff/BUILD_MANIFEST.json",
           "gate": "start"
         }
       ],
@@ -3206,8 +3206,8 @@
       ],
       "inputs": [
         {
-          "task": "GM-01",
-          "artifact": "docs/project/IMPLEMENTATION_ROADMAP.md",
+          "task": "GM-59",
+          "artifact": "docs/release/handoff/BUILD_MANIFEST.json",
           "gate": "start"
         }
       ],
@@ -3231,8 +3231,8 @@
       ],
       "inputs": [
         {
-          "task": "GM-01",
-          "artifact": "docs/project/IMPLEMENTATION_ROADMAP.md",
+          "task": "GM-59",
+          "artifact": "docs/release/handoff/BUILD_MANIFEST.json",
           "gate": "start"
         }
       ],
@@ -3258,8 +3258,8 @@
       ],
       "inputs": [
         {
-          "task": "GM-01",
-          "artifact": "docs/project/IMPLEMENTATION_ROADMAP.md",
+          "task": "GM-59",
+          "artifact": "docs/release/handoff/BUILD_MANIFEST.json",
           "gate": "start"
         }
       ],
@@ -3285,8 +3285,8 @@
       ],
       "inputs": [
         {
-          "task": "GM-01",
-          "artifact": "docs/project/IMPLEMENTATION_ROADMAP.md",
+          "task": "GM-59",
+          "artifact": "docs/release/handoff/BUILD_MANIFEST.json",
           "gate": "start"
         },
         {
