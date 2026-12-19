@@ -1,0 +1,25 @@
+\chapter*{DANH MỤC TỪ VIẾT TẮT}
+\vspace*{1.5ex}
+
+\AtBeginEnvironment{acronym}{%
+  \renewcommand*{\aclabelfont}[1]{\textbf{\acsfont{\color{black}#1}}}}
+
+\begin{acronym}
+    \newcommand{\blacro}[2]{\acro{#1}{\color{black}#2}}
+
+    % Thêm từ viết tắt mới theo thứ tự chữ cái. Trong nội dung dùng \ac{...} để in cả từ.
+    \blacro{AAB}{Android App Bundle}
+    \blacro{ADR}{Architecture Decision Record -- hồ sơ quyết định kiến trúc}
+    \blacro{API}{Application Programming Interface}
+    \blacro{APK}{Android Package}
+    \blacro{AVD}{Android Virtual Device -- máy ảo Android}
+    \blacro{ERD}{Entity Relationship Diagram -- sơ đồ thực thể liên kết}
+    \blacro{FCM}{Firebase Cloud Messaging}
+    \blacro{JWT}{JSON Web Token}
+    \blacro{QR}{Quick Response -- mã phản hồi nhanh}
+    \blacro{RLS}{Row Level Security -- bảo mật theo từng dòng dữ liệu}
+    \blacro{RPC}{Remote Procedure Call -- lời gọi hàm từ xa}
+    \blacro{SDK}{Software Development Kit}
+    \blacro{SQL}{Structured Query Language}
+    \blacro{UIT}{Trường Đại học Công nghệ Thông tin}
+\end{acronym}
