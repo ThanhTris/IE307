@@ -6,7 +6,7 @@ Thư mục này chứa mã nguồn **LaTeX** của báo cáo đồ án cuối k�
 
 | Đường dẫn | Nội dung | Phụ trách | Task |
 | --- | --- | --- | --- |
-| [main.tex](main.tex) | Khung tài liệu chuẩn UIT, bìa, lời cảm ơn, mục lục, cấu hình biên dịch PDF | Trí (`@ThanhTris`) | [GM-80](../tasks/backlog/GM-80.md) |
+| [main.tex](main.tex), [uit-thesis.sty](uit-thesis.sty), `misc/` | Mẫu LaTeX chính thức của UIT (bìa, lời cảm ơn, mục lục, danh mục bảng/hình, từ viết tắt, tóm tắt). Bìa sửa ở `misc/cover.tex`, từ viết tắt ở `misc/abbreviation.tex`. **Không đổi tên, không xóa file trong `misc/`** | Trí (`@ThanhTris`) | [GM-80](../tasks/backlog/GM-80.md) |
 | [references.bib](references.bib) | Tài liệu tham khảo BibTeX (slide IE307, tài liệu chính thức, ứng dụng khảo sát) | Trung (`@TrungNQ2645`) | [GM-75](../tasks/backlog/GM-75.md) |
 | [chapters/ch01_introduction.tex](chapters/ch01_introduction.tex) | Chương 1: Giới thiệu đề tài (lý do chọn đề tài, mục đích, đối tượng, phạm vi) | Trung (`@TrungNQ2645`) | [GM-75](../tasks/backlog/GM-75.md) |
 | [chapters/ch02_related_work.tex](chapters/ch02_related_work.tex) | Chương 2: Các nghiên cứu và công nghệ liên quan (8 ứng dụng thầy gợi ý + cách áp dụng công nghệ cụ thể) | Trung (`@TrungNQ2645`) | [GM-75](../tasks/backlog/GM-75.md) |
@@ -17,6 +17,16 @@ Thư mục này chứa mã nguồn **LaTeX** của báo cáo đồ án cuối k�
 | [chapters/ch05_conclusion.tex](chapters/ch05_conclusion.tex) | Chương 5: Kết luận và khuyến nghị | Trung (`@TrungNQ2645`) | [GM-75](../tasks/backlog/GM-75.md) |
 | [chapters/appendix_contributions.tex](chapters/appendix_contributions.tex) | Phụ lục A: Bảng phân công công việc và đóng góp từng thành viên | Trí (`@ThanhTris`) | [GM-80](../tasks/backlog/GM-80.md) |
 | `figures/` | Ảnh chụp màn hình thực tế từ thiết bị Android/AVD, sơ đồ kiến trúc, biểu đồ kiểm thử | Từng thành viên đặt theo tiền tố chương (`ch01_`, `ch03_`, `ch04_`) | `GM-75..GM-80` |
+
+## Mẫu UIT
+
+Báo cáo dùng mẫu `UIT KLTN Templates` của khoa (gốc: file `UIT_KLTN_Templates.zip`). Ba chỗ khác với mẫu gốc, đều có lý do:
+
+- Bìa liệt kê sáu thành viên trong một khối (mẫu chỉ có hai dòng tác giả).
+- Bỏ trang thông tin hội đồng và danh mục công bố khoa học, vì chỉ dành cho khóa luận tốt nghiệp.
+- Thêm gói `booktabs` cho các bảng của báo cáo.
+
+Chữ đỏ trong PDF là chỗ còn phải điền (số nhóm, tên giảng viên, lời cảm ơn, tóm tắt). Trí điền ở GM-80; trước khi nộp không được còn chữ đỏ nào.
 
 ## Quy tắc biên soạn bắt buộc
 
@@ -29,14 +39,15 @@ Thư mục này chứa mã nguồn **LaTeX** của báo cáo đồ án cuối k�
 ## Hướng dẫn biên dịch sang PDF
 
 ### Cách 1: Trên Overleaf (khuyến nghị cho cả nhóm)
-1. Nén thư mục `report/` thành `report.zip` hoặc đồng bộ từ GitHub.
-2. Chọn trình biên dịch **pdfLaTeX** (TeX Live 2023 trở lên), file gốc `main.tex`.
+1. Nén **nội dung** thư mục `report/` (để `main.tex` nằm ngay ở gốc file zip) rồi **New Project → Upload Project**.
+2. Chọn trình biên dịch **pdfLaTeX**, file gốc `main.tex`. Mẫu UIT dùng `biblatex` với `biber`, Overleaf đã tự chạy `biber`.
+3. Thấy `??` ở tài liệu tham khảo hoặc mục lục là chưa biên dịch đủ lượt: bấm **Recompile** thêm một lần.
 
 ### Cách 2: Biên dịch cục bộ (TeX Live / MiKTeX)
 ```bash
 cd report
 pdflatex -interaction=nonstopmode main.tex
-bibtex main
+biber main
 pdflatex -interaction=nonstopmode main.tex
 pdflatex -interaction=nonstopmode main.tex
 ```
