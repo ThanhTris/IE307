@@ -1,63 +1,505 @@
-% =========================================================================
-% CHƯƠNG 4: KẾT QUẢ THỰC HIỆN VÀ THẢO LUẬN
-% Phụ trách chính: Nguyễn Quang Vinh (@Vinh5905) — Task GM-69
-% Nguồn tham chiếu bắt buộc trong repo:
-%   - docs/testing/TEST_PLAN.md & docs/testing/REQUIREMENTS.md (190 test cases GM-55..58)
-%   - mobile/.maestro/*.yaml (GM-63) & docs/evidence/roadmap-v2/GM-64/PERFORMANCE.md
-%   - docs/project/audits/pre-store-2026-11-30/FINDINGS.md
-% =========================================================================
 \chapter{Kết quả thực hiện và thảo luận}
-\label{chap:results}
 
-\section{Kết quả triển khai Backend và Cơ sở dữ liệu}
-Hệ thống Backend và bộ dữ liệu đã hoàn thiện đầy đủ các thành phần phục vụ vận hành thực tế:
-\begin{itemize}
-  \item \textbf{Cơ sở dữ liệu và chuỗi Migration chuẩn hóa:} 21 tệp migration theo chức năng trong \texttt{supabase/migrations/} (từ \texttt{0001} đến \texttt{0021}) khởi tạo trọn vẹn schema danh mục món, máy trạng thái phòng v4, RLS, hộp thư Realtime, lịch \texttt{pg\_cron}, xóa tài khoản, cổng phiên bản tối thiểu và thu thập báo lỗi; vượt qua kiểm tra đối chiếu tương đương \texttt{migration\_baseline\_check.py}.
-  \item \textbf{Danh mục món ăn cấp phát hành:} Đạt 253 món Việt đa nhãn với đầy đủ mô tả, giá tham khảo hợp lệ và ảnh WebP có giấy phép sử dụng minh bạch.
-\end{itemize}
+\section{Kết quả triển khai backend và API}
 
-\section{Kết quả giao diện và chức năng trên thiết bị di động}
-Ứng dụng đã hoàn thiện xuyên suốt các màn hình sản phẩm theo thiết kế Figma đã chốt trên Android (kiểm chứng trên máy ảo Android AVD và thiết bị thật):
-\begin{enumerate}
-  \item \textbf{Luồng vào ứng dụng và tài khoản:} Màn hình Chào mừng (vào nhanh bằng Khách hoặc Đăng nhập/Đăng ký Email), xác thực OTP, quản lý hồ sơ, báo lỗi kỹ thuật và xóa tài khoản vĩnh viễn.
-  \item \textbf{Luồng tạo phòng, ngữ cảnh và mời thành viên:} Chọn bữa ăn theo thời điểm, chọn số lượng món, thiết lập khẩu vị cá nhân đa chiều, mời bạn qua mã QR, liên kết sâu hoặc danh sách bạn bè với thông báo banner thời gian thực.
-  \item \textbf{Luồng bình chọn 2 vòng và kết quả:} Thẻ quẹt cử chỉ Vòng 1 (vuốt phải \texttt{OK}, vuốt trái \texttt{NO}, chạm đúp \texttt{WANT}) tích hợp hành động trợ năng TalkBack, khôi phục nháp bền vững sau \texttt{force-stop} (\texttt{V09}), phòng chờ đếm ngược 60 giây đồng bộ thời gian thực, Vòng 2 loại tối đa 30\%, bục kết quả Top 3 đồng hạng kèm ghi công ảnh và liên kết Google Maps, TikTok, YouTube, cùng màn hình giải thích khi không đạt đồng thuận.
-\end{enumerate}
+\subsection{Triển khai và kiểm tra các thao tác chính}
 
-% TODO (@Vinh5905 - GM-69): Chèn lưới ảnh chụp màn hình thực tế trên Android vào report/figures/ch04_*.png
-% (Welcome/Home, Khẩu vị, Lobby QR, Thẻ quẹt Vòng 1, Chờ 60s Realtime, Vòng 2, Top 3 + liên kết ngoài, Lịch sử).
+Nhóm đã triển khai 23 bản cập nhật cơ sở dữ liệu trên cả môi trường thử nghiệm (staging) và môi trường vận hành (production) của Supabase. Các hàm xử lý phiên chịu trách nhiệm kiểm tra thành viên, ghi phiếu, chuyển vòng và lưu kết quả. Hai Edge Function đảm nhiệm việc xóa tài khoản (delete-account) và gửi thông báo đẩy (push-sender).
 
-\section{Kết quả kiểm thử đa tầng và Tối ưu hiệu năng}
-Chất lượng hệ thống được kiểm chứng định lượng qua bốn tầng kiểm thử độc lập (Bảng~\ref{tab:testing-summary}):
-
-\begin{table}[H]
-\centering
-\caption{Tổng hợp các tầng kiểm thử tự động và thực nghiệm của dự án}
-\label{tab:testing-summary}
-\footnotesize
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}X}
-\toprule
-\textbf{Tầng kiểm thử} & \textbf{Công cụ / Bộ kiểm thử} & \textbf{Phạm vi và kết quả đạt được} \\
-\midrule
-Bộ đặc tả kiểm thử truy vết (\texttt{GM-55..58}) & \texttt{scripts/test\_cases.py} (15 mô-đun nghiệp vụ) & Đặc tả và truy vết đầy đủ các ca kiểm thử bao phủ xác thực, phòng, khẩu vị, bình chọn 2 vòng, kết quả, xã hội, lịch sử, thời gian thực, bảo mật, dữ liệu, trợ năng (chữ 200\%, 320dp) và phát hành. \\
-\midrule
-Kiểm thử SQL, HTTP \& E2E 2 máy khách (\texttt{GM-32}, \texttt{GM-57}) & PostgreSQL SQL suites, HTTP compatibility \& \texttt{two\_client\_flow.mjs} & Kiểm chứng tính đúng đắn của thuật toán đồng thuận, khóa phiên bản lạc quan, RLS chống lộ phiếu, hết hạn 60 giây và luồng hai người chơi song song nhận cùng kết quả. \\
-\midrule
-Kiểm thử Đơn vị \& Thành phần (\texttt{GM-56}, \texttt{GM-62}, \texttt{GM-64}, \texttt{V09}) & Jest + React Native Testing Library & Kiểm chứng logic hàng đợi \texttt{DurableOutbox}, khôi phục nháp Vòng 1 sau \texttt{force-stop}, lọc dữ liệu nhạy cảm \texttt{scrubReport}, ảo hóa danh sách \texttt{FlatList} và luồng xử lý lỗi mạng/401/409. \\
-\midrule
-Kiểm thử Giao diện E2E trên APK (\texttt{GM-63}) & Maestro CLI (\texttt{mobile/.maestro/*.yaml}) & 4 kịch bản YAML định danh qua \texttt{testID} ổn định: khách tạo phòng, bình chọn tới kết quả, xử lý từ chối quyền thiết bị và xóa tài khoản. \\
-\bottomrule
-\end{tabularx}
+\begin{table}[htbp]
+  \centering\small\singlespacing
+  \setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.28}
+  \caption{Các thao tác của dịch vụ phiên và kết quả cần kiểm tra}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.18cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Thao tác} & \textbf{Dữ liệu đầu vào} & \textbf{Kết quả quan sát được} \\
+    \midrule
+    create & Bữa ăn, số món và ngân sách & Phòng mới có mã và chủ phòng. \\
+    previewJoin, join & Mã phòng và phiên người dùng & Xem trước thông tin, sau đó xác nhận vào phòng. \\
+    start & Phòng đủ thành viên sẵn sàng & Hai máy nhận cùng bộ món. \\
+    submit & Vòng và các lựa chọn & Máy chủ ghi phiếu một lần, kiểm tra điều kiện chuyển vòng. \\
+    snapshot & Định danh phòng và phiên & Thành viên đọc tiến độ và kết quả theo quyền. \\
+    \bottomrule
+  \end{tabularx}
 \end{table}
 
-Bên cạnh kiểm thử chức năng, nhóm thực hiện tối ưu hiệu năng hiển thị danh sách và ảnh món (\texttt{GM-64}): chuyển sang \texttt{expo-image} có bộ nhớ đệm hai tầng và thay danh sách tĩnh bằng \texttt{FlatList} có cấu hình cửa sổ hiển thị hợp lý cho màn hình Vòng 2.
+\subsection{Khả năng đáp ứng của danh mục món}
 
-\section{Thảo luận và Đánh giá theo tiêu chí ứng dụng di động}
-\begin{itemize}
-  \item \textbf{Giá trị của triết lý ``Chọn món trước -- Chọn quán sau'':} Việc tách quyết định món khỏi địa điểm giúp ứng dụng không cần quyền vị trí hay dữ liệu quán, bộ món tải gọn cả khi mạng yếu, và nhóm chỉ bàn chuyện quán sau khi đã thống nhất được món.
-  \item \textbf{Cân bằng giữa tính riêng tư và khả năng giải thích kết quả:} Hệ thống không tiết lộ ai đã gạch món nào (\texttt{NO}/\texttt{REMOVE}) để giữ sự thoải mái tâm lý trong nhóm bạn/đồng nghiệp, nhưng vẫn minh bạch hóa lý do đề xuất thông qua nhãn khớp ngữ cảnh bữa ăn, tổng điểm ủng hộ trên bục Top 3 và mã nguyên nhân rõ ràng khi không đạt đồng thuận.
-  \item \textbf{Thách thức kỹ thuật trên môi trường di động thực tế:} Đợt kiểm thử tổng thể trước phát hành (30/11) đã giúp nhóm phát hiện và xử lý triệt để các tình huống biên đặc thù của thiết bị di động như: mất kết nối lúc khởi động, lệch đồng hồ giữa điện thoại và máy chủ trong 60 giây chờ, vỡ bố cục ở màn hình hẹp 320dp với cỡ chữ 200\%, và mất tiến độ quẹt thẻ khi ứng dụng bị buộc dừng giữa Vòng 1.
-\end{itemize}
+Danh mục phiên bản 1.5.1 có 253 món, trong đó 68 món phù hợp với bữa sáng, 100 món với bữa trưa, 72 món với bữa tối và 114 món với bữa ăn vặt. Một món có thể xuất hiện ở nhiều bữa. Cả bốn bữa đều có đủ dữ liệu để lập bộ 20 món trước khi áp dụng các điều kiện riêng của phòng.
 
-% TODO (@Vinh5905 - GM-69): Điền số liệu thực thi cuối cùng từ release-candidate.json (GM-58),
-% số đo FPS/render time từ docs/evidence/roadmap-v2/GM-64/PERFORMANCE.md và đường dẫn video DEMO.
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.89\linewidth]{ch04_meals.png}
+  \caption{Số món theo bữa trong danh mục 1.5.1. Một món có thể thuộc nhiều bữa}
+  \label{fig:gm77-meals}
+\end{figure}
+
+Bữa sáng có ít lựa chọn nhất nhưng vẫn có 68 món, gấp 3,4 lần kích thước tối đa của một bộ 20 món. Tuy nhiên, số món phù hợp với một bữa chưa cho biết có bao nhiêu món khớp đồng thời khẩu vị, ngân sách và lịch sử của một nhóm cụ thể.
+
+Tại thời điểm bàn giao bản dựng ngày 17/12/2026, nhóm đã kiểm tra đăng nhập Google, tạo phòng và vào phòng chờ trên production. Ngày 20/12/2026, nhóm bổ sung ba phiên hai người để đối chiếu luật chốt món và một phiên bổ sung để kiểm tra phục hồi kết nối và thông báo trên Android. Kết quả được trình bày ở phần kiểm thử.
+
+Để kiểm tra luồng nhiều người, nhóm sử dụng một điện thoại Android và một máy ảo Pixel 7a chạy bản 1.0.1. Mã băm SHA-256 của APK cài trên máy ảo trùng với hồ sơ bản phát hành. Một người điều khiển cả hai thiết bị theo kịch bản. Các lượt này kiểm tra cách xử lý của hệ thống, không đo mức hài lòng của người dùng.
+
+\section{Giao diện và chức năng trên Android}
+
+\subsection{Khởi động và lựa chọn hình thức truy cập}
+
+Ngay ở lần mở đầu tiên, người dùng có thể đăng nhập, đăng ký hoặc tham gia với tư cách khách. Lựa chọn khách cho phép một người vừa nhận lời mời vào phòng mà chỉ cần nhập tên hiển thị. Với người thường xuyên ăn cùng một nhóm bạn, tài khoản giúp duy trì danh sách bạn bè và truy cập lại lịch sử.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.284\linewidth]{ch04_entry.png}\hspace{0.025\linewidth}%
+  \includegraphics[width=0.284\linewidth]{ch04_guest.png}\hspace{0.025\linewidth}%
+  \includegraphics[width=0.284\linewidth]{ch04_guest2.png}
+  \caption{Màn hình chào, nhập tên khách và lựa chọn quyền truy cập}
+  \label{fig:gm77-entry}
+\end{figure}
+
+Màn hình xin quyền giải thích riêng mục đích nhận thông báo, sử dụng camera và lưu lịch sử. Trong lần thử trên máy ảo, người dùng chọn ``Để sau'' rồi nhập mã phòng bằng tay. Luồng này cho phép tham gia khi thiết bị chưa cấp quyền camera.
+
+\subsection{Đăng nhập và tạo tài khoản}
+
+Màn hình đăng nhập hỗ trợ email, mật khẩu và tài khoản Google. Người quên mật khẩu có thể mở luồng khôi phục ngay tại biểu mẫu. Màn hình đăng ký yêu cầu tên hiển thị, địa chỉ email và hai lần nhập mật khẩu. Người dùng đang ở chế độ khách cũng có thể mở mục Cá nhân để liên kết email.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.316\linewidth]{ch04_login.png}\hspace{0.025\linewidth}%
+  \includegraphics[width=0.316\linewidth]{ch04_register.png}
+  \caption{Hai biểu mẫu đăng nhập và đăng ký trên Android}
+  \label{fig:gm77-login}
+\end{figure}
+
+\subsection{Tạo phòng và đặt thời gian ăn}
+
+Từ trang chủ, chủ phòng chọn bữa sáng, trưa, tối hoặc ăn vặt. Trong phiên đầu, nhóm chọn bữa tối, ăn ngay và giữ 15 món. Trong hai phiên sau, nhóm giảm số món xuống 10 để quan sát ảnh hưởng của các lựa chọn ở vòng đầu. Thanh trượt và hai nút tăng, giảm cho phép điều chỉnh số món trong khoảng từ 10 đến 20.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.284\linewidth]{ch04_emuhome.png}\hspace{0.025\linewidth}%
+  \includegraphics[width=0.284\linewidth]{ch04_create1.png}\hspace{0.025\linewidth}%
+  \includegraphics[width=0.284\linewidth]{ch04_create2.png}
+  \caption{Trang chủ của khách và hai phần của biểu mẫu tạo phòng}
+  \label{fig:gm77-emuhome}
+\end{figure}
+
+Chủ phòng có thể đặt ngân sách theo người hoặc chọn ``Không giới hạn''. Tùy chọn ưu tiên món khác ba bữa gần đây giúp giảm lặp lại. Người dùng có thể mời bạn ngay trong lúc thiết lập hoặc chia sẻ mã sau khi phòng đã được tạo.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.316\linewidth]{ch04_darkcreate.png}\hspace{0.025\linewidth}%
+  \includegraphics[width=0.316\linewidth]{ch04_schedule.png}
+  \caption{Thiết lập bữa ăn và chọn ngày, giờ hẹn ở chế độ tối}
+  \label{fig:gm77-darkcreate}
+\end{figure}
+
+\subsection{Tham gia bằng mã và mã QR}
+
+Chủ phòng có thể chia sẻ liên kết hoặc hiển thị mã QR để người ngồi cạnh quét. Khi nhập sáu ký tự, người tham gia thấy mã phòng và số thành viên trước khi xác nhận. Trong lần thử thứ hai, ứng dụng yêu cầu kiểm tra lại khi nhập sai mã. Sau khi nhập đúng, máy khách mới chuyển sang bước xác nhận.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.284\linewidth]{ch04_qr.png}\hspace{0.025\linewidth}%
+  \includegraphics[width=0.284\linewidth]{ch04_join.png}\hspace{0.025\linewidth}%
+  \includegraphics[width=0.284\linewidth]{ch04_preview2.png}
+  \caption{Mã QR của chủ phòng, ô nhập mã và bước xác nhận của khách}
+  \label{fig:gm77-qr}
+\end{figure}
+
+Với liên kết được chia sẻ từ trước, bước xem trước còn giúp thành viên kiểm tra lại phòng đích. Ảnh minh họa ghi nhận thao tác hiển thị mã QR và tham gia bằng mã nhập tay. Việc quét thành công bằng camera cần được kiểm tra riêng trên thiết bị đã cấp quyền.
+
+\subsection{Thiết lập khẩu vị và trạng thái sẵn sàng}
+
+Thành viên có thể chọn ``Ăn gì cũng được'' hoặc đánh dấu nhóm món, vùng ẩm thực và hương vị. Chẳng hạn, người chọn cơm, miền Trung và vị chua cay đang cung cấp tín hiệu ưu tiên. Nếu một món không khớp cả ba thuộc tính, món đó vẫn có thể xuất hiện. Quyền từ chối một món cụ thể được thực hiện khi bình chọn.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.284\linewidth]{ch04_guestpref.png}\hspace{0.025\linewidth}%
+  \includegraphics[width=0.284\linewidth]{ch04_pref0.png}\hspace{0.025\linewidth}%
+  \includegraphics[width=0.284\linewidth]{ch04_pref2.png}
+  \caption{Lựa chọn mặc định, nhóm món, vùng ẩm thực và hương vị}
+  \label{fig:gm77-guestpref}
+\end{figure}
+
+Máy chủ phòng hiển thị số người đang chọn khẩu vị. Khi máy khách hoàn tất, nhãn cạnh tên người chơi chuyển sang ``Sẵn sàng'' và chủ phòng có thể bắt đầu. Hai hình dưới đây ghi nhận cùng một danh sách thành viên trước và sau khi khách hoàn tất bước này.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.316\linewidth]{ch04_host2.png}\hspace{0.025\linewidth}%
+  \includegraphics[width=0.316\linewidth]{ch04_host3.png}
+  \caption{Nút bắt đầu thay đổi theo trạng thái của thành viên thứ hai}
+  \label{fig:gm77-host2}
+\end{figure}
+
+\subsection{Vòng 1 và tiến độ gửi phiếu}
+
+Thẻ món hiển thị ảnh, tên, mô tả, mức giá tham khảo nếu có và các nhãn liên quan. Bộ đếm ở đầu màn hình cho biết số món đã đánh giá. Ở phiên 15 món, hai máy cùng hiển thị Ức gà nướng thảo mộc ở đầu phiên và Lẩu mắm sau lần vuốt đầu tiên. Người dùng có thể mở hướng dẫn ngay trong lúc chọn.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.284\linewidth]{ch04_vote1.png}\hspace{0.025\linewidth}%
+  \includegraphics[width=0.284\linewidth]{ch04_help.png}\hspace{0.025\linewidth}%
+  \includegraphics[width=0.284\linewidth]{ch04_second.png}
+  \caption{Thẻ đầu, hướng dẫn thao tác và thẻ tiếp theo của phiên 15 món}
+  \label{fig:gm77-vote1}
+\end{figure}
+
+Khi người dùng đánh giá xong, thiết bị lần lượt hiển thị trạng thái đang gửi và đã gửi. Trong khoảng chờ, người dùng không thấy từng lựa chọn của thành viên khác. Việc phân biệt hai trạng thái giúp người dùng biết yêu cầu đã được máy chủ xác nhận hay vẫn đang truyền qua mạng.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.284\linewidth]{ch04_done2.png}\hspace{0.025\linewidth}%
+  \includegraphics[width=0.284\linewidth]{ch04_submit1.png}\hspace{0.025\linewidth}%
+  \includegraphics[width=0.284\linewidth]{ch04_submit2.png}
+  \caption{Từ thẻ thứ 14 đến khi máy chủ xác nhận phiếu của phiên đầu}
+  \label{fig:gm77-done2}
+\end{figure}
+
+\subsection{Vòng 2 và giới hạn loại món}
+
+Ở phiên thứ hai, cả hai người chọn ``Ăn được'' cho cả 10 món. Mỗi món có 2 điểm và không món nào đạt mức nhất trí tuyệt đối. Cả 10 món cùng sang vòng 2. Trên máy khách, sau khi đánh dấu ba món, bảy lựa chọn còn lại chuyển sang trạng thái vô hiệu hóa. Trên điện thoại, chủ phòng chỉ loại một món khác. Như vậy, nhóm còn sáu phương án để xếp hạng.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.284\linewidth]{ch04_v2ph.png}\hspace{0.025\linewidth}%
+  \includegraphics[width=0.284\linewidth]{ch04_limit.png}\hspace{0.025\linewidth}%
+  \includegraphics[width=0.284\linewidth]{ch04_one.png}
+  \caption{Vòng 2 khi chưa loại món, khi đã dùng đủ ba lượt và khi chỉ dùng một lượt}
+  \label{fig:gm77-v2ph}
+\end{figure}
+
+Nút ``Gửi phiếu'' vẫn khả dụng khi thành viên chưa dùng hết số lượt loại. Đây là điểm quan trọng đối với nhóm đông vì các thành viên có thể loại những món khác nhau. Nếu mỗi người đều cố dùng hết lượt, nhóm dễ mất cả những phương án mà nhiều người chấp nhận.
+
+\subsection{Kết quả, mức đồng thuận và nguồn ảnh}
+
+Phiên 15 món kết thúc ngay ở vòng 1. Lẩu gà ớt hiểm đạt 4 điểm vì cả hai phiếu đều chọn ``Muốn ăn''. Ứng dụng ghi ``Hợp ý tuyệt đối'' và giải thích bằng một câu dưới tên món. Khi đóng lớp chúc mừng, người dùng xem được ba món dẫn đầu và thông tin về nguồn ảnh.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.284\linewidth]{ch04_round2ph.png}\hspace{0.025\linewidth}%
+  \includegraphics[width=0.284\linewidth]{ch04_links.png}\hspace{0.025\linewidth}%
+  \includegraphics[width=0.284\linewidth]{ch04_source.png}
+  \caption{Món thắng ở vòng 1, thứ hạng và nguồn ảnh của ba món}
+  \label{fig:gm77-round2ph}
+\end{figure}
+
+Ở phiên 10 món, Cơm bò, Lẩu bò Tứ Xuyên và Bún bò cùng đạt 2 điểm. Ứng dụng hiển thị Cơm bò là món được chọn. Khi bằng điểm, hệ thống xét số lượt ``Muốn ăn'', sau đó ưu tiên thời gian chọn trung bình ngắn hơn. Nếu vẫn hòa, máy chủ bốc thăm một lần và lưu kết quả. Cả máy khách và điện thoại đều nhận cùng kết quả ``Thỏa hiệp''. Điểm số ngang nhau cho thấy đây là một phương án chấp nhận được trong số các món còn lại.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.316\linewidth]{ch04_winnerb.png}\hspace{0.025\linewidth}%
+  \includegraphics[width=0.316\linewidth]{ch04_podiumb.png}
+  \caption{Kết quả thỏa hiệp và phần giải thích khi ba món cùng đạt 2 điểm}
+  \label{fig:gm77-winnerb}
+\end{figure}
+
+Người dùng có thể mở Google Maps để tìm nơi bán món thắng, hoặc mở TikTok và YouTube để xem nội dung liên quan. Ba nút này nằm sau kết quả bình chọn. Việc thay đổi dịch vụ tìm kiếm không làm thay đổi món nhóm đã chốt.
+
+\subsection{Trường hợp không còn món phù hợp}
+
+Trong phiên thứ ba, một người chọn ``Ăn được'' cho cả 10 món, người còn lại chọn ``Không ăn'' cho cả 10 món. Mọi món đều bị từ chối nên hệ thống dừng ngay sau vòng 1. Hai máy cùng giải thích nguyên nhân và cho phép tạo phòng mới hoặc trở về trang chủ.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.316\linewidth]{ch04_failed.png}\hspace{0.025\linewidth}%
+  \includegraphics[width=0.316\linewidth]{ch04_darkno.png}
+  \caption{Kết quả khi mọi món đều có ít nhất một lượt từ chối}
+  \label{fig:gm77-failed}
+\end{figure}
+
+Ứng dụng đề xuất tăng số món, đổi bữa hoặc nhóm món, hoặc giảm số điều kiện khẩu vị. Các gợi ý này giúp thay đổi tập lựa chọn ở lần thử sau, đồng thời tôn trọng những món đã bị từ chối trong phiên hiện tại.
+
+\subsection{Bạn bè, thông báo và lịch sử}
+
+Người dùng có tài khoản có thể tìm bạn theo tên hoặc mã, sao chép mã kết bạn và chọn ``Rủ ăn'' bên cạnh một người bạn. Hộp thư cho phép chuyển giữa tất cả thông báo và các mục chưa đọc. Sau hai phiên đầu, hộp thư trên điện thoại ghi nhận hai kết quả tương ứng là Lẩu gà ớt hiểm và Cơm bò.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.284\linewidth]{ch04_inbox.png}\hspace{0.025\linewidth}%
+  \includegraphics[width=0.284\linewidth]{ch04_historyb.png}\hspace{0.025\linewidth}%
+  \includegraphics[width=0.284\linewidth]{ch04_detail.png}
+  \caption{Đối chiếu thông báo, lịch sử và chi tiết bữa ăn đã chốt}
+  \label{fig:gm77-inbox}
+\end{figure}
+
+Người dùng lọc lịch sử theo trạng thái đã chốt hoặc chưa chốt. Khi mở bữa Cơm bò, màn hình chi tiết hiển thị món thắng, ba món dẫn đầu, số thành viên, thời điểm có kết quả và hạn lưu. Thứ hạng trên màn hình này khớp với kết quả ngay sau vòng 2. Tùy chọn lưu lịch sử cho phép người dùng quyết định việc lưu các bữa ăn của mình.
+
+\clearpage
+\subsection{Tiếp tục bỏ phiếu sau khi mở lại ứng dụng}
+
+Sau khi chọn 1/10 món trên máy ảo, nhóm buộc dừng ứng dụng rồi mở lại. Nhấn “Quay lại” trên trang chủ đưa người dùng về đúng thẻ Nhum biển nướng với tiến độ 1/10.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.222\linewidth]{ch04_draftBefore.png}\hspace{0.025\linewidth}%
+\includegraphics[width=0.222\linewidth]{ch04_draftAfter.png}\hspace{0.025\linewidth}%
+\includegraphics[width=0.222\linewidth]{ch04_draftResume.png}
+\caption{Tiến độ trước khi thoát, phòng trên trang chủ và thẻ món khi trở lại}
+\end{figure}
+
+\subsection{Gửi lại phiếu khi kết nối bị gián đoạn}
+
+Ở mức 9/10, nhóm ngắt Wi-Fi và dữ liệu di động trên máy ảo rồi chọn Bánh đa cua. Tiến độ đạt 10/10 nhưng ứng dụng báo “Không kết nối được máy chủ”.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.222\linewidth]{ch04_air77.png}\hspace{0.025\linewidth}%
+\includegraphics[width=0.222\linewidth]{ch04_retry77.png}\hspace{0.025\linewidth}%
+\includegraphics[width=0.222\linewidth]{ch04_resend77.png}
+\caption{Thẻ cuối khi mất mạng, thông báo lỗi và trạng thái gửi lại sau khi có mạng}
+\end{figure}
+
+\clearpage
+\subsection{Nhận thông báo kết quả khi ứng dụng chạy nền}
+\label{sec:gm77-noti}
+
+Trong lúc máy ảo mất kết nối, thành viên trên điện thoại thật đã gửi phiếu và trở về màn hình chính Android. Sau khi kết nối lại, thành viên trên máy ảo nhấn “Thử lại” mà không phải chọn lại các món. Phòng kết thúc ngay ở vòng 1 với món Lẩu bò sa tế đạt 4 điểm.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.61\linewidth]{ch04_push_card.png}\par\medskip
+\includegraphics[width=0.284\linewidth]{ch04_after77.png}\hspace{0.025\linewidth}%
+\includegraphics[width=0.284\linewidth]{ch04_pushresult.png}
+\caption{Thông báo Android (trên), kết quả trên máy ảo (trái) và trên điện thoại sau khi chạm thông báo (phải)}
+\end{figure}
+
+Điện thoại nhận được thông báo “Kết quả phòng đã sẵn sàng” qua Firebase Cloud Messaging (FCM). Khi người dùng chạm thông báo, ứng dụng mở kết quả trùng với máy ảo về tên món, số điểm và mức “Hợp ý tuyệt đối”. Phép thử này kiểm tra cả việc nhận thông báo khi ứng dụng chạy nền và việc mở đúng kết quả.
+
+\clearpage
+\subsection{Tùy chỉnh giao diện, trợ giúp và quyền riêng tư}
+
+Trong mục Cá nhân, khách có thể liên kết email hoặc xóa dữ liệu khách. Người có tài khoản có thể đổi mật khẩu, quản lý lịch sử và yêu cầu xóa tài khoản. Nhóm chỉ khảo sát các điều khiển hiển thị và giữ nguyên dữ liệu tài khoản trong quá trình thử.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.284\linewidth]{ch04_guestprofile.png}\hspace{0.025\linewidth}%
+  \includegraphics[width=0.284\linewidth]{ch04_settings.png}\hspace{0.025\linewidth}%
+  \includegraphics[width=0.284\linewidth]{ch04_support.png}
+  \caption{Hồ sơ khách, cài đặt và các câu hỏi trợ giúp}
+  \label{fig:gm77-guestprofile}
+\end{figure}
+
+Khi chọn cỡ chữ lớn trên máy ảo, hai nút tạo và tham gia phòng chuyển từ bố cục nằm ngang sang xếp dọc. Ở màn hình bình chọn, phần mô tả món xuống dòng theo chiều rộng thẻ. So sánh cùng một món trên hai thiết bị giúp quan sát khả năng thích ứng của bố cục. Do cả thiết bị và cỡ chữ đều thay đổi, phép so sánh này chưa tách riêng ảnh hưởng của từng yếu tố.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.284\linewidth]{ch04_font.png}\hspace{0.025\linewidth}%
+  \includegraphics[width=0.284\linewidth]{ch04_thirdcard.png}\hspace{0.025\linewidth}%
+  \includegraphics[width=0.284\linewidth]{ch04_darkcard.png}
+  \caption{Cài đặt cỡ chữ và cùng thẻ Súp bí đỏ trên hai thiết bị}
+  \label{fig:gm77-font}
+\end{figure}
+
+\section{Phạm vi triển khai trên iOS}
+
+Nhóm chưa phát hành bản cài đặt iOS và chưa tích hợp dịch vụ thông báo đẩy của Apple (APNs). Cả 9 ca thuộc nhóm iOS mới đạt một phần. Do đó, các kết quả trên thiết bị Android chưa đủ để kết luận về khả năng hoạt động trên iPhone hoặc iPad.
+
+Các phần có thể dùng chung bao gồm mô hình dữ liệu và luật xử lý lựa chọn. Những bước phụ thuộc hệ điều hành như cấp quyền camera, trở về từ trình duyệt sau đăng nhập, lưu phiên và nhận thông báo cần được kiểm tra trên bản dựng iOS đã ký. Đặc biệt, người dùng phải có thể mở đúng phòng khi chạm vào thông báo từ trạng thái ứng dụng đã đóng.
+
+\section{Bản phát hành Android và chuẩn bị đưa lên Google Play}
+
+Bản Android 1.0.1 có mã phiên bản 5, mã ứng dụng vn.gicungduoc.mobile, hỗ trợ từ API 24 và đặt mức API mục tiêu là 36. Nhóm tạo tệp APK (149,3 MB) để cài trực tiếp và tệp AAB (99,5 MB) để tải lên Google Play. Chênh lệch dung lượng giữa hai tệp phản ánh cách đóng gói, chưa cho biết dung lượng cài đặt trên từng thiết bị.
+
+Nhóm lưu riêng khóa ký và bàn giao chứng chỉ công khai để đối chiếu chữ ký. Hồ sơ bản dựng ghi mã nguồn tương ứng, mã băm SHA-256 của từng tệp và dấu vân tay chứng chỉ. Hồ sơ cửa hàng gồm phần giới thiệu, hình ảnh, phân loại nội dung, khai báo an toàn dữ liệu (Data safety) và hướng dẫn cho người xét duyệt. Người dùng có thể đọc chính sách quyền riêng tư trên trang hỗ trợ và yêu cầu xóa tài khoản trong ứng dụng hoặc trên trang web của dự án.
+
+\begin{table}[htbp]
+  \centering\small\singlespacing
+  \setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.28}
+  \caption{Thành phần bàn giao và cách đối chiếu bản phát hành}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.92cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Thành phần} & \textbf{Mục đích} & \textbf{Cách đối chiếu} \\
+    \midrule
+    APK & Cài thử trên thiết bị & Kiểm tra phiên bản 1.0.1, mã 5 và mã băm tệp. \\
+    AAB & Phân phối qua Google Play & Đối chiếu mã ứng dụng, phiên bản và chứng chỉ ký. \\
+    Chứng chỉ tải lên & Xác minh khóa ký & Đối chiếu dấu vân tay với hồ sơ bản dựng. \\
+    Trang cửa hàng & Giới thiệu ứng dụng & Đối chiếu ảnh, nội dung và khai báo dữ liệu với hành vi thực tế. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Người dùng có thể tra cứu \href{https://thanhtris.github.io/IE307/privacy/}{\textit{chính sách quyền riêng tư}} và \href{https://thanhtris.github.io/IE307/delete-account/}{\textit{hướng dẫn xóa tài khoản}} ngay cả khi đã gỡ ứng dụng. Khi khai báo an toàn dữ liệu, nhóm phân biệt quyền truy cập camera để đọc mã QR tại chỗ với việc truyền ảnh lên máy chủ. Trạng thái bàn giao gói cài đặt được ghi nhận riêng với kết quả xét duyệt của Google Play.
+
+\section{Kết quả kiểm thử}
+
+\subsection{Phạm vi và trạng thái theo nhóm chức năng}
+
+Báo cáo kiểm thử tại phiên bản mã nguồn 0beac4e9 tổng hợp 201 ca thuộc 16 nhóm. Trong đó, 166 ca có liên kết tới kiểm thử tự động và 35 ca chưa có liên kết. Mỗi ca chỉ được tính một lần trong bảng tổng hợp, kể cả khi có nhiều phép kiểm liên quan.
+
+\begin{table}[htbp]
+  \centering\small\singlespacing
+  \setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.28}
+  \caption{Kết quả 201 ca kiểm thử theo 16 nhóm chức năng}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.9cm}>{\raggedright\arraybackslash}p{1.68cm}>{\raggedright\arraybackslash}p{1.33cm}>{\raggedright\arraybackslash}p{1.42cm}>{\raggedright\arraybackslash}p{1.46cm}>{\raggedright\arraybackslash}p{1.2cm}@{}}
+    \toprule
+    \textbf{Nhóm chức năng} & \textbf{Đạt} & \textbf{Không đạt} & \textbf{Bị chặn} & \textbf{Một phần} & \textbf{Chưa chạy} & \textbf{Tổng} \\
+    \midrule
+    Tài khoản và phiên & 12 & 0 & 1 & 1 & 3 & 17 \\
+    Khởi động, hướng dẫn và quyền & 6 & 0 & 0 & 0 & 0 & 6 \\
+    Phòng, lobby và tham gia & 20 & 0 & 1 & 0 & 0 & 21 \\
+    Khẩu vị và bộ lọc & 9 & 1 & 0 & 0 & 0 & 10 \\
+    Bình chọn vòng 1 và chờ kết quả & 20 & 0 & 2 & 0 & 0 & 22 \\
+    Bình chọn vòng 2 & 13 & 0 & 0 & 0 & 0 & 13 \\
+    Kết quả, Top 3 và liên kết ngoài & 11 & 0 & 1 & 0 & 0 & 12 \\
+    Bạn bè, lời mời và hộp thư & 13 & 0 & 0 & 0 & 0 & 13 \\
+    Lịch sử và đồng ý lưu & 10 & 0 & 0 & 0 & 0 & 10 \\
+    Realtime, phục hồi và ngoại tuyến & 13 & 0 & 0 & 0 & 0 & 13 \\
+    Bảo mật và quyền riêng tư & 10 & 0 & 0 & 1 & 0 & 11 \\
+    Dữ liệu món ăn & 9 & 0 & 0 & 1 & 0 & 10 \\
+    Giao diện và trợ năng & 11 & 0 & 3 & 1 & 0 & 15 \\
+    Phát hành và nâng cấp & 12 & 0 & 0 & 0 & 1 & 13 \\
+    iOS & 0 & 0 & 0 & 9 & 0 & 9 \\
+    Thông báo đẩy & 0 & 0 & 0 & 0 & 6 & 6 \\
+    Tổng & 169 & 1 & 8 & 13 & 10 & 201 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.89\linewidth]{ch04_outcomes.png}
+  \caption{Số ca kiểm thử theo trạng thái ghi nhận}
+  \label{fig:gm77-outcomes}
+\end{figure}
+
+Có 169/201 ca đạt đầy đủ (84,1\%). Ca duy nhất không đạt là TC-PREF-001. Trong lần kiểm tra được ghi nhận, hệ thống lưu khẩu vị của người dùng trong phòng nhưng chưa lưu thành mặc định cho tài khoản. Mã nguồn sau đó đã bổ sung thao tác cập nhật mặc định. Nhóm chưa có kết quả chạy lại để xác nhận đã khắc phục lỗi.
+
+Trong 10 ca chưa chạy, có 6 ca về thông báo đẩy, 3 ca về tài khoản và phiên, cùng 1 ca về phát hành và nâng cấp. Nhóm đã nhận và chạm mở thông báo trên điện thoại Android ở môi trường staging. Lần thử này chỉ xác nhận luồng đã quan sát. Báo cáo kiểm thử chưa ghi kết quả riêng cho từng ca thông báo nên cả 6 ca vẫn thuộc nhóm chưa chạy trong bảng thống kê gốc. Quan sát bổ sung trên Android 1.0.1 tại mục~\ref{sec:gm77-noti} tương ứng với TC-NOTI-002 và được ghi riêng để giữ nguyên số liệu tại thời điểm lập bảng.
+
+Trong 13 ca đạt một phần, 9 ca thuộc iOS. Bốn ca còn lại phân bố ở tài khoản, bảo mật, dữ liệu và giao diện. Trong 8 ca bị chặn, riêng nhóm giao diện và trợ năng có 3 ca. Vì vậy, tỷ lệ đạt chung cần được đọc cùng phạm vi kiểm thử trên từng nền tảng.
+
+\subsection{Kiểm thử tự động và khả năng phục hồi}
+
+Ở cấp mã nguồn, 1.811 phép kiểm với Jest và React Native Testing Library đã đạt, một phép kiểm được bỏ qua. Độ phủ trong thư mục mobile/src đạt 80,6\% số dòng, 75,9\% số câu lệnh, 74,3\% số hàm và 70,7\% số nhánh. Bộ kiểm thử riêng cho luật quyết định đạt 288/288. Các số liệu này phản ánh những lớp kiểm thử khác nhau nên không cộng vào tổng 201 ca chức năng.
+
+Mức bao phủ nhánh thấp hơn mức bao phủ dòng 9,9 điểm phần trăm. Một dòng chứa điều kiện có thể đã chạy nhưng chỉ qua một nhánh. Các tình huống cần ưu tiên đối chiếu gồm mất phản hồi sau khi gửi, phiên hết hạn khi trở lại ứng dụng và việc nhận tín hiệu sau khi phòng đã đổi vòng.
+
+Với Maestro, nhóm đã ghi nhận 12 lượt đạt cho bốn luồng được lặp ba lần trên bản thử nghiệm 1.0.0. Ba luồng bổ sung gồm vào phòng bằng mã, gửi lại sau mất mạng và chuyển vòng 2 đều đạt một lần trên máy ảo với máy chủ kiểm thử cục bộ. Lỗi mạng được tạo bằng proxy. Kết quả này chưa xác nhận toàn bộ kịch bản trên thiết bị thật của bản 1.0.1.
+
+Trong lần kiểm tra xoay ngang trước đó, nhóm phát hiện năm lỗi bố cục, gồm thẻ che nút, hộp hướng dẫn mất nút đóng, tên món bị khuất, ảnh co hẹp sau khi xoay và hộp chúc mừng bị cắt. Nhóm đã sửa và kiểm tra lại trên máy ảo. Việc kiểm tra trên nhiều kích thước màn hình thật vẫn cần thiết vì chiều cao khả dụng còn phụ thuộc vào thanh điều hướng và cỡ chữ hệ thống.
+
+\subsection{Đối chiếu ba phiên trên bản Android 1.0.1}
+
+\begin{table}[htbp]
+  \centering\small\singlespacing
+  \setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.28}
+  \caption{Kết quả quan sát trên điện thoại và máy ảo}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{1.72cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Phiên} & \textbf{Điều kiện thử} & \textbf{Kỳ vọng} & \textbf{Quan sát} \\
+    \midrule
+    15 món & Hai người cùng muốn ăn Lẩu gà ớt hiểm. & Chốt ở vòng 1. & Lẩu gà ớt hiểm đạt 4 điểm. \\
+    10 món & Cả hai chọn Ăn được. Lượt sau loại 3 và 1 món khác nhau. & Mở vòng 2, còn 6 món. & Hai máy cùng nhận Cơm bò, 2 điểm. \\
+    10 món & Một người từ chối tất cả món. & Dừng sau vòng 1. & Hai máy cùng báo không thể chốt. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Ba phiên kiểm tra ba nhánh khác nhau của cùng quy trình. Phiên đầu kiểm tra khả năng kết thúc sớm khi có nhất trí. Phiên thứ hai kiểm tra giới hạn lượt loại và sự nhất quán khi nhiều món đồng điểm. Phiên cuối kiểm tra quyền từ chối. Các quan sát bổ sung này được trình bày riêng để tránh đếm trùng với 201 ca trong báo cáo kiểm thử.
+
+\section{Phân tích, đánh giá và thảo luận}
+
+\subsection{Khả năng xử lý đồng thời}
+
+\textbf{Tính nhất quán khi nhiều người gửi phiếu.} Trong thử nghiệm tải trên Supabase cục bộ với 10 phòng, mỗi phòng 20 người, cả 10 phòng đều có đúng một kết quả. Nhóm không ghi nhận phiếu trùng trong 266 phiếu và các yêu cầu đọc phiếu của người khác đều bị từ chối. Tuy nhiên, 24 lượt yêu cầu gặp lỗi HTTP 504 khi hết kết nối và chỉ thành công sau khi gửi lại. Kết quả cho thấy cơ chế gửi lại bảo toàn dữ liệu, đồng thời chỉ ra giới hạn về số kết nối khi nhiều thành viên thao tác cùng lúc.
+
+Thử nghiệm cục bộ sử dụng giới hạn 10 kết nối PostgREST và mất 34 giây từ lúc 200 người bắt đầu gửi đến khi cả 10 phòng đều có kết quả. Trong thử nghiệm này, yêu cầu gửi lại giữ nguyên mã yêu cầu. Nếu cùng người gửi nội dung khác cho vòng đã nộp, máy chủ từ chối. Cơ chế này giúp phân biệt thao tác gửi lại sau lỗi mạng với việc thay đổi lá phiếu.
+
+\subsection{Thời gian phản hồi và đồng bộ}
+
+\begin{table}[htbp]
+  \centering\small\singlespacing
+  \setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.28}
+  \caption{Thời gian phản hồi trên staging với một phòng tám người}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.89cm}>{\raggedright\arraybackslash}p{3.27cm}>{\raggedright\arraybackslash}p{3.27cm}@{}}
+    \toprule
+    \textbf{Thao tác} & \textbf{Số mẫu} & \textbf{Trung vị (ms)} & \textbf{Phân vị 95 (ms)} \\
+    \midrule
+    Gửi phiếu vòng 1 & 8 & 329 & 564 \\
+    Gửi phiếu vòng 2 & 8 & 244 & 544 \\
+    Vào trạng thái chờ & 16 & 150 & 422 \\
+    Đọc trạng thái phòng & 34 & 144 & 421 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Trung vị thời gian gửi phiếu vòng 1 cao hơn vòng 2 là 85 ms. Tuy nhiên, mỗi vòng chỉ có tám mẫu. Cỡ mẫu này chưa đủ để kết luận vòng 1 luôn chậm hơn. Hai môi trường thử tải cũng khác nhau về cấu hình và số người, nên nhóm không dùng chênh lệch thời gian giữa hai môi trường để so sánh năng lực máy chủ.
+
+Trong phép đo riêng, hai khách cùng ở phòng chờ. Máy A đổi khẩu vị, máy B nhận tín hiệu thay đổi phiên bản phòng. Nhóm thực hiện 30 lần, cách nhau một giây và dùng cùng một đồng hồ trên máy tính. Cả 30 tín hiệu đều tới. Từ lúc gửi yêu cầu đến khi nhận tín hiệu, trung vị là 438 ms, phân vị 95 là 867 ms và giá trị lớn nhất là 926 ms.
+
+Nếu bắt đầu tính từ lúc máy A nhận phản hồi, trung vị còn 297 ms. Máy B vẫn cần tải trạng thái mới và dựng lại giao diện sau khi nhận tín hiệu. Do đó, phép đo này chưa phản ánh toàn bộ thời gian từ khi một người thao tác đến khi người khác nhìn thấy thay đổi trên điện thoại.
+
+\subsection{So sánh các phương pháp chọn món}
+
+Nhóm mô phỏng sáu quy mô nhóm từ 2 đến 20 người, hai kích thước bộ món (10 và 20) và ba tỷ lệ từ chối (10\%, 20\%, 30\%). Mỗi cấu hình gồm 5.000 phiên, tương ứng 180.000 phiên cho mỗi phương pháp. Tỷ lệ ``Muốn ăn'' đặt ở 35\%. Mô hình giả định mọi người đều hoàn thành phiếu và dùng cùng hạt giống ngẫu nhiên 20261214 để tái lập kết quả.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.89\linewidth]{ch04_sim.png}
+  \caption{Tỷ lệ chốt món trung bình theo năm cách chọn trong mô phỏng}
+  \label{fig:gm77-sim}
+\end{figure}
+
+\textbf{Khả năng đạt đồng thuận.} Trong mô phỏng với nhóm từ 2 đến 20 người và bộ 10 hoặc 20 món, nếu chỉ chấp nhận món mà mọi người đều muốn ăn, tỷ lệ chốt món trung bình là 38,8\%. Khi mỗi người sử dụng từ 0 đến số lượt loại tối đa ở vòng 2, tỷ lệ này đạt 81,3\%, tăng 42,5 điểm phần trăm. Trong cả hai trường hợp, không có món thắng nào bị thành viên chọn ``Không ăn''.
+
+Khi mọi thành viên đều dùng hết lượt loại, tỷ lệ chốt giảm còn 55,5\%. Dù mỗi cá nhân chỉ loại được một số món, nhiều người có thể loại các món khác nhau khiến cả nhóm hết lựa chọn. Ngược lại, chọn ngẫu nhiên sau khi loại các món bị từ chối giúp chốt được 99,7\% số phiên, nhưng chỉ 9,4\% số phiên chọn được món cả nhóm đều muốn ăn. Kết quả mô phỏng cho thấy cần xét đồng thời khả năng chốt món và mức độ ủng hộ. Để đánh giá sự hài lòng thực tế, cần khảo sát các nhóm sau khi sử dụng ứng dụng.
+
+Nếu chỉ chọn món có nhiều lượt ``Muốn ăn'' nhất và bỏ qua quyền từ chối, mọi phiên đều có kết quả. Tuy nhiên, 1,9\% số phiên chọn trúng món có người từ chối. Đây là lý do nhóm giữ điều kiện loại bắt buộc ngay cả khi phải chấp nhận một số phiên không tìm được món.
+
+\subsection{Ảnh hưởng của quy mô nhóm}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.89\linewidth]{ch04_size.png}
+  \caption{Tỷ lệ chốt món theo số thành viên và cách sử dụng lượt loại}
+  \label{fig:gm77-size}
+\end{figure}
+
+Với cách sử dụng từ 0 đến số lượt loại cho phép, tỷ lệ chốt giảm từ 94,6\% ở nhóm 6 người xuống 48,9\% ở nhóm 20 người. Nếu cả 20 người đều dùng hết lượt loại, tỷ lệ này chỉ còn 10\%. Khi các thành viên loại những món khác nhau, giới hạn áp dụng cho từng cá nhân vẫn có thể dẫn tới việc cả nhóm loại hết phương án.
+
+Kết quả trên giải thích vì sao giao diện vòng 2 cho phép gửi ngay cả khi còn lượt. Với nhóm đông, việc nhắc người dùng chỉ loại món thực sự không muốn ăn có thể hữu ích. Tác động của lời nhắc này cần được kiểm tra trong các phiên sử dụng thực tế.
+
+\subsection{Đối chiếu với góp ý về sản phẩm}
+
+\begin{table}[htbp]
+  \centering\small\singlespacing
+  \setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.28}
+  \caption{Đối chiếu chín nhóm góp ý với kết quả triển khai}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.35cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Góp ý} & \textbf{Kết quả và giới hạn} \\
+    \midrule
+    1. Đồng thuận & Hai vòng, quyền từ chối và giới hạn lượt loại. Vẫn có trường hợp không chốt. \\
+    2. Tính năng di động & Mã phòng, QR, liên kết, lời mời, lưu nháp và thông báo. Ứng dụng mở bản đồ ngoài, chưa lọc quán theo bán kính. \\
+    3. Thẻ món & Ảnh, mô tả, nhãn và giá khi có dữ liệu. Có cử chỉ và nút thay thế. \\
+    4. Tiến độ & Phòng hiển thị trạng thái thành viên và chuyển màn theo máy chủ. \\
+    5. Giải thích & Hiển thị mức đồng thuận khi đủ phiếu hoặc lý do không thể chốt. \\
+    6. Ngữ cảnh & Sử dụng bữa, khẩu vị, ngân sách và lịch sử. Chưa xét thời tiết hay khoảng cách. \\
+    7. Chọn nơi bán & Tìm quán sau khi có món thắng bằng Google Maps. \\
+    8. Gửi lại & Giữ mã yêu cầu khi thử lại. Không phát hiện phiếu trùng trong thử tải. \\
+    9. Tránh lặp & Có lịch sử và ưu tiên món khác ba bữa gần nhất. Việc lưu khẩu vị mặc định còn chờ kiểm tra lại. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Đánh giá theo tiêu chí ứng dụng di động}
+
+\begin{table}[htbp]
+  \centering\small\singlespacing
+  \setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.28}
+  \caption{Đánh giá sản phẩm theo bảy tiêu chí}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.27cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Tiêu chí} & \textbf{Bằng chứng và phạm vi đánh giá} \\
+    \midrule
+    Tính thực tế & Hai người có thể vào cùng phòng và chọn món mà không công khai từng phiếu. \\
+    Ưu tiên di động & Quét mã, chia sẻ liên kết, thao tác một tay và khôi phục bản nháp hỗ trợ sử dụng khi di chuyển. \\
+    Đa nền tảng & Có mã nguồn dùng chung và bản cài Android. Chưa có bản dựng iOS để đối chiếu. \\
+    Kỹ thuật & Máy chủ kiểm tra quyền, đồng bộ trạng thái và chống ghi trùng. Giới hạn kết nối còn ảnh hưởng đến độ trễ khi tải cao. \\
+    Sáng tạo & Kết hợp quyền từ chối, vòng thỏa hiệp và lời giải thích cho món thắng. \\
+    Trải nghiệm & Có giao diện tối, tùy chọn cỡ chữ và nút thay cho cử chỉ. Chưa khảo sát người dùng ngoài nhóm. \\
+    Mức hoàn thiện & Có gói cài đặt, hồ sơ cửa hàng và kiểm thử nhiều lớp. Các ca bị chặn hoặc chưa chạy cần được xác minh trước khi kết luận. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Ba nguồn bằng chứng trả lời ba câu hỏi khác nhau. Thử nghiệm trên hai máy cho thấy người dùng nhìn thấy gì trong từng tình huống. Kiểm thử tải đánh giá tính nhất quán khi nhiều yêu cầu đến cùng lúc. Mô phỏng cho thấy điều kiện nào khiến nhóm khó chốt món. Để đánh giá hiệu quả sử dụng thực tế, bước tiếp theo là đo thời gian cả nhóm đi đến quyết định và hỏi từng người có sẵn lòng ăn món được chọn hay không.

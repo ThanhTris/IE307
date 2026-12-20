@@ -1,51 +1,96 @@
-% =========================================================================
-% CHƯƠNG 3 (PHẦN 3.7 - 3.8): MOBILE CLIENT, THUẬT TOÁN ĐỒNG THUẬN & DỊCH VỤ BÊN THỨ BA
-% Phụ trách chính: Nguyễn Thị Thu Trang (@rosy179) — Task GM-68
-% Nguồn tham chiếu bắt buộc trong repo:
-%   - docs/architecture/decisions/ADR-019, ADR-020, ADR-023, ADR-024, ADR-025, ADR-026
-%   - mobile/src/data/local/outbox.ts & mobile/src/features/voting/hooks/useRoundOneVoting.ts
-%   - mobile/src/features/result/services/externalLinks.ts
-% =========================================================================
+\section{Thiết kế ứng dụng di động phía người dùng}
 
-\section{Thiết kế ứng dụng di động (Mobile Client)}
+\subsection{Từ thao tác trên thiết bị đến trạng thái phòng}
 
-\subsection{Thuật toán đồng thuận nhóm 2 vòng có cơ chế thỏa hiệp}
-Để khắc phục hạn chế ``chỉ lấy giao của các lựa chọn \textit{Muốn ăn}'' khiến nhóm dễ rơi vào bế tắc, hệ thống kết hợp xếp hạng ưu tiên mềm đầu vào và cơ chế quyết định 2 vòng:
-\begin{enumerate}
-  \item \textbf{Nhận thức ngữ cảnh và ưu tiên mềm khi tạo bộ món (\textit{Context-aware Pool Generation}):} Khi tạo phòng, hệ thống gợi ý khung bữa ăn theo thời điểm hiện tại (\textit{Sáng, Trưa, Tối, Ăn vặt}), đối chiếu khẩu vị cá nhân của cả $M$ thành viên (nhóm món, vùng miền, vị, nhiệt độ, ngân sách, cờ \texttt{avoidRecent} từ lịch sử) để chọn ra $K \in [10, 20]$ món khả thi nhất (hoặc cho phép chủ phòng xác nhận dùng $5$--$9$ món khi điều kiện lọc quá hẹp theo \texttt{ADR-024}).
-  \item \textbf{Vòng 1 -- Đánh giá nhanh \& loại trừ cứng:} Mỗi thành viên đánh giá từng món theo ba mức:
-  \[
-    v_{u, d} \in \{\texttt{WANT}\ (+2),\ \texttt{OK}\ (+1),\ \texttt{NO}\ (\text{loại trừ})\}
-  \]
-  Tổng điểm ủng hộ Vòng 1 của món $d$ trên tập thành viên có phiếu hoàn chỉnh đã xác nhận là:
-  \[
-    S_1(d) = 2 \cdot |\{u : v_{u,d} = \texttt{WANT}\}| + 1 \cdot |\{u : v_{u,d} = \texttt{OK}\}|
-  \]
-  Nếu chưa có món thắng tuyệt đối ngay tại Vòng 1, tập ứng viên sống sót sang Vòng 2 là tập các món không bị bất kỳ thành viên nào đánh dấu \texttt{NO}. Khi tập này rỗng ($N = 0$), hệ thống trả trạng thái \texttt{NO\_CONSENSUS / EMPTY\_INTERSECTION} kèm gợi ý điều chỉnh bộ lọc hoặc thử bộ món mới.
-  \item \textbf{Vòng 2 -- Thỏa hiệp có trần loại 30\% (\texttt{ADR-023}):} Với mọi $N \ge 1$, hệ thống mở Vòng 2 để mỗi thành viên được quyền loại tối đa:
-  \[
-    C(N) = \max\!\left(1,\ \lceil 0.30 \times N \rceil\right)
-  \]
-  Trần 30\% ngăn một cá nhân loại sạch mọi phương án thỏa hiệp nhưng vẫn bảo vệ quyền từ chối món mình thực sự không muốn ăn hôm đó. Các món còn trụ lại sau Vòng 2 được xếp hạng theo $S_1(d)$ (phá hòa bằng số phiếu \texttt{WANT}, thời gian chọn trung bình trên thẻ, cuối cùng là bốc ngẫu nhiên một lần trên máy chủ) để công bố món thắng cùng \textbf{bục Top 3 đồng hạng} (\texttt{ADR-020}).
-\end{enumerate}
+\textbf{Tổ chức giao diện.} Nhóm xây dựng ứng dụng Gì Cũng Được bằng React Native và TypeScript trên nền Expo. Mỗi màn hình phản ánh một bước của phiên chọn món. Khi người dùng nhập mã, quét mã QR hoặc mở lời mời, ứng dụng hiển thị thông tin phòng để người dùng xác nhận trước khi tham gia. Sau khi chủ phòng bắt đầu, các thành viên nhận cùng một bộ món nhưng mỗi người chỉ xem và sửa lựa chọn của mình trước khi gửi.
 
-\subsection{Tương tác Mobile-First, cử chỉ một tay và Trợ năng}
-\begin{itemize}
-  \item \textbf{Cử chỉ thẻ món (Swipe Gesture) \& Trợ năng TalkBack:} Ở Vòng 1, mỗi món hiển thị dưới dạng thẻ trực quan gồm ảnh WebP, tên món, mô tả ngắn, mức giá tham khảo và các nhãn ngữ cảnh (\textit{bữa ăn, vùng miền, hương vị}). Người dùng thao tác nhanh bằng một tay: vuốt phải $\rightarrow$ \texttt{OK} (\textit{Ăn được}), vuốt trái $\rightarrow$ \texttt{NO} (\textit{Không ăn}), chạm đúp $\rightarrow$ \texttt{WANT} (\textit{Muốn ăn}) kèm hiệu ứng lật thẻ và nút hoàn tác thẻ liền trước; đồng thời thẻ gắn đầy đủ \texttt{accessibilityActions} chuẩn TalkBack và hỗ trợ cỡ chữ hệ thống lên tới 200\% (các nút tương tác đạt kích thước chạm $\ge 48\text{dp}$).
-  \item \textbf{Mời phòng qua Camera QR, Deep Link và Hộp thư thời gian thực:} Chủ phòng chia sẻ mã QR ngay tại phòng chờ; thành viên quét bằng camera gốc (\texttt{expo-camera}) hoặc chạm vào banner lời mời trong ứng dụng (nhận qua Supabase Realtime) để vào màn xem trước phòng.
-\end{itemize}
+Mỗi thay đổi trên màn hình thuộc một trong hai phạm vi. Vị trí thẻ đang xem và thao tác hoàn tác chỉ có ý nghĩa với người đang chọn. Ngược lại, danh sách thành viên, thời điểm bắt đầu và vòng hiện tại phải thống nhất trên mọi máy. Vì vậy, thiết bị cập nhật thẻ ngay sau thao tác, còn việc mở vòng mới chỉ diễn ra khi máy chủ xác nhận trạng thái phòng.
 
-\subsection{Lưu trữ ngoại tuyến, khôi phục sau Force-Stop (\texttt{V09}) và Đồng bộ chống trùng}
-Để đảm bảo trải nghiệm liền mạch khi di chuyển ngoài đường hoặc mạng di động chập chờn (\texttt{GM-31} \& bản vá \texttt{V09}):
-\begin{itemize}
-  \item \textbf{Lưu nháp thẻ đang quẹt bền vững (\texttt{V09}):} Mỗi thao tác chọn thẻ ở Vòng 1 được nối hàng đợi ghi bất đồng bộ vào \texttt{DurableOutbox} (chỉ mục SQLite + payload mã hóa trong \texttt{SecureStore}) theo phạm vi \texttt{(identityId, roomId, poolVersion)}. Nếu ứng dụng bị hệ điều hành thu hồi bộ nhớ hoặc người dùng \texttt{force-stop} ở thẻ thứ $k/N$, khi mở lại phòng ứng dụng tự động khôi phục đúng $k$ lựa chọn đã quẹt và đặt người dùng ngay tại thẻ thứ $k+1$ chưa chọn.
-  \item \textbf{Hàng đợi phiếu chờ gửi \& hiển thị trạng thái Pending/Retry:} Trước khi gọi mạng, toàn bộ lá phiếu được đóng gói thành \texttt{StoredBallotIntent} bất biến với \texttt{requestId} và \texttt{intentId} duy nhất. Khi mất mạng, giao diện giữ nguyên lựa chọn, hiển thị thông báo trạng thái chờ/lỗi mạng rõ ràng và cho phép gửi lại an toàn khi có mạng mà không bao giờ nhân đôi phiếu trên máy chủ; khi đăng xuất, toàn bộ dữ liệu cục bộ của định danh đó được xóa sạch (\texttt{clearIdentity}).
-\end{itemize}
+Ví dụ, khi một thành viên chạm vào lời mời cũ, phòng có thể đã bắt đầu. Ứng dụng phải kiểm tra lại phòng trước khi cho tham gia. Nếu chỉ dựa vào nội dung lời mời đã lưu, người dùng có thể thấy nút tham gia dù danh sách người chơi đã được khóa.
+
+\subsection{Cử chỉ và khả năng tiếp cận}
+
+\textbf{Thao tác trên thẻ món.} Ở vòng 1, người dùng vuốt phải để chọn ``Ăn được'', vuốt trái để chọn ``Không ăn'' hoặc chạm hai lần để chọn ``Muốn ăn''. Người dùng có thể hoàn tác lựa chọn vừa thực hiện. Các nút trên màn hình và thao tác trợ năng của TalkBack cho phép đánh giá món mà không cần vuốt. Ở vòng 2, ứng dụng hiển thị các món còn lại cùng số lượt loại để người dùng cân nhắc trước khi xác nhận.
+
+Phần hướng dẫn cho phép thử các thao tác trên một thẻ mẫu. Sau mỗi lựa chọn, giao diện hiển thị tên hành động để người dùng kiểm tra cách hiểu của mình trước khi bỏ phiếu thật. Khi bật chế độ nút bấm, người dùng có thể thực hiện cùng ba lựa chọn bằng cách chạm trực tiếp.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.316\linewidth]{ch04_guide3.png}\hspace{0.025\linewidth}%
+  \includegraphics[width=0.316\linewidth]{ch04_practice.png}
+  \caption{Hướng dẫn cử chỉ và phản hồi sau khi chọn ``Muốn ăn'' trên thẻ mẫu}
+  \label{fig:gm77-guide3}
+\end{figure}
+
+\subsection{Cách biểu diễn quyết định của nhóm}
+
+Với mỗi món, máy chủ kiểm tra điều kiện loại trước khi so sánh điểm. Chỉ một lượt ``Không ăn'' cũng đủ loại món đó. Trong số các món còn lại, mỗi lượt ``Muốn ăn'' đóng góp 2 điểm và mỗi lượt ``Ăn được'' đóng góp 1 điểm. Khi tất cả thành viên đều nộp phiếu, món được mọi người chọn ``Muốn ăn'' có thể thắng ngay ở vòng đầu.
+
+\begin{table}[htbp]
+  \centering\small\singlespacing
+  \setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.28}
+  \caption{Ví dụ minh họa cách xét phiếu vòng 1 của ba thành viên}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.58cm}>{\raggedright\arraybackslash}p{2.32cm}>{\raggedright\arraybackslash}p{2.32cm}>{\raggedright\arraybackslash}p{2.32cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Món} & \textbf{An} & \textbf{Bình} & \textbf{Chi} & \textbf{Kết quả} \\
+    \midrule
+    Phở bò & Muốn ăn & Muốn ăn & Không ăn & Bị loại \\
+    Cơm tấm & Muốn ăn & Ăn được & Muốn ăn & 5 điểm \\
+    Bún chả & Ăn được & Muốn ăn & Ăn được & 4 điểm \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Trong ví dụ trên, cả cơm tấm và bún chả đều qua vòng 1. Với N món còn lại, mỗi người được loại tối đa 30\% số món, làm tròn lên và tối thiểu một lượt nếu N lớn hơn 0. Khi N = 2, mỗi người có thể loại một món hoặc giữ cả hai. Nếu không ai loại món nào, cơm tấm thắng với 5 điểm. Nếu hai người loại hai món khác nhau, nhóm không còn lựa chọn chung.
+
+\subsection{Khôi phục phiên và đồng bộ trong điều kiện mạng yếu}
+
+\textbf{Khôi phục lựa chọn.} Ứng dụng lưu bản nháp theo người dùng, phòng và phiên bản bộ món. SQLite lưu chỉ mục, còn SecureStore bảo vệ nội dung lựa chọn. Ví dụ, nếu ứng dụng đóng sau khi đã lưu 6 trong 15 thẻ, người dùng có thể tiếp tục từ thẻ thứ 7 khi trở lại đúng phòng và bộ món. Việc kiểm tra phiên bản ngăn ứng dụng áp lựa chọn cũ cho bộ món đã thay đổi.
+
+\textbf{Đồng bộ phiếu.} Khi người dùng xác nhận, ứng dụng lưu phiếu vào hàng đợi trước khi gửi. Nếu mất kết nối sau khi máy chủ đã ghi phiếu, thiết bị có thể chưa nhận được phản hồi. Lúc này, ứng dụng giữ trạng thái chờ và cho phép gửi lại cùng nội dung. Máy chủ nhận diện phiếu đã ghi theo phòng, thành viên và vòng. Khi nhận tín hiệu Realtime hoặc kết nối lại, ứng dụng đọc trạng thái phòng từ máy chủ để chuyển đến màn hình phù hợp.
+
+Một tín hiệu Realtime chỉ báo rằng phòng vừa thay đổi. Sau khi nhận tín hiệu, ứng dụng tải lại trạng thái mà thành viên được phép xem. Cách xử lý này cũng áp dụng khi người dùng quay lại từ nền. Ví dụ, nếu nhóm đã chốt món trong lúc thiết bị mất mạng, ứng dụng cần mở kết quả thay vì tiếp tục cho sửa lá phiếu cũ.
+
+\begin{table}[htbp]
+  \centering\small\singlespacing
+  \setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.28}
+  \caption{Phản hồi của ứng dụng khi phiên bị gián đoạn}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Thời điểm} & \textbf{Dữ liệu cần đối chiếu} & \textbf{Cách xử lý} \\
+    \midrule
+    Đang chọn thẻ & Người dùng, phòng và phiên bản bộ món & Khôi phục lựa chọn đã lưu nếu vẫn đúng phiên. \\
+    Đã gửi, chưa nhận phản hồi & Mã yêu cầu và nội dung phiếu & Gửi lại cùng yêu cầu và chờ xác nhận. \\
+    Đã chuyển vòng & Vòng hiện hành trên máy chủ & Mở màn hình tương ứng, tránh nộp phiếu của vòng cũ. \\
+    Đã chốt & Kết quả đã lưu & Hiển thị lại cùng kết quả trên các máy. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
 
 \section{Tích hợp các dịch vụ bên thứ ba}
-\begin{itemize}
-  \item \textbf{Liên kết ngoài từ màn kết quả (\texttt{GM-30}, \texttt{ADR-033}):} Theo nguyên tắc \textit{chọn món trước -- chọn quán sau}, sau khi phòng chốt món (\texttt{DECIDED}) ứng dụng đưa ba nút mở Google Maps (tìm ``quán'' kèm tên món), TikTok và YouTube. Chỉ địa chỉ \texttt{https} thuộc danh sách cho trước mới được mở và liên kết không mang token hay mã người dùng. Bản đầu từng tích hợp Google Places và bản đồ trong ứng dụng; nhóm bỏ vì Google Cloud yêu cầu trả trước phí mới cho bật API, nên ứng dụng cũng không còn xin quyền vị trí.
-  \item \textbf{Sentry Crash Reporting có lọc dữ liệu nhạy cảm (\texttt{GM-62}):} Mọi lỗi không mong muốn ở tầng giao diện được chặn bởi \texttt{ErrorBoundary} gốc kèm màn hình khôi phục thân thiện; hàm \texttt{scrubReport} loại bỏ hoàn toàn token, email, mã phòng và nội dung phiếu bầu trước khi gửi sự cố lên Sentry.
-\end{itemize}
 
-% TODO (@rosy179 - GM-68): Chèn ảnh chụp thẻ quẹt Vòng 1, hộp thoại hướng dẫn cử chỉ, phòng chờ QR và màn kết quả Top 3.
+\subsection{Expo và các chức năng của thiết bị}
+
+Expo cung cấp các mô-đun để ứng dụng React Native truy cập camera, mở trình duyệt hệ thống và lưu dữ liệu cần bảo vệ. Khi quét mã QR, ứng dụng xử lý hình ảnh trên thiết bị và dùng mã phòng để tra cứu thông tin. Người dùng vẫn có thể nhập mã sáu ký tự nếu chưa cấp quyền camera.
+
+Với bản 1.0.1, nhóm dùng Gradle trên máy cục bộ để tạo APK và AAB với các biến môi trường production của EAS. Việc phân biệt bản thử nghiệm và bản phát hành đặc biệt quan trọng đối với đăng nhập và thông báo vì mỗi bản cần kết nối đúng dịch vụ xác thực, máy chủ và cấu hình nhận thông báo.
+
+\subsection{Xác thực qua trình duyệt và nhận thông báo}
+
+\textbf{Đăng nhập bằng Google.} Ứng dụng mở trình duyệt hệ thống qua Expo WebBrowser để người dùng đăng nhập với Google. Supabase Auth chuyển người dùng về ứng dụng qua liên kết gi-cung-duoc://auth-callback kèm mã ủy quyền. Theo cơ chế PKCE, ứng dụng phải cung cấp chuỗi xác minh đã tạo khi bắt đầu đăng nhập để đổi mã lấy phiên. Từ bước này, ứng dụng quản lý phiên Google và phiên đăng nhập bằng email theo cùng một quy trình.
+
+\textbf{Thông báo đẩy.} Khi người dùng cấp quyền, ứng dụng đăng ký thiết bị để nhận lời mời vào phòng và thông báo có kết quả. Hàm push-sender chuyển thông báo qua Expo Push Service. Firebase Cloud Messaging (FCM) chuyển tiếp đến thiết bị Android kể cả khi ứng dụng đã đóng. Màn hình khóa chỉ hiển thị nội dung chung. Khi người dùng chạm vào thông báo, ứng dụng dùng mã tham chiếu để đọc lại dữ liệu theo quyền của phiên hiện tại. Cách này tránh đưa tên thành viên, món ăn và nội dung phiếu lên màn hình khóa.
+
+Hộp thư trong ứng dụng và thông báo đẩy giải quyết hai tình huống khác nhau. Hộp thư giúp người dùng xem lại sự kiện khi đã mở ứng dụng. Thông báo đẩy giúp người dùng biết có lời mời hoặc kết quả khi đang ở ngoài ứng dụng. Nếu người dùng bỏ qua thông báo, họ vẫn có thể mở hộp thư để xem lại sự kiện.
+
+\subsection{Báo lỗi và liên kết ngoài}
+
+\textbf{Ghi nhận sự cố.} Khi giao diện gặp lỗi ngoài dự kiến, thành phần ErrorBoundary hiển thị màn hình khôi phục. Trước khi gửi báo cáo lỗi đến Sentry, ứng dụng lọc địa chỉ email, mã phòng, thông tin xác thực và nội dung phiếu.
+
+\textbf{Tìm kiếm sau khi chốt món.} Từ màn hình kết quả, người dùng có thể tìm quán trên Google Maps hoặc xem video về món trên TikTok và YouTube. Ứng dụng chỉ mở địa chỉ HTTPS thuộc danh sách cho phép và đưa tên món vào truy vấn. Người dùng tự chọn địa điểm trong dịch vụ bên ngoài nên ứng dụng không cần xin quyền vị trí.
+
+Chẳng hạn, sau khi nhóm chọn cơm bò, nút Google Maps mở truy vấn tìm quán bán cơm bò. Dịch vụ bản đồ quyết định thứ tự hiển thị các địa điểm. Kết quả bình chọn vì thế chỉ trả lời câu hỏi nhóm muốn ăn gì. Giá bán hiện tại, khoảng cách và giờ mở cửa cần được kiểm tra tại nơi bán.
+
+\subsection{Giới hạn dữ liệu chia sẻ với dịch vụ ngoài}
+
+Khi mở liên kết tìm kiếm, ứng dụng chỉ cần tên món. Khi nhận thông báo, thiết bị cần mã tham chiếu để đọc lại thông tin theo phiên. Hai luồng sử dụng dữ liệu khác nhau vì dịch vụ tìm kiếm không cần biết người nào đã tham gia phòng hay đã chọn món gì. Việc chuyển sang một ứng dụng khác cũng không cấp cho dịch vụ đó quyền đọc lịch sử của nhóm.
