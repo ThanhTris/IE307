@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" width="800" height="560" role="img" aria-labelledby="t d" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+  <title id="t">Kiến trúc hệ thống Gì Cũng Được</title>
+  <desc id="d">Ứng dụng Android đăng nhập qua Supabase Auth và gọi hàm PostgreSQL. Dữ liệu nằm trong PostgreSQL. Realtime báo thay đổi về ứng dụng. Edge Function gửi thông báo qua Expo Push và FCM.</desc>
+  <defs>
+    <marker id="mui" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#2f6b3c"/>
+    </marker>
+  </defs>
+  <rect width="800" height="560" rx="16" fill="#fffdf5"/>
+
+  <rect x="16" y="188" width="612" height="356" rx="14" fill="#eef6ea" stroke="#a9cba4" stroke-width="1.5"/>
+  <text x="32" y="528" font-size="18" font-weight="700" fill="#2f6b3c">Supabase</text>
+
+  <g fill="none" stroke="#2f6b3c" stroke-width="2">
+    <path d="M123 98V232" marker-end="url(#mui)"/>
+    <path d="M327 98V232" marker-end="url(#mui)"/>
+    <path d="M526 234V100" marker-end="url(#mui)"/>
+    <path d="M714 234V100" marker-end="url(#mui)"/>
+    <path d="M327 322V404" marker-start="url(#mui)" marker-end="url(#mui)"/>
+    <path d="M400 406V364H526V324" marker-end="url(#mui)"/>
+    <path d="M424 450H436" marker-end="url(#mui)"/>
+    <path d="M614 450H714V324" marker-end="url(#mui)"/>
+  </g>
+
+  <g fill="#fffdf5">
+    <rect x="75" y="128" width="96" height="30"/>
+    <rect x="286" y="128" width="82" height="30"/>
+    <rect x="454" y="128" width="144" height="30"/>
+    <rect x="648" y="128" width="132" height="30"/>
+  </g>
+  <g font-size="17" fill="#33513a" text-anchor="middle">
+    <text x="123" y="149">đăng nhập</text>
+    <text x="327" y="149">gọi API</text>
+    <text x="526" y="149">báo có thay đổi</text>
+    <text x="714" y="149">thông báo đẩy</text>
+  </g>
+
+  <rect x="16" y="16" width="768" height="82" rx="14" fill="#1f7a37"/>
+  <g fill="#fff" stroke="#8dbb88" stroke-width="1.5">
+    <rect x="30" y="234" width="186" height="88" rx="12"/>
+    <rect x="230" y="234" width="194" height="88" rx="12"/>
+    <rect x="438" y="234" width="176" height="88" rx="12"/>
+    <rect x="30" y="406" width="394" height="88" rx="12"/>
+    <rect x="438" y="406" width="176" height="88" rx="12"/>
+    <rect x="644" y="234" width="140" height="88" rx="12"/>
+  </g>
+
+  <g text-anchor="middle">
+    <g font-size="20" font-weight="700" fill="#14452a">
+      <text x="400" y="52" font-size="23" fill="#fff">Ứng dụng Android</text>
+      <text x="123" y="272">Auth</text>
+      <text x="327" y="272">Hàm PostgreSQL</text>
+      <text x="526" y="272">Realtime</text>
+      <text x="227" y="444">PostgreSQL</text>
+      <text x="526" y="444">Edge Function</text>
+      <text x="714" y="272">Expo Push</text>
+    </g>
+    <g font-size="16" fill="#46604c">
+      <text x="400" y="78" font-size="17" fill="#e6f4e2">React Native, Expo</text>
+      <text x="123" y="299">khách, email, Google</text>
+      <text x="327" y="299">luật phòng, chốt món</text>
+      <text x="526" y="299">phòng, hộp thư</text>
+      <text x="227" y="471">phòng, phiếu, kết quả, món ăn</text>
+      <text x="526" y="471">gửi thông báo</text>
+      <text x="714" y="299">và FCM</text>
+    </g>
+  </g>
+</svg>

@@ -56,27 +56,9 @@ Lần lượt: trang chủ, tạo phòng, phòng chờ, bình chọn vòng 1 và
 
 ## Kiến trúc và công nghệ
 
-```mermaid
-flowchart LR
-    app["Ứng dụng Android<br/>React Native, Expo"]
-    subgraph supabase["Supabase"]
-        auth["Auth<br/>khách, email, Google"]
-        rpc["Hàm PostgreSQL<br/>luật phòng và chốt món"]
-        db[("PostgreSQL<br/>phòng, phiếu, kết quả, món")]
-        realtime["Realtime"]
-        push["Edge Function<br/>gửi thông báo"]
-    end
-    fcm["Expo Push và FCM"]
-
-    app -->|đăng nhập| auth
-    app -->|gọi API| rpc
-    rpc --> db
-    db --> realtime
-    realtime -->|báo có thay đổi| app
-    db --> push
-    push --> fcm
-    fcm -->|thông báo đẩy| app
-```
+<p align="center">
+  <img src="docs/architecture/system-overview.svg" alt="Sơ đồ kiến trúc: ứng dụng Android đăng nhập qua Supabase Auth và gọi hàm PostgreSQL; Realtime báo thay đổi về ứng dụng; Edge Function gửi thông báo qua Expo Push và FCM" width="760">
+</p>
 
 - **Máy chủ chốt kết quả.** Luật bình chọn chạy trong cơ sở dữ liệu, nên mọi máy nhận cùng một món thắng, kể cả khi có người rớt mạng rồi vào lại.
 - **Phiếu được giữ kín từ cơ sở dữ liệu.** Không ai đọc được phiếu của người khác, kể cả chủ phòng.
