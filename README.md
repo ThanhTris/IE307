@@ -1,53 +1,190 @@
+<p align="center">
+  <img src="docs/release/handoff/assets/play-feature-1024x500.png" alt="Gì Cũng Được. Cả nhóm ăn gì? Cùng chọn, rồi chốt món." width="720">
+</p>
+
 # Gì Cũng Được
 
-Ứng dụng Android React Native giúp nhóm tối đa 20 người chọn món trong tối đa hai vòng. Host chọn 10–20 món từ catalogue độc lập quán/vị trí, nhóm bỏ phiếu, server chốt kết quả ổn định rồi mở Google Maps, TikTok hoặc YouTube để tìm quán và xem review món thắng. Đây là hướng đích ADR-019/020; runtime v3 và phiên legacy vẫn giữ policy đã pin.
+Hỏi ăn gì thì ai cũng nói "gì cũng được", rồi không ai chọn. **Gì Cũng Được** là ứng dụng Android giúp cả nhóm chốt món: mọi người vào chung một phòng, mỗi người bỏ phiếu kín cho từng món trên máy của mình, rồi ứng dụng chọn ra một món mà không ai từ chối.
 
-## Thay đổi phạm vi: không dùng Google Places (2026-12-08)
+- **Đồ án cuối kỳ môn:** IE307, Công nghệ lập trình đa nền tảng cho ứng dụng di động
+- **Nhóm thực hiện:** Nhóm 4, lớp IE307.R11, Trường Đại học Công nghệ Thông tin, ĐHQG-HCM
+- **Giảng viên hướng dẫn:** ThS. Phạm Nhật Duy
+- **Phiên bản:** 1.0.1 cho Android, đã bàn giao để đăng lên Google Play. Chưa có link tải công khai và chưa có bản iOS.
 
-Phần này dùng để báo cáo với thầy hướng dẫn.
+## Thành viên
 
-| | Trước | Hiện tại |
-| --- | --- | --- |
-| Sau khi chốt món | Danh sách quán gần bạn và bản đồ ngay trong app (Google Places API, Maps Embed) | Nút **Mở Google Maps** tìm "quán + tên món", kèm TikTok và YouTube để xem review |
-| Quyền Android | Camera, vị trí, thông báo | Camera, thông báo. Không xin vị trí |
-| Key và chi phí | Cần Google Cloud có thanh toán | Không cần key, không tốn phí |
+| Họ tên, MSSV, GitHub | Phần việc chính |
+| --- | --- |
+| **Trần Minh Hoài Tâm**<br>23521394 · [@HoaiTam](https://github.com/HoaiTam) | Cơ sở dữ liệu, dữ liệu món, lọc món, lịch sử |
+| **Lê Thị Thùy Trang**<br>23521627 · [@rosy179](https://github.com/rosy179) | Hợp đồng API; tạo phòng, phòng chờ, bình chọn, kết quả, mã QR; kiểm thử tự động |
+| **Nguyễn Thanh Trí**<br>23521645 · [@ThanhTris](https://github.com/ThanhTris) | Điều phối và duyệt; máy chủ: đăng nhập, phân quyền, phòng, thông báo, xóa tài khoản; bản cài đặt |
+| **Nguyễn Quốc Trung**<br>23521680 · [@TrungNQ2645](https://github.com/TrungNQ2645) | Thành phần giao diện dùng chung, bạn bè, lịch sử, hộp thư, khôi phục phiên; chính sách quyền riêng tư |
+| **Nguyễn Minh Tuấn**<br>23521720 · [@mtuan2491](https://github.com/mtuan2491) | Trang chủ, thiết lập phòng, kết quả, tài khoản; tốc độ tải ảnh và danh sách |
+| **Phạm Hoàng Vinh**<br>23521793 · [@Vinh5905](https://github.com/Vinh5905) | Quy ước dữ liệu, thuật toán đồng thuận, ghi kết quả; kiểm thử trên thiết bị |
 
-**Lý do:** Google Cloud yêu cầu nhóm **trả trước 800.000₫** để bật thanh toán trước khi cấp key Places (kiểm ngày 08/12/2026). Nhóm không chi khoản này cho đồ án.
+## Giao diện
 
-**Ảnh hưởng:** người dùng vẫn tìm được quán, nhưng xem trong app Google Maps thay vì trong app của nhóm. Chọn món, bỏ phiếu hai vòng, kết quả Top 3 và dữ liệu không đổi. Chi tiết: [ADR-033](docs/architecture/decisions/ADR-033-remove-google-places.md).
+<p align="center">
+  <img src="docs/release/handoff/assets/phone-1-home.png" alt="Trang chủ với nút Tạo phòng và Tham gia phòng" width="150">
+  <img src="docs/release/handoff/assets/phone-2-create.png" alt="Màn tạo phòng: buổi ăn, thời gian, số món, ngân sách" width="150">
+  <img src="docs/release/handoff/assets/phone-3-lobby.png" alt="Phòng chờ với mã phòng, mã QR và danh sách thành viên" width="150">
+  <img src="docs/release/handoff/assets/phone-4-vote.png" alt="Thẻ món trong vòng 1 với ảnh, giá và mô tả" width="150">
+  <img src="docs/release/handoff/assets/phone-5-result.png" alt="Bục Top 3 món và lý do xếp hạng" width="150">
+</p>
 
-Roadmap-v2 • ngữ cảnh cập nhật 2026-10-31; hiện trạng ưu tiên xem [rà main 28/10](docs/project/audits/MAIN_FIGMA_READINESS_2026-10-28.md). Source có nền Expo/UI baseline, schema/import, client/mock, engine, auth/RLS, eligibility, room/ballot/history/social/notifications và dish-session v3 (0026/schema0.8.0). Contract B/v4, luật R2 mới, Top3 và history tương ứng còn phần triển khai; source và DB đang chạy phải được kiểm riêng. [Phạm vi hiện hành chỉ BE/Data](docs/project/audits/BE_DATA_ONLY_SCOPE_2026-10-25.md) và [audit source/UI](docs/project/audits/UI_BE_DATA_SYNC_AUDIT_2026-10-25.md) chỉ rõ đầu ra cần bổ sung. UI Figma đã được Trí chốt ngày 25/10 ([scope](docs/design/UI_SCOPE_CONFIRMED_2026-10-25.md), [task map](docs/design/UI_FIGMA_TASK_MAP.json)); task UI làm theo node Figma đã gắn. Status/assignee/Deadline hiện hành xem [Project #2](https://github.com/users/ThanhTris/projects/2), không suy từ thư mục task hoặc evidence lịch sử. Hai gate: đủ start deps thì viết phần độc lập; đủ merge deps và tích hợp thật mới merge.
+Lần lượt: trang chủ, tạo phòng, phòng chờ, bình chọn vòng 1 và kết quả. Ảnh chụp bản 1.0.0 trên điện thoại thật, tên người dùng là tên thử.
 
-## Đọc để hiểu dự án
+## Cả nhóm chốt món như thế nào
 
-Task đã đánh số theo lộ trình GM-01 → GM-40; dependency chỉ trỏ số nhỏ hơn. [Bảng mã cũ–mới](docs/project/TASK_RENUMBERING.md) giúp tra issue/evidence cũ; không dùng mã cũ để nhận task hiện tại.
+1. **Tạo phòng.** Chủ phòng chọn buổi ăn, thời gian, ngân sách và số món đưa ra chọn (10 đến 20). Mọi người vào phòng bằng mã, mã QR, đường dẫn hoặc lời mời trong ứng dụng. Một phòng có từ 2 đến 20 người.
+2. **Chọn khẩu vị.** Mỗi người chọn loại món, ẩm thực và hương vị mình thích cho phòng này. Máy chủ dựa vào đó để chọn món đưa vào phòng.
+3. **Vòng 1.** Với từng món, mỗi người chọn **Muốn ăn**, **Ăn được** hoặc **Không ăn**. Món có người chọn "Không ăn" bị loại. Nếu có món ai cũng chọn "Muốn ăn" thì chốt luôn.
+4. **Vòng 2.** Nếu vòng 1 chưa chốt được, mỗi người có thể loại thêm tối đa 30% số món còn lại. Trong những món không bị ai loại, món có nhiều người "Muốn ăn" nhất sẽ thắng.
+5. **Kết quả.** Mọi máy thấy cùng một món thắng, kèm Top 3, điểm và mức đồng thuận. Từ đây có thể mở Google Maps, TikTok hoặc YouTube để tìm quán và xem review.
 
-1. [Mô tả hệ thống cho cả nhóm](docs/product/SYSTEM_OVERVIEW.md).
-2. [PRD](docs/product/PRODUCT_REQUIREMENTS.md), [21 yêu cầu chức năng](docs/product/FUNCTIONAL_REQUIREMENTS.md), [spec index](docs/specs/README.md).
-3. [40 task và trạng thái](docs/project/TASK_SUMMARY.md), [tiến độ theo dependency](docs/project/PROJECT_PLAN.md), [phân công đề xuất](docs/project/TEAM_AND_RESPONSIBILITIES.md).
-4. [Kế hoạch UI](docs/project/UI_IMPLEMENTATION_PLAN.md), [test plan](docs/testing/TEST_PLAN.md), [AIDD/DoD](docs/project/TEAM_WORKFLOW.md).
-5. [Kiến trúc](docs/architecture/SYSTEM_ARCHITECTURE.md), [data](docs/architecture/DATA_MODEL.md), [API](docs/architecture/API_CONTRACT.md), [nghiên cứu 8 đối thủ](docs/research/LECTURER_APPS_REVIEW_2026-10-07.md).
+Ở mỗi vòng, khi người đầu tiên gửi phiếu xong thì những người còn lại có 60 giây. Nếu không còn món nào cả nhóm chấp nhận được, ứng dụng nói rõ và gợi ý cách thử lại, không chọn đại một món.
 
-Phạm vi core dự kiến gồm guest/QR/link, friends/push, realtime/outbox/history, taxonomy/catalogue món độc lập; quán–món–lịch bán/coverage chỉ còn ở baseline legacy, không phải mọi mục đã triển khai. Google Places đã được gỡ (xem bên dưới). Account P1; OCR/AI/weather–mood P2. Phân công theo Project; Trí (`ThanhTris`) review mọi task, kể cả task Trí làm, theo ADR-013. [GitHub mapping](docs/project/GITHUB_TASKS.md) và [workflow](docs/project/TEAM_WORKFLOW.md).
+## Tính năng khác
 
-```text
-mobile/       routes (room/*, dev/*), features, shared/ui, data/api, domains
-supabase/     schema/import, RLS, room/ballot/history/social RPC, dish-session v3
-docs/         mô tả/PRD/spec/ADR/plan/test/evidence; audit theo ngày ở docs/project/audits/
-tasks/        scope/AC/dependencies; Done live trên Project, không từ folder
-design/       design system/prototype HTML mô phỏng cũ
-tests/        fixtures/E2E và validator regression
-scripts/      validator, dependency gate/indexes và backend local runner
-data-preparation/ notebooks và công cụ khảo sát/xử lý dữ liệu
+- Vào dùng ngay với tư cách khách, hoặc đăng nhập bằng email hay Google.
+- Kết bạn, rủ bạn vào phòng, nhận lời mời trong hộp thư và xem lại những lần đã chốt món.
+- Tài khoản đã đăng nhập nhận được thông báo khi có lời mời và khi phòng có kết quả, kể cả lúc ứng dụng đang đóng.
+- Rớt mạng thì phiếu đã bấm gửi được giữ trên máy và gửi tiếp khi có mạng lại.
+- 253 món, món nào cũng có mô tả và ảnh.
+- Giao diện sáng và tối, có nút bấm thay cho thao tác vuốt.
+- Không quảng cáo, không xin quyền vị trí, xóa được tài khoản ngay trong ứng dụng.
+
+## Kiến trúc và công nghệ
+
+```mermaid
+flowchart LR
+    app["Ứng dụng Android<br/>React Native, Expo"]
+    subgraph supabase["Supabase"]
+        auth["Auth<br/>khách, email, Google"]
+        rpc["Hàm PostgreSQL<br/>luật phòng và chốt món"]
+        db[("PostgreSQL<br/>phòng, phiếu, kết quả, món")]
+        realtime["Realtime"]
+        push["Edge Function<br/>gửi thông báo"]
+    end
+    fcm["Expo Push và FCM"]
+
+    app -->|đăng nhập| auth
+    app -->|gọi API| rpc
+    rpc --> db
+    db --> realtime
+    realtime -->|báo có thay đổi| app
+    db --> push
+    push --> fcm
+    fcm -->|thông báo đẩy| app
 ```
 
-Kiểm tài liệu: `python scripts/validate_repository.py`, `git diff --check`. Validator không thay review của Trí hoặc native/API/data evidence.
+- **Máy chủ chốt kết quả.** Luật bình chọn chạy trong cơ sở dữ liệu, nên mọi máy nhận cùng một món thắng, kể cả khi có người rớt mạng rồi vào lại.
+- **Phiếu được giữ kín từ cơ sở dữ liệu.** Không ai đọc được phiếu của người khác, kể cả chủ phòng.
 
-Chạy UI: theo [mobile README](mobile/README.md), `cd mobile`, `npm ci`, `npm start` (Expo Go LAN). Chạy BE: theo [Supabase README](supabase/README.md), tại root `npm ci`, bật Docker Linux engine, `npm run backend:start`, `npm run backend:smoke`, `npm run backend:test`. Git pull và health200 không chứng minh DB/RPC đã đồng bộ: kiểm ledger/definitions trước dùng, không tự reset database có dữ liệu. [Chuẩn output UI/BE/Data](docs/project/TASK_OUTPUT_REQUIREMENTS.md) và [checklist 40 task](docs/project/TASK_OUTPUT_CHECKLIST.md) ghi phép nghiệm thu từng task, không chỉ file/checkbox.
-[Chuẩn bị dữ liệu](data-preparation/README.md): khảo sát thực đơn khu Thủ Đức cũ, chuẩn hóa tên món và truy vết về menu nguồn. Dữ liệu cục bộ cùng CSV sinh ra nằm trong thư mục datasets được Git bỏ qua.
+| Phần | Công nghệ |
+| --- | --- |
+| Ứng dụng | React Native 0.88, Expo SDK 58, Expo Router, TypeScript, SQLite trên máy |
+| Máy chủ | Supabase: PostgreSQL, Auth, Realtime, Storage, Edge Functions |
+| Dịch vụ ngoài | Google (đăng nhập), Expo Push và Firebase Cloud Messaging (thông báo), Sentry (báo lỗi) |
+| Kiểm thử | Jest, React Native Testing Library, Maestro, kiểm thử SQL và API trên Supabase chạy bằng Docker |
 
-[Prototype HTML](design/prototypes/gi-cung-duoc.html) không là bằng chứng đáp ứng food-v1. Mở bằng browser hoặc local HTTP; nó không chứng minh QR/push/SQL/realtime. [Bắt đầu](docs/project/START_HERE.md).
+## Chạy trên máy
 
-Trước nhận việc: `python scripts/task_readiness.py --task GM-XX`. Checker chỉ chấp nhận dependency ở **Done** trên GitHub Project; **Needs Update không mở task phụ thuộc** (Trí xác nhận 28/10, ADR-011). Cần quyền đọc `read:project`, không dùng Issue Closed hoặc cache thay Done. Xem [Project readiness](docs/project/PROJECT_READINESS.md). Trước merge thêm `--gate merge --base-ref origin/main` sau cập nhật ref; đối chiếu artifact/version trên target, PR/commit và integration thật theo [workflow](docs/project/TEAM_WORKFLOW.md). [Dependency map](docs/project/TASK_DEPENDENCIES.md) có hai thứ tự và cặp song song. Sau đổi task: `--write-docs`, rồi `--check-docs` (offline, không mở task); regression: `python -m unittest discover -s tests -p "test_*.py"`. [PR template](.github/pull_request_template.md) và [review template](tasks/templates/REVIEW_TEMPLATE.md).
+Cần có Node.js 22.13 trở lên, Python 3.12 trở lên, Docker Desktop đang mở, `adb`, và máy ảo Android hoặc điện thoại Android cắm USB có cài Expo Go cho SDK 58.
 
-[GM-04 food/core field contract](docs/data/FOOD_DATA_DICTIONARY.md): schema/template, field coverage và 166 ca mô phỏng offline cho GM-06/07. [GM-08 handoff](docs/data/DATASET_HANDOFF.md) bàn giao bundle thật trên DB test; dữ liệu lọc chưa biết giữ null/unknown/empty, không gọi fixture là dataset production đã publish. SQL/eligibility/lifecycle có bộ kiểm riêng theo HANDOFF từng task.
+**1. Chạy máy chủ**, tại thư mục gốc của repo:
+
+```powershell
+npm ci
+python -m pip install -r scripts/ci-requirements.txt
+npm run qa:start -- --run-id demo
+```
+
+Lần đầu Docker phải tải image nên sẽ lâu. Khi lệnh báo `READY`, mở `.work/qa/demo/credentials.private.json` và chép hai giá trị `apiUrl`, `anonKey`. File này còn có `serviceRoleKey`: không đưa khóa đó vào ứng dụng.
+
+**2. Cài ứng dụng**, trong thư mục `mobile`:
+
+```powershell
+cd mobile
+npm ci
+copy .env.example .env.local
+```
+
+Điền hai giá trị vừa chép vào `mobile/.env.local`:
+
+```text
+EXPO_PUBLIC_SUPABASE_URL=<apiUrl>
+EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<anonKey>
+```
+
+**3. Mở ứng dụng.** Lệnh `adb reverse` giúp thiết bị thấy máy chủ đang chạy trên máy tính:
+
+```powershell
+adb reverse tcp:54361 tcp:54361
+npm start
+```
+
+Bấm `a` trong terminal để mở trên máy ảo hoặc điện thoại đang cắm.
+
+Vài điều cần biết khi chạy thử:
+
+- Một phòng cần ít nhất 2 người, nên phải có hai thiết bị. Khi đó chạy `adb -s <mã thiết bị> reverse tcp:54361 tcp:54361` cho từng máy.
+- Dữ liệu mẫu có 39 món, không phải 253. Chọn buổi sáng hoặc buổi trưa thì mới đủ 10 món.
+- Vào bằng tư cách khách. Đăng nhập email, đăng nhập Google và thông báo đẩy cần cấu hình thêm.
+
+Dừng máy chủ và xóa dữ liệu thử, tại thư mục gốc:
+
+```powershell
+npm run qa:stop -- --run-id demo
+```
+
+Hướng dẫn chi tiết: [ứng dụng](mobile/README.md), [máy chủ](supabase/README.md), [các script](scripts/README.md).
+
+## Kiểm thử
+
+Dự án có 201 ca kiểm thử, chia 16 nhóm. [Báo cáo kiểm thử](docs/testing/TEST_REPORT.md) ghi kết quả hiện tại, gồm cả ca chưa đạt và chưa chạy; từng bước của mỗi ca nằm trong [danh sách ca kiểm thử](docs/testing/TEST_CASES.md).
+
+Kiểm tra mã nguồn của ứng dụng (kiểu dữ liệu, lint, Jest, ranh giới kiến trúc):
+
+```powershell
+cd mobile
+npm run check
+```
+
+## Cấu trúc thư mục
+
+```text
+mobile/             Ứng dụng React Native (Expo)
+supabase/           Cơ sở dữ liệu, Edge Function, dữ liệu món, kiểm thử API
+docs/               Quyết định kiến trúc, kiểm thử, phát hành, vận hành
+scripts/            Công cụ chạy máy chủ và kiểm tra
+tests/              Kiểm thử cho script và dữ liệu
+data-preparation/   Thu thập và chuẩn hóa dữ liệu món
+design/             Design system và prototype ban đầu
+report/             Mã nguồn LaTeX của báo cáo
+tasks/              Phạm vi và tiêu chí của từng task
+```
+
+## Tài liệu
+
+| Muốn biết | Đọc |
+| --- | --- |
+| Vì sao nhóm chọn cách làm này | [Các quyết định kiến trúc](docs/architecture/decisions) |
+| Phạm vi của bản đầu tiên | [RELEASE_V1_SCOPE](docs/project/RELEASE_V1_SCOPE.md) |
+| Góp ý của thầy ứng với phần nào trong ứng dụng | [ACCEPTANCE](docs/testing/ACCEPTANCE.md) |
+| Dữ liệu món được phát hành ra sao | [CATALOGUE_RELEASE](docs/data/CATALOGUE_RELEASE.md) |
+| Vận hành máy chủ | [SUPABASE_HOSTED_RUNBOOK](docs/ops/SUPABASE_HOSTED_RUNBOOK.md) |
+| Cách nhóm làm việc | [CONTRIBUTING](CONTRIBUTING.md), [AGENTS](AGENTS.md), [bảng công việc](https://github.com/users/ThanhTris/projects/2) |
+| Quyền riêng tư và hỗ trợ | [Chính sách quyền riêng tư](https://thanhtris.github.io/IE307/privacy/), [Hỗ trợ](https://thanhtris.github.io/IE307/support/), [Xóa tài khoản](https://thanhtris.github.io/IE307/delete-account/) |
+
+Một số tài liệu trong `docs/product`, `docs/specs` và `docs/architecture` được viết từ đầu dự án, khi ứng dụng còn lọc quán theo vị trí. Chỗ nào khác với ứng dụng hiện tại thì lấy các quyết định kiến trúc làm chuẩn.
+
+## Thay đổi phạm vi: không dùng Google Places
+
+Ban đầu màn kết quả hiện quán gần bạn và bản đồ ngay trong ứng dụng bằng Google Places. Ngày 08/12/2026 nhóm bỏ phần này vì Google yêu cầu trả trước 800.000₫ mới cấp key. Hiện nay ứng dụng mở Google Maps để tìm quán bán món vừa chốt và không xin quyền vị trí; cách chọn món và bỏ phiếu không đổi. Chi tiết: [ADR-033](docs/architecture/decisions/ADR-033-remove-google-places.md).
+
+## Bản quyền và liên hệ
+
+Repo chưa kèm giấy phép mã nguồn. Ảnh món có nguồn và giấy phép riêng, ghi trong [ATTRIBUTION](data-preparation/editorial/gm47-release/ATTRIBUTION.md); một phần là ảnh minh họa do AI tạo.
+
+Liên hệ nhóm: [uit.gicungduoc@gmail.com](mailto:uit.gicungduoc@gmail.com)
