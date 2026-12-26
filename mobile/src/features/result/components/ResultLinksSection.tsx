@@ -41,4 +41,4 @@ function LinkButton({ label, icon, primary, disabled, onPress, colors, style }: 
     {icon}<Text numberOfLines={large ? undefined : 1} style={[linkStyles.label, { color: primary ? colors.onPrimary : colors.text }, textStyle(600)]}>{label}</Text>
   </Pressable>;
 }
-const baseLinkStyles = StyleSheet.create({ button: { minHeight: 48, borderRadius: 12, borderWidth: 1, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }, label: { fontSize: 15, lineHeight: 22 } });
+const baseLinkStyles = StyleSheet.create({ button: { minHeight: 48, borderRadius: 12, borderWidth: 1, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }, label: { flexShrink: 1, fontSize: 15, lineHeight: 22 } });

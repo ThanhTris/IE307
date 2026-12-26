@@ -108,6 +108,7 @@ describe('GM-29 Expo native push driver', () => {
   test('does not mark a changed token registered before server acknowledgment', async () => {
     const tokenListener = jest.fn();
     const deviceId = await expoPushDriver.getDeviceId();
+    mockSecure.set('gcd.push.expo-token.v1', 'ExponentPushToken[older]');
     const stop = expoPushDriver.onTokenRefresh(tokenListener);
     mockState.appState?.('active');
     await new Promise(resolve => setTimeout(resolve, 0));
@@ -115,6 +116,28 @@ describe('GM-29 Expo native push driver', () => {
     expect(mockSecure.has('gcd.push.expo-token-acked.v1')).toBe(false);
     await expoPushDriver.acknowledgeToken?.('ExponentPushToken[redacted]', 'qa-user', deviceId);
     expect(mockSecure.get(`gcd.push.expo-token-acked.v2.qa-user.${deviceId}`)).toBe('ExponentPushToken[redacted]');
+    stop();
+  });
+
+  test('a phone that was never registered, or was unregistered, does not ask Expo for a token when the app comes back', async () => {
+    const tokenListener = jest.fn();
+    const deviceId = await expoPushDriver.getDeviceId();
+    const stop = expoPushDriver.onTokenRefresh(tokenListener);
+    Notifications.getExpoPushTokenAsync.mockClear();
+    mockState.appState?.('active');
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(Notifications.getExpoPushTokenAsync).not.toHaveBeenCalled();
+
+    await expoPushDriver.acknowledgeToken?.('ExponentPushToken[older]', 'qa-user', deviceId);
+    mockState.appState?.('active');
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(Notifications.getExpoPushTokenAsync).toHaveBeenCalledTimes(1);
+
+    await expoPushDriver.clearAcknowledgedToken?.('qa-user', deviceId);
+    mockState.appState?.('active');
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(Notifications.getExpoPushTokenAsync).toHaveBeenCalledTimes(1);
+    expect(tokenListener).toHaveBeenCalledTimes(1);
     stop();
   });
 

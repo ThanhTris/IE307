@@ -210,7 +210,8 @@ function ConfiguredRoomRepositoryProvider({
   }, [repository, snapshot.issue]);
 
   useEffect(() => {
-    if (snapshot.status !== 'active' || !snapshot.user?.id) return;
+    // Guests are never registered for push.
+    if (snapshot.status !== 'active' || !snapshot.user?.id || snapshot.user.isGuest) return;
     let mounted = true;
     const userId = snapshot.user.id;
     const inFlight = new Set<string>();
@@ -249,7 +250,7 @@ function ConfiguredRoomRepositoryProvider({
     });
     const unsubscribe = service.subscribe();
     return () => { mounted = false; unsubscribe(); };
-  }, [repository, snapshot.status, snapshot.user?.id]);
+  }, [repository, snapshot.status, snapshot.user?.id, snapshot.user?.isGuest]);
 
   const value = useMemo<RoomRepositoryContextValue>(() => ({
     repository,
