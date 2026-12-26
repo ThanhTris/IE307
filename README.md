@@ -124,7 +124,7 @@ Hướng dẫn chi tiết: [ứng dụng](mobile/README.md), [máy chủ](supaba
 
 ## Kiểm thử
 
-Dự án có 201 ca kiểm thử, chia 16 nhóm. [Báo cáo kiểm thử](docs/testing/TEST_REPORT.md) ghi kết quả hiện tại, gồm cả ca chưa đạt và chưa chạy; từng bước của mỗi ca nằm trong [danh sách ca kiểm thử](docs/testing/TEST_CASES.md).
+Dự án có 201 ca kiểm thử, chia 16 nhóm. [Báo cáo kiểm thử](docs/testing/TEST_REPORT.md) ghi kết quả hiện tại: 192 ca đạt, 9 ca iOS nằm ngoài phạm vi vì chưa có bản cài; từng bước của mỗi ca nằm trong [danh sách ca kiểm thử](docs/testing/TEST_CASES.md).
 
 Kiểm tra mã nguồn của ứng dụng (kiểu dữ liệu, lint, Jest, ranh giới kiến trúc):
 
