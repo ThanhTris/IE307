@@ -16,15 +16,15 @@ Tổng cộng 201 test case, 16 module.
 | TC-AUTH-006 | P0 | security | unit | Đổi danh tính chặn thao tác của phiên cũ | REQ-AUTH-07 | 2 | Pass |
 | TC-AUTH-007 | P0 | functional | component | Đăng ký tài khoản email và xác minh mã | REQ-AUTH-03 | 2 | Pass |
 | TC-AUTH-008 | P0 | negative | component | Đăng nhập bằng email, sai mật khẩu và đúng mật khẩu | REQ-AUTH-03 | 2 | Pass |
-| TC-AUTH-009 | P0 | functional | e2e | Khôi phục mật khẩu bằng mã gửi qua email | REQ-AUTH-03 | 1 | Partial |
+| TC-AUTH-009 | P0 | functional | e2e | Khôi phục mật khẩu bằng mã gửi qua email | REQ-AUTH-03 | 1 | Pass |
 | TC-AUTH-010 | P0 | functional | api | Liên kết khách thành tài khoản giữ nguyên UUID | REQ-AUTH-04 | 1 | Pass |
 | TC-AUTH-011 | P0 | functional | component | Khách bị giới hạn Bạn bè, Lịch sử, Hộp thư | REQ-AUTH-05 | 2 | Pass |
 | TC-AUTH-012 | P0 | resilience | component | Sửa tên hồ sơ: pending, lỗi và thử lại | REQ-AUTH-06 | 1 | Pass |
 | TC-AUTH-013 | P0 | negative | component | Đổi mật khẩu: chặn gửi lặp và xóa ba ô khi lỗi | REQ-AUTH-06 | 2 | Pass |
-| TC-AUTH-014 | P0 | functional | e2e | Xóa tài khoản trong app | REQ-AUTH-08 | 4 | Blocked |
-| TC-AUTH-015 | P1 | negative | e2e | Đăng ký bằng email đã có tài khoản | REQ-AUTH-01 | 2 | Not run |
-| TC-AUTH-016 | P1 | functional | e2e | Đăng nhập bằng Google | REQ-AUTH-09 | 10 | Not run |
-| TC-AUTH-017 | P1 | functional | e2e | Xóa tài khoản của người chỉ có Google | REQ-AUTH-10 | 7 | Not run |
+| TC-AUTH-014 | P0 | functional | e2e | Xóa tài khoản trong app | REQ-AUTH-08 | 4 | Pass |
+| TC-AUTH-015 | P1 | negative | e2e | Đăng ký bằng email đã có tài khoản | REQ-AUTH-01 | 2 | Pass |
+| TC-AUTH-016 | P1 | functional | e2e | Đăng nhập bằng Google | REQ-AUTH-09 | 10 | Pass |
+| TC-AUTH-017 | P1 | functional | e2e | Xóa tài khoản của người chỉ có Google | REQ-AUTH-10 | 7 | Pass |
 
 ### TC-AUTH-001 — Khách vào app với tên hợp lệ
 
@@ -189,7 +189,7 @@ Tổng cộng 201 test case, 16 module.
 
 ### TC-AUTH-016 — Đăng nhập bằng Google
 
-- **Yêu cầu:** REQ-AUTH-09 · **Ưu tiên:** P1 · **Loại:** functional · **Tầng:** e2e · **Môi trường:** avd, android
+- **Yêu cầu:** REQ-AUTH-09 · **Ưu tiên:** P1 · **Loại:** functional · **Tầng:** e2e · **Môi trường:** android
 - **Tiền điều kiện:** Chưa đăng nhập; Supabase đã bật provider Google và có địa chỉ quay về của bản đang chạy; máy có tài khoản Google.
 - **Các bước:**
   1. Mở Đăng nhập, bấm Đăng nhập với Google.
@@ -200,7 +200,7 @@ Tổng cộng 201 test case, 16 module.
 
 ### TC-AUTH-017 — Xóa tài khoản của người chỉ có Google
 
-- **Yêu cầu:** REQ-AUTH-10 · **Ưu tiên:** P1 · **Loại:** functional · **Tầng:** e2e · **Môi trường:** avd, android
+- **Yêu cầu:** REQ-AUTH-10 · **Ưu tiên:** P1 · **Loại:** functional · **Tầng:** e2e · **Môi trường:** android
 - **Tiền điều kiện:** Đã đăng nhập bằng Google, tài khoản không có mật khẩu và không ở trong phòng đang chơi.
 - **Các bước:**
   1. Cá nhân → Sửa hồ sơ → Xóa tài khoản.
@@ -294,7 +294,7 @@ Tổng cộng 201 test case, 16 module.
 | TC-ROOM-006 | P0 | negative | component | Mã phòng sai định dạng hoặc không tồn tại | REQ-ROOM-02 | 3 | Pass |
 | TC-ROOM-007 | P0 | negative | api | Phòng hết hạn, đầy hoặc đã bắt đầu | REQ-ROOM-02 | 4 | Pass |
 | TC-ROOM-008 | P0 | security | unit | Liên kết vào phòng an toàn | REQ-ROOM-02 | 3 | Pass |
-| TC-ROOM-009 | P0 | functional | e2e | Quét QR vào phòng và từ chối camera | REQ-ROOM-02 | 1 | Blocked |
+| TC-ROOM-009 | P0 | functional | e2e | Quét QR vào phòng và từ chối camera | REQ-ROOM-02 | 1 | Pass |
 | TC-ROOM-010 | P0 | boundary | api | Phòng đủ 20 người, người thứ 21 bị từ chối | REQ-ROOM-03 | 2 | Pass |
 | TC-ROOM-011 | P0 | negative | component | Vào trùng hai lần chỉ tính một thành viên | REQ-ROOM-03 | 1 | Pass |
 | TC-ROOM-012 | P1 | functional | sql | Host loại một thành viên | REQ-ROOM-03 | 3 | Pass |
@@ -523,7 +523,7 @@ Tổng cộng 201 test case, 16 module.
 
 | ID | Ưu tiên | Loại | Tầng | Tiêu đề | Yêu cầu | Tự động | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| TC-PREF-001 | P0 | functional | component | Lưu khẩu vị mặc định theo tài khoản | REQ-PREF-01 | 2 | Fail |
+| TC-PREF-001 | P0 | functional | component | Lưu khẩu vị mặc định theo tài khoản | REQ-PREF-01 | 3 | Pass |
 | TC-PREF-002 | P0 | privacy | api | Chỉ chính chủ đọc khẩu vị thô | REQ-PREF-01 | 3 | Pass |
 | TC-PREF-003 | P0 | functional | sql | Bộ lọc nhiều nhãn chỉ ưu tiên mềm | REQ-PREF-02 | 3 | Pass |
 | TC-PREF-004 | P1 | boundary | sql | Món thiếu nhãn không bị trừ điểm | REQ-PREF-02 | 2 | Pass |
@@ -542,7 +542,7 @@ Tổng cộng 201 test case, 16 module.
   1. Chọn khẩu vị và lưu.
   2. Tạo phòng mới.
 - **Kết quả mong đợi:** Khẩu vị được nạp sẵn từ mặc định tài khoản và chụp riêng cho phòng.
-- **Tự động hóa:** `mobile/tests/component/memberSetupFlow.test.tsx::member starts on preferences, saves once and reaches the lobby without touching room settings`, `mobile/tests/component/gm25FigmaParity.test.tsx::renders dish preferences with Anything choice, skip, save actions and privacy note`
+- **Tự động hóa:** `mobile/tests/unit/defaultPreferencesWrite.test.ts::a saved taste becomes the account default, at the revision the server has`, `mobile/tests/component/memberSetupFlow.test.tsx::member starts on preferences, saves once and reaches the lobby without touching room settings`, `mobile/tests/component/gm25FigmaParity.test.tsx::renders dish preferences with Anything choice, skip, save actions and privacy note`
 
 ### TC-PREF-002 — Chỉ chính chủ đọc khẩu vị thô
 
@@ -635,8 +635,8 @@ Tổng cộng 201 test case, 16 module.
 | TC-VOTE1-001 | P0 | functional | component | Ba nút WANT, OK, NO bắt đầu ở UNSET | REQ-VOTE-01 | 2 | Pass |
 | TC-VOTE1-002 | P0 | negative | component | Gửi phiếu chỉ bật khi đã chọn đủ mọi món | REQ-VOTE-01 | 1 | Pass |
 | TC-VOTE1-003 | P0 | functional | component | Chạm đúp luôn đặt WANT, không bật tắt | REQ-VOTE-01 | 1 | Pass |
-| TC-VOTE1-004 | P0 | negative | e2e | Cuộn, vuốt dọc và chạm đơn không tính phiếu | REQ-VOTE-01 | — | Blocked |
-| TC-VOTE1-005 | P0 | accessibility | component | Thay thế cử chỉ bằng thao tác trợ năng TalkBack (quyết định 30/11) | REQ-UI-03 | 1 | Blocked |
+| TC-VOTE1-004 | P0 | negative | e2e | Cuộn, vuốt dọc và chạm đơn không tính phiếu | REQ-VOTE-01 | — | Pass |
+| TC-VOTE1-005 | P0 | accessibility | component | Thay thế cử chỉ bằng thao tác trợ năng TalkBack (quyết định 30/11) | REQ-UI-03 | 1 | Pass |
 | TC-VOTE1-006 | P0 | functional | component | Gửi phiếu: pending rồi ACK khóa phiếu | REQ-VOTE-02 | 3 | Pass |
 | TC-VOTE1-007 | P0 | resilience | unit | Gửi lại cùng request id không nhân đôi phiếu | REQ-VOTE-02 | 3 | Pass |
 | TC-VOTE1-008 | P0 | resilience | component | Lỗi gửi phiếu giữ lựa chọn và cho thử lại | REQ-VOTE-02 | 2 | Pass |
@@ -1023,7 +1023,7 @@ Tổng cộng 201 test case, 16 module.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | TC-RES-001 | P0 | functional | component | Kết quả winner và Top 3 hiển thị đúng | REQ-RES-02 | 6 | Pass |
 | TC-RES-002 | P0 | boundary | component | Đồng hạng: cùng hạng, bục riêng theo thứ tự server | REQ-RES-02 | 4 | Pass |
-| TC-RES-003 | P0 | resilience | e2e | Kết quả ổn định khi tải lại và thử lại | REQ-RES-01 | 5 | Blocked |
+| TC-RES-003 | P0 | resilience | e2e | Kết quả ổn định khi tải lại và thử lại | REQ-RES-01 | 5 | Pass |
 | TC-RES-004 | P0 | security | unit | Server từ chối kết quả sai schema | REQ-RES-01 | 3 | Pass |
 | TC-RES-005 | P0 | functional | component | NO_CONSENSUS hiện đúng lý do | REQ-RES-03 | 1 | Pass |
 | TC-RES-010 | P1 | boundary | unit | Giá hiển thị theo observation mới nhất | REQ-RES-05 | 2 | Pass |
@@ -1558,7 +1558,7 @@ Tổng cộng 201 test case, 16 module.
 | TC-SEC-008 | P0 | security | unit | Liên kết chứa token hoặc userinfo bị chặn | REQ-SEC-02 | 2 | Pass |
 | TC-SEC-010 | P0 | security | api | Tài khoản đã xóa không đọc được dữ liệu cũ | REQ-AUTH-08 | 1 | Pass |
 | TC-SEC-011 | P0 | security | unit | Danh tính do server xác minh, không tin metadata | REQ-SEC-01 | 1 | Pass |
-| TC-SEC-012 | P1 | privacy | e2e | Dữ liệu chỉ gửi tới Supabase | REQ-SEC-03 | — | Partial |
+| TC-SEC-012 | P1 | privacy | e2e | Dữ liệu chỉ gửi tới Supabase | REQ-SEC-03 | 1 | Pass |
 
 ### TC-SEC-001 — RLS: người ngoài không đọc được dữ liệu phòng
 
@@ -1657,8 +1657,8 @@ Tổng cộng 201 test case, 16 module.
 - **Tiền điều kiện:** Build release chạy qua proxy ghi log domain.
 - **Các bước:**
   1. Dùng đủ luồng chính và kết quả.
-- **Kết quả mong đợi:** Chỉ gọi tới Supabase (và Sentry khi bật); không gửi sang Google, AI hay bên thứ ba khác khi chưa bấm liên kết.
-- **Tự động hóa:** chưa có
+- **Kết quả mong đợi:** Chỉ gọi tới Supabase (và Sentry khi bật). Không gọi tới Google hay Expo khi chưa đăng nhập và chưa cho phép Thông báo (sau đó mã nhận thông báo đi qua hai dịch vụ này, theo ADR-035); không gửi sang AI hay bên thứ ba khác khi chưa bấm liên kết.
+- **Tự động hóa:** `mobile/tests/unit/releaseConfigSafety.test.ts (tag)`
 
 ## DATA — Dữ liệu món ăn (10 ca)
 
@@ -1666,7 +1666,7 @@ Tổng cộng 201 test case, 16 module.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | TC-DATA-001 | P0 | functional | unit | Catalogue có version và hash ghim | REQ-DATA-01 | 2 | Pass |
 | TC-DATA-002 | P0 | security | unit | Importer từ chối database không được phép | REQ-DATA-01 | 2 | Pass |
-| TC-DATA-003 | P0 | functional | unit | Hosted import có cờ xác nhận, dry-run, rollback | REQ-DATA-01 | 2 | Partial |
+| TC-DATA-003 | P0 | functional | unit | Hosted import có cờ xác nhận, dry-run, rollback | REQ-DATA-01 | 2 | Pass |
 | TC-DATA-004 | P0 | boundary | api | Mỗi bữa tạo được phòng 10 món | REQ-DATA-02 | 2 | Pass |
 | TC-DATA-005 | P0 | negative | unit | Món thiếu mealSlots không vào pool | REQ-DATA-02 | 1 | Pass |
 | TC-DATA-006 | P0 | functional | unit | Mã taxonomy và ID ổn định | REQ-DATA-03 | 2 | Pass |
@@ -1773,18 +1773,18 @@ Tổng cộng 201 test case, 16 module.
 | ID | Ưu tiên | Loại | Tầng | Tiêu đề | Yêu cầu | Tự động | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | TC-UI-001 | P0 | compatibility | e2e | Bố cục dùng được ở 320dp, 360dp và 412dp | REQ-UI-01 | — | Pass |
-| TC-UI-002 | P0 | accessibility | e2e | Chữ phóng 200% không cắt nội dung | REQ-UI-02 | 2 | Blocked |
-| TC-UI-003 | P0 | accessibility | e2e | Nhãn và vai trò cho TalkBack/VoiceOver | REQ-UI-03 | 1 | Blocked |
+| TC-UI-002 | P0 | accessibility | e2e | Chữ phóng 200% không cắt nội dung | REQ-UI-02 | 2 | Pass |
+| TC-UI-003 | P0 | accessibility | e2e | Nhãn và vai trò cho TalkBack/VoiceOver | REQ-UI-03 | 1 | Pass |
 | TC-UI-004 | P0 | accessibility | component | Vùng chạm tối thiểu 48dp | REQ-UI-03 | 1 | Pass |
 | TC-UI-005 | P1 | accessibility | component | Giảm chuyển động được tôn trọng | REQ-UI-03 | 2 | Pass |
-| TC-UI-006 | P0 | functional | component | Bàn phím và nút Back | REQ-UI-01 | 2 | Blocked |
+| TC-UI-006 | P0 | functional | component | Bàn phím và nút Back | REQ-UI-01 | 2 | Pass |
 | TC-UI-007 | P1 | compatibility | e2e | Chế độ tối giữ nội dung và độ tương phản | REQ-UI-04 | — | Pass |
 | TC-UI-008 | P0 | functional | component | Mọi màn có loading, rỗng, lỗi, thử lại | REQ-UI-04 | 3 | Pass |
 | TC-UI-009 | P1 | functional | component | Thông báo toast chỉ cho lỗi API và thao tác của chính mình | REQ-UI-04 | 3 | Pass |
 | TC-UI-010 | P1 | compatibility | e2e | Safe area và tai thỏ | REQ-UI-01 | — | Pass |
 | TC-UI-011 | P1 | resilience | component | Phông chữ tải và dự phòng | REQ-UI-01 | 2 | Pass |
 | TC-UI-012 | P0 | accessibility | e2e | Màn tài khoản ở 320dp và chữ 200% | REQ-UI-02 | — | Pass |
-| TC-UI-013 | P0 | compatibility | e2e | Đối chiếu Figma cùng state ở 412dp | REQ-UI-01 | — | Partial |
+| TC-UI-013 | P0 | compatibility | e2e | Đối chiếu Figma cùng state ở 412dp | REQ-UI-01 | — | Pass |
 | TC-UI-014 | P1 | compatibility | e2e | Xoay ngang điện thoại | REQ-UI-01 | — | Pass |
 | TC-UI-015 | P1 | compatibility | e2e | Màn lớn (máy tính bảng) | REQ-UI-01 | — | Pass |
 
@@ -1942,7 +1942,7 @@ Tổng cộng 201 test case, 16 module.
 | TC-REL-009 | P0 | functional | component | Mục thông báo đẩy ẩn khi chưa cấu hình | REQ-REL-05 | 1 | Pass |
 | TC-REL-010 | P1 | functional | e2e | Phiên bản và build ghi nhận đúng | REQ-REL-01 | — | Pass |
 | TC-REL-011 | P0 | privacy | e2e | Chỉ xin camera khi dùng, không có quyền vị trí, không chạy nền | REQ-ENTRY-02 | — | Pass |
-| TC-REL-012 | P0 | functional | e2e | Closed testing và hướng dẫn cho người review | REQ-REL-03 | — | Not run |
+| TC-REL-012 | P0 | functional | e2e | Closed testing và hướng dẫn cho người review | REQ-REL-03 | — | Pass |
 | TC-REL-013 | P0 | functional | component | Báo lỗi và báo cáo người dùng từ Trợ giúp | REQ-REL-04 | 3 | Pass |
 
 ### TC-REL-001 — Cài mới chạy được
@@ -2072,15 +2072,15 @@ Tổng cộng 201 test case, 16 module.
 
 | ID | Ưu tiên | Loại | Tầng | Tiêu đề | Yêu cầu | Tự động | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| TC-IOS-001 | P0 | functional | e2e | Quét QR vào phòng trên iPhone | REQ-IOS-01 | — | Partial |
-| TC-IOS-002 | P0 | negative | e2e | Từ chối camera trên iOS vẫn nhập mã tay | REQ-IOS-01 | — | Partial |
-| TC-IOS-004 | P0 | resilience | e2e | Phiên khôi phục sau khi mở lại bằng Keychain | REQ-IOS-02 | — | Partial |
-| TC-IOS-005 | P0 | functional | e2e | Liên kết vào phòng khi lạnh và khi nóng | REQ-IOS-03 | — | Partial |
-| TC-IOS-006 | P0 | compatibility | e2e | Tai thỏ, bàn phím và cử chỉ Back | REQ-IOS-03 | — | Partial |
-| TC-IOS-007 | P0 | functional | e2e | Bình chọn hai vòng trên iPhone | REQ-VOTE-02 | — | Partial |
-| TC-IOS-008 | P0 | functional | e2e | Xóa tài khoản trên iPhone | REQ-AUTH-08 | — | Partial |
-| TC-IOS-009 | P1 | accessibility | e2e | Chế độ tối và chữ lớn trên iPhone | REQ-UI-02 | — | Partial |
-| TC-IOS-010 | P1 | functional | e2e | Quyền thông báo trên iPhone khi chưa có push từ xa | REQ-ENTRY-02 | — | Partial |
+| TC-IOS-001 | P0 | functional | e2e | Quét QR vào phòng trên iPhone | REQ-IOS-01 | — | N/A |
+| TC-IOS-002 | P0 | negative | e2e | Từ chối camera trên iOS vẫn nhập mã tay | REQ-IOS-01 | — | N/A |
+| TC-IOS-004 | P0 | resilience | e2e | Phiên khôi phục sau khi mở lại bằng Keychain | REQ-IOS-02 | — | N/A |
+| TC-IOS-005 | P0 | functional | e2e | Liên kết vào phòng khi lạnh và khi nóng | REQ-IOS-03 | — | N/A |
+| TC-IOS-006 | P0 | compatibility | e2e | Tai thỏ, bàn phím và cử chỉ Back | REQ-IOS-03 | — | N/A |
+| TC-IOS-007 | P0 | functional | e2e | Bình chọn hai vòng trên iPhone | REQ-VOTE-02 | — | N/A |
+| TC-IOS-008 | P0 | functional | e2e | Xóa tài khoản trên iPhone | REQ-AUTH-08 | — | N/A |
+| TC-IOS-009 | P1 | accessibility | e2e | Chế độ tối và chữ lớn trên iPhone | REQ-UI-02 | — | N/A |
+| TC-IOS-010 | P1 | functional | e2e | Quyền thông báo trên iPhone khi chưa có push từ xa | REQ-ENTRY-02 | — | N/A |
 
 ### TC-IOS-001 — Quét QR vào phòng trên iPhone
 
@@ -2173,12 +2173,12 @@ Tổng cộng 201 test case, 16 module.
 
 | ID | Ưu tiên | Loại | Tầng | Tiêu đề | Yêu cầu | Tự động | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| TC-NOTI-001 | P0 | functional | e2e | App đã đóng vẫn nhận thông báo lời mời, chạm mở đúng mục | REQ-NOTI-01 | — | Not run |
-| TC-NOTI-002 | P0 | functional | e2e | Kết quả phòng báo khi app ở nền | REQ-NOTI-01 | — | Not run |
-| TC-NOTI-003 | P0 | functional | e2e | Đã cho quyền thì máy tự đăng ký, tắt công tắc thì hủy, khách không đăng ký | REQ-NOTI-02 | — | Not run |
-| TC-NOTI-004 | P0 | negative | e2e | Từ chối quyền Thông báo thì app vẫn dùng bình thường | REQ-NOTI-02 | — | Not run |
-| TC-NOTI-005 | P0 | privacy | e2e | Đăng xuất thì máy ngừng nhận thông báo của tài khoản đó | REQ-NOTI-02, REQ-AUTH-07 | — | Not run |
-| TC-NOTI-006 | P1 | boundary | e2e | Máy mới đăng ký không nhận bù thông báo cũ | REQ-NOTI-01 | — | Not run |
+| TC-NOTI-001 | P0 | functional | e2e | App đã đóng vẫn nhận thông báo lời mời, chạm mở đúng mục | REQ-NOTI-01 | — | Pass |
+| TC-NOTI-002 | P0 | functional | e2e | Kết quả phòng báo khi app ở nền | REQ-NOTI-01 | — | Pass |
+| TC-NOTI-003 | P0 | functional | e2e | Đã cho quyền thì máy tự đăng ký, tắt công tắc thì hủy, khách không đăng ký | REQ-NOTI-02 | 4 | Pass |
+| TC-NOTI-004 | P0 | negative | e2e | Từ chối quyền Thông báo thì app vẫn dùng bình thường | REQ-NOTI-02 | — | Pass |
+| TC-NOTI-005 | P0 | privacy | e2e | Đăng xuất thì máy ngừng nhận thông báo của tài khoản đó | REQ-NOTI-02, REQ-AUTH-07 | — | Pass |
+| TC-NOTI-006 | P1 | boundary | e2e | Máy mới đăng ký không nhận bù thông báo cũ | REQ-NOTI-01 | — | Pass |
 
 ### TC-NOTI-001 — App đã đóng vẫn nhận thông báo lời mời, chạm mở đúng mục
 
@@ -2204,14 +2204,14 @@ Tổng cộng 201 test case, 16 module.
 
 ### TC-NOTI-003 — Đã cho quyền thì máy tự đăng ký, tắt công tắc thì hủy, khách không đăng ký
 
-- **Yêu cầu:** REQ-NOTI-02 · **Ưu tiên:** P0 · **Loại:** functional · **Tầng:** e2e · **Môi trường:** android
+- **Yêu cầu:** REQ-NOTI-02 · **Ưu tiên:** P0 · **Loại:** functional · **Tầng:** e2e · **Môi trường:** ci, android
 - **Tiền điều kiện:** Bản build có bật push; một tài khoản email và một khách.
 - **Các bước:**
   1. Đăng nhập khi đã cho quyền Thông báo.
   2. Tắt rồi bật công tắc "Thông báo" ở Hồ sơ.
   3. Vào bằng khách.
 - **Kết quả mong đợi:** Đăng ký một lần, không hỏi quyền lại; tắt công tắc thì hủy đăng ký; khách không đăng ký.
-- **Tự động hóa:** chưa có — Test Jest (pushLifecycle, notificationsAllowed) nằm ở PR #240; nối và thêm môi trường ci sau khi gộp.
+- **Tự động hóa:** `mobile/tests/component/pushLifecycle.test.tsx::a signed-in phone that already allows notifications is registered without another button`, `mobile/tests/component/pushLifecycle.test.tsx::turning the profile switch off unregisters the phone, and it stays off`, `mobile/tests/component/pushLifecycle.test.tsx::a guest is never registered`, `mobile/tests/unit/expoPushDriver.test.ts::a phone that was never registered, or was unregistered, does not ask Expo for a token when the app comes back`
 
 ### TC-NOTI-004 — Từ chối quyền Thông báo thì app vẫn dùng bình thường
 

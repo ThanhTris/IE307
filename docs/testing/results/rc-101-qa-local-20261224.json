@@ -1,0 +1,16 @@
+{
+  "run": "rc-101-qa-local-20261224",
+  "commit": "a83d5102",
+  "build": "owned GM-03 QA stack gm03qa-gcd-test (migrations 0001-0023), Windows",
+  "date": "2026-12-24",
+  "results": [
+    {
+      "case": "TC-NOTI-006",
+      "env": "qa-local",
+      "status": "Pass",
+      "actual": "registering a new device for an account with one 3-minute-old and two 29-minute-old results queued only the 3-minute-old one; run inside a transaction that was rolled back",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-74/CHECKS.md"
+    }
+  ]
+}

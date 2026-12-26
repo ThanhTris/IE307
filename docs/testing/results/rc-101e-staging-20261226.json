@@ -1,0 +1,16 @@
+{
+  "run": "rc-101e-staging-20261226",
+  "commit": "a83d5102",
+  "build": "scripts/catalogue_hosted.py and supabase/seed/import_hosted_catalogue.py from the working tree, against hosted gcd-staging through the logged-in Supabase CLI",
+  "date": "2026-12-26",
+  "results": [
+    {
+      "case": "TC-DATA-003",
+      "env": "staging",
+      "status": "Pass",
+      "actual": "the dry run only printed its steps; a wrong --confirm-project was refused; the confirmed import (no --reset) uploaded 506 images and read back dish-catalogue-v1:1.5.1:gm18.2 with 253 dishes and 68/100/72/114. Rollback: staging holds only this release, so the state before it is \"no active release\"; the rollback SQL of the importer left no active release and kept the stored one, and importing again restored the same ID, SHA and counts. A rollback that expected another active release was refused with GM51_ACTIVE_CHANGED. The SQL ran through the CLI login, not through hosted-rollback with psql",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-74/CHECKS.md"
+    }
+  ]
+}

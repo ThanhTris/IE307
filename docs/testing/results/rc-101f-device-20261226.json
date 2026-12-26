@@ -1,0 +1,32 @@
+{
+  "run": "rc-101f-device-20261226",
+  "commit": "a83d5102",
+  "build": "test builds of the 1.0.1 source at a83d5102 plus the uncommitted fixes, installed as vn.gicungduoc.mobile.qa against the local QA stack gcd-test. The Android manifest of the corrected build turns Firebase auto-init off and removes the transport service that ML Kit uses for usage reports. Phone: OPPO CPH2797 Android 17 over USB. The delivered 1.0.1 packages do not have these fixes",
+  "date": "2026-12-26",
+  "results": [
+    {
+      "case": "TC-AUTH-015",
+      "env": "avd",
+      "status": "Pass",
+      "actual": "signing up with a confirmed email stayed on the form and said the email already exists, with the way to sign in; an unconfirmed email went on to the code step",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-74/CHECKS.md"
+    },
+    {
+      "case": "TC-SEC-012",
+      "env": "android",
+      "status": "Pass",
+      "actual": "connections were read from the phone by app id on the corrected build. First launch (40 s), the QR scanner open with the camera on (90 s), sign in with email (30 s) and a full guest game from joining to the ranking (7 min) reached only the local test server that stands in for Supabase. Google addresses were reached only after the user allowed notifications. Before the fix, a build with only Firebase auto-init off still reached Google while the QR scanner was open. The delivered 1.0.1 packages still have the problem. Not checked: decoding a real QR code on the corrected build",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-74/CHECKS.md"
+    },
+    {
+      "case": "TC-NOTI-001",
+      "env": "android",
+      "status": "Blocked",
+      "actual": "the case passed on 2026-12-24. On 2026-12-26 Expo refused every send with InvalidCredentials (no FCM server key for the app), also for the same test build that received notifications on 2026-12-24 and that registers under vn.gicungduoc.mobile. The key on Expo has to be checked by its owner; the case must run again after that. The app process was still alive during the attempt, so this run does not show the closed-app part",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-74/CHECKS.md"
+    }
+  ]
+}

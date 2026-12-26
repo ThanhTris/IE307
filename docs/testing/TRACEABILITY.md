@@ -4,29 +4,29 @@ Sinh bằng `python scripts/test_cases.py --write`; không sửa tay. Yêu cầu
 
 | Yêu cầu | Ưu tiên | Nội dung | Test case | Có tự động | Pass | Fail |
 | --- | --- | --- | --- | --- | --- | --- |
-| REQ-AUTH-01 | P0 | Khách vào app với tên hiển thị 1–24 ký tự; phiên do GoTrue cấp, tên không hợp lệ bị từ chối (Active) | TC-AUTH-001, TC-AUTH-002, TC-AUTH-015 | 3/3 | 2 | 0 |
+| REQ-AUTH-01 | P0 | Khách vào app với tên hiển thị 1–24 ký tự; phiên do GoTrue cấp, tên không hợp lệ bị từ chối (Active) | TC-AUTH-001, TC-AUTH-002, TC-AUTH-015 | 3/3 | 3 | 0 |
 | REQ-AUTH-02 | P0 | Phiên lưu an toàn và khôi phục sau khi mở lại app; phiên hết hạn hoặc bị thu hồi báo lỗi xác thực và xóa dữ liệu riêng của danh tính cũ (Active) | TC-AUTH-003, TC-AUTH-004 | 2/2 | 2 | 0 |
-| REQ-AUTH-03 | P0 | Đăng ký, xác minh mã email, đăng nhập và khôi phục mật khẩu bằng tài khoản email; lỗi hiện ngay tại trường tương ứng (Active) | TC-AUTH-007, TC-AUTH-008, TC-AUTH-009 | 3/3 | 2 | 0 |
+| REQ-AUTH-03 | P0 | Đăng ký, xác minh mã email, đăng nhập và khôi phục mật khẩu bằng tài khoản email; lỗi hiện ngay tại trường tương ứng (Active) | TC-AUTH-007, TC-AUTH-008, TC-AUTH-009 | 3/3 | 3 | 0 |
 | REQ-AUTH-04 | P0 | Liên kết khách thành tài khoản email giữ nguyên UUID; lỗi không làm mất phiên khách (Active) | TC-AUTH-010 | 1/1 | 1 | 0 |
 | REQ-AUTH-05 | P0 | Khách chỉ dùng được luồng phòng và hồ sơ; Bạn bè, Lịch sử, Kèo nhanh, Hộp thư yêu cầu đăng nhập; khách vẫn chỉnh được giao diện và cỡ chữ (Active) | TC-AUTH-011 | 1/1 | 1 | 0 |
 | REQ-AUTH-06 | P0 | Sửa tên hồ sơ và đổi mật khẩu: nút khóa khi đang gửi, lỗi giữ dữ liệu đã nhập, chỉ báo thành công sau ACK (Active) | TC-AUTH-012, TC-AUTH-013 | 2/2 | 2 | 0 |
-| REQ-AUTH-07 | P0 | Đăng xuất hoặc đổi tài khoản dừng mọi thao tác của phiên cũ trước khi gửi, xóa cache, outbox và dữ liệu riêng của danh tính cũ (Active) | TC-AUTH-005, TC-AUTH-006, TC-NOTI-005, TC-RT-009, TC-VOTE1-022 | 4/5 | 4 | 0 |
-| REQ-AUTH-08 | P0 | Xóa tài khoản trong app: xác nhận, xóa dữ liệu cá nhân, thu hồi phiên, về màn chào; dữ liệu người khác nguyên vẹn (Active) | TC-AUTH-014, TC-IOS-008, TC-SEC-010 | 2/3 | 1 | 0 |
-| REQ-AUTH-09 | P1 | Đăng nhập bằng Google qua trình duyệt hệ thống (PKCE): vào Trang chủ khi thành công, đóng trình duyệt hoặc từ chối thì không đổi phiên và không báo lỗi, mã sai bị từ chối, tài khoản đã có giữ tên (Active) | TC-AUTH-016 | 1/1 | 0 | 0 |
-| REQ-AUTH-10 | P1 | Người chỉ đăng nhập bằng Google xóa được tài khoản trong app: không đòi mật khẩu, xác nhận bằng chọn lại đúng tài khoản Google; chọn sai hoặc đóng trình duyệt thì không xóa (Active) | TC-AUTH-017 | 1/1 | 0 | 0 |
+| REQ-AUTH-07 | P0 | Đăng xuất hoặc đổi tài khoản dừng mọi thao tác của phiên cũ trước khi gửi, xóa cache, outbox và dữ liệu riêng của danh tính cũ (Active) | TC-AUTH-005, TC-AUTH-006, TC-NOTI-005, TC-RT-009, TC-VOTE1-022 | 4/5 | 5 | 0 |
+| REQ-AUTH-08 | P0 | Xóa tài khoản trong app: xác nhận, xóa dữ liệu cá nhân, thu hồi phiên, về màn chào; dữ liệu người khác nguyên vẹn (Active) | TC-AUTH-014, TC-IOS-008, TC-SEC-010 | 2/3 | 2 | 0 |
+| REQ-AUTH-09 | P1 | Đăng nhập bằng Google qua trình duyệt hệ thống (PKCE): vào Trang chủ khi thành công, đóng trình duyệt hoặc từ chối thì không đổi phiên và không báo lỗi, mã sai bị từ chối, tài khoản đã có giữ tên (Active) | TC-AUTH-016 | 1/1 | 1 | 0 |
+| REQ-AUTH-10 | P1 | Người chỉ đăng nhập bằng Google xóa được tài khoản trong app: không đòi mật khẩu, xác nhận bằng chọn lại đúng tài khoản Google; chọn sai hoặc đóng trình duyệt thì không xóa (Active) | TC-AUTH-017 | 1/1 | 1 | 0 |
 | REQ-ENTRY-01 | P0 | Màn chào, hướng dẫn và nhập tên khách chạy được ở lần mở đầu; mở lại tự vào Home khi phiên còn hợp lệ (Active) | TC-ENTRY-001, TC-ENTRY-005, TC-ENTRY-006 | 3/3 | 3 | 0 |
 | REQ-ENTRY-02 | P0 | Lần đầu sau đăng nhập hỏi quyền Thông báo, Camera một lần; từ chối thì tính năng hỏi lại khi dùng, app vẫn chạy; app không xin quyền vị trí (Active) | TC-ENTRY-002, TC-IOS-010, TC-REL-011 | 1/3 | 2 | 0 |
 | REQ-ENTRY-03 | P0 | Home tự tìm phòng đang tham gia (kể cả đổi máy) và cho tiếp tục đúng màn theo trạng thái phòng (Active) | TC-ENTRY-003, TC-ENTRY-004 | 2/2 | 2 | 0 |
 | REQ-ROOM-01 | P0 | Host tạo phòng với đúng 10–20 món ban đầu, độc lập quán, GPS, giờ bán; thiếu món thì cho 5–9 món qua "Dùng N món", dưới 5 món báo không đủ món (Active) | TC-ROOM-001, TC-ROOM-002, TC-ROOM-003, TC-ROOM-004, TC-ROOM-018 | 5/5 | 5 | 0 |
-| REQ-ROOM-02 | P0 | Vào phòng bằng mã 6 ký tự, QR hoặc liên kết: xem trước không đổi số thành viên, xác nhận mới vào; mã sai, hết hạn, phòng đầy, đã bắt đầu đều báo rõ (Active) | TC-ROOM-005, TC-ROOM-006, TC-ROOM-007, TC-ROOM-008, TC-ROOM-009, TC-ROOM-020 | 6/6 | 5 | 0 |
+| REQ-ROOM-02 | P0 | Vào phòng bằng mã 6 ký tự, QR hoặc liên kết: xem trước không đổi số thành viên, xác nhận mới vào; mã sai, hết hạn, phòng đầy, đã bắt đầu đều báo rõ (Active) | TC-ROOM-005, TC-ROOM-006, TC-ROOM-007, TC-ROOM-008, TC-ROOM-009, TC-ROOM-020 | 6/6 | 6 | 0 |
 | REQ-ROOM-03 | P0 | Tối đa 20 thành viên; không vào trùng; người thứ 21 bị từ chối; host có thể loại thành viên (Active) | TC-ROOM-010, TC-ROOM-011, TC-ROOM-012 | 3/3 | 3 | 0 |
 | REQ-ROOM-04 | P0 | Lobby có trạng thái sẵn sàng: thành viên chưa lưu khẩu vị là "đang chọn khẩu vị", host luôn sẵn sàng; chỉ bắt đầu được khi đủ ít nhất 2 người và mọi người sẵn sàng (Active) | TC-ROOM-013, TC-ROOM-014, TC-ROOM-019 | 3/3 | 3 | 0 |
 | REQ-ROOM-05 | P0 | Chỉ host sửa thiết lập phòng; sửa không đổi (no-op) hoặc chỉ đổi giờ giữ nguyên pool và version pool; yêu cầu mới được chấp nhận tăng version phòng, ACK replay thì không (Active) | TC-ROOM-015, TC-ROOM-016, TC-ROOM-021 | 3/3 | 3 | 0 |
 | REQ-ROOM-06 | P1 | Thành viên vào lại phòng ở vòng 1 sau khi thoát; phòng đã bắt đầu, người chưa vào không vào được (Active) | TC-ROOM-017 | 1/1 | 1 | 0 |
-| REQ-PREF-01 | P0 | Khẩu vị lưu mặc định theo tài khoản, chụp riêng cho từng phòng; chỉ chính người đó xem lựa chọn thô, host không xem của người khác (Active) | TC-PREF-001, TC-PREF-002, TC-PREF-007, TC-PREF-008 | 4/4 | 3 | 1 |
+| REQ-PREF-01 | P0 | Khẩu vị lưu mặc định theo tài khoản, chụp riêng cho từng phòng; chỉ chính người đó xem lựa chọn thô, host không xem của người khác (Active) | TC-PREF-001, TC-PREF-002, TC-PREF-007, TC-PREF-008 | 4/4 | 4 | 0 |
 | REQ-PREF-02 | P0 | Bộ lọc loại món, miền, vị, bữa là ưu tiên mềm, đa nhãn (khớp khi trùng bất kỳ giá trị nào); không loại món khỏi pool, không bù món (Active) | TC-PREF-003, TC-PREF-004, TC-PREF-010 | 3/3 | 3 | 0 |
 | REQ-PREF-03 | P1 | Ô "Tránh món gần đây" chỉ hiện khi có lịch sử cá nhân còn hạn và consent bật; món gần đây xếp cuối, vẫn được chọn khi thiếu món (Active) | TC-PREF-005, TC-PREF-006 | 2/2 | 2 | 0 |
-| REQ-VOTE-01 | P0 | Mỗi món WANT, OK hoặc NO; chưa chọn hết thì không gửi được; thiếu phiếu không phải OK; chạm đơn, cuộn, vuốt dọc không tính phiếu (Active) | TC-VOTE1-001, TC-VOTE1-002, TC-VOTE1-003, TC-VOTE1-004 | 3/4 | 3 | 0 |
+| REQ-VOTE-01 | P0 | Mỗi món WANT, OK hoặc NO; chưa chọn hết thì không gửi được; thiếu phiếu không phải OK; chạm đơn, cuộn, vuốt dọc không tính phiếu (Active) | TC-VOTE1-001, TC-VOTE1-002, TC-VOTE1-003, TC-VOTE1-004 | 3/4 | 4 | 0 |
 | REQ-VOTE-02 | P0 | Gửi phiếu có ACK, thử lại cùng request id không nhân đôi; pending khác ACK; mất mạng sau ACK không gửi lại phiếu (Active) | TC-IOS-007, TC-VOTE1-006, TC-VOTE1-007, TC-VOTE1-008 | 3/4 | 3 | 0 |
 | REQ-VOTE-03 | P0 | Vòng 1 kiểm winner trước (cùng WANT); chưa có thì lấy món sống sót sau khi trừ hợp NO của mọi phiếu đã ACK; N=0 kết thúc `EMPTY_INTERSECTION` (Active) | TC-VOTE1-010, TC-VOTE1-011, TC-VOTE1-012 | 3/3 | 3 | 0 |
 | REQ-VOTE-04 | P0 | Đồng hồ chờ 60 giây của mỗi vòng bắt đầu khi người đầu tiên vào phòng chờ sau ACK; mất mạng hay kết nối lại không gia hạn hoặc giảm số thành viên (Active) | TC-VOTE1-013, TC-VOTE1-014 | 1/2 | 2 | 0 |
@@ -35,7 +35,7 @@ Sinh bằng `python scripts/test_cases.py --write`; không sửa tay. Yêu cầu
 | REQ-VOTE-07 | P0 | Vòng 2 có N món (N≥1) luôn mở thật; người chơi chọn REMOVE hoặc không; tối đa `max(1, ceil(0.30*N))` món được loại cho mọi N (Active) | TC-VOTE2-001, TC-VOTE2-002, TC-VOTE2-003, TC-VOTE2-004, TC-VOTE2-009, TC-VOTE2-013 | 6/6 | 6 | 0 |
 | REQ-VOTE-08 | P0 | Vòng 2 không tự chốt, không tự ghi KEEP cho người chưa gửi; loại hết món thì `NO_CONSENSUS/ALL_REMOVED`, còn món thì chốt theo điểm vòng 1 (`2*WANT+OK`); không bù món, không có vòng 3 (Active) | TC-VOTE2-005, TC-VOTE2-006, TC-VOTE2-007, TC-VOTE2-010 | 4/4 | 4 | 0 |
 | REQ-VOTE-09 | P0 | Phiếu giữ kín bằng quyền database/RPC: người khác và host không đọc được phiếu thô, snapshot không chứa lựa chọn của người khác (Active) | TC-PREF-009, TC-SEC-004, TC-VOTE1-020 | 3/3 | 3 | 0 |
-| REQ-RES-01 | P0 | Kết quả do server chọn một lần, ổn định qua tải lại, thử lại và kết nối lại; app không tự tính winner hay điểm (Active) | TC-RES-003, TC-RES-004, TC-RES-012 | 3/3 | 2 | 0 |
+| REQ-RES-01 | P0 | Kết quả do server chọn một lần, ổn định qua tải lại, thử lại và kết nối lại; app không tự tính winner hay điểm (Active) | TC-RES-003, TC-RES-004, TC-RES-012 | 3/3 | 3 | 0 |
 | REQ-RES-02 | P0 | Top 3 theo thứ hạng dày, tối đa ba món kèm winner; đồng hạng xử lý bằng quy tắc tie-break đã chốt, kết quả giữ nguyên khi tải lại (Active) | TC-RES-001, TC-RES-002, TC-VOTE2-008 | 3/3 | 3 | 0 |
 | REQ-RES-03 | P0 | Không đồng thuận hiển thị đúng lý do (`EMPTY_INTERSECTION`, `ALL_REMOVED`) và cho tạo phòng mới (Active) | TC-RES-005 | 1/1 | 1 | 0 |
 | REQ-RES-04 | P0 | Màn kết quả chỉ liên kết ra Google Maps, TikTok, YouTube cho winner; không gọi dịch vụ địa điểm, không dùng vị trí; lỗi mở liên kết không đổi kết quả (Active) | TC-RES-011, TC-RES-016 | 2/2 | 2 | 0 |
@@ -52,18 +52,18 @@ Sinh bằng `python scripts/test_cases.py --write`; không sửa tay. Yêu cầu
 | REQ-RT-04 | P0 | Polling và effect ổn định: một request tại một thời điểm, bỏ phản hồi cũ sau khi đổi phòng hay tài khoản, backoff hữu hạn, dọn khi rời màn (Active) | TC-RT-008, TC-VOTE1-019, TC-VOTE1-021 | 3/3 | 3 | 0 |
 | REQ-SEC-01 | P0 | RLS và ACL: chỉ thành viên active đọc dữ liệu phòng; người ngoài, người bị loại không đọc được; RPC đặc quyền kiểm auth, membership, version, expiry, khóa phòng và idempotency (Active) | TC-SEC-001, TC-SEC-002, TC-SEC-003, TC-SEC-011, TC-SOC-012 | 5/5 | 5 | 0 |
 | REQ-SEC-02 | P0 | Không có service_role hay secret trong app hoặc repo; không log phiếu bầu, token, email (Active) | TC-SEC-005, TC-SEC-006, TC-SEC-007, TC-SEC-008 | 4/4 | 4 | 0 |
-| REQ-SEC-03 | P0 | Dữ liệu cá nhân chỉ gửi tới Supabase (và Sentry đã lọc khi bật); không gửi sang AI mặc định; không gửi vị trí (Active) | TC-SEC-012 | 0/1 | 0 | 0 |
-| REQ-DATA-01 | P0 | Catalogue có version và hash; kích hoạt nguyên tử và rollback được; importer từ chối cơ sở dữ liệu không được phép (Active) | TC-DATA-001, TC-DATA-002, TC-DATA-003 | 3/3 | 2 | 0 |
+| REQ-SEC-03 | P0 | Dữ liệu cá nhân chỉ gửi tới Supabase (và Sentry đã lọc khi bật); không gửi sang AI mặc định; không gửi vị trí (Active) | TC-SEC-012 | 1/1 | 1 | 0 |
+| REQ-DATA-01 | P0 | Catalogue có version và hash; kích hoạt nguyên tử và rollback được; importer từ chối cơ sở dữ liệu không được phép (Active) | TC-DATA-001, TC-DATA-002, TC-DATA-003 | 3/3 | 3 | 0 |
 | REQ-DATA-02 | P0 | Mỗi bữa sáng, trưa, tối và ăn vặt tạo được phòng 10 món; món thiếu `mealSlots` không vào pool (Active) | TC-DATA-004, TC-DATA-005, TC-DATA-010 | 2/3 | 3 | 0 |
 | REQ-DATA-03 | P0 | Mọi trường lọc đa nhãn, có nguồn; thiếu nguồn là unknown/null, không bịa món, nhãn, giá, ảnh; không tuyên bố an toàn dị ứng (Active) | TC-DATA-006, TC-DATA-007 | 2/2 | 2 | 0 |
 | REQ-DATA-04 | P1 | Ảnh và mô tả có tác giả, license, ghi công; thiếu căn cứ giữ null (Active) | TC-DATA-009 | 1/1 | 1 | 0 |
-| REQ-UI-01 | P0 | Màn hình dùng được ở 320, 360, 412dp và màn rộng, safe area, bàn phím không che nút chính, nút Back đúng (Active) | TC-UI-001, TC-UI-006, TC-UI-010, TC-UI-011, TC-UI-013, TC-UI-014, TC-UI-015 | 2/7 | 5 | 0 |
-| REQ-UI-02 | P0 | Chữ phóng 200% không cắt nội dung hay nút; nhãn không bẻ giữa từ (Active) | TC-IOS-009, TC-UI-002, TC-UI-012 | 1/3 | 1 | 0 |
-| REQ-UI-03 | P0 | TalkBack/VoiceOver đọc đúng nhãn và vai trò, vùng chạm tối thiểu 48dp, có nút thay cử chỉ vuốt, giảm chuyển động được tôn trọng (Active) | TC-RES-015, TC-UI-003, TC-UI-004, TC-UI-005, TC-VOTE1-005 | 5/5 | 3 | 0 |
+| REQ-UI-01 | P0 | Màn hình dùng được ở 320, 360, 412dp và màn rộng, safe area, bàn phím không che nút chính, nút Back đúng (Active) | TC-UI-001, TC-UI-006, TC-UI-010, TC-UI-011, TC-UI-013, TC-UI-014, TC-UI-015 | 2/7 | 7 | 0 |
+| REQ-UI-02 | P0 | Chữ phóng 200% không cắt nội dung hay nút; nhãn không bẻ giữa từ (Active) | TC-IOS-009, TC-UI-002, TC-UI-012 | 1/3 | 2 | 0 |
+| REQ-UI-03 | P0 | TalkBack/VoiceOver đọc đúng nhãn và vai trò, vùng chạm tối thiểu 48dp, có nút thay cử chỉ vuốt, giảm chuyển động được tôn trọng (Active) | TC-RES-015, TC-UI-003, TC-UI-004, TC-UI-005, TC-VOTE1-005 | 5/5 | 5 | 0 |
 | REQ-UI-04 | P0 | Mọi màn có trạng thái loading, rỗng, lỗi, thử lại; chế độ tối không làm mất nội dung hay độ tương phản (Active) | TC-HIS-009, TC-RES-013, TC-SOC-004, TC-UI-007, TC-UI-008, TC-UI-009 | 5/6 | 6 | 0 |
 | REQ-REL-01 | P0 | Cài mới chạy được; nâng cấp từ bản trước giữ phiên và dữ liệu cục bộ hợp lệ (Active) | TC-REL-001, TC-REL-002, TC-REL-010 | 0/3 | 3 | 0 |
 | REQ-REL-02 | P0 | Cổng phiên bản tối thiểu: bản thấp hơn thấy màn "Cần cập nhật" kèm liên kết store; không đọc được cấu hình thì vẫn dùng bình thường (Active) | TC-REL-003, TC-REL-004 | 2/2 | 2 | 0 |
-| REQ-REL-03 | P0 | Offline hoặc backend lỗi: app không crash, báo lỗi rõ và cho thử lại; không giả offline nhóm (Active) | TC-RT-010, TC-REL-005, TC-REL-012 | 1/3 | 2 | 0 |
+| REQ-REL-03 | P0 | Offline hoặc backend lỗi: app không crash, báo lỗi rõ và cho thử lại; không giả offline nhóm (Active) | TC-RT-010, TC-REL-005, TC-REL-012 | 1/3 | 3 | 0 |
 | REQ-REL-04 | P0 | Liên kết chính sách quyền riêng tư, điều khoản, hỗ trợ và hướng dẫn xóa dữ liệu mở được khi chưa đăng nhập; phiên bản app hiển thị (Active) | TC-REL-006, TC-REL-007, TC-REL-013 | 2/3 | 3 | 0 |
 | REQ-REL-05 | P0 | Build release không chứa route dev, nút QA hay cờ giả lập; mục thông báo đẩy ẩn khi chưa cấu hình (Active) | TC-REL-008, TC-REL-009 | 2/2 | 2 | 0 |
 | REQ-IOS-01 | P0 | iOS: quét QR bằng camera, từ chối quyền thì nhập mã tay; mô tả quyền hiển thị đúng (Active) | TC-IOS-001, TC-IOS-002 | 0/2 | 0 | 0 |
@@ -74,8 +74,8 @@ Sinh bằng `python scripts/test_cases.py --write`; không sửa tay. Yêu cầu
 | REQ-OLD-03 | P0 | Vòng 2 giới hạn loại `min(3, floor((N-1)/2))` và N=1 bỏ REMOVE (FR-07) (Superseded) | — | 0/0 | 0 | 0 |
 | REQ-OLD-04 | P0 | Không có trạng thái sẵn sàng trong lobby (ADR-019) (Superseded) | — | 0/0 | 0 | 0 |
 | REQ-OLD-05 | P2 | Weather và mood xếp hạng món (FR-21) (Superseded) | — | 0/0 | 0 | 0 |
-| REQ-NOTI-01 | P0 | Khi app đóng hoặc ở nền, điện thoại nhận thông báo lời mời vào phòng và kết quả phòng; chạm mở đúng mục; máy mới không nhận bù thông báo cũ (Active) | TC-NOTI-001, TC-NOTI-002, TC-NOTI-006 | 0/3 | 0 | 0 |
-| REQ-NOTI-02 | P0 | Máy đăng ký theo quyền Thông báo và công tắc "Thông báo"; từ chối quyền, tắt công tắc hoặc đăng xuất thì không nhận; khách không đăng ký (Active) | TC-NOTI-003, TC-NOTI-004, TC-NOTI-005 | 0/3 | 0 | 0 |
+| REQ-NOTI-01 | P0 | Khi app đóng hoặc ở nền, điện thoại nhận thông báo lời mời vào phòng và kết quả phòng; chạm mở đúng mục; máy mới không nhận bù thông báo cũ (Active) | TC-NOTI-001, TC-NOTI-002, TC-NOTI-006 | 0/3 | 3 | 0 |
+| REQ-NOTI-02 | P0 | Máy đăng ký theo quyền Thông báo và công tắc "Thông báo"; từ chối quyền, tắt công tắc hoặc đăng xuất thì không nhận; khách không đăng ký (Active) | TC-NOTI-003, TC-NOTI-004, TC-NOTI-005 | 1/3 | 3 | 0 |
 
 ## Test case → test tự động
 
@@ -123,7 +123,8 @@ Sinh bằng `python scripts/test_cases.py --write`; không sửa tay. Yêu cầu
 | TC-HIS-008 | `supabase/tests/http/GM-42.http`<br>`scripts/gm74_api_check.mjs (tag)` |
 | TC-HIS-009 | `mobile/tests/integration/gm32ClientStates.test.tsx::G03 history without a cache reports offline failure and recovers to an empty list` |
 | TC-HIS-010 | `mobile/tests/unit/canonicalHistory.test.ts::rejects a DECIDED round-one result carrying the round-two reason` |
-| TC-PREF-001 | `mobile/tests/component/memberSetupFlow.test.tsx::member starts on preferences, saves once and reaches the lobby without touching room settings`<br>`mobile/tests/component/gm25FigmaParity.test.tsx::renders dish preferences with Anything choice, skip, save actions and privacy note` |
+| TC-NOTI-003 | `mobile/tests/component/pushLifecycle.test.tsx::a signed-in phone that already allows notifications is registered without another button`<br>`mobile/tests/component/pushLifecycle.test.tsx::turning the profile switch off unregisters the phone, and it stays off`<br>`mobile/tests/component/pushLifecycle.test.tsx::a guest is never registered`<br>`mobile/tests/unit/expoPushDriver.test.ts::a phone that was never registered, or was unregistered, does not ask Expo for a token when the app comes back` |
+| TC-PREF-001 | `mobile/tests/unit/defaultPreferencesWrite.test.ts::a saved taste becomes the account default, at the revision the server has`<br>`mobile/tests/component/memberSetupFlow.test.tsx::member starts on preferences, saves once and reaches the lobby without touching room settings`<br>`mobile/tests/component/gm25FigmaParity.test.tsx::renders dish preferences with Anything choice, skip, save actions and privacy note` |
 | TC-PREF-002 | `supabase/tests/http/GM-20-canonical.http`<br>`supabase/tests/database/ADR-024_preference_ranking.test.sql`<br>`scripts/gm58_release_api_check.mjs (tag)` |
 | TC-PREF-003 | `supabase/tests/database/ADR-025_multi_label_filters.test.sql`<br>`supabase/tests/database/ADR-024_preference_ranking.test.sql`<br>`scripts/gm58_release_api_check.mjs (tag)` |
 | TC-PREF-004 | `supabase/tests/database/ADR-025_multi_label_filters.test.sql`<br>`scripts/gm58_release_api_check.mjs (tag)` |
@@ -193,6 +194,7 @@ Sinh bằng `python scripts/test_cases.py --write`; không sửa tay. Yêu cầu
 | TC-SEC-008 | `mobile/tests/unit/joinLinks.test.ts::rejects suspicious payloads containing tokens or passwords in query params`<br>`mobile/tests/unit/externalLinks.test.ts::rejects URLs containing embedded credentials or suspicious token params` |
 | TC-SEC-010 | `scripts/gm52_hosted_smoke.mjs (tag)` |
 | TC-SEC-011 | `mobile/tests/unit/authTransport.test.ts::GET user verifies bearer on server; metadata userId never becomes caller` |
+| TC-SEC-012 | `mobile/tests/unit/releaseConfigSafety.test.ts (tag)` |
 | TC-SOC-001 | `supabase/tests/database/GM-22_social.test.sql`<br>`supabase/tests/http/GM-22.http`<br>`mobile/tests/unit/socialInboxHistoryRepositories.test.ts::social adapter delegates invite/accept/reject/unfriend to session-aware API methods`<br>`scripts/gm58_release_api_check.mjs (tag)` |
 | TC-SOC-002 | `supabase/tests/database/GM-22_social.test.sql`<br>`supabase/tests/http/GM-28.http`<br>`scripts/gm58_release_api_check.mjs (tag)` |
 | TC-SOC-003 | `mobile/tests/integration/gm32ClientStates.test.tsx::a typed friend code shows the owner\'s name (not the bare code); an unknown code says so; the invite names who it went to` |

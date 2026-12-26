@@ -189,6 +189,13 @@ class StatusTests(unittest.TestCase):
         rows[1]['status'] = 'Blocked'
         self.assertEqual(self.status(rows, ['ci', 'avd']), 'Blocked')
 
+    def test_out_of_scope_needs_every_environment(self):
+        rows = [{'case': 'TC-AUTH-001', 'env': 'ci', 'status': 'N/A'}]
+        self.assertEqual(self.status(rows, ['ci']), 'N/A')
+        self.assertEqual(self.status(rows, ['ci', 'avd']), 'Partial')
+        rows.append({'case': 'TC-AUTH-001', 'env': 'avd', 'status': 'Pass'})
+        self.assertEqual(self.status(rows, ['ci', 'avd']), 'Pass')
+
     def test_later_run_overrides_earlier_for_same_environment(self):
         fx = Fixture([case()])
         self.addCleanup(fx.cleanup)

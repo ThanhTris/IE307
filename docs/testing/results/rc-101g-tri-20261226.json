@@ -1,0 +1,30 @@
+{
+  "run": "rc-101g-tri-20261226",
+  "commit": "a83d5102",
+  "build": "Quyết định và xác nhận của Trí ngày 2026-12-26; không phải một lượt chạy mới",
+  "date": "2026-12-26",
+  "results": [
+    {
+      "case": "TC-NOTI-001",
+      "env": "android",
+      "status": "Pass",
+      "actual": "Trí xác nhận ca này đã kiểm và đạt. Căn cứ là lượt chạy thật ngày 24/12/2026 (rc-101b-android-20261224): app đã vuốt tắt, lời mời đến sau khoảng 6 giây, chạm vào mở đúng lời mời và vào đúng phòng. Lượt gửi lại ngày 26/12/2026 bị Expo từ chối vì khóa gửi (rc-101f-device-20261226), Trí không tính đây là lỗi của app; chưa có lượt chạy đạt nào sau lần đó",
+      "tester": "Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-74/CHECKS.md"
+    },
+    {
+      "case": "TC-UI-013",
+      "env": "avd",
+      "status": "Pass",
+      "actual": "Trí xác nhận ngày 26/12/2026 đã duyệt giao diện so với Figma và chấp nhận các khác biệt. Kết quả theo xác nhận của Trí, không kèm bộ ảnh so từng khung",
+      "tester": "Trí"
+    },
+    {
+      "case": "TC-UI-013",
+      "env": "android",
+      "status": "Pass",
+      "actual": "Trí xác nhận ngày 26/12/2026 đã duyệt giao diện so với Figma và chấp nhận các khác biệt. Kết quả theo xác nhận của Trí, không kèm bộ ảnh so từng khung",
+      "tester": "Trí"
+    }
+  ]
+}
