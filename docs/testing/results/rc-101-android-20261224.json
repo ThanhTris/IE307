@@ -1,0 +1,80 @@
+{
+  "run": "rc-101-android-20261224",
+  "commit": "a83d5102",
+  "build": "Expo Go SDK 58 running main at a83d5102 (mobile/src identical to the delivered 1.0.1 build e0e41427), OPPO CPH2797 Android 17 over USB, owned QA stack gm03qa-gcd-test (migrations 0001-0023)",
+  "date": "2026-12-24",
+  "results": [
+    {
+      "case": "TC-AUTH-009",
+      "env": "android",
+      "status": "Pass",
+      "actual": "the email typed on sign in was filled in; the emailed code and a new password were accepted, then signing in with the new password worked",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-74/CHECKS.md"
+    },
+    {
+      "case": "TC-AUTH-014",
+      "env": "android",
+      "status": "Pass",
+      "actual": "email account: after typing XOÁ and the password the app went to the welcome screen and Back did not return; the old token was refused (user 403, RPC 401), the old sign-in failed (400) and the other three users were unchanged. The guest path passed on 2026-12-13",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-74/CHECKS.md"
+    },
+    {
+      "case": "TC-AUTH-015",
+      "env": "android",
+      "status": "Pass",
+      "actual": "a confirmed address stayed on the form with \"Email đã tồn tại.\" and the link to sign in; an unconfirmed address went to the code step both times",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-74/CHECKS.md"
+    },
+    {
+      "case": "TC-RES-003",
+      "env": "android",
+      "status": "Pass",
+      "actual": "winner, Top 3 and points (4, 3, 3) and the agreement level were identical right after the vote and after a force-stop when opened from the inbox",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-74/CHECKS.md"
+    },
+    {
+      "case": "TC-UI-002",
+      "env": "android",
+      "status": "Fail",
+      "actual": "320 dp and 200% text: profile, appearance, history, notifications, friends with a request, lobby and result read fully and scroll, except that the label \"Mở Google Maps\" on the result screen runs slightly past the edge of its button",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-74/CHECKS.md"
+    },
+    {
+      "case": "TC-UI-003",
+      "env": "android",
+      "status": "Pass",
+      "actual": "TalkBack 17.2 with a keyboard: guest name and its error message, create room, taste, lobby, vote and result were read with a name and a role in a logical order; a blocked option also reads its reason. The dish card is read as a slider because it carries the vote actions",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-74/CHECKS.md"
+    },
+    {
+      "case": "TC-UI-006",
+      "env": "android",
+      "status": "Pass",
+      "actual": "the keyboard left the main button visible and Back closed only the keyboard; with sign-in held for 9 s, repeated Back and taps did nothing and exactly one guest was created",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-74/CHECKS.md"
+    },
+    {
+      "case": "TC-VOTE1-004",
+      "env": "android",
+      "status": "Pass",
+      "actual": "in swipe mode and in button mode, vertical swipes, single taps and opening then closing the guide left the dish and the counter unchanged",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-74/CHECKS.md"
+    },
+    {
+      "case": "TC-VOTE1-005",
+      "env": "android",
+      "status": "Pass",
+      "actual": "with TalkBack on, the actions \"Không ăn\", \"Ăn được\" and \"Muốn ăn\" of the dish card each recorded one ballot (1/15, 2/15, 3/15); the dish voted \"Muốn ăn\" won with the expected 4 points",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-74/CHECKS.md"
+    }
+  ]
+}

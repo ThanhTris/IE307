@@ -1,0 +1,16 @@
+{
+  "run": "rc-101b-jest-20261224",
+  "commit": "a83d5102",
+  "build": "main at a83d5102 plus the uncommitted fixes in ResultLinksSection.tsx, expoPushDriver.ts and RoomRepositoryProvider.tsx, Windows, Node v24",
+  "date": "2026-12-24",
+  "results": [
+    {
+      "case": "TC-NOTI-003",
+      "env": "ci",
+      "status": "Pass",
+      "actual": "10 suites, 58 tests pass for push registration and sessions, including a new test that fails on the old code: a phone that was never registered, or was unregistered, does not ask Expo for a token",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-74/CHECKS.md"
+    }
+  ]
+}

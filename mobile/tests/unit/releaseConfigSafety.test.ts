@@ -64,6 +64,20 @@ describe('GM-54 release configuration, permissions, and runtime safety', () => {
     expect(plugins.some(entry => Array.isArray(entry) && entry[0] === 'expo-location')).toBe(false);
   });
 
+  test('the Android manifest stops Google libraries from calling home on their own (TC-SEC-012)', async () => {
+    const mod = (appConfig as unknown as { mods?: { android?: { manifest?: (input: unknown) => Promise<unknown> } } }).mods?.android?.manifest;
+    expect(mod).toBeDefined();
+    const modResults = { manifest: { $: {}, application: [{ $: { 'android:name': '.MainApplication' } }] } };
+    const modRequest = { nextMod: async (input: unknown) => input };
+    await mod!({ ...appConfig, modResults, modRequest });
+    expect((modResults.manifest.application[0] as Record<string, unknown>)['meta-data']).toEqual([
+      { $: { 'android:name': 'firebase_messaging_auto_init_enabled', 'android:value': 'false' } },
+    ]);
+    expect((modResults.manifest.application[0] as Record<string, unknown>).service).toEqual([
+      { $: { 'android:name': 'com.google.android.datatransport.runtime.backends.TransportBackendDiscovery', 'tools:node': 'remove' } },
+    ]);
+  });
+
   test('eas.json defines development, preview (APK/staging), and production (AAB/production/autoIncrement) without NODE_ENV or secrets', () => {
     const raw = fs.readFileSync(path.resolve(MOBILE_ROOT, 'eas.json'), 'utf8');
     const eas = JSON.parse(raw) as {

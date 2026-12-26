@@ -228,6 +228,7 @@ export const expoPushDriver: NativePushDriver = {
   },
   async clearAcknowledgedToken(identityId, deviceId) {
     if (identityId && deviceId) await SecureStore.deleteItemAsync(ackedTokenKey(identityId, deviceId));
+    await SecureStore.deleteItemAsync(TOKEN_KEY);
   },
   simulateNotificationTap(eventId) {
     if (!isGm29QaPushEnabled() || !isEventId(eventId)) return false;
@@ -261,7 +262,10 @@ export const expoPushDriver: NativePushDriver = {
       if (!active || checking || !available()) return;
       checking = true;
       try {
-        const [previous, latest] = await Promise.all([SecureStore.getItemAsync(TOKEN_KEY), expoToken()]);
+        // Only a registered phone has a token to refresh: guests and accounts with notifications off must not ask Expo for one.
+        const previous = await SecureStore.getItemAsync(TOKEN_KEY);
+        if (!active || !previous) return;
+        const latest = await expoToken();
         if (!active || !latest || latest === previous) return;
         if (active) listener(latest);
       } catch {

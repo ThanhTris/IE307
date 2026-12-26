@@ -1,0 +1,32 @@
+{
+  "run": "rc-101c-android-20261224",
+  "commit": "a83d5102",
+  "build": "test build of the 1.0.1 source at a83d5102 plus the uncommitted fixes in ResultLinksSection.tsx, expoPushDriver.ts and RoomRepositoryProvider.tsx, installed as vn.gicungduoc.mobile.qa for hosted gcd-staging; OPPO CPH2797 Android 17 over USB. Real push was not run again on this build",
+  "date": "2026-12-24",
+  "results": [
+    {
+      "case": "TC-REL-012",
+      "env": "staging",
+      "status": "Pass",
+      "actual": "followed \"Thử hai người\" in REVIEW_NOTES.md twice: once the phone joined by code, chose a taste, voted in both rounds and saw the winner (room MRZHRZ); once the phone created the room, started it and saw the winner (room YUKA4B). The phone played as a guest and the second player was a script; the production test accounts in the handoff were not used and closed testing is out of scope for this release",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-74/CHECKS.md"
+    },
+    {
+      "case": "TC-AUTH-016",
+      "env": "android",
+      "status": "Pass",
+      "actual": "2026-12-24: closing the Google browser twice returned to sign in with no error, and sign up has no Google button. 2026-12-16, Expo Go on staging, operated by Trí: choosing an account signed in, and an existing email account kept its own name. That a new account takes the Google name is shown only by the linked Jest tests",
+      "tester": "Claude Code for Trí and Trí",
+      "evidence": "docs/evidence/google-sign-in/CHECKS.md"
+    },
+    {
+      "case": "TC-SEC-012",
+      "env": "android",
+      "status": "Fail",
+      "actual": "connections were read from the phone by app id. A fresh install that had not signed in and had no permission reached Supabase and an address owned by Google, most likely Firebase, which the push library starts by itself. During a full guest game nothing else was reached. The delivered source also asked Expo (exp.host) for a push token for a guest who allowed notifications; that is fixed in the source and was not seen again on this build",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-74/CHECKS.md"
+    }
+  ]
+}

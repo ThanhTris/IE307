@@ -233,7 +233,7 @@
    "steps": [
     "Dùng đủ luồng chính và kết quả."
    ],
-   "expected": "Chỉ gọi tới Supabase (và Sentry khi bật); không gửi sang Google, AI hay bên thứ ba khác khi chưa bấm liên kết.",
+   "expected": "Chỉ gọi tới Supabase (và Sentry khi bật). Không gọi tới Google hay Expo khi chưa đăng nhập và chưa cho phép Thông báo (sau đó mã nhận thông báo đi qua hai dịch vụ này, theo ADR-035); không gửi sang AI hay bên thứ ba khác khi chưa bấm liên kết.",
    "automation": [
     "manual"
    ],

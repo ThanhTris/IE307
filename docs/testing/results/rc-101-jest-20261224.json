@@ -1,0 +1,16 @@
+{
+  "run": "rc-101-jest-20261224",
+  "commit": "a83d5102",
+  "build": "main at a83d5102, Windows, Node v24; the same behaviour seen on the phone in rc-101-android-20261224",
+  "date": "2026-12-24",
+  "results": [
+    {
+      "case": "TC-PREF-001",
+      "env": "ci",
+      "status": "Pass",
+      "actual": "3 suites, 29 tests pass, including the one that saves the account default after a room taste is saved; on the phone the tastes chosen in one room were filled in for the next room",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-74/CHECKS.md"
+    }
+  ]
+}

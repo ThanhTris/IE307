@@ -71,7 +71,7 @@
     "ci",
     "staging"
    ],
-   "gap": "Rollback trên project hosted chưa diễn tập; chỉ kiểm dry-run, cờ xác nhận và khóa đúng project."
+   "gap": "Đã diễn tập rollback trên staging ngày 26/12/2026 qua Supabase CLI; chưa chạy lệnh hosted-rollback bằng psql, và staging chỉ có một release nên chưa lùi về một release cũ hơn."
   },
   {
    "id": "TC-DATA-004",

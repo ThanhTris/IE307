@@ -1,3 +1,4 @@
+import { AndroidConfig, withAndroidManifest } from 'expo/config-plugins';
 import type { ExpoConfig } from 'expo/config';
 
 // Public identifier of @rosy179/gi-cung-duoc; the env var only overrides it.
@@ -15,6 +16,24 @@ if (process.env.EXPO_PUBLIC_REMOTE_PUSH === '1' && !googleServicesFile && proces
 const extra: Record<string, unknown> = {};
 if (appEnv) extra.appEnv = appEnv;
 if (easProjectId) extra.eas = { projectId: easProjectId };
+
+/**
+ * Firebase Messaging registers with Google as soon as the app starts, before anyone allows notifications.
+ * With auto-init off it only does so when the push driver asks for a token (ADR-035, TC-SEC-012).
+ * The QR reader (ML Kit) also reports usage to Google while scanning. Without this service its reports have no
+ * way out and are dropped; reading codes and receiving pushes do not use it.
+ */
+const GOOGLE_USAGE_REPORTS = 'com.google.android.datatransport.runtime.backends.TransportBackendDiscovery';
+const withoutUnaskedGoogleTraffic = (input: ExpoConfig): ExpoConfig => withAndroidManifest(input, result => {
+  const application = AndroidConfig.Manifest.getMainApplicationOrThrow(result.modResults);
+  AndroidConfig.Manifest.addMetaDataItemToMainApplication(application, 'firebase_messaging_auto_init_enabled', 'false');
+  AndroidConfig.Manifest.ensureToolsAvailable(result.modResults);
+  application.service = [
+    ...(application.service ?? []).filter(service => service.$['android:name'] !== GOOGLE_USAGE_REPORTS),
+    { $: { 'android:name': GOOGLE_USAGE_REPORTS, 'tools:node': 'remove' } as { 'android:name': string } },
+  ];
+  return result;
+});
 
 const config: ExpoConfig = {
   name: 'Gì Cũng Được',
@@ -90,4 +109,4 @@ const config: ExpoConfig = {
   ...(Object.keys(extra).length > 0 ? { extra } : {}),
 };
 
-export default config;
+export default withoutUnaskedGoogleTraffic(config);

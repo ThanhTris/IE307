@@ -18,6 +18,7 @@
    ],
    "expected": "Khẩu vị được nạp sẵn từ mặc định tài khoản và chụp riêng cho phòng.",
    "automation": [
+    "mobile/tests/unit/defaultPreferencesWrite.test.ts::a saved taste becomes the account default, at the revision the server has",
     "mobile/tests/component/memberSetupFlow.test.tsx::member starts on preferences, saves once and reaches the lobby without touching room settings",
     "mobile/tests/component/gm25FigmaParity.test.tsx::renders dish preferences with Anything choice, skip, save actions and privacy note"
    ],

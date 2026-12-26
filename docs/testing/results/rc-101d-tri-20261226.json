@@ -1,0 +1,37 @@
+{
+  "run": "rc-101d-tri-20261226",
+  "commit": "a83d5102",
+  "build": "Quyết định và xác nhận của Trí ngày 2026-12-26; không phải một lượt chạy của Claude",
+  "date": "2026-12-26",
+  "results": [
+    {
+      "case": "TC-AUTH-017",
+      "env": "android",
+      "status": "Pass",
+      "actual": "Trí confirmed on 2026-12-26 that deleting a Google-only account passed on the 1.0.1 build; Trí ran it and Claude did not watch it. On 2026-12-16 the same case with the right account also passed on Expo Go + staging (staging users 123 to 122). Closing the browser and choosing another Google account during deletion are shown only by the linked Jest tests",
+      "tester": "Trí",
+      "evidence": "docs/evidence/google-sign-in/CHECKS.md"
+    },
+    {
+      "case": "TC-AUTH-015",
+      "env": "ios",
+      "status": "N/A",
+      "actual": "Không áp dụng: bản iOS hoãn (GM-60).",
+      "tester": "Claude Code for Trí"
+    },
+    {
+      "case": "TC-UI-013",
+      "env": "avd",
+      "status": "N/A",
+      "actual": "Trí bỏ qua ca này ngày 26/12/2026: đã duyệt giao diện trên bản chạy thật, không so từng khung Figma nữa. Không có lượt đối chiếu nào được chạy.",
+      "tester": "Trí"
+    },
+    {
+      "case": "TC-UI-013",
+      "env": "android",
+      "status": "N/A",
+      "actual": "Trí bỏ qua ca này ngày 26/12/2026: đã duyệt giao diện trên bản chạy thật, không so từng khung Figma nữa. Không có lượt đối chiếu nào được chạy.",
+      "tester": "Trí"
+    }
+  ]
+}

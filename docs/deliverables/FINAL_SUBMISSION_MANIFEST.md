@@ -1,21 +1,32 @@
-# Bảng kê đóng gói nộp đồ án cuối kỳ môn IE307 — GM-71
+# Bảng kê đóng gói nộp đồ án cuối kỳ môn IE307 — GM-80
 
-- **Task sở hữu:** [GM-71](../../tasks/backlog/GM-71.md)
-- **Người thực hiện & duyệt chốt:** Nguyễn Thanh Trí (`@ThanhTris`)
-- **Trạng thái hiện tại:** `Not run` (chờ hợp nhất nội dung từ `GM-66..GM-70` và bản dựng Android từ `GM-59`/`GM-61`).
+- **Task sở hữu:** [GM-80](../../tasks/backlog/GM-80.md)
+- **Người thực hiện và duyệt chốt:** Nguyễn Thanh Trí (`@ThanhTris`)
+- **Tên gói:** `IE307.R11_DoAn_Nhom4.ZIP`
+- **Trạng thái:** Đã đóng gói ngày 26/12/2026, chờ Trí duyệt và nộp.
 
-## Danh mục 4 thành phần bắt buộc theo yêu cầu giảng viên
+## Bốn thành phần theo yêu cầu của giảng viên
 
-| STT | Hạng mục nộp | Nguồn trong kho mã / Hồ sơ liên kết | Phụ trách đầu vào | Trạng thái kiểm định |
+| STT | Hạng mục nộp | Vị trí trong gói | Dung lượng (byte) | SHA-256 |
 | --- | --- | --- | --- | --- |
-| 1 | **Báo cáo `PDF`** (5 chương + Tài liệu tham khảo + Phụ lục phân công) | Biên dịch từ [`../../report/main.tex`](../../report/main.tex) | Trung (`GM-66`), Tâm (`GM-67`), Trang (`GM-68`), Vinh (`GM-69`), Tuấn (`GM-70`), Trí (`GM-71`) | `Not run` |
-| 2 | **Slide thuyết trình `PPTX`** | Kiểm kê tại [SLIDES_MANIFEST.md](SLIDES_MANIFEST.md) (theo [SLIDES_OUTLINE.md](SLIDES_OUTLINE.md)) | Tuấn (`GM-70`) | `Not run` |
-| 3 | **Mã nguồn `CODE + LATEX`** | Nhánh `main` sạch (ứng dụng `mobile/`, backend `supabase/`, kiểm thử `tests/` & `scripts/`, báo cáo `report/`) + gói bàn giao Android `docs/release/handoff/` (`GM-59`) | Toàn nhóm (`GM-01..GM-71`) | `Not run` |
-| 4 | **Video trình diễn `DEMO`** | Kiểm kê tại [DEMO_MANIFEST.md](DEMO_MANIFEST.md) (theo [DEMO_SCRIPT.md](DEMO_SCRIPT.md)) | Vinh (`GM-69`) | `Not run` |
+| 1 | Báo cáo `PDF` | `IE307.R11_DoAn_Nhom4_BaoCao.pdf` | 1.831.147 | `5a0bd8503b5cdb2ab7f0bf646aa3d4b558ef2409c4582f9b33d0e5a515921e8d` |
+| 2 | Slide `PPTX` | `IE307.R11_DoAn_Nhom4_Slide.pptx` | 3.226.701 | `3f463ba0dec786a5f457be0b7afbaaa7d125666ffdb5fd0b3e14db0af84e56c7` |
+| 3 | Mã nguồn `CODE + LATEX` | `MaNguon_Code/`, `MaNguon_LaTeX/` | Thư mục | Không ghi |
+| 4 | Video `DEMO` | `IE307_Video_demo.mp4` | 5.468.440 | `4b4ede37377479dc6d04fe47e09326666f75ad3bae953daaadd9e89763932d5f` |
 
-## Cổng kiểm tra bắt buộc trước khi đóng gói nộp (`GM-71`)
+Bản cài Android 1.0.1 (APK 149,3 MB và AAB 99,5 MB) nằm trên Google Drive, có liên kết ở Phụ lục B của báo cáo. Kích thước và mã băm của hai tệp này ghi trong [BUILD_MANIFEST](../release/handoff/BUILD_MANIFEST.json).
 
-- [ ] `pdflatex` + `bibtex` biên dịch `report/main.tex` ra `IE307_GiCungDuoc_Report.pdf` không còn tham chiếu `??`, không tràn lề bảng/hình và khớp số liệu thực tế.
-- [ ] Kiểm tra chéo Phụ lục phân công công việc khớp với `docs/project/TEAM_AND_RESPONSIBILITIES.md` và trạng thái thực tế trên GitHub Project #2.
-- [ ] Gói mã nguồn nộp không chứa tệp rác dung lượng lớn ngoài Git, không chứa `.env` hay khóa bí mật thật.
-- [ ] Ghi đầy đủ SHA-256 của 4 tệp nén/thành phần nộp cuối cùng vào bảng kê này trước khi đóng `GM-71`.
+## Mã nguồn trong gói
+
+- Lấy từ commit `a83d5102` cộng các sửa đổi đến ngày 26/12/2026, gồm các sửa lỗi làm sau khi dựng bản cài 1.0.1.
+- Bỏ ảnh chụp màn hình trong `docs/evidence` và bản nháp slide 18 trang để gói nhẹ hơn. Các tệp này vẫn có trên GitHub.
+- `MaNguon_LaTeX/main.pdf` là bản biên dịch sẵn từ bộ LaTeX trong gói. Tệp này không đưa lên GitHub.
+- Không có `.env`, khóa, mật khẩu, `node_modules` hay thư mục `.git`.
+
+## Cổng kiểm tra trước khi nộp
+
+- [x] Báo cáo đủ năm chương, tài liệu tham khảo, Phụ lục A phân công công việc và Phụ lục B liên kết. Mục lục khớp số trang.
+- [x] Gói mã nguồn đã quét khóa bí mật và không có tệp ngoài danh sách cho phép.
+- [x] Đã giải nén thử và so từng tệp với bản gốc.
+- [x] Đã biên dịch `MaNguon_LaTeX/main.tex` bằng `pdflatex` và `biber` (TeX Live 2026): 64 trang, không lỗi. Nội dung giống báo cáo PDF 61 trang xuất từ bản Word.
+- [ ] Trí đọc lại lần cuối và nộp.

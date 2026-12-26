@@ -1,0 +1,24 @@
+{
+  "run": "rc-101-android-20261217",
+  "commit": "d9b02663",
+  "build": "local release APK 1.0.1 for hosted gcd-staging, built 2026-12-17 00:51 from branch fix/1.0.1-final-test (PR #244), OPPO CPH2797 Android 17 over USB",
+  "date": "2026-12-17",
+  "results": [
+    {
+      "case": "TC-NOTI-002",
+      "env": "android",
+      "status": "Pass",
+      "actual": "app in the background and its process ended by the system tool; the second member sent the last ballot, the notification \"Kết quả phòng đã sẵn sàng\" arrived at normal importance and tapping it opened the result of that room. The room ended without a dish, so the case is shown for that outcome; on 2026-12-20 the delivered 1.0.1 build on production showed the same for a room with a winner (report figure 4.18)",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-74/CHECKS.md"
+    },
+    {
+      "case": "TC-ROOM-009",
+      "env": "android",
+      "status": "Pass",
+      "actual": "Trí pointed the camera at a QR code on the computer screen and the phone entered that room (4RPDCT) after choosing a taste; with the camera refused the scanner shows \"Camera bị từ chối\", \"Mở Cài đặt\" and \"Nhập mã bằng tay\". The confirmation step was not captured in a screenshot; that a scan never joins by itself is covered by the linked component test",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-74/CHECKS.md"
+    }
+  ]
+}

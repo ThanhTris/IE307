@@ -65,12 +65,15 @@
    ],
    "expected": "Đăng ký một lần, không hỏi quyền lại; tắt công tắc thì hủy đăng ký; khách không đăng ký.",
    "automation": [
-    "manual"
+    "mobile/tests/component/pushLifecycle.test.tsx::a signed-in phone that already allows notifications is registered without another button",
+    "mobile/tests/component/pushLifecycle.test.tsx::turning the profile switch off unregisters the phone, and it stays off",
+    "mobile/tests/component/pushLifecycle.test.tsx::a guest is never registered",
+    "mobile/tests/unit/expoPushDriver.test.ts::a phone that was never registered, or was unregistered, does not ask Expo for a token when the app comes back"
    ],
    "env": [
+    "ci",
     "android"
-   ],
-   "gap": "Test Jest (pushLifecycle, notificationsAllowed) nằm ở PR #240; nối và thêm môi trường ci sau khi gộp."
+   ]
   },
   {
    "id": "TC-NOTI-004",

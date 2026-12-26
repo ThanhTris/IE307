@@ -1,0 +1,48 @@
+{
+  "run": "rc-101b-android-20261224",
+  "commit": "a83d5102",
+  "build": "test build of the 1.0.1 source at a83d5102 plus the uncommitted label fix in ResultLinksSection.tsx, installed next to the delivered app as vn.gicungduoc.mobile.qa; OPPO CPH2797 Android 17 over USB, owned QA stack gm03qa-gcd-test (migrations 0001-0023). Real push through Expo and FCM; the repository push-sender was run by hand instead of by pg_cron. Built before the push change in rc-101c-android-20261224",
+  "date": "2026-12-24",
+  "results": [
+    {
+      "case": "TC-NOTI-001",
+      "env": "android",
+      "status": "Pass",
+      "actual": "the app was swiped away from Recents and had no process; an invite sent from the computer arrived as \"Lời mời vào phòng\" in about 6 seconds; tapping it opened the inbox on that invite and \"Vào phòng\" led to that room",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-74/CHECKS.md"
+    },
+    {
+      "case": "TC-NOTI-003",
+      "env": "android",
+      "status": "Pass",
+      "actual": "allowing notifications created one registration; the profile switch removed it, a new invite then sent nothing, and switching it on again registered without a prompt; signing in with the permission already given registered once without a prompt; a guest was not registered",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-74/CHECKS.md"
+    },
+    {
+      "case": "TC-NOTI-004",
+      "env": "android",
+      "status": "Pass",
+      "actual": "with notifications and camera refused, a room was created and a full game ended with a dish; an invite showed no system notification but was in the inbox under the banner \"Thông báo đang tắt\"; two cold starts did not ask again",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-74/CHECKS.md"
+    },
+    {
+      "case": "TC-NOTI-005",
+      "env": "android",
+      "status": "Pass",
+      "actual": "after signing out the registration was inactive with its token removed; an invite sent to that account was not delivered and the phone showed nothing in 20 seconds",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-74/CHECKS.md"
+    },
+    {
+      "case": "TC-UI-002",
+      "env": "android",
+      "status": "Pass",
+      "actual": "320 dp and 200% text: the label \"Mở Google Maps\" now wraps inside its button; the result links were also read at 129% and 100%. The other screens passed earlier the same day in rc-101-android-20261224. The delivered 1.0.1 APK and AAB still have the old label",
+      "tester": "Claude Code for Trí",
+      "evidence": "docs/evidence/roadmap-v2/GM-74/CHECKS.md"
+    }
+  ]
+}

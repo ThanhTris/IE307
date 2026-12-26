@@ -49,7 +49,7 @@ PRIORITIES = {'P0', 'P1', 'P2'}
 TYPES = {'functional', 'negative', 'boundary', 'security', 'privacy', 'accessibility', 'compatibility', 'resilience'}
 LEVELS = {'unit', 'component', 'sql', 'api', 'e2e'}
 ENVS = {'ci', 'qa-local', 'staging', 'avd', 'android', 'ios'}
-STATUSES = ['Pass', 'Fail', 'Blocked', 'Partial', 'Not run']
+STATUSES = ['Pass', 'Fail', 'Blocked', 'Partial', 'Not run', 'N/A']
 RESULT_STATUSES = {'Pass', 'Fail', 'Blocked', 'N/A'}
 REQUIRED_CASE_FIELDS = ('id', 'title', 'req', 'priority', 'type', 'level', 'preconditions', 'steps', 'expected', 'automation', 'env')
 GENERATED = ('TEST_CASES.md', 'TRACEABILITY.md', 'TEST_REPORT.md')
@@ -117,6 +117,8 @@ class Suite:
         covered = {e for e in latest} if '*' not in latest else set(case['env'])
         if all(e in covered for e in case['env']) and statuses <= {'Pass', 'N/A'} and 'Pass' in statuses:
             return 'Pass'
+        if statuses == {'N/A'} and all(e in covered for e in case['env']):
+            return 'N/A'  # out of scope in every environment; the reason is in the recorded result
         return 'Partial'
 
     # ---- validation ----------------------------------------------------------------------
@@ -320,7 +322,7 @@ def render_report(suite: Suite) -> str:
         return f'| {label} | ' + ' | '.join(str(counts.get(st, 0)) for st in STATUSES) + f' | {counts.get("total", sum(counts.get(st, 0) for st in STATUSES))} |'
     out = ['# Báo cáo kết quả test case', '',
            'Sinh bằng `python scripts/test_cases.py --write` từ `docs/testing/cases` và `docs/testing/results`; không sửa tay. '
-           '`Not run` nghĩa là chưa có kết quả được ghi, không phải đạt.', '',
+           '`Not run` nghĩa là chưa có kết quả được ghi, không phải đạt. `N/A` là ca ngoài phạm vi ở mọi môi trường; lý do nằm trong tệp kết quả.', '',
            f'- Tổng số test case: **{s["total"]}** ({len(MODULES)} module)',
            f'- Có liên kết test tự động: **{s["automated"]}**; chưa có: **{len(s["gaps"])}**',
            '- Trạng thái: ' + ', '.join(f'{k} {s["status"].get(k, 0)}' for k in STATUSES), '',
